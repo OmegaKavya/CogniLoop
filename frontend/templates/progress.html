@@ -1,531 +1,188 @@
-<!DOCTYPE html>
+{% from "_icons.html" import icon with context %}<!DOCTYPE html>
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Learning Progress - CogniLoop</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <script src="{{ url_for('static', filename='js/security_guard.js') }}"></script>
-    <style>
-        *, *::before, *::after { box-sizing: border-box; }
-
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--bg);
-            margin: 0;
-        }
-
-        /* ── Container ── */
-        .progress-container {
-            max-width: 1060px;
-            margin: 36px auto;
-            padding: 0 24px;
-        }
-
-        .page-header {
-            margin-bottom: 36px;
-        }
-        .page-header h1 {
-            font-size: 2.2rem;
-            font-weight: 800;
-            color: var(--text-dark, var(--ink-strong));
-            margin: 0 0 6px 0;
-        }
-        .page-header p {
-            color: var(--text-light, var(--ink-muted));
-            font-size: 0.95rem;
-            margin: 0;
-        }
-
-        /* ── Summary Stats Banner ── */
-        .stats-banner {
-            display: flex;
-            gap: 18px;
-            margin-bottom: 36px;
-        }
-        .stat-card {
-            flex: 1;
-            background: linear-gradient(135deg, var(--surface) 0%, var(--tint-amber-soft) 100%);
-            border-radius: 16px;
-            padding: 22px 20px;
-            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            position: relative;
-            overflow: hidden;
-            transition: transform .25s ease, box-shadow .25s ease;
-        }
-        .stat-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 24px rgba(0,0,0,0.07);
-        }
-        .stat-card::after {
-            content: '';
-            position: absolute;
-            top: 0; right: 0;
-            width: 60px; height: 60px;
-            background: radial-gradient(circle at top right, rgba(217,119,6,0.08) 0%, transparent 70%);
-            border-radius: 0 16px 0 0;
-        }
-        .stat-icon {
-            font-size: 1.4rem;
-            line-height: 1;
-        }
-        .stat-number {
-            font-size: 1.75rem;
-            font-weight: 800;
-            color: var(--text-dark, var(--ink-strong));
-            line-height: 1.1;
-        }
-        .stat-label {
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: var(--text-light, var(--ink-muted));
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        /* ── Course Mastery Badges ── */
-        .mastery-badges {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-bottom: 28px;
-        }
-        .mastery-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: var(--surface);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            padding: 8px 16px;
-            border-radius: 24px;
-            border: 1.5px solid var(--border);
-            font-size: 0.82rem;
-            transition: all .25s ease;
-        }
-        .mastery-badge:hover {
-            border-color: #d97706;
-            box-shadow: 0 2px 12px rgba(217,119,6,0.1);
-        }
-        .mastery-badge-label {
-            font-weight: 600;
-            color: var(--text-dark, var(--ink-strong));
-            max-width: 180px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-        .mastery-badge-value {
-            font-weight: 800;
-            color: #d97706;
-        }
-
-        /* ── Filter Tabs ── */
-        .filter-tabs {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 30px;
-            flex-wrap: wrap;
-        }
-        .filter-tab {
-            padding: 8px 20px;
-            border-radius: 24px;
-            border: 1.5px solid var(--border);
-            background: var(--surface);
-            cursor: pointer;
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: var(--ink-muted);
-            transition: all .25s ease;
-            font-family: inherit;
-        }
-        .filter-tab:hover {
-            border-color: #d97706;
-            color: #d97706;
-        }
-        .filter-tab.active {
-            background: var(--amber);
-            color: white;
-            border-color: #d97706;
-        }
-
-        /* ── Attempt Cards ── */
-        .attempt-card {
-            background: var(--surface);
-            border-radius: 14px;
-            padding: 22px 26px;
-            margin-bottom: 16px;
-            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
-            display: flex;
-            align-items: center;
-            gap: 24px;
-            transition: all .25s ease;
-            border-left: 4px solid #d97706;
-            cursor: pointer;
-            text-decoration: none;
-            color: inherit;
-        }
-        .attempt-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
-        }
-
-        .attempt-left {
-            min-width: 130px;
-            flex-shrink: 0;
-        }
-        .topic-badge {
-            display: inline-block;
-            background: rgba(217,119,6,0.12);
-            color: var(--on-amber);
-            padding: 5px 14px;
-            border-radius: 20px;
-            font-size: 0.78rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-            max-width: 150px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-        .attempt-date {
-            font-size: 0.73rem;
-            color: var(--ink-faint);
-            margin-top: 8px;
-        }
-
-        .attempt-center {
-            display: flex;
-            gap: 28px;
-            flex: 1;
-            align-items: center;
-        }
-        .metric-item {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
-        .metric-label {
-            font-size: 0.7rem;
-            color: var(--text-light, var(--ink-muted));
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            font-weight: 600;
-        }
-        .metric-value {
-            font-size: 1.05rem;
-            font-weight: 700;
-            color: var(--text-dark, var(--ink-strong));
-        }
-
-        .score-bar-track {
-            height: 6px;
-            background: var(--surface-2);
-            border-radius: 3px;
-            width: 100px;
-            margin-top: 4px;
-        }
-        .score-bar-fill {
-            height: 100%;
-            border-radius: 3px;
-            transition: width .6s ease;
-        }
-
-        .adaptation-tag {
-            font-size: 0.78rem;
-            padding: 4px 12px;
-            border-radius: 6px;
-            font-weight: 600;
-            display: inline-block;
-        }
-        .tag-fast { background: var(--tint-sky); color: var(--on-sky); }
-        .tag-steady { background: var(--tint-green); color: var(--on-green); }
-        .tag-slow { background: var(--tint-amber-soft); color: #ea580c; }
-
-        .attempt-right {
-            flex: 0 0 220px;
-            font-size: 0.82rem;
-            color: var(--ink-body);
-            border-left: 1px solid var(--surface-2);
-            padding-left: 22px;
-            line-height: 1.5;
-        }
-        .attempt-right strong {
-            color: var(--text-dark, var(--ink-strong));
-            font-size: 0.72rem;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-        }
-
-        /* ── Empty State ── */
-        .empty-state {
-            text-align: center;
-            padding: 80px 20px;
-            background: var(--surface);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-radius: 20px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
-        }
-        .empty-state-icon {
-            margin-bottom: 20px;
-            color: #d97706;
-        }
-        .empty-state h2 {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--text-dark, var(--ink-strong));
-            margin: 0 0 8px 0;
-        }
-        .empty-state p {
-            color: var(--text-light, var(--ink-muted));
-            margin: 0 0 30px 0;
-            font-size: 0.95rem;
-        }
-        .empty-state .btn-go {
-            display: inline-block;
-            padding: 12px 30px;
-            background: var(--primary-color, #006D5B);
-            color: white;
-            border-radius: 12px;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.9rem;
-            transition: all .25s ease;
-        }
-        .empty-state .btn-go:hover {
-            background: var(--primary-dark, var(--primary));
-            transform: translateY(-2px);
-            box-shadow: 0 6px 18px rgba(0,109,91,0.2);
-        }
-
-        /* ── Section Label ── */
-        .section-label {
-            font-size: 0.8rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-            color: var(--ink-faint);
-            margin-bottom: 14px;
-        }
-
-        /* ── Fade-in animation ── */
-        .animate-fade {
-            animation: fadeUp .5s ease both;
-        }
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(16px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-
-        /* ── Responsive ── */
-        @media (max-width: 768px) {
-            .stats-banner {
-                flex-direction: column;
-            }
-            .stat-card {
-                flex: none;
-            }
-            .attempt-card {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 14px;
-            }
-            .attempt-center {
-                flex-wrap: wrap;
-                gap: 16px;
-            }
-            .attempt-right {
-                flex: none;
-                border-left: none;
-                padding-left: 0;
-                border-top: 1px solid var(--surface-2);
-                padding-top: 12px;
-                width: 100%;
-            }
-            .attempt-left {
-                min-width: unset;
-            }
-            .page-header h1 {
-                font-size: 1.6rem;
-            }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Progress - CogniLoop</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/security_guard.js') }}"></script>
   <script>
-    // Applied before first paint so the page never flashes the wrong theme.
     (function(){try{var t=localStorage.getItem('cogniloop-theme');
     if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
     document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
   </script>
+  <style>
+    .pg { max-width: 1040px; margin: 0 auto; padding: 48px 24px 80px; color: var(--text-900); }
+    .pg a { color: inherit; }
+    .pg h1 { font-family: var(--font-display); font-size: clamp(2rem, 4.4vw, 2.8rem); margin: 0; }
+    .summary { margin: 12px 0 0; font-size: 1.06rem; color: var(--text-600); }
+    .summary b { color: var(--text-900); }
+    .section { margin-top: 56px; }
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+      border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 20px; }
+    .section-head h2 { font-family: var(--font-display); font-size: 1.3rem; margin: 0; }
+    .section-head span { font-size: .86rem; color: var(--text-400); }
+
+    .chart { width: 100%; height: auto; overflow: visible; }
+    .chart .grid line { stroke: var(--border); stroke-width: 1; }
+    .chart .axis text { fill: var(--text-400); font-size: 12px; font-family: var(--font-body); }
+    .chart .line { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .chart .pt { stroke-width: 2; fill: var(--bg); }
+    .chart .end { font-size: 12px; font-family: var(--font-body); font-weight: 600; }
+    .legend { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 10px; font-size: .9rem; color: var(--text-600); }
+    .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+    .note { margin-top: 10px; font-size: .82rem; color: var(--text-400); }
+
+    table.t { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    .t th { text-align: left; font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--text-400);
+      padding: 0 12px 10px 0; border-bottom: 1px solid var(--border); }
+    .t td { padding: 13px 12px 13px 0; border-bottom: 1px solid var(--border); }
+    .t tr:last-child td { border-bottom: 0; }
+    .t .num { text-align: right; }
+    .t th.num { text-align: right; }
+    .t .muted { color: var(--text-400); font-size: .9rem; }
+    .kind { font-size: .8rem; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--border); color: var(--text-600); white-space: nowrap; }
+    .kind.pre, .kind.post { background: color-mix(in srgb, var(--amber) 16%, transparent); color: var(--amber-dark); }
+    [data-theme="dark"] .kind.pre, [data-theme="dark"] .kind.post { color: var(--amber); }
+    .go a { text-decoration: none; font-weight: 600; color: var(--primary); }
+    [data-theme="dark"] .go a { color: var(--sage); }
+    .empty { color: var(--text-400); margin: 0; }
+    .btn-go { display: inline-flex; align-items: center; gap: 10px; margin-top: 20px; padding: 13px 22px; border-radius: 12px;
+      background: var(--primary); color: #fff !important; font-weight: 600; text-decoration: none; }
+    .btn-go .ic { width: 18px; height: 18px; }
+    .scroll { overflow-x: auto; }
+    @media (max-width: 640px) { .hide-sm { display: none; } .section-head span { display: none; } }
+  </style>
 </head>
 
 <body>
-    <nav class="navbar">
-        <a href="{{ url_for('index') }}" class="logo"
-            style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 10px;">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--amber); flex-shrink: 0;">
-          <path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4zm0 0c2 2.67 4 4 6 4a4 4 0 1 0 0-8c-2 0-4 1.33-6 4z"></path>
-        </svg>
-            CogniLoop
-        </a>
-        <div class="nav-links">
-            <a href="{{ url_for('dashboard') }}">Dashboard</a>
-            <a href="{{ url_for('progress_page') }}" class="active">Progress</a>
-            <a href="{{ url_for('logout') }}" style="color: #e74c3c;">Logout</a>
-        </div>
-    </nav>
-
-    <div class="progress-container">
-
-        <!-- ── Page Header ── -->
-        <header class="page-header animate-fade">
-            <h1>Your Learning Journey</h1>
-            <p>A detailed log of your quiz attempts, mastery growth, and adaptive recommendations.</p>
-        </header>
-
-        {% if attempts %}
-
-        <!-- ── 1. Summary Stats Banner ── -->
-        <div class="stats-banner animate-fade">
-            <div class="stat-card">
-                <span class="stat-icon">📝</span>
-                <span class="stat-number">{{ total_quizzes }}</span>
-                <span class="stat-label">Total Quizzes</span>
-            </div>
-            <div class="stat-card">
-                <span class="stat-icon">📊</span>
-                <span class="stat-number">{{ avg_score | round(1) }}%</span>
-                <span class="stat-label">Avg Score</span>
-            </div>
-            <div class="stat-card">
-                <span class="stat-icon">⏱</span>
-                <span class="stat-number">{{ (total_time // 60) | int }}m {{ (total_time % 60) | round(0) | int }}s</span>
-                <span class="stat-label">Total Time</span>
-            </div>
-            <div class="stat-card">
-                <span class="stat-icon">🎯</span>
-                {% if course_mastery %}
-                {% set best_id = course_mastery.keys() | list | first %}
-                {% for cid, val in course_mastery.items() %}
-                    {% if val >= course_mastery[best_id] %}
-                        {% set best_id = cid %}
-                    {% endif %}
-                {% endfor %}
-                <span class="stat-number">{{ course_mastery.values() | max | round(1) }}%</span>
-                <span class="stat-label">Best Mastery · {{ topic_map.get((course_mastery | dictsort(by='value', reverse=true) | first)[0], 'Course') }}</span>
-                {% else %}
-                <span class="stat-number">-</span>
-                <span class="stat-label">Best Mastery</span>
-                {% endif %}
-            </div>
-        </div>
-
-        <!-- ── 4. Per-Course Mastery Badges ── -->
-        {% if course_ids %}
-        <div class="section-label animate-fade">Course Mastery</div>
-        <div class="mastery-badges animate-fade">
-            {% for cid in course_ids %}
-            <div class="mastery-badge">
-                <span class="mastery-badge-label">{{ topic_map.get(cid, cid) }}</span>
-                <span class="mastery-badge-value">{{ course_mastery.get(cid, 0) | round(1) }}%</span>
-            </div>
-            {% endfor %}
-        </div>
-        {% endif %}
-
-        <!-- ── 2. Course Filter Tabs ── -->
-        <div class="filter-tabs animate-fade">
-            <button class="filter-tab active" data-course="all">All</button>
-            {% for cid in course_ids %}
-            <button class="filter-tab" data-course="{{ cid }}">{{ topic_map.get(cid, cid) }}</button>
-            {% endfor %}
-        </div>
-
-        <!-- ── 3. Attempt Cards ── -->
-        <div class="section-label animate-fade">Attempt History</div>
-        <div class="attempts-list animate-fade">
-            {% for attempt in attempts | reverse %}
-            <a class="attempt-card" data-course="{{ attempt.topic_id }}" href="{{ url_for('quiz_review_page', attempt_id=attempt.attempt_id) }}">
-
-                <!-- Left: Topic + Date -->
-                <div class="attempt-left">
-                    <span class="topic-badge">{{ attempt.topic_name }}</span>
-                    <p class="attempt-date">{{ attempt.timestamp[:10] }}</p>
-                </div>
-
-                <!-- Center: Metrics -->
-                <div class="attempt-center">
-                    <div class="metric-item">
-                        <span class="metric-label">Score</span>
-                        <span class="metric-value">{{ attempt.score }}%</span>
-                        <div class="score-bar-track">
-                            <div class="score-bar-fill" style="width:{{ attempt.score }}%; background:{{ 'var(--on-green)' if attempt.score >= 80 else '#d97706' if attempt.score >= 50 else '#dc2626' }};"></div>
-                        </div>
-                    </div>
-                    <div class="metric-item">
-                        <span class="metric-label">Mastery</span>
-                        <span class="metric-value">{{ (attempt.mastery * 100) | round(1) }}%</span>
-                    </div>
-                    <div class="metric-item">
-                        <span class="metric-label">Avg Time</span>
-                        <span class="metric-value">{{ attempt.avg_time }}s</span>
-                    </div>
-                    <div class="metric-item">
-                        <span class="metric-label">Pace</span>
-                        <span class="adaptation-tag tag-{{ attempt.adaptation.speed_label | lower }}">
-                            {{ attempt.adaptation.speed_label }}
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Right: Recommendation -->
-                <div class="attempt-right">
-                    <strong>Recommendation</strong><br>
-                    {% if attempt.recommendation is mapping %}
-                    {{ attempt.recommendation.action }}
-                    {% else %}
-                    {{ attempt.recommendation }}
-                    {% endif %}
-                </div>
-            </a>
-            {% endfor %}
-        </div>
-
-        {% else %}
-
-        <!-- ── 5. Empty State ── -->
-        <div class="empty-state animate-fade">
-            <div class="empty-state-icon">
-                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin: 0 auto; display: block;">
-                    <path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4zm0 0c2 2.67 4 4 6 4a4 4 0 1 0 0-8c-2 0-4 1.33-6 4z"></path>
-                </svg>
-            </div>
-            <h2>No quiz attempts yet!</h2>
-            <p>Complete your first video lesson and take a quiz to start tracking your progress.</p>
-            <a href="{{ url_for('dashboard') }}" class="btn-go">Go to Dashboard</a>
-        </div>
-
-        {% endif %}
+  <nav class="navbar">
+    <a href="{{ url_for('index') }}" class="logo" style="text-decoration: none">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--amber); flex-shrink: 0;" aria-hidden="true">
+        <path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4zm0 0c2 2.67 4 4 6 4a4 4 0 1 0 0-8c-2 0-4 1.33-6 4z"></path>
+      </svg>
+      CogniLoop
+    </a>
+    <div class="nav-links">
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('progress_page') }}" aria-current="page">Progress</a>
+      <a href="{{ url_for('logout') }}">Log out</a>
     </div>
+  </nav>
 
-    <!-- ── 6. Filter JS ── -->
-    <script>
-        document.querySelectorAll('.filter-tab').forEach(tab => {
-            tab.addEventListener('click', () => {
-                document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
-                tab.classList.add('active');
-                const course = tab.dataset.course;
-                document.querySelectorAll('.attempt-card').forEach(card => {
-                    card.style.display = (course === 'all' || card.dataset.course === course) ? 'flex' : 'none';
-                });
-            });
+  <main class="pg">
+    <h1>Progress</h1>
+    {% if total_quizzes %}
+      <p class="summary"><b>{{ total_quizzes }}</b> {{ 'quiz' if total_quizzes == 1 else 'quizzes' }} taken, an average score of <b>{{ avg_score }}%</b>,
+        and {% if minutes < 1 %}under a minute{% else %}about <b>{{ minutes }} {{ 'minute' if minutes == 1 else 'minutes' }}</b>{% endif %} spent answering.</p>
+    {% else %}
+      <p class="summary">Nothing here yet. Take a quiz and your progress will build up on this page.</p>
+      <a class="btn-go" href="{{ url_for('dashboard') }}">Go to your dashboard {{ icon('arrow-right') }}</a>
+    {% endif %}
+
+    {% if total_quizzes %}
+      <section class="section" aria-labelledby="chart-h">
+        <div class="section-head"><h2 id="chart-h">How your estimate has moved</h2><span>After each quiz</span></div>
+        {% if series.values()|map('length')|max > 1 %}
+          <svg class="chart" id="chart" viewBox="0 0 900 260" role="img"
+               aria-label="Mastery estimate after each quiz, by topic"
+               data-series="{{ series|tojson|forceescape }}"></svg>
+          <div class="legend" id="legend"></div>
+        {% else %}
+          <p class="empty">The line appears after your second quiz on a topic.</p>
+        {% endif %}
+        <p class="note">{{ mastery_scale_note }}</p>
+      </section>
+
+      <section class="section" aria-labelledby="topics-h">
+        <div class="section-head"><h2 id="topics-h">By topic</h2><span>Topics you have started</span></div>
+        <div class="scroll">
+          <table class="t">
+            <thead><tr><th>Topic</th><th class="num">Estimate</th><th class="num">Quizzes</th><th class="num">Average score</th><th class="num hide-sm">Seconds per question</th></tr></thead>
+            <tbody>
+              {% for t in topics %}
+                <tr>
+                  <td>{{ t.name }}</td>
+                  <td class="num"><b>{{ '%.0f'|format(t.estimate or 0) }}%</b> <span class="muted">{{ t.band }}</span></td>
+                  <td class="num">{{ t.quizzes }}</td>
+                  <td class="num">{{ t.avg_score }}%</td>
+                  <td class="num hide-sm">{{ t.avg_seconds }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="all-h">
+        <div class="section-head"><h2 id="all-h">Every quiz</h2><span>Newest first</span></div>
+        <div class="scroll">
+          <table class="t">
+            <thead><tr><th>When</th><th>Topic</th><th>Quiz</th><th class="num">Score</th><th></th></tr></thead>
+            <tbody>
+              {% for r in rows %}
+                <tr>
+                  <td class="muted when" data-ts="{{ r.timestamp }}">{{ r.timestamp[:10] }}</td>
+                  <td>{{ r.topic_name }}</td>
+                  <td><span class="kind {{ 'pre' if r.kind == 'Starting quiz' else ('post' if r.kind == 'Final check' else '') }}">{{ r.kind }}</span></td>
+                  <td class="num"><b>{{ '%.0f'|format(r.score) }}%</b></td>
+                  <td class="num go">{% if r.attempt_id %}<a href="{{ url_for('quiz_review_page', attempt_id=r.attempt_id) }}">Review</a>{% endif %}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    {% endif %}
+  </main>
+
+  <script>
+    (function () {
+      var chart = document.getElementById('chart');
+      if (chart) {
+        var data = JSON.parse(chart.dataset.series), names = Object.keys(data);
+        // One hue per topic, in a fixed order; most learners have one topic.
+        var hues = ['var(--primary)', 'var(--amber)', '#7c3aed', '#db2777', '#0284c7'];
+        var W = 900, H = 260, L = 44, R = 56, T = 16, B = 30;
+        var most = Math.max.apply(null, names.map(function (n) { return data[n].length; }));
+        var x = function (i) { return L + (most > 1 ? i * (W - L - R) / (most - 1) : 0); };
+        var y = function (v) { return T + (100 - v) / 100 * (H - T - B); };
+        var ns = 'http://www.w3.org/2000/svg';
+        function el(tag, attrs, parent) { var n = document.createElementNS(ns, tag); for (var k in attrs) n.setAttribute(k, attrs[k]); (parent || chart).appendChild(n); return n; }
+        var grid = el('g', { 'class': 'grid' }), axis = el('g', { 'class': 'axis' });
+        [0, 25, 50, 75, 100].forEach(function (v) {
+          el('line', { x1: L, x2: W - R, y1: y(v), y2: y(v) }, grid);
+          el('text', { x: L - 10, y: y(v) + 4, 'text-anchor': 'end' }, axis).textContent = v + '%';
         });
-    </script>
+        for (var i = 0; i < most; i++) {
+          el('text', { x: x(i), y: H - 8, 'text-anchor': 'middle' }, axis).textContent = 'Quiz ' + (i + 1);
+        }
+        var legend = document.getElementById('legend');
+        names.forEach(function (name, k) {
+          var c = hues[k % hues.length], pts = data[name];
+          var d = pts.map(function (v, i) { return (i ? 'L' : 'M') + x(i) + ' ' + y(v); }).join(' ');
+          el('path', { 'class': 'line', d: d, style: 'stroke:' + c });
+          pts.forEach(function (v, i) {
+            var p = el('circle', { 'class': 'pt', cx: x(i), cy: y(v), r: 5, style: 'stroke:' + c });
+            el('title', {}, p).textContent = name + ', quiz ' + (i + 1) + ': ' + Math.round(v) + '%';
+          });
+          var last = pts.length - 1;
+          el('text', { 'class': 'end', x: x(last) + 10, y: y(pts[last]) + 4, style: 'fill:' + c }).textContent = Math.round(pts[last]) + '%';
+          var item = document.createElement('span');
+          item.innerHTML = '<i style="background:' + c + '"></i>';
+          item.appendChild(document.createTextNode(name));
+          legend.appendChild(item);
+        });
+      }
+
+      var fmt = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      document.querySelectorAll('.when[data-ts]').forEach(function (cell) {
+        var t = new Date(cell.dataset.ts); if (!isNaN(t)) cell.textContent = fmt.format(t);
+      });
+    })();
+  </script>
   <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 </body>
 

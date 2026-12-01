@@ -126,11 +126,19 @@ class TestTopicWiring:
         """Without one it falls back to generic filler naming the topic."""
         assert "qa" in STATIC_CHEAT_SHEETS
 
-    def test_aptitude_is_in_the_skill_tree(self):
-        """The dashboard tree is a hardcoded list; a topic absent from it is
-        invisible there even though it appears in the course list."""
-        source = open("app.py").read()
-        assert '_node("qa"' in source
+    def test_every_catalogue_topic_appears_on_the_dashboard(self, client):
+        """The old dashboard tree was a hardcoded list, so a topic missing from
+        it was invisible there. Topics now come from the catalogue itself."""
+        from unittest.mock import patch
+        from backend import config
+        from backend.repositories.core_repositories import video_repo
+        topics = [{'id': 'qa', 'title': 'Quantitative Aptitude', 'video_id': None, 'description': 'd'},
+                  {'id': 'os', 'title': 'Operating Systems', 'video_id': 'x', 'description': 'd'}]
+        with patch.object(video_repo, 'get_all_videos', return_value=topics):
+            client.post('/register', json={"consent": True, "consent_version": config.consent_version(),
+                                           "name": "T", "email": "tree@test.invalid", "password": "pw"})
+            html = client.get('/dashboard').get_data(as_text=True)
+        assert 'Quantitative Aptitude' in html and 'Operating Systems' in html
 
 
 class TestCatalogueMatchesTheCurriculum:

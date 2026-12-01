@@ -855,162 +855,122 @@ def logout():
 def dashboard():
     if 'user_id' not in session:
         return redirect(url_for('login'))
-    
+
     user_id = session['user_id']
     videos = video_repo.get_all_videos()
-    progress = progress_repo.get_all()
-    user_progress = progress.get(user_id, {})
+    user_progress = progress_repo.get_all().get(user_id, {})
 
-    for video in videos:
-        video_p = user_progress.get(video['id'], {})
-        video['progress'] = video_p.get('watch_percentage', 0)
-    
-    # Without question_results: this page shows scores, mastery and
-    # insight summaries, never the questions themselves.
+    # Without question_results: this page shows scores and progress, never the
+    # questions themselves.
     user_attempts = quiz_repo.get_user_attempts(user_id, include_responses=False)
-    
-    user_attempts.sort(key=lambda x: x['timestamp'])
-    
-    topic_counters = {}
-    temp_labels = []
-    for a in user_attempts:
-        topic = a.get('topic_id', 'Quiz').upper()
-        topic_counters[topic] = topic_counters.get(topic, 0) + 1
-        temp_labels.append(f"{topic} #{topic_counters[topic]}")
-    
-    relevant_attempts = user_attempts[-10:]
-    mastery_history = [round(a['mastery'] * 100, 2) for a in relevant_attempts]
-    mastery_labels = temp_labels[-10:]
-
-    # Per-course mastery data for the course-selector chart
-    mastery_by_course = {}
-    course_counters = {}
-    for a in user_attempts:
-        tid = a.get('topic_id', 'unknown')
-        course_counters[tid] = course_counters.get(tid, 0) + 1
-        mastery_by_course.setdefault(tid, {'labels': [], 'values': []})
-        mastery_by_course[tid]['labels'].append(f"#{course_counters[tid]}")
-        mastery_by_course[tid]['values'].append(round(a['mastery'] * 100, 2))
-
-    topic_map = {v['id']: v['title'] for v in videos}
-    topic_heatmap_rows = build_topic_heatmap_rows(user_attempts, topic_map)
-    review_rows = build_review_rows(user_attempts, topic_map)
-    recent_reviews = review_rows[:5]
-    latest_ai_insight = recent_reviews[0].get('insight_summary') if recent_reviews else None
-    latest_review_by_topic = {}
-    for row in review_rows:
-        topic_id = row.get('topic_id')
-        if topic_id and topic_id not in latest_review_by_topic and row.get('attempt_id'):
-            latest_review_by_topic[topic_id] = row.get('attempt_id')
-    
-    latest_speed = "Standard"
-    latest_cluster = "General Learner"
-    speed_message = "Keep up the consistent effort!"
-    
-    if user_attempts:
-        latest_attempt = user_attempts[-1]
-        latest_speed = latest_attempt.get('adaptation', {}).get('speed_label', 'Standard')
-        latest_cluster = latest_attempt.get('behavior_cluster', 'General Learner')
-        
-        if latest_speed == 'Fast':
-            speed_message = "You are moving quickly through concepts with high accuracy!"
-        elif latest_speed == 'Slow':
-            speed_message = "Taking your time is great for deep understanding. Keep going!"
-        else:
-            speed_message = "You are maintaining a steady and optimal learning pace."
-
-    # Gamification: XP & Streak calculation
-    total_quizzes = len(user_attempts)
-    user_xp = sum(a.get('score', 0) * 10 for a in user_attempts)
+    user_attempts.sort(key=lambda x: x.get('timestamp', ''))
     bkt_states = bkt_engine.get_all_states().get(user_id, {})
+    prereqs = {"dbms": "Builds on Data Structures", "cn": "Builds on Operating Systems"}
 
-    # Skill tree. `started` distinguishes a measured estimate from the prior.
-    #
-    # This previously fell back to 0.3 for any topic with no state and rendered
-    # it as "30.0% BKT Mastery" in red. That number is the model's prior, not a
-    # measurement of the learner - so a brand-new learner opened the dashboard
-    # to four red failing scores for work they had not done yet. It was both
-    # wrong and discouraging.
-    def _node(topic_id, name, prereq):
-        raw = bkt_states.get(topic_id)
+    topics = []
+    for video in videos:
+        tid = video['id']
+        on_topic = [a for a in user_attempts if a.get('topic_id') == tid]
+        raw = bkt_states.get(tid)
         described = mastery_scale.describe(raw)
-        return {
-            "id": topic_id,
-            "name": name,
-            "prereq": prereq,
+        topics.append({
+            "id": tid,
+            "title": video['title'],
+            "description": video.get('description', ''),
+            "watched": round(user_progress.get(tid, {}).get('watch_percentage', 0) or 0),
+            "attempts": len(on_topic),
             "started": raw is not None,
-            "mastery": round((raw if raw is not None else config.BKT_DEFAULTS["prior"]) * 100, 1),
+            "mastery": described["percent"],
             "band": described["label"],
             "band_meaning": described["meaning"],
+            "prereq": prereqs.get(tid),
+            "last": on_topic[-1] if on_topic else None,
+        })
+
+    # The study asks for one topic, so the dashboard follows the one this
+    # learner has worked at most (latest on a tie).
+    focus = None
+    worked = [t for t in topics if t["attempts"]]
+    if worked:
+        focus = max(worked, key=lambda t: (t["attempts"], t["last"].get('timestamp', '')))
+        on_topic = [a for a in user_attempts if a.get('topic_id') == focus["id"]]
+        probes = [_probe_of(a) for a in on_topic]
+        practice = sum(1 for p in probes if p is None)
+        focus["track"] = {
+            "pre_done": 'pre' in probes,
+            "practice": practice,
+            "practice_needed": max(0, config.CHECK_QUIZ_AFTER_ATTEMPTS - 1),
+            "check_open": check_quiz_open(on_topic),
+            "post_done": 'post' in probes,
         }
+        # Mastery after each quiz on this topic, oldest first: where the
+        # estimate started and where it is now, not a chart of one point.
+        focus["history"] = [round(float(a.get('mastery', 0)) * 100, 1) for a in on_topic]
 
-    skill_tree_nodes = [
-        _node("os", "Operating Systems", None),
-        _node("ds", "Data Structures", None),
-        _node("dbms", "DBMS", "ds"),
-        _node("cn", "Computer Networks", "os"),
-        # No prerequisite and no lecture: this one exists so someone without a
-        # computer science background can use the system at all.
-        _node("qa", "Quantitative Aptitude", None),
-    ]
+    topic_names = {v['id']: v['title'] for v in videos}
+    recent = build_review_rows(user_attempts, topic_names)[:5]
 
-    return render_template('dashboard.html', 
-                         user_name=session['user_name'], 
-                         videos=videos,
-                         mastery_history=mastery_history,
-                         mastery_labels=mastery_labels,
-                         mastery_by_course=mastery_by_course,
-                         learning_speed=latest_speed,
-                         learning_cluster=latest_cluster,
-                         speed_message=speed_message,
-                         recent_reviews=recent_reviews,
-                         latest_ai_insight=latest_ai_insight,
-                         latest_review_by_topic=latest_review_by_topic,
-                         topic_heatmap_rows=topic_heatmap_rows,
-                         user_xp=user_xp,
-                         # A learner who has taken no quizzes has no streak.
-                         # This used to floor at 1, so an account minutes old
-                         # was congratulated on a "1 Day Streak".
-                         user_streak=min(total_quizzes, 7),
-                         total_quizzes=total_quizzes,
-                         skill_tree_nodes=skill_tree_nodes,
-                         mastery_scale_note=mastery_scale.scale_note())
+    first_name = (session.get('user_name') or '').strip().split(' ')[0] or 'there'
+    return render_template('dashboard.html',
+                           first_name=first_name,
+                           topics=topics,
+                           focus=focus,
+                           recent=recent,
+                           total_quizzes=len(user_attempts),
+                           mastery_scale_note=mastery_scale.scale_note())
 
 @app.route('/progress')
 def progress_page():
     if 'user_id' not in session:
         return redirect(url_for('login'))
-    
+
     user_id = session['user_id']
-    # Without question_results: this page shows scores, mastery and
-    # insight summaries, never the questions themselves.
+    # Without question_results: this page shows scores and estimates, never
+    # the questions themselves.
     user_attempts = quiz_repo.get_user_attempts(user_id, include_responses=False)
-    videos = video_repo.get_all_videos()
-    
-    topic_map = {v['id']: v['title'] for v in videos}
-    for attempt in user_attempts:
-        attempt['topic_name'] = topic_map.get(attempt['topic_id'], attempt['topic_id'])
-
-    # Summary statistics
-    total_quizzes = len(user_attempts)
-    avg_score = round(sum(a.get('score', 0) for a in user_attempts) / total_quizzes, 1) if total_quizzes else 0
-    total_time = round(sum(a.get('total_time', 0) for a in user_attempts), 1)
-
-    # Per-course live mastery from BKT
+    user_attempts.sort(key=lambda a: a.get('timestamp', ''))
+    topic_map = {v['id']: v['title'] for v in video_repo.get_all_videos()}
     bkt_states = bkt_engine.get_all_states().get(user_id, {})
-    course_mastery = {tid: round(val * 100, 1) for tid, val in bkt_states.items()}
+    kinds = {'pre': 'Starting quiz', 'post': 'Final check'}
 
-    # Available courses for filter tabs
-    course_ids = sorted(set(a.get('topic_id') for a in user_attempts if a.get('topic_id')))
+    rows, by_topic, series = [], {}, {}
+    for a in user_attempts:
+        tid = a.get('topic_id')
+        name = topic_map.get(tid, tid or 'Topic')
+        rows.append({
+            'attempt_id': a.get('attempt_id', ''),
+            'timestamp': a.get('timestamp', ''),
+            'topic_name': name,
+            'kind': kinds.get(_probe_of(a), 'Practice'),
+            'score': float(a.get('score', 0) or 0),
+        })
+        series.setdefault(name, []).append(round(float(a.get('mastery', 0) or 0) * 100, 1))
+        t_ = by_topic.setdefault(tid, {'name': name, 'scores': [], 'times': []})
+        t_['scores'].append(float(a.get('score', 0) or 0))
+        t_['times'].append(float(a.get('avg_time', 0) or 0))
 
+    topics = []
+    for tid, t_ in by_topic.items():
+        described = mastery_scale.describe(bkt_states.get(tid))
+        topics.append({
+            'name': t_['name'],
+            'estimate': described['percent'],
+            'band': described['label'],
+            'quizzes': len(t_['scores']),
+            'avg_score': round(sum(t_['scores']) / len(t_['scores'])),
+            'avg_seconds': round(sum(t_['times']) / len(t_['times']), 1),
+        })
+    topics.sort(key=lambda x: -x['quizzes'])
+
+    total = len(user_attempts)
     return render_template('progress.html',
-                         attempts=user_attempts,
-                         total_quizzes=total_quizzes,
-                         avg_score=avg_score,
-                         total_time=total_time,
-                         course_mastery=course_mastery,
-                         course_ids=course_ids,
-                         topic_map=topic_map)
+                           rows=list(reversed(rows)),
+                           topics=topics,
+                           series=series,
+                           total_quizzes=total,
+                           avg_score=round(sum(r['score'] for r in rows) / total) if total else 0,
+                           minutes=round(sum(float(a.get('total_time', 0) or 0) for a in user_attempts) / 60),
+                           mastery_scale_note=mastery_scale.scale_note())
 
 @app.route('/video/<topic_id>')
 def video_page(topic_id):

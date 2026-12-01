@@ -449,10 +449,13 @@ class TestFirstRunHonesty:
     def test_new_account_is_not_welcomed_back(self, client):
         assert 'Welcome back' not in self._fresh(client)
 
-    def test_new_account_has_no_streak(self, client):
+    def test_dashboard_claims_no_streak_or_xp(self, client):
+        """The "streak" was the quiz count capped at 7, not consecutive days,
+        and XP was score times ten. Neither measured anything, so neither is
+        shown, for a new account or any other."""
         html = self._fresh(client)
-        assert '1 Day Streak' not in html
-        assert '0 Day Streak' in html
+        assert 'Streak' not in html
+        assert ' XP' not in html
 
     def test_untouched_topics_show_not_started_rather_than_the_prior(self, client):
         html = self._fresh(client)
@@ -460,12 +463,19 @@ class TestFirstRunHonesty:
         assert '30.0%' not in html, (
             "the BKT prior is being rendered as though it were a measured score")
 
-    def test_empty_chart_explains_itself(self, client):
+    def test_empty_state_explains_itself(self, client):
         html = self._fresh(client)
-        assert 'No attempts yet' in html
+        assert 'No quizzes yet' in html
+        assert 'Pick one topic' in html
 
-    def test_skill_tree_leads_with_plain_language(self, client):
-        html = self._fresh(client)
+    def test_prerequisites_are_in_plain_language(self, client):
+        from unittest.mock import patch
+        from backend.repositories.core_repositories import video_repo
+        topics = [{'id': 'dbms', 'title': 'DBMS', 'video_id': 'a', 'description': 'd'},
+                  {'id': 'cn', 'title': 'Computer Networks', 'video_id': 'b', 'description': 'c'}]
+        with patch.object(video_repo, 'get_all_videos', return_value=topics):
+            html = self._fresh(client)
         assert 'Prerequisite DAG' not in html, (
             "a GATE candidate is not the audience for 'prerequisite DAG'")
-        assert 'How well you know each subject' in html
+        assert 'Builds on Data Structures' in html
+        assert 'Builds on Operating Systems' in html

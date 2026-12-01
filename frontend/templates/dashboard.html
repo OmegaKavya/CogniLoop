@@ -1,639 +1,374 @@
-<!doctype html>
+{% from "_icons.html" import icon, topic_icons with context %}<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dashboard - CogniLoop</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
-    <script src="{{ url_for('static', filename='js/security_guard.js') }}"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-      html { scroll-behavior: smooth; }
-      body { font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; }
 
-      /* ── Hero ── */
-      .dash-hero {
-        background: linear-gradient(135deg, #1a6b72 0%, #0d4f55 60%, #134040 100%);
-        border-radius: 20px;
-        padding: 44px 40px 36px;
-        color: white;
-        position: relative;
-        overflow: hidden;
-        margin-bottom: 36px;
-      }
-      .dash-hero::before {
-        content: '';
-        position: absolute;
-        top: -60px; right: -60px;
-        width: 220px; height: 220px;
-        border-radius: 50%;
-        background: rgba(217,119,6,0.12);
-        pointer-events: none;
-      }
-      .dash-hero::after {
-        content: '';
-        position: absolute;
-        bottom: -40px; left: 30%;
-        width: 160px; height: 160px;
-        border-radius: 50%;
-        background: rgba(255,255,255,0.04);
-        pointer-events: none;
-      }
-      .dash-hero h1 { font-size: 2rem; font-weight: 800; margin-bottom: 6px; }
-      .dash-hero p { color: rgba(255,255,255,0.7); font-size: 0.95rem; margin-bottom: 20px; }
-      .dash-hero .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; position: relative; z-index: 1; }
-      .hero-btn {
-        padding: 10px 22px;
-        border-radius: 10px;
-        font-weight: 600;
-        font-size: 0.85rem;
-        text-decoration: none;
-        transition: all .25s ease;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-      }
-      .hero-btn-primary { background: #d97706; color: white; border: none; }
-      .hero-btn-primary:hover { background: #b45309; transform: translateY(-1px); }
-      .hero-btn-outline { background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.25); backdrop-filter: blur(4px); }
-      .hero-btn-outline:hover { background: rgba(255,255,255,0.18); }
-
-      /* ── Stat Cards Row ── */
-      .stat-row {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 16px;
-        margin-bottom: 36px;
-      }
-      .stat-card {
-        background: var(--surface);
-        border-radius: 14px;
-        padding: 22px 20px;
-        box-shadow: 0 2px 12px rgba(0,0,0,0.04);
-        position: relative;
-        overflow: hidden;
-        transition: all .25s ease;
-      }
-      .stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
-      .stat-card .stat-icon {
-        width: 38px; height: 38px;
-        border-radius: 10px;
-        display: flex; align-items: center; justify-content: center;
-        font-size: 1.1rem;
-        margin-bottom: 14px;
-      }
-      .stat-card .stat-value { font-size: 1.6rem; font-weight: 800; color: var(--text-900); line-height: 1; }
-      .stat-card .stat-label { font-size: 0.75rem; font-weight: 600; color: var(--text-400); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 4px; }
-
-      /* ── Section Panels ── */
-      .dash-panel {
-        background: var(--surface);
-        border-radius: 16px;
-        padding: 28px;
-        box-shadow: 0 2px 12px rgba(0,0,0,0.04);
-        margin-bottom: 28px;
-      }
-      .dash-panel h3 { font-size: 1.05rem; font-weight: 700; color: var(--text-900); margin-bottom: 4px; }
-      .dash-panel .panel-subtitle { font-size: 0.82rem; color: var(--text-400); margin-bottom: 20px; }
-      .dash-row { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 28px; }
-      .dash-row > div { flex: 1; min-width: 300px; }
-
-      /* ── Mastery Chart ── */
-      .chart-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-      .chart-header h3 { margin: 0; }
-      .chart-select {
-        padding: 6px 14px;
-        border-radius: 8px;
-        border: 1px solid var(--border);
-        font-size: 0.82rem;
-        font-weight: 600;
-        color: var(--ink-body);
-        background: var(--bg);
-        cursor: pointer;
-        outline: none;
-        transition: border-color .2s;
-        font-family: inherit;
-      }
-      .chart-select:focus { border-color: #d97706; }
-
-      /* ── Learning Speed Card ── */
-      .speed-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 6px 16px;
-        border-radius: 24px;
-        font-weight: 700;
-        font-size: 0.9rem;
-      }
-      .speed-fast { background: var(--tint-sky); color: var(--on-sky); }
-      .speed-steady { background: var(--tint-green); color: var(--on-green); }
-      .speed-slow { background: var(--tint-amber); color: var(--on-amber); }
-      .persona-card {
-        margin-top: 16px;
-        padding: 14px 18px;
-        border-radius: 12px;
-        background: linear-gradient(135deg, rgba(26,107,114,0.06), rgba(217,119,6,0.04));
-        border-left: 3px solid var(--amber);
-      }
-      .persona-label { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-400); margin-bottom: 2px; }
-      .persona-value { font-size: 1.05rem; font-weight: 700; color: var(--text-900); }
-
-      /* ── Heatmap ── */
-      .heatmap-grid {
-        display: grid;
-        grid-template-columns: 1.5fr repeat(4, 1fr) 0.8fr;
-        gap: 8px;
-        margin-top: 16px;
-      }
-      .heat-head, .heat-cell, .heat-topic, .heat-meta {
-        border-radius: 10px;
-        padding: 12px 14px;
-        font-size: 0.85rem;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-      }
-      .heat-head {
-        font-weight: 700;
-        background: var(--surface-2);
-        color: var(--text-400);
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        font-size: 0.7rem;
-        text-align: center;
-      }
-      .heat-topic {
-        background: var(--surface);
-        font-weight: 600;
-        color: var(--text-900);
-        border: 1px solid var(--border);
-        font-size: 0.88rem;
-      }
-      .heat-meta {
-        background: var(--surface);
-        color: var(--text-600);
-        text-align: center;
-        font-weight: 700;
-        border: 1px solid var(--border);
-      }
-      .heat-cell {
-        text-align: center;
-        font-weight: 700;
-        color: var(--text-900);
-        border: 1px solid rgba(0,0,0,0.03);
-        font-size: 0.88rem;
-      }
-      .heat-cell:hover, .heat-topic:hover {
-        transform: translateY(-2px);
-        box-shadow: var(--shadow);
-      }
-
-      /* ── Course Cards ── */
-      .courses-heading {
-        font-size: 1.2rem;
-        font-weight: 800;
-        color: var(--text-900);
-        margin-bottom: 20px;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-      .course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; margin-bottom: 40px; }
-      .course-card {
-        background: var(--surface);
-        border-radius: 16px;
-        padding: 24px;
-        box-shadow: 0 2px 12px rgba(0,0,0,0.04);
-        transition: all .3s ease;
-        border-top: 3px solid var(--primary);
-        position: relative;
-        overflow: hidden;
-      }
-      .course-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.08); }
-      .course-card:nth-child(1) { border-top-color: var(--accent-os); }
-      .course-card:nth-child(2) { border-top-color: var(--accent-ds); }
-      .course-card:nth-child(3) { border-top-color: var(--accent-dbms); }
-      .course-card:nth-child(4) { border-top-color: var(--accent-cn); }
-      .course-icon {
-        width: 44px; height: 44px;
-        border-radius: 12px;
-        display: flex; align-items: center; justify-content: center;
-        margin-bottom: 16px;
-        background: rgba(26,107,114,0.08);
-      }
-      .course-card:nth-child(1) .course-icon { background: rgba(124,58,237,0.08); color: var(--accent-os); }
-      .course-card:nth-child(2) .course-icon { background: rgba(3,105,161,0.08); color: var(--accent-ds); }
-      .course-card:nth-child(3) .course-icon { background: rgba(180,83,9,0.08); color: var(--accent-dbms); }
-      .course-card:nth-child(4) .course-icon { background: rgba(4,120,87,0.08); color: var(--accent-cn); }
-      .course-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 6px; color: var(--text-900); }
-      .course-card .course-desc { font-size: 0.82rem; color: var(--text-400); line-height: 1.5; height: 42px; overflow: hidden; margin-bottom: 16px; }
-      .progress-bar { height: 5px; background: var(--surface-2); border-radius: 3px; margin-bottom: 12px; overflow: hidden; }
-      .progress-fill { height: 100%; border-radius: 3px; background: var(--amber); transition: width .8s ease; }
-      .course-footer { display: flex; justify-content: space-between; align-items: center; }
-      .course-pct { font-size: 0.78rem; font-weight: 700; color: var(--text-600); }
-      .course-actions { display: flex; gap: 8px; }
-      .course-btn {
-        padding: 7px 16px;
-        border-radius: 8px;
-        font-weight: 600;
-        font-size: 0.78rem;
-        text-decoration: none;
-        transition: all .2s ease;
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-      }
-      .course-btn-primary { background: var(--primary); color: white; }
-      .course-btn-primary:hover { background: var(--primary-dark); }
-      .course-btn-outline { background: transparent; color: var(--text-600); border: 1.5px solid var(--border); }
-      .course-btn-outline:hover { border-color: var(--amber); color: var(--amber); }
-
-      /* ── Responsive ── */
-      @media (max-width: 768px) {
-        .stat-row { grid-template-columns: repeat(2, 1fr); }
-        .dash-row { flex-direction: column; }
-        .dash-hero { padding: 30px 24px; }
-        .dash-hero h1 { font-size: 1.5rem; }
-        .heatmap-grid { grid-template-columns: 1fr; gap: 6px; }
-        .heat-head { display: none; }
-        .course-grid { grid-template-columns: 1fr; }
-      }
-
-      /* ── Animations ── */
-      @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
-      .animate-fade { animation: fadeUp .5s ease both; }
-      .animate-fade:nth-child(2) { animation-delay: .08s; }
-      .animate-fade:nth-child(3) { animation-delay: .16s; }
-      .animate-fade:nth-child(4) { animation-delay: .24s; }
-
-      /* ── Dark Mode Fixes ── */
-      [data-theme="dark"] .stat-card,
-      [data-theme="dark"] .dash-panel {
-        background: var(--surface);
-        box-shadow: var(--shadow-sm);
-      }
-      [data-theme="dark"] .stat-card .stat-value {
-        color: var(--text-900);
-      }
-      [data-theme="dark"] .chart-select {
-        background: var(--surface-2);
-        border-color: var(--border);
-        color: var(--text-900);
-      }
-      [data-theme="dark"] .heatmap-cell {
-        border-color: var(--border);
-      }
-      [data-theme="dark"] .course-card {
-        background: var(--surface);
-        border-color: var(--border);
-      }
-      [data-theme="dark"] .persona-card {
-        background: linear-gradient(135deg, rgba(26,107,114,0.12), rgba(217,119,6,0.08));
-      }
-    </style>
-    <script>
-    // Applied before first paint so the page never flashes the wrong theme.
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - CogniLoop</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/security_guard.js') }}"></script>
+  <script>
     (function(){try{var t=localStorage.getItem('cogniloop-theme');
     if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
     document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
   </script>
+  <style>
+    .dash { max-width: 1040px; margin: 0 auto; padding: 48px 24px 80px; color: var(--text-900); }
+    .dash a { color: inherit; }
+
+    /* Greeting */
+    .hello { font-family: var(--font-display); font-size: clamp(2.1rem, 4.6vw, 3.1rem); line-height: 1.1; margin: 0; }
+    .hello-sub { margin: 12px 0 0; font-size: 1.08rem; color: var(--text-600); max-width: 40rem; line-height: 1.6; }
+
+    /* Next step */
+    .next { margin-top: 36px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+    .next .btn-go { display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 12px;
+      background: var(--primary); color: #fff; font-weight: 600; text-decoration: none; font-size: 1rem;
+      transition: transform .15s ease, box-shadow .15s ease; box-shadow: 0 6px 18px -8px var(--primary); }
+    .next .btn-go:hover { transform: translateY(-1px); box-shadow: 0 10px 22px -10px var(--primary); }
+    .next .btn-go svg { width: 18px; height: 18px; transition: transform .15s ease; }
+    .next .btn-go:hover svg { transform: translateX(3px); }
+    .next .btn-quiet { padding: 13px 18px; border-radius: 12px; border: 1px solid var(--border); text-decoration: none;
+      color: var(--text-900); font-weight: 500; }
+    .next .btn-quiet:hover { border-color: var(--primary); }
+    .next .btn-check { padding: 13px 18px; border-radius: 12px; border: 1.5px solid var(--amber); color: var(--amber-dark);
+      text-decoration: none; font-weight: 600; }
+    [data-theme="dark"] .next .btn-check { color: var(--amber); }
+    .next-note { flex-basis: 100%; margin: 2px 0 0; font-size: .9rem; color: var(--text-400); }
+
+    /* Section rhythm: rules and space, no boxes */
+    .section { margin-top: 64px; }
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+      border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 22px; }
+    .section-head h2 { font-family: var(--font-display); font-size: 1.35rem; margin: 0; }
+    .section-head span { font-size: .88rem; color: var(--text-400); }
+
+    /* Study track */
+    .track-wrap { position: relative; }
+    .track { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+    .track-wrap::before { content: ""; position: absolute; top: 15px; left: 12.5%; right: 12.5%; height: 2px; background: var(--border); }
+    .track-fill { position: absolute; top: 15px; left: 12.5%; height: 2px; background: var(--primary); width: 0;
+      transition: width 1s cubic-bezier(.2,.7,.2,1) .2s; }
+    .step { position: relative; text-align: center; padding: 0 6px; }
+    .dot { width: 32px; height: 32px; margin: 0 auto 12px; border-radius: 50%; display: grid; place-items: center;
+      background: var(--bg); border: 2px solid var(--border); position: relative; z-index: 1; color: #fff;
+      transition: background .3s ease, border-color .3s ease; }
+    .dot svg { width: 16px; height: 16px; }
+    .step.done .dot { background: var(--primary); border-color: var(--primary); }
+    .step.now .dot { border-color: var(--amber); box-shadow: 0 0 0 6px color-mix(in srgb, var(--amber) 18%, transparent); }
+    .step.now .dot::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--amber); }
+    .step-name { font-weight: 600; font-size: .98rem; }
+    .step-meta { font-size: .85rem; color: var(--text-400); margin-top: 4px; }
+    .step.now .step-name { color: var(--amber-dark); }
+    [data-theme="dark"] .step.now .step-name { color: var(--amber); }
+
+    /* Mastery */
+    .mastery { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 40px; align-items: center; }
+    .big { font-family: var(--font-display); font-size: 4.4rem; line-height: 1; font-variant-numeric: tabular-nums; }
+    .big small { font-size: 1.6rem; color: var(--text-400); margin-left: 2px; }
+    .band { display: inline-block; margin-top: 10px; font-weight: 600; color: var(--primary); }
+    [data-theme="dark"] .band { color: var(--sage); }
+    .band-meaning { margin: 6px 0 0; color: var(--text-600); line-height: 1.55; }
+    .delta { margin: 14px 0 0; font-size: .95rem; color: var(--text-600); }
+    .delta b { color: var(--text-900); }
+    .spark { width: 100%; height: auto; overflow: visible; }
+    .spark .line { fill: none; stroke: var(--primary); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .spark .area { fill: color-mix(in srgb, var(--primary) 10%, transparent); }
+    .spark .pt { fill: var(--bg); stroke: var(--primary); stroke-width: 2; }
+    .spark .lbl { fill: var(--text-400); font-size: 11px; font-family: var(--font-body); }
+    .scale-note { margin-top: 10px; font-size: .82rem; color: var(--text-400); }
+
+    /* Topics */
+    .topics { list-style: none; margin: 0; padding: 0; }
+    .topic { display: grid; grid-template-columns: 1fr auto; gap: 8px 24px; padding: 20px 0; border-bottom: 1px solid var(--border); }
+    .topic:last-child { border-bottom: 0; }
+    .topic-title { font-family: var(--font-display); font-size: 1.2rem; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .topic-ic { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 9px;
+      color: var(--primary); background: color-mix(in srgb, var(--primary) 9%, transparent); }
+    [data-theme="dark"] .topic-ic { color: var(--sage); background: color-mix(in srgb, var(--sage) 12%, transparent); }
+    .topic-ic .ic { width: 18px; height: 18px; }
+    .btn-go .ic { width: 18px; height: 18px; }
+    .dot .ic { width: 16px; height: 16px; stroke-width: 3; }
+    .tag { font-family: var(--font-body); font-size: .72rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+      padding: 3px 8px; border-radius: 999px; background: color-mix(in srgb, var(--amber) 16%, transparent); color: var(--amber-dark); }
+    [data-theme="dark"] .tag { color: var(--amber); }
+    .topic-desc { margin: 4px 0 0; color: var(--text-600); line-height: 1.55; max-width: 38rem; }
+    .topic-meta { margin-top: 10px; display: flex; gap: 18px; flex-wrap: wrap; font-size: .86rem; color: var(--text-400); }
+    .bar { width: 120px; height: 4px; border-radius: 2px; background: var(--border); display: inline-block; vertical-align: middle; margin-left: 8px; overflow: hidden; }
+    .bar i { display: block; height: 100%; background: var(--primary); width: 0; transition: width .9s ease .3s; }
+    .topic-side { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+    .topic-state { font-weight: 600; font-size: .95rem; }
+    .topic-state.off { color: var(--text-400); font-weight: 500; }
+    .topic-links { display: flex; gap: 8px; }
+    .topic-links a { font-size: .9rem; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); text-decoration: none; white-space: nowrap; }
+    .topic-links a.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .topic-links a:hover { border-color: var(--primary); }
+    .one-topic { margin: 0 0 6px; font-size: .9rem; color: var(--text-400); }
+
+    /* Recent quizzes */
+    .recent { width: 100%; border-collapse: collapse; }
+    .recent td { padding: 13px 0; border-bottom: 1px solid var(--border); }
+    .recent tr:last-child td { border-bottom: 0; }
+    .recent .score { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; width: 80px; }
+    .recent .when { color: var(--text-400); font-size: .9rem; width: 170px; }
+    .recent .go { text-align: right; width: 90px; }
+    .recent .go a { text-decoration: none; font-weight: 600; color: var(--primary); }
+    [data-theme="dark"] .recent .go a { color: var(--sage); }
+    .empty { color: var(--text-400); margin: 0; }
+
+    .foot { margin-top: 72px; font-size: .85rem; color: var(--text-400); }
+
+    @media (max-width: 760px) {
+      .dash { padding-top: 32px; }
+      .mastery { grid-template-columns: 1fr; gap: 24px; }
+      .topic { grid-template-columns: 1fr; }
+      .topic-side { align-items: flex-start; text-align: left; }
+      .step-name { font-size: .85rem; }
+      .step-meta { font-size: .76rem; }
+      .recent .when { width: auto; }
+      .section-head span { display: none; }
+      .next .btn-go, .next .btn-quiet, .next .btn-check { flex: 1 1 100%; justify-content: center; text-align: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .track-fill, .bar i, .dot, .next .btn-go, .next .btn-go svg { transition: none; }
+    }
+  </style>
 </head>
 
-  <body>
-    <nav class="navbar">
-      <a href="{{ url_for('index') }}" class="logo" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:10px;">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--amber);flex-shrink:0;">
-          <path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4zm0 0c2 2.67 4 4 6 4a4 4 0 1 0 0-8c-2 0-4 1.33-6 4z"></path>
-        </svg>
-        CogniLoop
-      </a>
-      <div class="nav-links" style="display:flex;align-items:center;gap:16px;">
-        <span style="font-size:0.85rem;font-weight:700;background:var(--amber-light);color:var(--on-amber);padding:4px 10px;border-radius:20px;display:inline-flex;align-items:center;gap:4px;">
-          🔥 {{ user_streak }} Day Streak
-        </span>
-        <span style="font-size:0.85rem;font-weight:700;background:var(--primary-light);color:var(--on-primary-light);padding:4px 10px;border-radius:20px;display:inline-flex;align-items:center;gap:4px;">
-          ⭐ {{ user_xp }} XP
-        </span>
-        <button id="themeToggleBtn" onclick="toggleTheme()" class="btn btn-outline" style="padding:4px 10px;font-size:0.85rem;cursor:pointer;border-radius:20px;">
-          🌙 Theme
-        </button>
-        <a href="#courses">Courses</a>
-        <a href="{{ url_for('progress_page') }}">Progress</a>
-        <a href="{{ url_for('logout') }}" style="color:#e74c3c">Logout</a>
+<body>
+  <nav class="navbar">
+    <a href="{{ url_for('index') }}" class="logo" style="text-decoration: none">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--amber); flex-shrink: 0;" aria-hidden="true">
+        <path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4zm0 0c2 2.67 4 4 6 4a4 4 0 1 0 0-8c-2 0-4 1.33-6 4z"></path>
+      </svg>
+      CogniLoop
+    </a>
+    <div class="nav-links">
+      <a href="{{ url_for('dashboard') }}" aria-current="page">Dashboard</a>
+      <a href="{{ url_for('progress_page') }}">Progress</a>
+      <a href="{{ url_for('logout') }}">Log out</a>
+    </div>
+  </nav>
+
+  {% set arrow = icon('arrow-right') %}
+  {% set tick = icon('check') %}
+
+  <main class="dash">
+    {% if not focus %}
+      <h1 class="hello">Hi, {{ first_name }}.</h1>
+      <p class="hello-sub">Pick one topic below and stay with it. Your first quiz there is the starting quiz: it measures where you begin, so just answer as you normally would.</p>
+      <div class="next">
+        <a class="btn-go" href="#topics">Choose your topic {{ arrow }}</a>
       </div>
-    </nav>
-
-    <script>
-      function toggleTheme() {
-        const current = document.documentElement.getAttribute('data-theme');
-        const target = current === 'dark' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', target);
-        localStorage.setItem('cogniloop_theme', target);
-      }
-      (function() {
-        const saved = localStorage.getItem('cogniloop_theme');
-        if (saved) {
-          document.documentElement.setAttribute('data-theme', saved);
-        }
-      })();
-    </script>
-
-    <div class="dashboard-container">
-
-      <!-- ── Hero Banner ── -->
-      <div class="dash-hero animate-fade">
-        <h1>{% if total_quizzes %}Welcome back{% else %}Welcome{% endif %}, {{ user_name }} 👋</h1>
-        <p>{% if total_quizzes %}Pick up where you left off: your adaptive learning engine is ready.{% else %}Start with any course below. After your first quiz, the system begins adapting difficulty to you.{% endif %}</p>
-        <div class="hero-actions">
-          <a href="#courses" class="hero-btn hero-btn-primary">📚 Continue Learning</a>
-          <a href="{{ url_for('quiz_review_list') }}" class="hero-btn hero-btn-outline">📋 Quiz Review</a>
-          <a href="{{ url_for('progress_page') }}" class="hero-btn hero-btn-outline">📈 Progress</a>
-        </div>
-      </div>
-
-      <!-- ── Stat Cards ── -->
-      <div class="stat-row animate-fade">
-        <div class="stat-card">
-          <div class="stat-icon" style="background:rgba(217,119,6,0.1);color:#d97706;">⚡</div>
-          <div class="stat-value">{{ learning_speed }}</div>
-          <div class="stat-label">Current Pace</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon" style="background:rgba(4,120,87,0.1);color:var(--on-green);">🧠</div>
-          <div class="stat-value">{{ learning_cluster }}</div>
-          <div class="stat-label">Learning Profile</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon" style="background:rgba(124,58,237,0.1);color:#7c3aed;">📊</div>
-          <div class="stat-value">{{ videos | length }}</div>
-          <div class="stat-label">Courses Available</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon" style="background:rgba(37,99,235,0.1);color:#2563eb;">🎯</div>
-          <div class="stat-value">{{ recent_reviews | length }}</div>
-          <div class="stat-label">Recent Quizzes</div>
-        </div>
-      </div>
-
-      <!-- ── Mastery + Speed Row ── -->
-      <div class="dash-row">
-        <div class="dash-panel animate-fade">
-          <div class="chart-header">
-            <h3>Mastery Overview</h3>
-            <select id="courseFilter" class="chart-select">
-              <option value="all">All Courses</option>
-            </select>
-          </div>
-          <p class="panel-subtitle">Track your concept mastery progression across quiz attempts</p>
-          {% if total_quizzes %}
-          <canvas id="masteryChart" style="margin-top:8px"
-            data-labels="{{ mastery_labels | tojson | forceescape }}"
-            data-history="{{ mastery_history | tojson | forceescape }}"
-            data-by-course="{{ mastery_by_course | tojson | forceescape }}">
-          </canvas>
-          {% else %}
-          {# A chart with no data drew its axes and nothing else, which reads
-             as broken rather than empty. Say what will fill it instead. #}
-          <div class="panel-empty">
-            <div class="panel-empty__mark" aria-hidden="true">📈</div>
-            <p class="panel-empty__title">No attempts yet</p>
-            <p class="panel-empty__body">Finish a quiz and this chart starts plotting how your mastery estimate moves after each one.</p>
-            <a href="{{ url_for('index') }}#courses" class="btn btn-primary" style="margin-top:14px;">Choose a course</a>
-          </div>
-          {% endif %}
-        </div>
-
-        <div class="dash-panel animate-fade" style="max-width:340px;">
-          <h3>Learning Speed</h3>
-          <p class="panel-subtitle">Your current pace and behavioral profile</p>
-          <div style="margin-top:8px;">
-            <span class="speed-badge speed-{{ learning_speed | lower }}">
-              {% if learning_speed == 'Fast' %}🚀{% elif learning_speed == 'Slow' %}🐢{% else %}⚖️{% endif %}
-              {{ learning_speed }} Pace
-            </span>
-          </div>
-          <div class="persona-card">
-            <div class="persona-label">Behavioral Persona</div>
-            <div class="persona-value">{{ learning_cluster }}</div>
-          </div>
-          <p style="margin-top:14px;font-size:0.82rem;font-style:italic;color:var(--text-400);line-height:1.5;">
-            "{{ speed_message }}"
-          </p>
-        </div>
-      </div>
-
-      <!-- ── Skill Tree / Concept Knowledge Graph ── -->
-      <div class="dash-panel animate-fade">
-        <h3>Interactive Concept Skill Tree</h3>
-        <p class="panel-subtitle">How well you know each subject, estimated from your quiz answers. DBMS builds on Data Structures, and Computer Networks on Operating Systems.<br>
-          <span style="font-size:0.78rem;color:var(--text-400);">{{ mastery_scale_note }}</span></p>
-        <div style="display:flex;gap:20px;flex-wrap:wrap;justify-content:center;padding:20px;background:var(--surface-2);border-radius:14px;border:1px solid var(--border);">
-          {% for node in skill_tree_nodes %}
-          {# An untouched topic shows "Not started", not a red score. The
-             number behind it is the model's prior, not a measurement. #}
-          {% set tone = 'var(--text-400)' if not node.started else ('var(--emerald)' if node.mastery >= 75 else ('var(--amber)' if node.mastery >= 40 else 'var(--rose)')) %}
-          <div style="flex:1;min-width:180px;background:var(--surface);padding:18px;border-radius:12px;border-top:4px solid {{ tone }};box-shadow:var(--shadow-sm);text-align:center;">
-            <div style="font-size:0.75rem;font-weight:700;color:var(--text-400);text-transform:uppercase;margin-bottom:4px;">
-              {% if node.prereq %}Builds on {{ node.prereq.upper() }}{% else %}Start here{% endif %}
-            </div>
-            <div style="font-weight:800;font-size:1rem;color:var(--text-900);margin-bottom:8px;">{{ node.name }}</div>
-            {% if node.started %}
-            <div style="font-weight:700;font-size:1.2rem;color:{{ tone }};">{{ node.mastery }}%</div>
-            <div style="font-size:0.78rem;font-weight:600;color:{{ tone }};margin-top:2px;">{{ node.band }}</div>
-            <div style="font-size:0.72rem;color:var(--text-400);margin-top:4px;line-height:1.45;">{{ node.band_meaning }}</div>
-            {% else %}
-            <div style="font-weight:600;font-size:1rem;color:var(--text-400);">Not started</div>
-            <div style="font-size:0.75rem;color:var(--text-600);margin-top:2px;">take a quiz to begin</div>
-            {% endif %}
-          </div>
-          {% endfor %}
-        </div>
-      </div>
-
-      <!-- ── Recent Quiz Attempts ── -->
-      {% if recent_reviews %}
-      <div class="dash-panel animate-fade">
-        <h3>Recent Quiz Attempts</h3>
-        <p class="panel-subtitle">View detailed analysis in Quiz Review or Progress</p>
-        <div style="display:grid;gap:10px;margin-top:4px;">
-          {% for review in recent_reviews %}
-          <a href="{{ url_for('quiz_review_page', attempt_id=review.attempt_id) }}"
-             style="display:flex;justify-content:space-between;align-items:center;border:1px solid var(--border);border-radius:12px;padding:14px 18px;text-decoration:none;color:inherit;transition:all .2s ease;">
-            <div style="display:flex;align-items:center;gap:14px;">
-              <span style="background:rgba(217,119,6,0.1);color:#d97706;padding:4px 12px;border-radius:20px;font-size:0.75rem;font-weight:700;text-transform:uppercase;">{{ review.topic_name }}</span>
-              <span style="font-weight:600;color:var(--text-900);">Score: {{ review.score }}%</span>
-              <span style="font-size:0.82rem;color:var(--text-400);">{{ review.date }}</span>
-            </div>
-            <span style="color:var(--amber);font-size:0.82rem;font-weight:600;">View Review →</span>
-          </a>
-          {% endfor %}
-        </div>
-      </div>
+    {% else %}
+      {% set tr = focus.track %}
+      <h1 class="hello">Hi, {{ first_name }}.</h1>
+      {% if tr.post_done %}
+        <p class="hello-sub">You have finished the study on <b>{{ focus.title }}</b>. Thank you for taking part. You can keep practising whenever you like.</p>
+      {% else %}
+        <p class="hello-sub">You are working on <b>{{ focus.title }}</b>.
+          {% if not tr.pre_done %}Your first quiz here is the starting quiz.
+          {% elif tr.practice < tr.practice_needed %}{{ tr.practice_needed - tr.practice }} more practice {{ 'quiz' if tr.practice_needed - tr.practice == 1 else 'quizzes' }} before the final check quiz opens.
+          {% else %}Your final check quiz is now open.{% endif %}
+        </p>
       {% endif %}
 
-      <!-- ── Heatmap ── -->
-      <div class="dash-panel animate-fade">
-        <h3>Topic-wise Heatmap</h3>
-        <p class="panel-subtitle">Color intensity shows strength: darker amber means higher proficiency</p>
-        {% if not topic_heatmap_rows | selectattr('attempts') | list %}
-        <div class="panel-empty">
-          <p class="panel-empty__body">Each course appears here once you have attempted a quiz in it.</p>
-        </div>
-        {% else %}
-        <div class="heatmap-grid">
-          <div class="heat-head">Topic</div>
-          <div class="heat-head">Score</div>
-          <div class="heat-head">Mastery</div>
-          <div class="heat-head">Speed</div>
-          <div class="heat-head">Avg Time</div>
-          <div class="heat-head">Attempts</div>
-
-          {% for row in topic_heatmap_rows %}
-          <div class="heat-topic">{{ row.topic_name }}</div>
-          <div class="heat-cell" data-value="{{ row.score_value }}">{{ row.avg_score }}%</div>
-          <div class="heat-cell" data-value="{{ row.mastery_value }}">{{ row.avg_mastery }}%</div>
-          <div class="heat-cell" data-value="{{ row.speed_value }}">{{ row.dominant_speed }}</div>
-          <div class="heat-cell" data-value="{{ row.avg_time_value }}">{{ row.avg_time }}s</div>
-          <div class="heat-meta">{{ row.attempts }}</div>
-          {% endfor %}
-        </div>
+      <div class="next">
+        <a class="btn-go" href="{{ url_for('quiz_page', topic_id=focus.id) }}">
+          {% if not tr.pre_done %}Take the starting quiz{% elif tr.post_done %}Practise again{% else %}Take practice quiz {{ tr.practice + 1 }}{% endif %}
+          {{ arrow }}
+        </a>
+        <a class="btn-quiet" href="{{ url_for('video_page', topic_id=focus.id) }}">Lessons and notes</a>
+        {% if tr.check_open %}
+          <a class="btn-check" href="{{ url_for('quiz_page', topic_id=focus.id) }}?check=1"
+             onclick="return confirm('The final check quiz can be taken only once. Take it now? (Track B: only at the end of session 3.)')">Take the final check quiz</a>
+          <p class="next-note">Track A: take it after your fourth quiz. Track B: only at the end of session 3.</p>
         {% endif %}
       </div>
 
-      <!-- ── Course Cards ── -->
-      <div class="courses-heading" id="courses">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--amber);">
-          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
-        </svg>
-        Topics
-      </div>
-      <div class="course-grid">
-        {% for video in videos %}
-        <div class="course-card animate-fade">
-          <div class="course-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
-            </svg>
+      <section class="section" aria-labelledby="track-h">
+        <div class="section-head"><h2 id="track-h">Your study track</h2><span>{{ focus.title }}</span></div>
+        {% set steps_done = (1 if tr.pre_done else 0) + ([tr.practice, tr.practice_needed]|min) + (1 if tr.post_done else 0) %}
+        <div class="track-wrap">
+        <span class="track-fill" aria-hidden="true"></span>
+        <ol class="track" data-done="{{ steps_done }}">
+          <li class="step {{ 'done' if tr.pre_done else 'now' }}">
+            <div class="dot">{% if tr.pre_done %}{{ tick }}{% endif %}</div>
+            <div class="step-name">Starting quiz</div>
+            <div class="step-meta">{{ 'Done' if tr.pre_done else 'Where you begin' }}</div>
+          </li>
+          {% for i in range(tr.practice_needed) %}
+            {% set done = tr.practice > i %}
+            {% set now = tr.pre_done and not done and tr.practice == i %}
+            <li class="step {{ 'done' if done else ('now' if now else '') }}">
+              <div class="dot">{% if done %}{{ tick }}{% endif %}</div>
+              <div class="step-name">Practice {{ i + 1 }}</div>
+              <div class="step-meta">{{ 'Done' if done else ('Next' if now else 'To come') }}</div>
+            </li>
+          {% endfor %}
+          <li class="step {{ 'done' if tr.post_done else ('now' if tr.check_open else '') }}">
+            <div class="dot">{% if tr.post_done %}{{ tick }}{% endif %}</div>
+            <div class="step-name">Final check</div>
+            <div class="step-meta">{% if tr.post_done %}Done{% elif tr.check_open %}Open{% else %}Opens after practice{% endif %}</div>
+          </li>
+        </ol>
+        </div>
+        {% if tr.practice > tr.practice_needed %}
+          <p class="scale-note">{{ tr.practice }} practice quizzes taken so far.</p>
+        {% endif %}
+      </section>
+
+      <section class="section" aria-labelledby="mastery-h">
+        <div class="section-head"><h2 id="mastery-h">How well you know {{ focus.title }}</h2><span>Estimated from your answers</span></div>
+        <div class="mastery">
+          <div>
+            <div class="big"><span class="count" data-to="{{ focus.mastery or 0 }}">{{ '%.0f'|format(focus.mastery or 0) }}</span><small>%</small></div>
+            <div class="band">{{ focus.band }}</div>
+            <p class="band-meaning">{{ focus.band_meaning }}</p>
+            {% if focus.history|length > 1 %}
+              {% set change = focus.history[-1] - focus.history[0] %}
+              {% set steps = change|round|int %}
+              <p class="delta">After your first quiz it was <b>{{ '%.0f'|format(focus.history[0]) }}%</b>.
+                {% if steps == 0 %}Over {{ focus.history|length }} quizzes it has held steady.
+                {% else %}Over {{ focus.history|length }} quizzes it has {{ 'risen' if steps > 0 else 'fallen' }} <b>{{ steps|abs }} {{ 'point' if steps|abs == 1 else 'points' }}</b>.{% endif %}</p>
+            {% endif %}
           </div>
-          <h3>{{ video.title }}</h3>
-          <p class="course-desc">{{ video.description }}</p>
-          <div class="progress-bar">
-            <div class="progress-fill" data-width="{{ video.progress | default(0) }}"></div>
-          </div>
-          <div class="course-footer">
-            <span class="course-pct">{{ video.progress | default(0) }}% Complete</span>
-            <div class="course-actions">
-              {% if latest_review_by_topic.get(video.id) %}
-              <a href="{{ url_for('quiz_review_page', attempt_id=latest_review_by_topic.get(video.id)) }}" class="course-btn course-btn-outline">Review</a>
-              {% endif %}
-              <a href="{{ url_for('video_page', topic_id=video.id) }}" class="course-btn course-btn-primary">Continue →</a>
-            </div>
+          <div>
+            {% if focus.history|length > 1 %}
+              <svg class="spark" id="spark" viewBox="0 0 600 120" role="img"
+                   aria-label="Your mastery estimate after each quiz: {{ focus.history|join('%, ') }}%"
+                   data-points="{{ focus.history|tojson|forceescape }}"></svg>
+            {% else %}
+              <p class="empty">Your progress line appears here after your second quiz on this topic.</p>
+            {% endif %}
+            <p class="scale-note">{{ mastery_scale_note }}</p>
           </div>
         </div>
+      </section>
+    {% endif %}
+
+    <section class="section" id="topics" aria-labelledby="topics-h">
+      <div class="section-head"><h2 id="topics-h">Topics</h2><span>{{ topics|length }} available</span></div>
+      <p class="one-topic">Stay with one topic. Switching restarts the estimate from zero.</p>
+      <ul class="topics">
+        {% for t in topics %}
+          <li class="topic">
+            <div>
+              <div class="topic-title"><span class="topic-ic">{{ icon(topic_icons.get(t.id, 'book-open-text')) }}</span>{{ t.title }}{% if focus and focus.id == t.id %}<span class="tag">Your topic</span>{% endif %}</div>
+              <p class="topic-desc">{{ t.description }}</p>
+              <div class="topic-meta">
+                {% if t.prereq %}<span>{{ t.prereq }}</span>{% endif %}
+                <span>Lessons watched <span class="bar"><i data-w="{{ t.watched }}"></i></span> {{ t.watched }}%</span>
+                <span>{{ t.attempts }} {{ 'quiz' if t.attempts == 1 else 'quizzes' }}</span>
+              </div>
+            </div>
+            <div class="topic-side">
+              {% if t.started %}
+                <span class="topic-state" title="{{ t.band_meaning }}">{{ t.band }} · {{ '%.0f'|format(t.mastery) }}%</span>
+              {% else %}
+                <span class="topic-state off">Not started</span>
+              {% endif %}
+              <div class="topic-links">
+                <a href="{{ url_for('video_page', topic_id=t.id) }}">Lessons</a>
+                <a class="{{ 'primary' if (focus and focus.id == t.id) or not focus else '' }}" href="{{ url_for('quiz_page', topic_id=t.id) }}">Quiz</a>
+              </div>
+            </div>
+          </li>
         {% endfor %}
-      </div>
-    </div>
+      </ul>
+    </section>
 
-    <script>
-      // ── Mastery Chart with Course Filter ──
-      // The canvas is only rendered once the learner has taken a quiz. This
-      // ran unconditionally, so on every new participant's first visit it
-      // threw on the missing canvas and the rest of this script (heatmap
-      // colours, progress bars) never ran.
-      (function initMasteryChart() {
-        const masteryCtx = document.getElementById('masteryChart');
-        if (!masteryCtx) return;
-        const allLabels = JSON.parse(masteryCtx.dataset.labels);
-        const allHistory = JSON.parse(masteryCtx.dataset.history);
-        const byCourse = JSON.parse(masteryCtx.dataset.byCourse);
+    <section class="section" aria-labelledby="recent-h">
+      <div class="section-head"><h2 id="recent-h">Recent quizzes</h2><span>{{ total_quizzes }} taken</span></div>
+      {% if recent %}
+        <table class="recent">
+          {% for r in recent %}
+            <tr>
+              <td>{{ r.topic_name }}</td>
+              <td class="when" data-ts="{{ r.timestamp }}">{{ r.timestamp[:10] }}</td>
+              <td class="score">{{ '%.0f'|format(r.score) }}%</td>
+              <td class="go">{% if r.attempt_id %}<a href="{{ url_for('quiz_review_page', attempt_id=r.attempt_id) }}">Review</a>{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </table>
+      {% else %}
+        <p class="empty">No quizzes yet. Your results will be listed here.</p>
+      {% endif %}
+    </section>
 
-        const courseColors = {
-          os: {border:'#0d9488',bg:'rgba(13,148,136,0.10)'},
-          ds: {border:'#d97706',bg:'rgba(217,119,6,0.10)'},
-          dbms: {border:'#7c3aed',bg:'rgba(124,58,237,0.10)'},
-          cn: {border:'#2563eb',bg:'rgba(37,99,235,0.10)'},
-          qa: {border:'#db2777',bg:'rgba(219,39,119,0.10)'}
-        };
-        const courseNames = {os:'Operating Systems',ds:'Data Structures',dbms:'Databases',cn:'Computer Networks',qa:'Quantitative Aptitude'};
+    <p class="foot"><a href="{{ url_for('privacy') }}">Privacy and consent</a></p>
+  </main>
 
-        const courseFilter = document.getElementById('courseFilter');
-        Object.keys(byCourse).forEach(cid => {
-          const opt = document.createElement('option');
-          opt.value = cid;
-          opt.textContent = courseNames[cid] || cid.toUpperCase();
-          courseFilter.appendChild(opt);
+  <script>
+    (function () {
+      var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Study track: fill the connecting line up to the last finished step.
+      var track = document.querySelector('.track');
+      if (track) {
+        var steps = track.querySelectorAll('.step').length;
+        var done = Math.min(+track.dataset.done || 0, steps);
+        var reach = done >= steps ? steps - 1 : Math.max(done, 0);
+        var pct = steps > 1 ? (reach / (steps - 1)) * 75 : 0;
+        requestAnimationFrame(function () { track.parentNode.querySelector('.track-fill').style.width = pct + '%'; });
+      }
+
+      // Lessons-watched bars.
+      document.querySelectorAll('.bar i').forEach(function (el) {
+        requestAnimationFrame(function () { el.style.width = Math.max(0, Math.min(100, +el.dataset.w || 0)) + '%'; });
+      });
+
+      // The mastery figure counts up to its value.
+      document.querySelectorAll('.count').forEach(function (el) {
+        var to = parseFloat(el.dataset.to);
+        if (!isFinite(to) || still) return;
+        var start = performance.now(), dur = 900;
+        (function frame(now) {
+          var k = Math.min(1, (now - start) / dur), eased = 1 - Math.pow(1 - k, 3);
+          el.textContent = Math.round(to * eased);
+          if (k < 1) requestAnimationFrame(frame);
+        })(start);
+      });
+
+      // Progress line: mastery after each quiz on the focus topic.
+      var spark = document.getElementById('spark');
+      if (spark) {
+        var pts = JSON.parse(spark.dataset.points), W = 600, H = 120, pad = 22;
+        // Scaled to the learner's own range, with the first and last values
+        // labelled, so small real movement is visible and still readable.
+        var lo = Math.max(0, Math.min.apply(null, pts) - 8), hi = Math.min(100, Math.max.apply(null, pts) + 8);
+        var x = function (i) { return pad + (i * (W - 2 * pad)) / (pts.length - 1); };
+        var y = function (v) { return H - pad - ((v - lo) / (hi - lo || 1)) * (H - 2 * pad); };
+        var d = pts.map(function (v, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); }).join(' ');
+        var ns = 'http://www.w3.org/2000/svg', mk = function (tag, attrs) {
+          var n = document.createElementNS(ns, tag); for (var k in attrs) n.setAttribute(k, attrs[k]); spark.appendChild(n); return n; };
+        mk('path', { 'class': 'area', d: d + ' L' + x(pts.length - 1) + ' ' + (H - pad) + ' L' + x(0) + ' ' + (H - pad) + ' Z' });
+        var line = mk('path', { 'class': 'line', d: d });
+        pts.forEach(function (v, i) { mk('circle', { 'class': 'pt', cx: x(i), cy: y(v), r: 4, 'vector-effect': 'non-scaling-stroke' }); });
+        [[0, 'start'], [pts.length - 1, 'end']].forEach(function (p) {
+          var lbl = mk('text', { 'class': 'lbl', x: x(p[0]), y: y(pts[p[0]]) - 10, 'text-anchor': p[1] });
+          lbl.textContent = Math.round(pts[p[0]]) + '%';
         });
-
-        function buildChartData(filterVal) {
-          if (filterVal === 'all') {
-            const datasets = Object.entries(byCourse).map(([cid, d]) => ({
-              label: courseNames[cid] || cid.toUpperCase(),
-              data: d.values,
-              borderColor: (courseColors[cid]||courseColors.os).border,
-              backgroundColor: (courseColors[cid]||courseColors.os).bg,
-              tension: 0.4, fill: true, pointRadius: 4, pointHoverRadius: 6, borderWidth: 2.5
-            }));
-            const maxLen = Math.max(...Object.values(byCourse).map(d => d.labels.length), 0);
-            const labels = Array.from({length: maxLen}, (_, i) => `#${i+1}`);
-            return {labels, datasets};
-          } else {
-            const d = byCourse[filterVal] || {labels:[], values:[]};
-            return {
-              labels: d.labels,
-              datasets: [{
-                label: courseNames[filterVal] || filterVal.toUpperCase(),
-                data: d.values,
-                borderColor: (courseColors[filterVal]||courseColors.os).border,
-                backgroundColor: (courseColors[filterVal]||courseColors.os).bg,
-                tension: 0.4, fill: true, pointRadius: 5, pointHoverRadius: 7, borderWidth: 2.5
-              }]
-            };
-          }
+        if (!still && line.getTotalLength) {
+          var len = line.getTotalLength();
+          line.style.strokeDasharray = len; line.style.strokeDashoffset = len;
+          line.getBoundingClientRect();
+          line.style.transition = 'stroke-dashoffset 1.1s ease .2s'; line.style.strokeDashoffset = 0;
         }
+      }
 
-        const masteryChart = new Chart(masteryCtx, {
-          type: 'line',
-          data: buildChartData('all'),
-          options: {
-            responsive: true,
-            plugins: {
-              legend: { display: true, position: 'bottom', labels: { usePointStyle: true, padding: 16, font: {size: 11, weight: '600'} } }
-            },
-            scales: {
-              x: { display: true, grid: {display: false}, ticks: {font: {size: 10}, color: 'var(--ink-faint)'} },
-              y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%', font: {size: 10}, color: 'var(--ink-faint)' }, grid: {color: 'rgba(0,0,0,0.04)'} }
-            },
-            interaction: { intersect: false, mode: 'index' }
-          }
-        });
-
-        courseFilter.addEventListener('change', () => {
-          const d = buildChartData(courseFilter.value);
-          masteryChart.data = d;
-          masteryChart.options.plugins.legend.display = (courseFilter.value === 'all');
-          masteryChart.update();
-        });
-      })();
-
-      // ── Heatmap Colors ──
-      document.querySelectorAll('.heat-cell[data-value]').forEach(cell => {
-        const raw = Number(cell.getAttribute('data-value') || 0);
-        const value = Math.max(0, Math.min(100, raw));
-        const alpha = 0.05 + (value / 100) * 0.8;
-        cell.style.backgroundColor = `rgba(217, 119, 6, ${alpha.toFixed(2)})`;
-        if (value > 60) cell.style.color = 'var(--surface)';
+      // Dates as "today, 14:05" rather than raw timestamps.
+      var fmt = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      document.querySelectorAll('.when[data-ts]').forEach(function (el) {
+        var t = new Date(el.dataset.ts); if (isNaN(t)) return;
+        var days = Math.floor((new Date().setHours(0,0,0,0) - new Date(t).setHours(0,0,0,0)) / 864e5);
+        var hm = t.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+        el.textContent = days === 0 ? 'Today, ' + hm : days === 1 ? 'Yesterday, ' + hm : fmt.format(t);
       });
-
-      // ── Progress Bars ──
-      document.querySelectorAll('.progress-fill').forEach(bar => {
-        bar.style.width = bar.dataset.width + '%';
-      });
-
-      // ── Hover on recent quiz rows ──
-      document.querySelectorAll('.dash-panel a[href*="quiz-review"]').forEach(a => {
-        a.addEventListener('mouseenter', () => { a.style.borderColor = '#d97706'; a.style.transform = 'translateX(4px)'; });
-        a.addEventListener('mouseleave', () => { a.style.borderColor = ''; a.style.transform = ''; });
-      });
-    </script>
-    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    })();
+  </script>
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 </body>
+
 </html>
