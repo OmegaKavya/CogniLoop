@@ -8,16 +8,16 @@ The bands below are presentation, not measurement - they describe where an
 estimate sits, and say so. The estimate itself comes from the knowledge-tracing
 model and is unchanged by anything here.
 
-The 85% figure is not arbitrary: it is the success rate the difficulty policy
-targets, following the interior-optimum result that learning is fastest when
-roughly fifteen percent of items are still being missed.
+The top band starts at 85% after the success rate the optional "target"
+difficulty policy aims for (config.BANDIT_TARGET_RATE). The default policy does
+not aim at a rate, so the copy here describes the estimate, not the policy.
 """
 
 from backend import config
 
 # (floor, label, meaning)
 BANDS = (
-    (0.85, "Exam ready", "At this level you are answering about as well as the policy aims for."),
+    (0.85, "Exam ready", "The estimate is high: this topic looks secure. Keep practising to confirm it holds."),
     (0.70, "Solid",      "Most of this topic is holding. Keep going to push it to exam level."),
     (0.45, "Developing", "The basics are landing; the harder items are not reliable yet."),
     (0.00, "Early",      "Normal for a topic you have just started. It moves quickly at first."),
@@ -48,5 +48,4 @@ def describe(mastery):
 def scale_note():
     """One sentence explaining the scale, for use beside a figure."""
     return (f"Estimated from your answers, not a raw score. "
-            f"Everyone starts near {round(PRIOR * 100)}%; the difficulty policy "
-            f"aims to keep you answering about 85% correctly.")
+            f"Everyone starts near {round(PRIOR * 100)}% and it moves with every quiz.")
