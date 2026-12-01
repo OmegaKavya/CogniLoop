@@ -7,9 +7,16 @@
     <title>CogniLoop | Adaptive Tutoring for Real-Time Mastery</title>
     <meta name="description" content="CogniLoop is an AI-powered adaptive learning platform that converts passive video watching into active mastery through Bayesian Knowledge Tracing, contextual bandits, and real-time quiz adaptation.">
     <meta property="og:title" content="CogniLoop | Adaptive Tutoring for Real-Time Mastery">
-    <meta property="og:description" content="An intelligent educational platform that analyzes watch behavior and tracks concept understanding via Bayesian models, adjusting questions and difficulty in real-time.">
-    <meta property="og:image" content="{{ url_for('static', filename='cogniloop_social_preview.png') }}">
+    <meta property="og:description" content="A learning research study by Kavya Aggarwal: short quizzes on one topic, about 15 minutes, testing whether quizzes that adapt to you help you learn.">
+    <!-- Absolute address: WhatsApp and LinkedIn ignore a relative og:image.
+         Versioned name so a changed card is not served from a stale cache. -->
+    <meta property="og:image" content="https://cogniloop-2svo.onrender.com/static/cogniloop-card-v1.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="CogniLoop: do quizzes that adapt to you help you learn?">
+    <meta property="og:url" content="https://cogniloop-2svo.onrender.com/">
     <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a6b72' stroke-width='2.5'><path d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4zm0 0c2 2.67 4 4 6 4a4 4 0 1 0 0-8c-2 0-4 1.33-6 4z'/></svg>">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <script src="{{ url_for('static', filename='js/security_guard.js') }}"></script>

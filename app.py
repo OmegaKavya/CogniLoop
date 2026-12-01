@@ -698,6 +698,21 @@ def about():
         "health_endpoint": "/health"
     })
 
+@app.route('/robots.txt')
+def robots_txt():
+    # The landing and privacy pages may be indexed; the app itself needs a
+    # sign-in and is reached by a link sent person to person during the pilot.
+    body = "\n".join([
+        "User-agent: *",
+        "Allow: /$",
+        "Allow: /privacy",
+        "Allow: /static/",
+        "Disallow: /",
+        "",
+    ])
+    return app.response_class(body, mimetype='text/plain')
+
+
 @app.route('/privacy')
 def privacy():
     # Public: someone deciding whether to sign up must be able to read it.

@@ -111,3 +111,16 @@ def test_accounts_without_consent_are_left_out_of_the_research_report():
          patch.object(quiz_repo, 'all_attempts', return_value=probes("a") + probes("b")):
         report = AnalyticsEngine().generate_experiment_report()
     assert report["control"]["user_count"] == 1
+
+
+def test_robots_allows_only_the_public_pages(client):
+    r = client.get('/robots.txt')
+    assert r.status_code == 200 and r.mimetype == 'text/plain'
+    body = r.get_data(as_text=True)
+    assert "Allow: /$" in body and "Allow: /privacy" in body and "Disallow: /" in body
+
+
+def test_landing_share_card_is_absolute_and_exists(client):
+    page = client.get('/').get_data(as_text=True)
+    assert 'og:image" content="https://cogniloop-2svo.onrender.com/static/cogniloop-card-v1.png"' in page
+    assert client.get('/static/cogniloop-card-v1.png').status_code == 200
