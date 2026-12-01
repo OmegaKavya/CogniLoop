@@ -573,6 +573,7 @@ h1 { font-weight: 700; }
 .hero-image { flex:1; max-width:520px; }
 .hero-image img {
     width: 100%;
+    height: auto;
     border-radius: var(--radius-lg);
     box-shadow: 20px 20px 0 rgba(26,107,114,.12);
     transition: var(--transition);
@@ -1660,3 +1661,12 @@ html, body {
     text-decoration: none;
 }
 .skip-link:focus { top: 12px; }
+
+/* ---------------------------------------------------------------------------
+   Reloading a page restored its scroll position a little lower each time
+   (18 px a reload on the sign-up page, more on the topic page): the browser
+   anchors the restore to an element whose position shifts while fonts and
+   the video load, then saves the shifted position. Scroll anchoring is a
+   convenience for long feeds; these pages are short and better without it.
+   --------------------------------------------------------------------------- */
+html, body { overflow-anchor: none; }
