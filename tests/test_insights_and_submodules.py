@@ -177,9 +177,9 @@ class TestSmartFallback:
     def test_perfect_score_returns_advanced_content(self):
         e = _engine()
         result = e.generate_insights("Operating Systems", 100, 0.9, [], topic_id="os")
-        assert "perfect" in result["summary"].lower() or "strong" in result["summary"].lower() \
-               or "excellent" in result["summary"].lower() or "mastery" in result["summary"].lower()
-        assert "Advanced" in result["focus_concepts"] or any("advanc" in c.lower() for c in result["focus_concepts"])
+        # Full marks are acknowledged plainly, and the advice moves to harder material.
+        assert "every question correctly" in result["summary"]
+        assert any("harder" in c.lower() for c in result["focus_concepts"])
 
     def test_low_score_summary_mentions_score(self):
         e = _engine()

@@ -3,7 +3,7 @@ import re
 from backend import config
 
 from backend.llm import LLMClient, llm_client
-from utils.constants import STATIC_CHEAT_SHEETS
+from utils.constants import STATIC_CHEAT_SHEETS, SUBMODULE_DEFINITIONS
 
 
 def safe_link(url):
@@ -39,21 +39,23 @@ def _practice_links(topic_id, topic_name, advanced=False):
             {"title": "Aptitude practice by topic - IndiaBix",
              "url": "https://www.indiabix.com/aptitude/questions-and-answers/"},
         ]
-    slug = topic_name.lower().replace(' ', '-')
-    query = topic_name.replace(' ', '+')
-    if advanced:
-        return [
-            {"title": f"Advanced {topic_name} - GATE PYQs",
-             "url": f"https://www.geeksforgeeks.org/gate-cs-notes-gq/?q={query}"},
-            {"title": f"{topic_name} interview questions",
-             "url": f"https://www.geeksforgeeks.org/{slug}-interview-questions/"},
-        ]
-    return [
-        {"title": f"{topic_name} - GeeksforGeeks",
-         "url": f"https://www.geeksforgeeks.org/{slug}/"},
-        {"title": f"{topic_name} - GATE Practice Questions",
-         "url": f"https://www.geeksforgeeks.org/gate-cs-notes-gq/?q={query}"},
-    ]
+    # Fixed and checked addresses, not slugs guessed from the topic name: on
+    # 2 Dec 2026 four of the guessed ones were 404s, including the Computer
+    # Networks page itself. Checked again by tests/test_quiz_insights_links.py.
+    gate = f"https://www.geeksforgeeks.org/gate-cs-notes-gq/?q={topic_name.replace(' ', '+')}"
+    pages = {
+        "ds": ("Data Structures - GeeksforGeeks", "https://www.geeksforgeeks.org/data-structures/", None),
+        "os": ("Operating Systems - GeeksforGeeks", "https://www.geeksforgeeks.org/operating-systems/",
+               ("Operating systems interview questions", "https://www.geeksforgeeks.org/operating-systems/operating-systems-interview-questions/")),
+        "dbms": ("DBMS - GeeksforGeeks", "https://www.geeksforgeeks.org/dbms/",
+                 ("Commonly asked DBMS interview questions", "https://www.geeksforgeeks.org/dbms/commonly-asked-dbms-interview-questions/")),
+        "cn": ("Computer Networks - GeeksforGeeks", "https://www.geeksforgeeks.org/computer-networks/computer-network-tutorials/", None),
+    }
+    title, url, extra = pages.get(topic_id, (f"{topic_name} - GeeksforGeeks", "https://www.geeksforgeeks.org/", None))
+    links = [{"title": title, "url": url}, {"title": f"{topic_name} - GATE practice questions", "url": gate}]
+    if advanced and extra:
+        links = [links[1], {"title": extra[0], "url": extra[1]}]
+    return links
 
 
 def _clean_model_insights(parsed):
@@ -75,13 +77,9 @@ def _clean_model_insights(parsed):
     if not isinstance(summary, str) or not summary.strip() or not focus:
         return None
 
+    # The model is never trusted with links: a well-formed URL it made up
+    # still leads nowhere. Resources come only from _practice_links.
     resources = []
-    for item in parsed.get("resources") or []:
-        if not isinstance(item, dict):
-            continue
-        link, title = safe_link(item.get("url")), item.get("title")
-        if link and isinstance(title, str) and title.strip():
-            resources.append({"title": title.strip(), "url": link})
 
     return {
         "focus_concepts": focus,
@@ -200,7 +198,9 @@ class QuizInsightsEngine:
                 if tl not in stop and tl not in seen:
                     seen.add(tl); kws.append(t.title())
                 if len(kws) >= 3: break
-            focus_concepts = kws or [topic_name, "core concepts"]
+            # Last resort: name the topic's own lessons, not "core concepts".
+            lessons = [m.get("title") for m in SUBMODULE_DEFINITIONS.get(topic_id, []) if m.get("title")]
+            focus_concepts = kws or lessons[:3] or [topic_name]
 
         pace_advice = diagnoses["pace_advice"]
 
@@ -223,12 +223,18 @@ class QuizInsightsEngine:
             {"title": f"{topic_name} - CogniLoop Study Notes", "url": f"/video/{topic_id}#study-notes"},
         ] + _practice_links(topic_id, topic_name)
 
+        # Addressed to the learner, with the score as they saw it (40%, not 40.0
+        # or 22.22). Pace advice is not repeated here: the pages show it on its
+        # own, from diagnoses["pace_advice"].
+        shown = round(float(score))
+        missed = len(incorrect_questions)
         if score >= 80:
-            summary = f"Strong performance ({score}%). {pace_advice} Focus on the {len(incorrect_questions)} question(s) you missed to push toward mastery."
+            summary = (f"You scored {shown}%. Go over the {missed} "
+                       f"{'question' if missed == 1 else 'questions'} you missed to make the result hold.")
         elif score >= 50:
-            summary = f"Moderate performance ({score}%). {pace_advice} The concepts listed below need targeted review before retaking."
+            summary = f"You scored {shown}%. Review the concepts below before your next quiz."
         else:
-            summary = f"Low score ({score}%). {pace_advice} Revisit the video modules covering these concepts before attempting another quiz."
+            summary = f"You scored {shown}%. Read the lesson notes for the concepts below before your next quiz."
 
         return {
             "focus_concepts": focus_concepts[:3],
@@ -287,15 +293,14 @@ class QuizInsightsEngine:
 
         if not incorrect:
             return {
-                "focus_concepts": ["Advanced Application", "Speed + Accuracy", "Concept Transfer"],
+                "focus_concepts": ["Harder questions on this topic", "Explaining each answer without notes"],
                 "cheat_sheet": [
-                    "Attempt mixed-difficulty questions with a strict 10s timer.",
-                    "Teach one concept aloud in 2 minutes from memory - no notes.",
-                    "Solve one unseen problem and write your full reasoning.",
-                    "Review the exam-angle notes in each submodule."
+                    "Explain one concept aloud in two minutes, from memory.",
+                    "Solve one new problem and write out your reasoning.",
+                    "Read the exam tips in each lesson's notes."
                 ],
                 "resources": _practice_links(topic_id, topic_name, advanced=True),
-                "summary": f"Perfect score! You have strong recall. Shift focus to application-level and transfer-based questions to cement mastery.",
+                "summary": "You answered every question correctly. Keep practising so the result holds, and try explaining each answer without the notes.",
                 "diagnoses": diagnoses
             }
 
@@ -338,11 +343,22 @@ class QuizInsightsEngine:
                 # Quantitative Aptitude, and telling the model it is a computer
                 # science coach while handing it a percentages question biases
                 # the advice toward a framing the question does not have.
-                prompt = f"""You are an expert {topic_name} learning coach. A student scored {score}% on a {topic_name} quiz (mastery: {mastery:.0%}).
-Wrong answers: {json.dumps([{"question": q.get("text",""), "chosen": q.get("selected_answer",""), "correct": q.get("correct_answer",""), "time_s": q.get("time_taken",0)} for q in incorrect])[:1800]}
+                # Addressed to the learner, who reads it on their own results
+                # page ("The student struggled..." read as a report about
+                # someone else). Rules and steps, not worked arithmetic: the
+                # model's own sums were wrong at least once, (12+15+18+21)/4
+                # given as 15. No links: see _clean_model_insights.
+                prompt = f"""You scored {score}% on a {topic_name} quiz (estimated mastery: {mastery:.0%}).
+Questions you got wrong: {json.dumps([{"question": q.get("text",""), "chosen": q.get("selected_answer",""), "correct": q.get("correct_answer",""), "time_s": q.get("time_taken",0)} for q in incorrect])[:1800]}
+
+Write feedback addressed directly to the learner as "you". Plain, specific, encouraging without hype. No emoji.
+- summary: two or three sentences on what the wrong answers have in common.
+- focus_concepts: up to three concepts to revise, named plainly.
+- cheat_sheet: up to three rules or steps to apply. State the rule or method; do not include worked numerical answers.
+Do not include links.
 
 Return ONLY JSON:
-{{"focus_concepts":["concept 1","concept 2","concept 3"],"cheat_sheet":["action 1","action 2","action 3"],"resources":[{{"title":"...","url":"https://..."}}],"summary":"one diagnostic paragraph"}}"""
+{{"focus_concepts":["concept 1","concept 2","concept 3"],"cheat_sheet":["rule or step 1","rule or step 2","rule or step 3"],"summary":"..."}}"""
 
                 parsed = self.client.complete_json(
                     prompt,
