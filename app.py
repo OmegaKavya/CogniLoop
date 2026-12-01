@@ -633,7 +633,8 @@ def set_security_headers(response):
         "default-src 'self'",
         # s.ytimg.com is required: youtube.com/iframe_api injects its widget
         # script from there, and without it the video player never loads.
-        "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net "
+        # cdn.jsdelivr.net was allowed for Chart.js, which no page loads now.
+        "script-src 'self' 'unsafe-inline' "
         "https://www.youtube.com https://s.ytimg.com",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "font-src 'self' https://fonts.gstatic.com data:",
