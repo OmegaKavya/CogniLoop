@@ -1,61 +1,118 @@
-# Architecture: CogniLoop Learning Platform
+# Architecture: CogniLoop
 
 **Author**: Kavya Aggarwal
 
-This document details the software engineering architecture of CogniLoop, covering presentation layers, algorithmic engines, data persistence, and scientific validation frameworks.
+How CogniLoop is put together: the request path, the models behind each
+decision, the storage layer, and the safeguards for the research pilot. For
+what the system is and how to run it, see [README.md](README.md).
 
 ---
 
-## 1. High-Level System Blueprint
+## 1. System overview
 
 ```mermaid
 flowchart LR
-    U[User Browser] -->|HTTP + JSON| F[Flask Application: app.py]
+    U[Learner's browser] -->|HTTP + JSON, CSRF token| F[Flask app: app.py]
 
-    F --> T[Frontend Templates: Jinja + JS + CSS]
-    F --> A[Auth & Session Security]
-    F --> QG[Adaptive Quiz Generator]
-    F --> QE[Semantic Quiz Evaluator]
-    F --> AI[AI Analytics Engine]
-    F --> CB[Thompson Sampling Bandit]
-    F --> BKT[IRT-Grounded BKT Engine]
-    F --> MP[Micro-Pattern Classifier]
+    F --> T[Jinja templates + page scripts]
+    F --> A[Auth, sessions, consent]
+    F --> QG[Quiz generator]
+    F --> QE[Quiz evaluator]
+    F --> QI[Feedback and diagnosis]
+    F --> CB[Thompson-sampling bandit]
+    F --> BKT[Bayesian Knowledge Tracing]
+    F --> MP[Video-behaviour patterns]
+    F --> RA[Research report]
 
-    QG -->|Primary: ~2s| GR[Groq API: openai/gpt-oss-20b]
-    QG -->|Dev-only Fallback| O[Ollama Local: llama3.2]
-    QG -->|Static Fallback| SF[Curated Question Pool]
-    AI -->|Primary| GR
-    AI -->|Fallback| O
+    QG -->|primary| GR[Groq: openai/gpt-oss-20b]
+    QG -->|development only| O[Ollama: llama3.2]
+    QG -->|always available| HB[Hand-written question bank]
+    QI -->|background rewrite| GR
+    QG --> RAG[Transcript retrieval: ChromaDB]
+    RAG --> YT[YouTube transcripts, when available]
 
-    QG --> RAG[RAG Retriever: ChromaDB Vectors]
-    RAG --> YT[YouTube Transcript API]
-    F --> REP[Repository Layer: locked atomic JSON store]
-    REP --> D[(Document Store: Postgres when DATABASE_URL is set, else JSON files)]
-    F --> AN[Validation Engine: A/B Testing & NLG]
+    F --> REP[Repositories]
+    REP --> D[(Documents: Postgres when DATABASE_URL is set, else JSON files)]
 ```
 
 ---
 
-## 2. Layered Software Architecture
+## 2. Layers
 
-### Presentation Layer (`frontend/` & `static/`)
-- **Visual Identity**: Engineered with a high-contrast Warm Slate (`#1c1917`) and Amber (`#d97706`) palette, using *Plus Jakarta Sans* typography and responsive glassmorphism containers.
-- **Client Security**: Integrates `security_guard.js` across all views to suppress right-click context menus, intercept Developer Tools shortcuts (`F12`, `Ctrl+Shift+I`, `Ctrl+U`), and protect presentation demonstrations from DOM extraction.
-- **Interface Modules**: Dashboard analytics, video lecture player with embedded checkpoints, interactive quiz runtime, diagnostic review breakdowns, and printable executive PDF reports (`export_cheat_sheet.html`).
+### Presentation (`frontend/templates/`, `static/`)
+- **Pages:** landing, sign-up (with the consent statement), log-in, privacy,
+  dashboard, lesson (video, checkpoints, study notes), quiz and results,
+  quiz review, progress, and a printable revision sheet
+  (`export_cheat_sheet.html`).
+- **Design system:** teal and amber on a light or dark surface, Literata for
+  headings and IBM Plex Sans for text (`static/css/style.css`). Icons are
+  Lucide (ISC licence) from one sprite, `static/icons/lucide.svg`, through the
+  `icon()` macro in `frontend/templates/_icons.html`. Themes follow the system
+  setting and can be switched per browser (`static/js/theme.js`).
+- **Request security:** `static/js/security_guard.js` attaches the CSRF token
+  to every state-changing `fetch` (double-submit cookie). It once tried to
+  block right-click and developer tools; that was removed, because the
+  protection belongs on the server, where the answer key is now kept.
+- **What the server sends:** quizzes reach the page without their answer key,
+  as a redacted copy plus an opaque token (`public_view` in
+  `backend/quiz/quiz_session.py`).
 
-### Application Layer (`app.py`)
-- Coordinates HTTP navigation routes and RESTful JSON endpoints.
-- Manages user sessions and authentication using timing-attack resistant PBKDF2-HMAC-SHA256 password hashing.
-- Orchestrates real-time educational adaptation by synthesizing historical attempts, watch-pace telemetry, and Bayesian mastery parameters into custom assessment payloads.
+### Application (`app.py`)
+- Routes, sessions and the request pipeline. Passwords are hashed with
+  PBKDF2-HMAC-SHA256 (600,000 iterations, per-account salt, constant-time
+  comparison).
+- **Consent:** registration requires an explicit `consent: true` and the
+  current `consent_version` (409 if the page was loaded under an older
+  statement), and stores `consented_at` (UTC) and `consent_version` on the
+  account. A second model provider, if configured, is part of the version.
+- **Pages built from the stored state:** the dashboard derives the learner's
+  focus topic and study-track position from their attempts; progress derives
+  per-topic averages and the estimate after each quiz.
+- **Security headers** on every response, including a Content Security Policy
+  that allows scripts only from the app itself (its pages use inline scripts)
+  and from YouTube's player.
 
-### Domain Intelligence Services (`backend/`)
-- `backend/bkt/bkt_engine.py`: **IRT-Grounded Bayesian Knowledge Tracing**. Models conceptual mastery as a latent binary state $P(L_n)$, dynamically adjusting Guess $P(G)$ and Slip $P(S)$ parameters based on difficulty tiers (Easy: $0.30/0.05$, Medium: $0.20/0.10$, Hard: $0.10/0.15$).
-- `backend/adaptation/bandit_policy.py`: **Thompson Sampling Contextual Bandit**. Solves exploration-exploitation trade-offs across student states $s = \langle C, M_{bin} \rangle$ via Beta-Bernoulli conjugate distributions to route difficulty trajectories.
-- `backend/adaptation/micro_pattern.py`: Models student interaction behaviors using $K$-Means clustering to classify learning pacing into Fast, Steady, and Detail-Oriented archetypes.
-- `backend/quiz/quiz_generator.py`: Executes 3-tier adaptive generation (Groq -> Ollama -> Curated Static). Enforces strict conceptual focus and duplicate question suppression.
-- `backend/quiz/rag_retriever.py`: Vectorizes lecture transcripts into sentence embeddings within `ChromaDB`, grounding LLM prompt assembly to eliminate factual hallucinations.
-- `backend/quiz/quiz_insights.py`: Generates post-quiz diagnostic analyses, distinguishing rushed guessing (wrong in under 40% of the question's time limit) from genuine confusion (wrong after 85% of it or more), with thresholds set in `config.DIAGNOSIS_*_FRACTION`, while presenting our roadmap for expert-curated textbook study modules.
-  - **The model call runs after the response, not inside it.** Submission stores the deterministic analysis and returns; a daemon thread then asks the model to rewrite the advice text and writes the result over the stored attempt, under the document lock. Nothing the learner is shown depends on it, since the score, the mastery update, the behaviour cluster and the next difficulty are all computed locally, and the deterministic version is usable content rather than a placeholder. Grading is the other model call in that handler and stays synchronous, because the response is the score.
+### Domain services (`backend/`)
+- `backend/bkt/bkt_engine.py`: **Bayesian Knowledge Tracing.** Mastery is a
+  latent binary state $P(L_n)$ per topic, with guess $P(G)$ and slip $P(S)$
+  set by difficulty tier (easy $0.30/0.05$, medium $0.20/0.10$, hard
+  $0.10/0.15$). `scripts/train_models.py` can fit per-skill parameters and
+  refuses degenerate fits.
+- `backend/adaptation/bandit_policy.py`: **Thompson-sampling bandit** over the
+  three tiers, one Beta posterior per tier per context
+  $s = \langle C, M_{bin} \rangle$, updated with the quiz score. The default
+  `thompson` strategy picks the tier with the best sampled success rate; the
+  opt-in `target` strategy picks the tier nearest `BANDIT_TARGET_RATE`. It
+  serves the experimental group only; the control group stays at medium.
+- `backend/adaptation/micro_pattern.py`: records pause, rewind, skip and
+  watch-percentage events, and classifies learners with a K-Means model when
+  one has been fitted. None is fitted in the deployed pilot, so the context
+  $C$ is "General Learner" for everyone and the bandit adapts on mastery band
+  alone.
+- `backend/quiz/quiz_generator.py`: generation through Groq, then Ollama in
+  development, then the hand-written bank. Question count follows the
+  learner's pace; recent questions are excluded to avoid repeats.
+- `backend/quiz/rag_retriever.py`: indexes lecture transcripts in ChromaDB and
+  adds relevant passages to the generation prompt when a transcript is
+  available; otherwise the prompt proceeds without one.
+- `backend/quiz/quiz_evaluator.py`: grades multiple-choice answers by exact
+  match. The model writes one sentence of feedback per question and is told
+  the verdict rather than asked for it, so feedback cannot contradict the
+  grade.
+- `backend/quiz/quiz_insights.py`: a deterministic diagnosis from answer times
+  (rushed guess under 40% of the question's time limit, concept gap at 85% or
+  more, lucky guess for a correct answer under 20%, set in
+  `config.DIAGNOSIS_*_FRACTION`), with focus concepts, rules to remember and
+  links from a fixed list of checked pages. The model never supplies links.
+  - **The model call runs after the response, not inside it.** Submission
+    stores the deterministic analysis and returns; a background thread then
+    asks the model to rewrite the advice, addressed to the learner, and writes
+    it over the stored attempt under the document lock. The page labels the
+    feedback by its source. Nothing else the learner is shown depends on it:
+    the score, the mastery update and the next difficulty are computed
+    locally.
+- `backend/adaptation/recommendation.py`: one short recommendation from the
+  mastery estimate, the same rule for both study groups.
 - `backend/analytics/metrics.py`: Computes each arm's normalised change from pre to post (Marx and Cummings, 2007): a gain divided by the room to gain, $\frac{\text{Post} - \text{Pre}}{100 - \text{Pre}}$, a loss by the room to lose, $\frac{\text{Post} - \text{Pre}}{\text{Pre}}$, so every participant lies in $[-1, 1]$ and one bad check quiz cannot outweigh several gains. No change at 0 or 100 is undefined and counted as `gain_undefined`. Arms are compared with Welch's t-test, which does not assume equal variances.
   - **Pre and Post are probe quizzes, not practice quizzes.** The first quiz on a topic (pre) and a final check quiz the learner starts (post) are generated with identical inputs in both arms (`app.PROBE_INPUTS`: medium difficulty, fixed mastery and profile). Practice quizzes differ by arm by design, so comparing first and last practice scores would measure which tier was served as much as what was learned, the difficulty confound in raw scores. Participants who never take the check quiz are reported per arm as `without_check_quiz`, so differential drop-out is visible. The server records one check quiz per topic, after the pre-test and two practice quizzes; a pre-test or check quiz not yet submitted is handed back unchanged on reload (and never evicted by the cap on open quizzes, and issued once even under simultaneous requests), so neither can be redrawn while it is open; one abandoned for over three hours expires. Practice quizzes avoid the questions of an open probe. The check quiz avoids every question the learner has seen, the pre-test's first; a model quiz left short by that filter is topped up from the topic's authored bank, and a quiz drawn wholly or partly from the bank may repeat some seen questions. Each attempt records its `source` (model, mixed or fallback), and the report counts, per arm, the participants with such a probe (`participants_with_bank_probe`). A duplicate probe from a second tab is recorded as practice. Each attempt records the arm it was served under. Gains are reported pooled and split by the time between the two probes (same day, or across sessions), since the tester guide's one-sitting and two-week tracks measure different things.
 
@@ -90,37 +147,70 @@ element as the most recent attempt.
 
 ---
 
-## 3. Request & Adaptation Lifecycles
+## 3. Request lifecycles
 
-### A. Video Watch & Checkpoint Pipeline
-1. The frontend player dispatches timestamp events to `POST /api/video-track`.
-2. The server logs telemetry milestones and triggers in-video conceptual checkpoints at 30%, 65%, and 85% lecture thresholds.
-3. Watch pacing features are updated and passed to the K-Means classifier to calibrate subsequent quiz difficulty routing.
+### A. Watching a lesson
+1. The player sends timestamp events to `POST /api/video-track`.
+2. The server records watch progress and the pause, rewind and skip pattern,
+   and the page shows checkpoint questions at 30%, 65% and 85% of the video.
+3. With a fitted K-Means model, the pattern sets the learner's type for later
+   quizzes; without one, nothing downstream changes.
 
-### B. Adaptive Assessment Assembly
-1. The user requests a topic quiz via `GET /api/quiz-data/<topic_id>`.
-2. The orchestrator pulls current BKT mastery probabilities and behavioral cluster parameters.
-3. The Thompson Sampling bandit selects the optimal question difficulty vector.
-4. The RAG retriever fetches transcript slices from `ChromaDB`, instructing Groq/Ollama to generate fresh questions that pass deduplication filters.
+### B. Building a quiz (`GET /api/quiz-data/<topic_id>`)
+1. The server decides whether this is the starting quiz (first on the topic),
+   the final check (requested with `?check=1`, allowed once after two
+   practice quizzes) or practice.
+2. Starting and check quizzes use fixed inputs in both groups
+   (`app.PROBE_INPUTS`) and are held unchanged until submitted.
+3. Practice quizzes use medium difficulty for the control group and the
+   bandit's choice for the experimental group.
+4. The generator builds the prompt (with transcript passages when available),
+   filters repeats, and returns a redacted copy and a token.
 
-### C. Diagnostic Review & Report Export
-1. Upon submission (`POST /api/quiz-submit`), responses are semantically evaluated and BKT probabilities are updated.
-2. The analytics engine builds a comprehensive review breakdown with personalized study drills and actionable growth tips.
-3. Learners can export an academic revision cheat sheet (`/export-cheat-sheet/<attempt_id>`) formatted as a clean, printable executive report.
+### C. Submitting and reviewing (`POST /api/quiz-submit`)
+1. The token is checked, answers are graded by exact match, and the mastery
+   estimate is updated; the bandit is updated for the experimental group.
+2. The response carries the score, the estimate before and after, the
+   deterministic feedback and whether the check quiz is now open. Nothing in
+   it that the page displays differs by group.
+3. The model's rewrite of the feedback arrives in the background; the results
+   page polls for it briefly.
+4. `/quiz-review/<attempt_id>` and `/export-cheat-sheet/<attempt_id>` show the
+   full review and a printable revision sheet.
 
 ---
 
-## 4. Quality Assurance & Verification
+## 4. Verification
 
-CogniLoop features an automated verification suite of **662 unit and integration tests** executing via `pytest`:
-- **Mathematical Validation**: Confirms precision in Bayesian probability equations and Beta distribution convergence in Thompson Sampling.
-- **Concurrency Testing**: Drives concurrent writes against every persisted store and asserts that no record is lost and no file is left unparseable, which earlier implementations failed.
-- **Resilience Testing**: Exercises provider selection and fallback for quiz generation, grading and insights with no provider configured, with one unreachable, and under rate limiting.
-- **End-to-End Functional Coverage**: Validates all routing endpoints, authentication flows, timestamp processing, and report exports with zero regressions.
+**662 unit and integration tests** in `pytest`:
+- **Models:** knowledge-tracing updates and parameter fitting, and Beta
+  posterior behaviour in the bandit.
+- **Concurrency:** concurrent writes against every persisted store, asserting
+  that no record is lost and no file is left unparseable, which earlier
+  implementations failed.
+- **Resilience:** generation, grading and insights with no provider, with one
+  unreachable, and under rate limiting.
+- **Research safeguards:** consent required and recorded, stale consent
+  versions refused, unconsented accounts left out of the report, identical
+  feedback for both groups, probe quizzes held and issued once.
+- **Routes:** every page and endpoint, authentication flows and report
+  exports, end to end.
 
 ---
 
-## 5. Compliance & Ethics
+## 5. Research ethics and privacy
 
-- Built in adherence to educational API usage standards.
-- Utilizes official embedded YouTube IFrames without downloading or distributing proprietary audiovisual streams, fully honoring content authorship and Fair Use doctrine.
+- **Consent** is required at sign-up and recorded per account with its
+  version; see section 2.
+- **Blinding:** no page shows a participant anything that depends on their
+  group. Tests assert the feedback rule is shared.
+- **Privacy:** `/privacy` states what is recorded, what is sent to the AI
+  provider (never a name, email or account), the other services used, the two
+  cookies, retention (identifying data deleted within six months of the study
+  ending) and how to request deletion. `scripts/delete_participant.py`
+  removes a participant's account, attempts, progress, estimates, behaviour
+  rows and open quizzes.
+- **Ethics review:** the pilot is independent research without institutional
+  review, which `/privacy` states.
+- **Third-party content:** videos play through the official YouTube player in
+  privacy-enhanced mode; nothing is downloaded or redistributed.
