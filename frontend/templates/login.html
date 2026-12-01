@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - CogniLoop</title>
+    <title>Log in - CogniLoop</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <script src="{{ url_for('static', filename='js/security_guard.js') }}"></script>
   <script>
@@ -26,24 +27,23 @@
         </svg>
                     CogniLoop
                 </a>
-                <h1>Build Your Skills on the Best Platform</h1>
-                <p>Join thousands of students and start your customized learning journey today. Unlock your potential
-                    with our adaptive learning AI.</p>
+                <h1>Welcome back.</h1>
+                <p>Log in to pick up where you left off: your study track, your topic and your results are waiting.</p>
             </div>
         </div>
         <div class="auth-form-section">
             <div class="form-card animate-fade">
-                <h2>Welcome Back</h2>
+                <h2>Log in</h2>
                 <form id="loginForm">
                     <div class="input-group">
                         <label for="email">Email</label>
-                        <input type="email" id="email" placeholder="name@example.com" required>
+                        <input type="email" id="email" autocomplete="email" placeholder="Your email" required>
                     </div>
                     <div class="input-group">
                         <label for="password">Password</label>
-                        <input type="password" id="password" placeholder="••••••••" required>
+                        <input type="password" id="password" autocomplete="current-password" placeholder="Your password" required>
                     </div>
-                    <button type="submit" class="btn btn-primary">Login</button>
+                    <button type="submit" class="btn btn-primary">Log in</button>
                 </form>
                 <div id="message" style="margin-top: 15px; text-align: center; font-size: 0.9rem;"></div>
                 <div class="auth-footer">

@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register - CogniLoop</title>
+    <title>Sign up - CogniLoop</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <script src="{{ url_for('static', filename='js/security_guard.js') }}"></script>
   <script>
@@ -18,7 +19,12 @@
       background: var(--bg-page); font-size: 0.86rem; line-height: 1.5; color: var(--text-dark); }
     .consent-box h3 { font-size: 0.95rem; margin: 0 0 6px; }
     .consent-box p { margin: 0 0 8px; color: var(--text-light); }
-    .consent-box a { color: var(--primary); }
+    .consent-box a { color: var(--primary); overflow-wrap: anywhere; }
+    .consent-box, .consent-check span { overflow-wrap: anywhere; min-width: 0; }
+    @media (max-width: 420px) {
+      .consent-box { padding: 12px; }
+      .form-card { padding-left: 18px !important; padding-right: 18px !important; }
+    }
     .consent-check { display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; font-weight: 600; cursor: pointer; }
     .consent-check input { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; accent-color: var(--primary); }
   </style>
@@ -41,19 +47,20 @@
         </div>
         <div class="auth-form-section">
             <div class="form-card animate-fade">
-                <h2>Create Account</h2>
+                <h2>Create your account</h2>
                 <form id="registerForm">
                     <div class="input-group">
                         <label for="name">Full Name</label>
-                        <input type="text" id="name" placeholder="John Doe" required>
+                        <input type="text" id="name" autocomplete="name" placeholder="First and last name" required>
                     </div>
                     <div class="input-group">
                         <label for="email">Email</label>
-                        <input type="email" id="email" placeholder="name@example.com" required>
+                        <input type="email" id="email" autocomplete="email" placeholder="The email you will log in with" required>
                     </div>
                     <div class="input-group">
                         <label for="password">Password</label>
-                        <input type="password" id="password" placeholder="••••••••" required>
+                        <input type="password" id="password" autocomplete="new-password" placeholder="Choose a password" aria-describedby="pw-help" required>
+                        <small id="pw-help" class="field-help">Use a password you do not use anywhere else.</small>
                     </div>
                     <div class="consent-box" role="group" aria-labelledby="consent-title"
                         data-consent-version="{{ consent_version }}">
@@ -73,11 +80,11 @@
                             <span>I am 18 or older, I have read this, and I agree to take part.</span>
                         </label>
                     </div>
-                    <button type="submit" class="btn btn-primary">Sign Up</button>
+                    <button type="submit" class="btn btn-primary">Sign up</button>
                 </form>
                 <div id="message" style="margin-top: 15px; text-align: center; font-size: 0.9rem;"></div>
                 <div class="auth-footer">
-                    Already have an account? <a href="{{ url_for('login') }}">Login</a>
+                    Already have an account? <a href="{{ url_for('login') }}">Log in</a>
                 </div>
             </div>
         </div>
