@@ -1,9 +1,10 @@
-<!doctype html>
+{% from "_icons.html" import icon with context %}<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Quiz Review | CogniLoop</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
     <script src="{{ url_for('static', filename='js/security_guard.js') }}"></script>
     <style>
@@ -260,6 +261,17 @@
         .panel { box-shadow: none; border: 1px solid var(--border-strong); break-inside: avoid; }
         body { background: white; color: black; }
       }
+          .diag-pill, .answer-tag, .q-meta span, .panel-title { display: inline-flex; align-items: center; gap: 6px; }
+      .empty-icon .ic { width: 44px; height: 44px; color: var(--text-400); }
+          .insight-col { background: transparent !important; border: 0 !important; padding: 0 !important; }
+      .resource-link { background: transparent !important; border: 0 !important; padding: 4px 0 !important; color: var(--primary) !important; text-decoration: underline; }
+      /* Flatter layout: sections divided by rules, questions as rows, rather
+         than cards nested in cards. */
+      .panel { background: transparent; border: 0 !important; border-top: 1px solid var(--border) !important;
+        box-shadow: none; border-radius: 0; padding: 28px 0; }
+      .q-card { background: transparent; border: 0 !important; border-bottom: 1px solid var(--border) !important;
+        border-radius: 0; padding: 20px 0; box-shadow: none; }
+      .q-card:last-of-type { border-bottom: 0 !important; }
     </style>
     <script>
     // Applied before first paint so the page never flashes the wrong theme.
@@ -280,7 +292,7 @@
       <div class="nav-links">
         <a href="{{ url_for('dashboard') }}">Dashboard</a>
         <a href="{{ url_for('progress_page') }}">Progress</a>
-        <a href="{{ url_for('logout') }}" style="color:var(--rose)">Logout</a>
+        <a href="{{ url_for('logout') }}">Log out</a>
       </div>
     </nav>
 
@@ -318,7 +330,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
             <h2 style="margin:0;">{{ selected_attempt.topic_name or selected_attempt.topic_id }}</h2>
             <a href="{{ url_for('export_cheat_sheet', attempt_id=selected_attempt.attempt_id) }}" target="_blank" class="btn btn-outline print-hide-btn" style="padding:6px 14px;font-size:0.82rem;display:inline-flex;align-items:center;gap:6px;cursor:pointer;text-decoration:none;">
-              🖨️ Export PDF / Print Cheat Sheet
+              {{ icon('printer') }} Print or save as PDF
             </a>
           </div>
 
@@ -331,7 +343,7 @@
             </div>
             <div>
               <div style="font-size:1.3rem;font-weight:800;color:var(--text-900);">
-                {% if pct >= 80 %}Excellent 🎉{% elif pct >= 60 %}Good work 👍{% elif pct >= 40 %}Keep going 📈{% else %}Needs work 💪{% endif %}
+                {% if pct >= 80 %}Strong result{% elif pct >= 60 %}Good work{% elif pct >= 40 %}Getting there{% else %}Worth revising{% endif %}
               </div>
               <div class="meta-chips">
                 <span class="meta-chip">Mastery: {{ (selected_attempt.mastery * 100)|round(1) }}%</span>
@@ -371,10 +383,12 @@
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
             <div class="panel-title" style="margin:0;display:flex;align-items:center;gap:8px;">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2.5"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4zm0 0c2 2.67 4 4 6 4a4 4 0 1 0 0-8c-2 0-4 1.33-6 4z"/></svg>
-              AI Mastery & Diagnostic Analytics
+              What your answers show
             </div>
-            <span style="font-size:0.75rem;font-weight:700;padding:3px 10px;border-radius:12px;background:var(--surface-2);color:var(--amber);">Personalized Guidance</span>
           </div>
+          <p style="margin:-6px 0 14px;font-size:.82rem;color:var(--text-400);">
+            {% if selected_attempt.ai_insights.get('source') == 'model' %}Written by an AI model from your answers. It can make mistakes: check anything that looks off against the lesson notes.{% else %}Based on your answers and the time you took on each.{% endif %}
+          </p>
 
           <!-- Pace summary -->
           {% set diag = selected_attempt.ai_insights.get('diagnoses', {}) if selected_attempt.ai_insights is mapping else {} %}
@@ -389,16 +403,16 @@
           {% if diag %}
           <div class="diagnosis-pills">
             {% if diag.get('guessed', 0) > 0 %}
-            <span class="diag-pill diag-guessed">⚡ {{ diag.guessed }} rushed guess{{ 'es' if diag.guessed != 1 else '' }}</span>
+            <span class="diag-pill diag-guessed">{{ icon('timer') }} {{ diag.guessed }} rushed guess{{ 'es' if diag.guessed != 1 else '' }}</span>
             {% endif %}
             {% if diag.get('confused', 0) > 0 %}
-            <span class="diag-pill diag-confused">🤔 {{ diag.confused }} concept gap{{ 's' if diag.confused != 1 else '' }}</span>
+            <span class="diag-pill diag-confused">{{ icon('circle-help') }} {{ diag.confused }} concept gap{{ 's' if diag.confused != 1 else '' }}</span>
             {% endif %}
             {% if diag.get('misconception', 0) > 0 %}
-            <span class="diag-pill diag-misconception">💭 {{ diag.misconception }} misconception{{ 's' if diag.misconception != 1 else '' }}</span>
+            <span class="diag-pill diag-misconception">{{ icon('brain') }} {{ diag.misconception }} misconception{{ 's' if diag.misconception != 1 else '' }}</span>
             {% endif %}
             {% if diag.get('lucky_guess', 0) > 0 %}
-            <span class="diag-pill" style="background:var(--tint-amber);color:var(--on-amber);">🍀 {{ diag.lucky_guess }} lucky guess{{ 'es' if diag.lucky_guess != 1 else '' }}</span>
+            <span class="diag-pill" style="background:var(--tint-amber);color:var(--on-amber);">{{ icon('dices') }} {{ diag.lucky_guess }} lucky guess{{ 'es' if diag.lucky_guess != 1 else '' }}</span>
             {% endif %}
           </div>
           {% endif %}
@@ -412,7 +426,7 @@
             <div class="insight-col" style="background:var(--bg);padding:16px 18px;border-radius:var(--radius-sm);border:1px solid var(--border);">
               <h4 style="color:var(--rose);display:flex;align-items:center;gap:6px;">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                Focus Areas to Fix
+                Concepts to revise
               </h4>
               <ul style="margin:0;padding-left:18px;">
                 {% for item in (selected_attempt.ai_insights.focus_concepts if selected_attempt.ai_insights else []) %}
@@ -423,7 +437,7 @@
             <div class="insight-col" style="background:var(--bg);padding:16px 18px;border-radius:var(--radius-sm);border:1px solid var(--border);">
               <h4 style="color:var(--emerald);display:flex;align-items:center;gap:6px;">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-                Targeted Action Plan
+                Rules to remember
               </h4>
               <ul style="margin:0;padding-left:18px;">
                 {% for item in (selected_attempt.ai_insights.cheat_sheet if selected_attempt.ai_insights else []) %}
@@ -437,28 +451,26 @@
           <div style="margin-top:20px;background:linear-gradient(135deg, rgba(26,107,114,0.06), rgba(217,119,6,0.05));padding:18px 20px;border-radius:var(--radius-sm);border:1px solid rgba(217,119,6,0.2);">
             <h4 style="font-size:.85rem;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px;display:flex;align-items:center;gap:6px;">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-              Instant Concept Reinforcement Drills
+              Before your next quiz
             </h4>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
               <div style="background:var(--surface);padding:12px 14px;border-radius:8px;border:1px solid var(--border);font-size:.88rem;color:var(--text-600);">
-                <strong style="color:var(--text-900);display:block;margin-bottom:4px;">💡 Key Takeaway:</strong>
+                <strong style="color:var(--text-900);display:flex;gap:6px;align-items:center;margin-bottom:4px;">{{ icon('lightbulb') }} Key takeaway</strong>
                 Before locking an answer, rule out each other option for a stated reason. Most misses come from taking the first one that looks right.
               </div>
               <div style="background:var(--surface);padding:12px 14px;border-radius:8px;border:1px solid var(--border);font-size:.88rem;color:var(--text-600);">
-                <strong style="color:var(--text-900);display:block;margin-bottom:4px;">🔄 Review Recommendation:</strong>
-                Rewatch the 3-minute segment covering your lowest-scoring submodule and re-attempt 3 targeted questions.
+                <strong style="color:var(--text-900);display:flex;gap:6px;align-items:center;margin-bottom:4px;">{{ icon('rotate-ccw') }} What to review</strong>
+                Reread the notes for the lesson where you missed the most, then take your next quiz.
               </div>
             </div>
           </div>
 
           <div style="margin-top:24px;">
-            <div style="padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--amber, #d97706);border-radius:10px;font-size:0.86rem;color:var(--text-600);line-height:1.5;margin-bottom:16px;">
-              <strong style="color:var(--text-900);">🚀 Roadmap Enhancement:</strong> We are actively expanding the CogniLoop study suite to provide comprehensive, expert-curated textbook notes and detailed revision add-on modules for every individual submodule!
-            </div>
-            <h4 style="font-size:.8rem;font-weight:700;color:var(--text-600);text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px;">📚 Curated Learning Resources</h4>
+            <h4 style="font-size:.8rem;font-weight:700;color:var(--text-600);text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px;">Read more</h4>
             <div class="resource-list">
+              <a href="{{ url_for('video_page', topic_id=selected_attempt.topic_id) }}" class="resource-link">{{ selected_attempt.topic_name or selected_attempt.topic_id }}: lessons and notes in CogniLoop</a>
               {% for res in (selected_attempt.ai_insights.resources if selected_attempt.ai_insights else []) %}
-              {% if res.url|safe_link %}
+              {% if res.url|safe_link and not res.url.startswith('/video/') %}
               <a href="{{ res.url|safe_link }}" target="_blank" rel="noopener noreferrer" class="resource-link">
                 <div class="resource-icon">→</div>
                 {{ res.title }}
@@ -472,7 +484,7 @@
 
         <!-- 3. Per-question breakdown -->
         <div class="panel">
-          <div class="panel-title">📋 Question Breakdown</div>
+          <div class="panel-title">{{ icon('list-checks') }} Question by question</div>
           {% for q in selected_attempt.question_results %}
           {% set t = q.time_taken|float %}
           {% set is_ok = q.is_correct %}
@@ -481,19 +493,19 @@
              limit and the same thresholds as its insights. #}
           {% set signal = q.signal or ('correct' if is_ok else 'misconception') %}
           {% if signal == 'guessed' %}
-            {% set sig_label = '⚡ Rushed guess' %}
+            {% set sig_label = 'Rushed guess' %}
             {% set sig_style = 'background:var(--tint-pink);color:var(--on-pink)' %}
           {% elif signal == 'confused' %}
-            {% set sig_label = '🤔 Genuine concept gap' %}
+            {% set sig_label = 'Concept gap' %}
             {% set sig_style = 'background:var(--tint-violet);color:var(--on-violet)' %}
           {% elif signal == 'misconception' %}
-            {% set sig_label = '💭 Likely misconception' %}
+            {% set sig_label = 'Likely misconception' %}
             {% set sig_style = 'background:var(--tint-amber);color:var(--on-amber)' %}
           {% elif signal == 'lucky_guess' %}
-            {% set sig_label = '🍀 Lucky guess?' %}
+            {% set sig_label = 'Lucky guess?' %}
             {% set sig_style = 'background:var(--tint-amber);color:var(--on-amber)' %}
           {% else %}
-            {% set sig_label = '✓ Correct' %}
+            {% set sig_label = 'Correct' %}
             {% set sig_style = 'background:var(--tint-green);color:var(--on-green)' %}
           {% endif %}
           {% if not is_ok %}
@@ -511,21 +523,21 @@
             <div class="q-answers">
               {% if not is_ok %}
               <div class="answer-tag chosen-wrong">
-                ✗ You chose: {{ q.selected_answer if q.selected_answer else 'No answer' }}
+                {{ icon('x') }} You chose: {{ q.selected_answer if q.selected_answer else 'No answer' }}
               </div>
               <div class="answer-tag correct-ans">
-                ✓ Correct: {{ q.correct_answer }}
+                {{ icon('check') }} Correct: {{ q.correct_answer }}
               </div>
               {% else %}
               <div class="answer-tag chosen-right">
-                ✓ {{ q.selected_answer }}
+                {{ icon('check') }} {{ q.selected_answer }}
               </div>
               {% endif %}
             </div>
 
             <div class="q-meta">
-              <span>⏱ {{ t|round(1) }}s</span>
-              {% if q.used_hint %}<span>💡 Hint used</span>{% endif %}
+              <span>{{ icon('timer') }} {{ t|round(1) }}s</span>
+              {% if q.used_hint %}<span>{{ icon('lightbulb') }} Hint used</span>{% endif %}
             </div>
 
             <div>
@@ -544,9 +556,9 @@
         <!-- Empty state -->
         <div class="panel">
           <div class="empty-state">
-            <div class="empty-icon">📊</div>
+            <div class="empty-icon">{{ icon('chart-line') }}</div>
             <h2>Select an attempt</h2>
-            <p>Choose any attempt from the left panel to view your<br>score breakdown, AI diagnostic, and question-by-question review.</p>
+            <p>Choose any attempt from the left panel to view your<br>score, what your answers show, and a question-by-question review.</p>
           </div>
         </div>
         {% endif %}

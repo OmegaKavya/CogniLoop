@@ -1,9 +1,10 @@
-<!doctype html>
+{% from "_icons.html" import icon with context %}<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CogniLoop Executive Revision Report & Cheat Sheet - {{ attempt.topic_name }}</title>
+    <title>Revision sheet: {{ attempt.topic_name }} - CogniLoop</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
     <script src="{{ url_for('static', filename='js/security_guard.js') }}"></script>
     <style>
@@ -159,7 +160,7 @@
   <body>
     <div class="no-print">
       <button onclick="window.print()" class="btn btn-primary" style="padding:12px 24px;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,0.2);cursor:pointer;">
-        🖨️ Save as PDF / Print Cheat Sheet
+        {{ icon('printer') }} Print or save as PDF
       </button>
     </div>
 
@@ -173,21 +174,20 @@
             </svg>
             CogniLoop
           </div>
-          <p style="margin:4px 0 0;font-size:0.85rem;color:#64748b;">Adaptive Tutoring System · Executive Performance Report</p>
+          <p style="margin:4px 0 0;font-size:0.85rem;color:#64748b;">Revision sheet</p>
         </div>
         <div style="text-align:right;">
-          <span class="badge-research">Research Benchmark</span>
-          <p style="margin:6px 0 0;font-size:0.82rem;color:#64748b;">Date: {{ attempt.timestamp[:10] if attempt.timestamp else '' }}</p>
+                    <p style="margin:6px 0 0;font-size:0.82rem;color:#64748b;">Date: {{ attempt.timestamp[:10] if attempt.timestamp else '' }}</p>
         </div>
       </div>
 
       <!-- Course & Score Summary Banner -->
       <div class="score-summary-card">
         <div>
-          <span style="text-transform:uppercase;font-size:0.75rem;letter-spacing:0.05em;color:#f59e0b;font-weight:700;">Subject Evaluation</span>
+          <span style="text-transform:uppercase;font-size:0.75rem;letter-spacing:0.05em;color:#f59e0b;font-weight:700;">Topic</span>
           <h1 style="margin:6px 0;font-size:1.8rem;color:#ffffff;">{{ attempt.topic_name or attempt.topic_id }}</h1>
           <p style="margin:0;font-size:0.9rem;opacity:0.9;">
-            Pace: <strong>{{ attempt.speed_label or 'Steady' }}</strong> | Avg Time per Question: <strong>{{ attempt.avg_time }}s</strong>
+            Average time per question: <strong>{{ attempt.avg_time }}s</strong>
           </p>
         </div>
         <div class="score-circle">
@@ -198,8 +198,8 @@
       <!-- BKT Knowledge Mastery Progress -->
       <div class="mastery-progress-box">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <strong style="font-size:0.9rem;color:#0f172a;">Bayesian Knowledge Tracing (BKT) Latent Mastery</strong>
-          <span style="font-weight:700;color:#1a6b72;font-size:0.95rem;">{{ (attempt.mastery * 100)|round(1) }}% Mastered</span>
+          <strong style="font-size:0.9rem;color:#0f172a;">Estimated mastery after this quiz</strong>
+          <span style="font-weight:700;color:#1a6b72;font-size:0.95rem;">{{ (attempt.mastery * 100)|round(0)|int }}%</span>
         </div>
         <div style="height:12px;background:#e2e8f0;border-radius:6px;overflow:hidden;">
           <div style="height:100%;width:{{ (attempt.mastery * 100)|round(0) }}%;background:linear-gradient(90deg, #1a6b72, #f59e0b);border-radius:6px;"></div>
@@ -208,30 +208,28 @@
 
       <!-- Executive Diagnostic Breakdown -->
       <div class="section-title">
-        🧠 Diagnostic Misconception Analysis
+        What your answers show
       </div>
       <div style="background:#f8fafc;padding:16px 20px;border-radius:10px;border:1px solid #cbd5e1;margin-bottom:24px;">
         <p style="margin:0 0 10px;font-size:0.92rem;color:#334155;line-height:1.6;">
-          {{ ai_insights.summary if ai_insights else 'Diagnostic analysis completed based on answer choices and response times.' }}
+          {{ ai_insights.summary if ai_insights else 'Based on the options you chose and how long you took on each question.' }}
         </p>
+        <p style="margin:0 0 10px;font-size:0.8rem;color:#64748b;">{% if ai_insights and ai_insights.get('source') == 'model' %}Written by an AI model from your answers. It can make mistakes: check anything that looks off against the lesson notes.{% else %}Based on your answers and the time you took on each.{% endif %}</p>
         {% set diag = ai_insights.get('diagnoses', {}) if ai_insights is mapping else {} %}
         {% if diag and diag.get('pace_advice') %}
         <div style="font-size:0.88rem;color:#b45309;font-weight:600;background:#fffbeb;padding:8px 12px;border-radius:6px;border:1px solid #fde68a;">
-          🎯 Pace Guidance: {{ diag.pace_advice }}
+          Pace: {{ diag.pace_advice }}
         </div>
         {% endif %}
       </div>
 
       <!-- High-Yield Submodule Revision Cheat Sheet -->
       <div class="section-title">
-        ⚡ CogniLoop Executive Submodule Cheat Sheet
-      </div>
-      <div style="background:#f1f5f9;padding:12px 16px;border-radius:8px;border-left:4px solid #1a6b72;margin-bottom:18px;font-size:0.87rem;color:#334155;line-height:1.5;">
-        <strong>🚀 Roadmap Enhancement Notice:</strong> The revision points below provide concise AI-synthesized anchors for real-time exam revision. As an upcoming enhancement to CogniLoop, comprehensive expert-curated textbook notes and annotated lecture companion guides will be provided as a dedicated add-on module for every individual submodule.
+        Revision notes
       </div>
       <div class="cheat-sheet-grid">
         <div class="card-box" style="border-top:3px solid #ef4444;">
-          <h4 style="color:#dc2626;">⚠️ Focus Areas & High-Yield Pitfalls</h4>
+          <h4 style="color:#dc2626;">Concepts to revise and common mistakes</h4>
           <ul>
             {% for item in (ai_insights.focus_concepts if ai_insights else []) %}
             <li>{{ item }}</li>
@@ -243,7 +241,7 @@
         </div>
 
         <div class="card-box" style="border-top:3px solid #10b981;">
-          <h4 style="color:#059669;">💡 Core Principles & Action Steps</h4>
+          <h4 style="color:#059669;">Rules to remember</h4>
           <ul>
             {% for core in cheat_sheet.get('core', []) %}
             <li>{{ core }}</li>
@@ -257,12 +255,12 @@
 
       <!-- Rapid Drills Flashcards -->
       <div class="section-title">
-        🔥 5-Minute Rapid Revision Drills
+        Quick drills
       </div>
       <div style="margin-bottom:28px;">
         {% for drill in cheat_sheet.get('drills', []) %}
         <div class="drill-prompt">
-          <strong style="color:#92400e;">Drill #{{ loop.index }}:</strong> {{ drill }}
+          <strong style="color:#92400e;">{{ loop.index }}.</strong> {{ drill }}
         </div>
         {% endfor %}
       </div>

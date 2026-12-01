@@ -1377,6 +1377,7 @@ def quiz_submit():
                     user_id, topic_id=topic_id, include_responses=False)):
                 probe = None
 
+            mastery_before = bkt_engine.get_mastery(user_id, topic_id)
             new_mastery = bkt_engine.update_mastery(user_id, topic_id, is_correct_overall, difficulty=current_difficulty)
 
             cluster = mp_manager.predict_cluster(interaction)
@@ -1529,6 +1530,7 @@ def quiz_submit():
         'score': score,
         'adaptation': adaptation,
         'mastery': round(new_mastery, 2),
+        'mastery_before': round(mastery_before, 2),
         'cluster': cluster,
         'results': eval_result['question_results'],
         'recommendation': recommendation,
