@@ -983,7 +983,12 @@ def video_page(topic_id):
         return redirect(url_for('dashboard'))
 
     submodules = build_topic_submodules(video)
-    return render_template('video.html', video=video, submodules=submodules)
+    # The topic's revision sheet feeds the notes for every lesson in it. No
+    # lesson has notes of its own, so without this each section showed one
+    # placeholder line.
+    sheet = get_static_cheat_sheet(topic_id, video['title'])
+    return render_template('video.html', video=video, submodules=submodules,
+                           topic_sheet=sheet if isinstance(sheet, dict) else {})
 
 @app.route('/export-cheat-sheet/<attempt_id>')
 def export_cheat_sheet(attempt_id):

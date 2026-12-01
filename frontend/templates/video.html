@@ -1,9 +1,10 @@
-<!doctype html>
+{% from "_icons.html" import icon with context %}<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{{ video.title }} - CogniLoop</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}" />
     <link
       rel="stylesheet"
       href="{{ url_for('static', filename='css/style.css') }}"
@@ -63,6 +64,25 @@
         margin-bottom: 20px;
       }
 
+      .note-lede { margin: 0 0 12px; color: var(--text-900); line-height: 1.6; font-size: .98rem; }
+      .note-tip { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 18px; padding: 10px 14px; border-radius: 10px;
+        background: color-mix(in srgb, var(--amber) 12%, transparent); color: var(--amber-dark); font-size: .9rem; line-height: 1.5; }
+      [data-theme="dark"] .note-tip { color: var(--amber); }
+      .note-sec { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+      .note-sec .note-h { margin: 0 0 8px; color: var(--primary); }
+      [data-theme="dark"] .note-sec .note-h { color: var(--sage); }
+      .note-warn .note-h { color: var(--rose, #be123c); }
+      .note-list { margin: 0; padding-left: 20px; color: var(--text-600); line-height: 1.6; font-size: .92rem; }
+      .note-list li { margin-bottom: 6px; }
+      .note-q { border-bottom: 1px solid var(--border); padding: 10px 0; font-size: .92rem; color: var(--text-900); }
+      .note-q:last-child { border-bottom: 0; }
+      .note-q summary { cursor: pointer; font-weight: 600; line-height: 1.5; }
+      .note-q p { margin: 8px 0 0; color: var(--text-600); line-height: 1.55; }
+      .watched-line { margin: 14px 0 0; color: var(--text-600); font-size: .92rem; display: flex; align-items: center; gap: 8px; }
+      .note-h { display: flex; align-items: center; gap: 8px; margin: 18px 0 8px; font-size: .9rem; text-transform: uppercase; letter-spacing: .05em; }
+      .notes-btn { display: inline-flex; align-items: center; gap: 5px; }
+      .notes-btn .ic { width: 14px; height: 14px; }
+      .cp-feedback { display: flex; gap: 8px; align-items: flex-start; }
       .behavior-log {
         margin-top: 30px;
         padding: 20px;
@@ -200,7 +220,7 @@
       <div class="nav-links">
         <a href="{{ url_for('dashboard') }}">Dashboard</a>
         <a href="{{ url_for('progress_page') }}">Progress</a>
-        <a href="{{ url_for('logout') }}" style="color: #e74c3c">Logout</a>
+        <a href="{{ url_for('logout') }}">Log out</a>
       </div>
     </nav>
 
@@ -247,7 +267,7 @@
       <div class="module-layout animate-fade">
         <aside class="submodule-panel">
           <h3 style="margin-bottom: 10px; color: var(--primary-color)">
-            CogniLoop Submodules
+            Lessons
           </h3>
           <div id="submodule-list"></div>
         </aside>
@@ -265,7 +285,7 @@
               <span id="brief-objective"></span>
             </p>
             <p class="submodule-brief__exam" id="brief-exam-wrap">
-              <span id="brief-exam"></span>
+              {{ icon('lightbulb') }} <span id="brief-exam"></span>
             </p>
           </section>
 
@@ -294,20 +314,7 @@
           </div>
           {% endif %}
 
-          <div class="behavior-log">
-            <h3 style="margin-bottom: 10px">Contextual Behavior Tracking</h3>
-            <p>
-              We are tracking your learning patterns to adapt the difficulty
-              levels.
-              <span id="stat-pauses">Pauses: 0</span> |
-              <span id="stat-seeks">Seeks: 0</span> |
-              <span id="stat-percent">Watched: 0%</span>
-            </p>
-            <p
-              id="active-submodule-label"
-              style="margin-top: 8px; color: var(--text-light)"
-            ></p>
-          </div>
+          <p class="watched-line" aria-live="polite">{{ icon('circle-play') }} <span id="stat-percent">You have not started this video yet.</span></p>
         </div>
       </div>
     </div>
@@ -366,8 +373,8 @@
     <div id="notes-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:10000;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);">
       <div class="checkpoint-card" style="width:min(680px,96vw);max-height:85vh;overflow-y:auto;background:var(--surface);border-radius:14px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,0.3);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:2px solid var(--primary-light);padding-bottom:10px;">
-          <h3 id="notes-modal-title" style="margin:0;color:var(--primary-color);">CogniLoop Submodule Study Notes</h3>
-          <button onclick="closeNotesModal()" class="btn btn-outline" style="padding:4px 12px;font-size:0.82rem;cursor:pointer;">✕ Close</button>
+          <h3 id="notes-modal-title" style="margin:0;color:var(--primary-color);">Study notes</h3>
+          <button onclick="closeNotesModal()" class="btn btn-outline notes-btn" style="padding:4px 12px;font-size:0.82rem;cursor:pointer;" aria-label="Close notes">{{ icon('x') }} Close</button>
         </div>
         <div id="notes-modal-content"></div>
       </div>
@@ -376,10 +383,25 @@
     <script src="https://www.youtube.com/iframe_api"></script>
     <div id="video-js-data"
       data-submodules="{{ submodules | tojson | forceescape }}"
+      data-topic-sheet="{{ topic_sheet | tojson | forceescape }}"
       data-video-id="{{ video.id }}"
       style="display:none"
     ></div>
     <script>
+      // What the learner sees of the tracking: how much of the video they have
+      // watched. Pause and seek counts were shown here as a debug readout.
+      function escapeHtml(value) {
+          return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function setWatched(pct) {
+          const el = document.getElementById('stat-percent');
+          if (!el) return;
+          const p = Math.round(Number(pct) || 0);
+          el.textContent = p > 0 ? `You have watched ${p}% of this video.` : 'You have not started this video yet.';
+      }
+
       function showLoading() {
           document.getElementById('ai-loading-overlay').style.display = 'flex';
       }
@@ -388,45 +410,29 @@
           const mod = submodules[idx];
           if (!mod) return;
 
-          document.getElementById('notes-modal-title').innerText = `📖 ${mod.title} - Study Notes`;
+          document.getElementById('notes-modal-title').innerText = `${mod.title}: study notes`;
           const container = document.getElementById('notes-modal-content');
 
-          const notes = mod.study_notes || {};
-          const keyTakeaways = notes.key_takeaways || [mod.objective];
-          const pitfalls = notes.exam_pitfalls || ["Avoid rushing without checking base conditions."];
-          const drills = notes.drills || ["Solve one quick practice prompt mentally."];
+          // Built from what exists: the lesson's objective, exam tip and
+          // checkpoints, then the topic's revision sheet. No lesson has notes of
+          // its own, so this used to show one placeholder line per section.
+          const sheet = JSON.parse(_vdata.dataset.topicSheet || '{}');
+          const cps = (mod.checkpoints || []).filter(c => c && c.question);
+          const list = (items) => `<ul class="note-list">${items.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>`;
+          const section = (icon, title, body, cls = '') => `<section class="note-sec ${cls}"><h4 class="note-h">${icon} ${title}</h4>${body}</section>`;
 
-          container.innerHTML = `
-              <div style="margin-bottom:16px;background:rgba(26,107,114,0.06);padding:14px 18px;border-radius:10px;border-left:4px solid var(--primary-color);">
-                  <strong style="color:var(--primary-color);font-size:0.92rem;display:block;margin-bottom:4px;">🎯 Submodule Learning Objective:</strong>
-                  <p style="margin:0;font-size:0.9rem;color:var(--text-dark);">${mod.objective}</p>
-              </div>
-
-              ${mod.exam_angle ? `<div style="margin-bottom:16px;background:var(--tint-amber-soft);padding:12px 16px;border-radius:8px;border:1px solid var(--tint-amber);font-size:0.88rem;color:var(--on-amber);">${mod.exam_angle}</div>` : ''}
-
-              <h4 style="color:var(--primary-color);margin:16px 0 8px;font-size:0.92rem;text-transform:uppercase;letter-spacing:0.04em;">💡 Core Concepts & Principles</h4>
-              <ul style="padding-left:20px;font-size:0.9rem;line-height:1.6;color:var(--text-dark);margin-bottom:18px;">
-                  ${keyTakeaways.map(t => `<li style="margin-bottom:6px;">${t}</li>`).join('')}
-              </ul>
-
-              <h4 style="color:var(--rose);margin:16px 0 8px;font-size:0.92rem;text-transform:uppercase;letter-spacing:0.04em;">⚠️ Common Exam Pitfalls</h4>
-              <ul style="padding-left:20px;font-size:0.9rem;line-height:1.6;color:var(--text-dark);margin-bottom:18px;">
-                  ${pitfalls.map(p => `<li style="margin-bottom:6px;color:#991b1b;">${p}</li>`).join('')}
-              </ul>
-
-              <h4 style="color:var(--amber);margin:16px 0 8px;font-size:0.92rem;text-transform:uppercase;letter-spacing:0.04em;">🔥 5-Minute Rapid Drills</h4>
-              <div style="display:flex;flex-direction:column;gap:8px;">
-                  ${drills.map((d, i) => `
-                      <div style="background:var(--bg);padding:10px 14px;border-radius:8px;border:1px solid var(--border);font-size:0.88rem;">
-                          <strong style="color:var(--text-dark);">Drill #${i+1}:</strong> ${d}
-                      </div>
-                  `).join('')}
-              </div>
-
-              <div style="margin-top:22px;padding:14px 16px;background:var(--bg);border:1px solid var(--border);border-left:4px solid var(--primary-color);border-radius:8px;font-size:0.85rem;color:var(--ink-body);line-height:1.5;">
-                  <strong style="color:var(--ink-strong);">🚀 Future Roadmap Enhancement:</strong> These reference points represent real-time AI-synthesized revision anchors. As a planned future enhancement for CogniLoop, complete expert-curated, in-depth study textbook chapters and annotated professor slides will be offered as a dedicated add-on module for each individual submodule.
-              </div>
-          `;
+          let html = `<p class="note-lede">${escapeHtml(mod.objective || '')}</p>`;
+          if (mod.exam_angle) html += `<p class="note-tip"><svg class="ic" aria-hidden="true" focusable="false"><use href="/static/icons/lucide.svg#i-lightbulb"></use></svg> <span>${escapeHtml(mod.exam_angle)}</span></p>`;
+          if (cps.length) {
+              html += section('<svg class="ic" aria-hidden="true" focusable="false"><use href="/static/icons/lucide.svg#i-book-open-text"></use></svg>', 'Key ideas from this lesson', list(cps.map(c => c.explanation).filter(Boolean)));
+              html += section('<svg class="ic" aria-hidden="true" focusable="false"><use href="/static/icons/lucide.svg#i-circle-help"></use></svg>', 'Check yourself', cps.map((c, i) => `
+                  <details class="note-q"><summary>${i + 1}. ${escapeHtml(c.question)}</summary>
+                  <p><b>${escapeHtml((c.options || [])[c.correct_index] || '')}</b>. ${escapeHtml(c.explanation || '')}</p></details>`).join(''));
+          }
+          if ((sheet.core || []).length) html += section('<svg class="ic" aria-hidden="true" focusable="false"><use href="/static/icons/lucide.svg#i-list-checks"></use></svg>', `Across ${escapeHtml(sheet.title ? sheet.title.replace(/ Rapid Revision$/, '') : 'this topic')}`, list(sheet.core), 'note-topic');
+          if ((sheet.pitfalls || []).length) html += section('<svg class="ic" aria-hidden="true" focusable="false"><use href="/static/icons/lucide.svg#i-triangle-alert"></use></svg>', 'Common mistakes', list(sheet.pitfalls), 'note-warn');
+          if ((sheet.drills || []).length) html += section('<svg class="ic" aria-hidden="true" focusable="false"><use href="/static/icons/lucide.svg#i-timer"></use></svg>', 'Quick drills', `<ol class="note-list">${sheet.drills.map(d => `<li>${escapeHtml(d)}</li>`).join('')}</ol>`);
+          container.innerHTML = html;
 
           document.getElementById('notes-modal').style.display = 'flex';
       }
@@ -487,7 +493,7 @@
               item.innerHTML = `
                   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
                       <strong>${module.title}</strong>
-                      <button onclick="event.stopPropagation(); openNotesModal(${idx})" class="btn btn-outline" style="padding:2px 8px;font-size:0.72rem;cursor:pointer;flex-shrink:0;">📖 Notes</button>
+                      <button onclick="event.stopPropagation(); openNotesModal(${idx})" class="btn btn-outline notes-btn" style="padding:2px 8px;font-size:0.72rem;cursor:pointer;flex-shrink:0;"><svg class="ic" aria-hidden="true" focusable="false"><use href="/static/icons/lucide.svg#i-file-text"></use></svg> Notes</button>
                   </div>
                   <p style="margin:6px 0 0; font-size:0.84rem; color:var(--ink-grey);">${module.objective}</p>
                   <div class="checkpoint-chip">Checkpoints: ${(module.checkpoints || []).length}</div>
@@ -508,7 +514,6 @@
           
           renderSubmodules();
 
-          document.getElementById('active-submodule-label').innerText = `Current: ${module.title}`;
 
           if (player && typeof player.loadVideoById === 'function') {
               player.loadVideoById({
@@ -582,7 +587,7 @@
           const isCorrect = activeCheckpointAnswer === activeCheckpoint.correct_index;
           feedback.style.display = 'block';
           feedback.style.color = isCorrect ? 'var(--on-green)' : 'var(--on-amber)';
-          feedback.innerText = `${isCorrect ? '✅ Correct.' : '⚠️ Not quite.'} ${activeCheckpoint.explanation}`;
+          feedback.textContent = `${isCorrect ? 'Correct.' : 'Not quite.'} ${activeCheckpoint.explanation}`;
 
           submitBtn.style.display = 'none';
           continueBtn.style.display = 'inline-block';
@@ -635,7 +640,7 @@
                   if (data.success && data.last_position > 0) {
                       player.seekTo(data.last_position, true);
                       trackingData.max_reached = data.last_position;
-                      document.getElementById('stat-percent').innerText = `Watched: ${data.watch_percentage}%`;
+                      setWatched(data.watch_percentage);
                   }
               })
               .catch(err => console.log('No saved progress'));
@@ -662,7 +667,6 @@
                       // Seek detected
                   } else {
                       trackingData.pause_count++;
-                      document.getElementById('stat-pauses').innerText = `Pauses: ${trackingData.pause_count}`;
                       saveTrackingData();
                   }
                   pauseTimeout = null;
@@ -688,7 +692,6 @@
           if (Math.abs(currentTime - trackingData.last_time) > 3) {
               if (!isSwitchingSubmodule) {
                   trackingData.rewatch_count++;
-                  document.getElementById('stat-seeks').innerText = `Seeks: ${trackingData.rewatch_count}`;
               }
           }
 
@@ -698,7 +701,7 @@
           }
 
           trackingData.watch_percentage = Math.round((trackingData.max_reached / trackingData.total_duration) * 100);
-          document.getElementById('stat-percent').innerText = `Watched: ${trackingData.watch_percentage}%`;
+          setWatched(trackingData.watch_percentage);
 
           maybeTriggerCheckpoint(modulePercent);
 
