@@ -4,11 +4,12 @@ Covers: Registration -> Video Tracking -> Quiz Generation -> Submission -> Revie
 """
 import pytest
 from unittest.mock import patch
+from backend import config
 
 
 class TestFullLearningFlow:
     def _register_and_login(self, client, email="integration@test.com", name="Int User"):
-        client.post('/register', json={"name": name, "email": email, "password": "password123"})
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "name": name, "email": email, "password": "password123"})
         client.post('/login', json={"email": email, "password": "password123"})
 
     def test_full_flow_register_to_quiz_submit(self, client):
@@ -104,7 +105,7 @@ class TestSecurityIntegration:
                 f"Route {route} should redirect unauthenticated users, got {res.status_code}"
 
     def test_login_with_wrong_password_fails(self, client):
-        client.post('/register', json={"name": "Alice", "email": "alice_sec@test.com", "password": "correct"})
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "name": "Alice", "email": "alice_sec@test.com", "password": "correct"})
         client.get('/logout')
         res = client.post('/login', json={"email": "alice_sec@test.com", "password": "wrong"})
         assert res.json["success"] is False
@@ -114,6 +115,6 @@ class TestSecurityIntegration:
         assert res.json["success"] is False
 
     def test_register_duplicate_email_fails(self, client):
-        client.post('/register', json={"name": "A", "email": "dup_sec@test.com", "password": "p"})
-        res = client.post('/register', json={"name": "B", "email": "dup_sec@test.com", "password": "p"})
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "name": "A", "email": "dup_sec@test.com", "password": "p"})
+        res = client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "name": "B", "email": "dup_sec@test.com", "password": "p"})
         assert res.json["success"] is False

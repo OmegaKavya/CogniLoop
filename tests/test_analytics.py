@@ -76,8 +76,8 @@ class TestExperimentReport:
 
     def test_report_with_users(self, engine):
         mock_users = [
-            {"id": "u1", "study_group": "control"},
-            {"id": "u2", "study_group": "experimental"},
+            {"id": "u1", "study_group": "control", "consent_version": "test"},
+            {"id": "u2", "study_group": "experimental", "consent_version": "test"},
         ]
         # One read of every attempt, grouped by user_id, which is what the
         # engine now does instead of a per-user call.
@@ -99,7 +99,7 @@ class TestExperimentReport:
 
     def test_statistical_significance_field_present(self, engine):
         mock_users = [
-            {"id": f"u{i}", "study_group": "control" if i < 5 else "experimental"}
+            {"id": f"u{i}", "study_group": "control" if i < 5 else "experimental", "consent_version": "test"}
             for i in range(10)
         ]
         all_attempts = []
@@ -118,7 +118,7 @@ class TestExperimentReport:
 
     def test_users_with_single_attempt_excluded(self, engine):
         """Users with only 1 attempt cannot compute NLG (need pre+post)."""
-        mock_users = [{"id": "u1", "study_group": "control"}]
+        mock_users = [{"id": "u1", "study_group": "control", "consent_version": "test"}]
         with patch('backend.analytics.metrics.user_repo') as mu, \
              patch('backend.analytics.metrics.quiz_repo') as mq:
             mu.get_all.return_value = mock_users
@@ -145,7 +145,7 @@ class TestOutcomeUsesProbesOnly:
             return engine.generate_experiment_report()
 
     def test_practice_scores_do_not_move_the_outcome(self, engine):
-        users = [{"id": "u1", "study_group": "experimental"}]
+        users = [{"id": "u1", "study_group": "experimental", "consent_version": "test"}]
         # An easy practice quiz served last would have read as a huge gain.
         attempts = [_a("u1", 50, "pre"), _a("u1", 60, None), _a("u1", 60, "post"),
                     _a("u1", 100, None)]
@@ -153,21 +153,21 @@ class TestOutcomeUsesProbesOnly:
         assert report["experimental"]["avg_gain"] == round((60 - 50) / 50, 3)
 
     def test_pre_and_post_must_be_on_the_same_topic(self, engine):
-        users = [{"id": "u1", "study_group": "control"}]
+        users = [{"id": "u1", "study_group": "control", "consent_version": "test"}]
         attempts = [_a("u1", 30, "pre", topic="os"), _a("u1", 90, "post", topic="qa")]
         report = self._report(engine, users, attempts)
         assert report["control"]["user_count"] == 0
 
     def test_a_post_before_the_pre_does_not_count(self, engine):
-        users = [{"id": "u1", "study_group": "control"}]
+        users = [{"id": "u1", "study_group": "control", "consent_version": "test"}]
         attempts = [_a("u1", 90, "post"), _a("u1", 30, "pre")]
         report = self._report(engine, users, attempts)
         assert report["control"]["user_count"] == 0
 
     def test_participants_without_a_check_quiz_are_counted_not_hidden(self, engine):
-        users = [{"id": "u1", "study_group": "control"},
-                 {"id": "u2", "study_group": "experimental"},
-                 {"id": "u3", "study_group": "experimental"}]
+        users = [{"id": "u1", "study_group": "control", "consent_version": "test"},
+                 {"id": "u2", "study_group": "experimental", "consent_version": "test"},
+                 {"id": "u3", "study_group": "experimental", "consent_version": "test"}]
         attempts = [_a("u1", 40, "pre"), _a("u1", 50, None),
                     _a("u2", 40, "pre"), _a("u2", 70, "post")]
         report = self._report(engine, users, attempts)
@@ -178,13 +178,13 @@ class TestOutcomeUsesProbesOnly:
 
     def test_the_first_check_is_the_post_test(self, engine):
         # A retake must not replace the outcome.
-        users = [{"id": "u1", "study_group": "control"}]
+        users = [{"id": "u1", "study_group": "control", "consent_version": "test"}]
         attempts = [_a("u1", 40, "pre"), _a("u1", 50, "post"), _a("u1", 70, "post")]
         report = self._report(engine, users, attempts)
         assert report["control"]["avg_gain"] == round((50 - 40) / 60, 3)
 
     def test_the_arm_recorded_on_the_attempt_wins(self, engine):
-        users = [{"id": "u1", "study_group": "experimental"}]
+        users = [{"id": "u1", "study_group": "experimental", "consent_version": "test"}]
         attempts = [_a("u1", 40, "pre", study_group="control"),
                     _a("u1", 70, "post", study_group="control")]
         report = self._report(engine, users, attempts)
@@ -192,8 +192,8 @@ class TestOutcomeUsesProbesOnly:
         assert report["experimental"]["user_count"] == 0
 
     def test_undefined_gains_are_counted_not_averaged(self, engine):
-        users = [{"id": "u1", "study_group": "control"},
-                 {"id": "u2", "study_group": "control"}]
+        users = [{"id": "u1", "study_group": "control", "consent_version": "test"},
+                 {"id": "u2", "study_group": "control", "consent_version": "test"}]
         attempts = [_a("u1", 100, "pre"), _a("u1", 100, "post"),
                     _a("u2", 40, "pre"), _a("u2", 70, "post")]
         report = self._report(engine, users, attempts)
@@ -201,8 +201,8 @@ class TestOutcomeUsesProbesOnly:
         assert report["control"]["avg_gain"] == 0.5
 
     def test_same_day_and_later_checks_are_reported_apart(self, engine):
-        users = [{"id": "u1", "study_group": "control"},
-                 {"id": "u2", "study_group": "control"}]
+        users = [{"id": "u1", "study_group": "control", "consent_version": "test"},
+                 {"id": "u2", "study_group": "control", "consent_version": "test"}]
         attempts = [
             _a("u1", 40, "pre", timestamp="2026-12-01T10:00:00"),
             _a("u1", 70, "post", timestamp="2026-12-01T10:20:00"),
@@ -223,8 +223,8 @@ class TestSignificance:
             return engine.generate_experiment_report()
 
     def test_one_participant_per_arm_gives_a_reason_and_valid_json(self, engine):
-        users = [{"id": "u1", "study_group": "control"},
-                 {"id": "u2", "study_group": "experimental"}]
+        users = [{"id": "u1", "study_group": "control", "consent_version": "test"},
+                 {"id": "u2", "study_group": "experimental", "consent_version": "test"}]
         attempts = [_a("u1", 40, "pre"), _a("u1", 70, "post"),
                     _a("u2", 40, "pre"), _a("u2", 90, "post")]
         report = self._report(engine, users, attempts)
@@ -232,7 +232,7 @@ class TestSignificance:
         json.dumps(report, allow_nan=False)
 
     def test_identical_gains_do_not_produce_nan(self, engine):
-        users = [{"id": f"u{i}", "study_group": "control" if i < 2 else "experimental"}
+        users = [{"id": f"u{i}", "study_group": "control" if i < 2 else "experimental", "consent_version": "test"}
                  for i in range(4)]
         attempts = []
         for i in range(4):
@@ -241,7 +241,7 @@ class TestSignificance:
         json.dumps(report, allow_nan=False)
 
     def test_the_test_is_welch(self, engine):
-        users = [{"id": f"u{i}", "study_group": "control" if i < 3 else "experimental"}
+        users = [{"id": f"u{i}", "study_group": "control" if i < 3 else "experimental", "consent_version": "test"}
                  for i in range(6)]
         posts = [60, 70, 80, 70, 95, 100]
         attempts = []
@@ -265,7 +265,7 @@ class TestReAuditEdges:
 
     def test_two_constant_arms_are_not_called_significant(self, engine):
         # scipy returns p = 0 here, which read as a significant result.
-        users = [{"id": f"u{i}", "study_group": "experimental" if i < 3 else "control"}
+        users = [{"id": f"u{i}", "study_group": "experimental" if i < 3 else "control", "consent_version": "test"}
                  for i in range(5)]
         attempts = []
         for i in range(5):
@@ -274,7 +274,7 @@ class TestReAuditEdges:
         assert isinstance(report["statistical_significance"], str)
 
     def test_an_unknown_gap_counts_as_the_same_day(self, engine):
-        users = [{"id": "u1", "study_group": "control"}]
+        users = [{"id": "u1", "study_group": "control", "consent_version": "test"}]
         attempts = [_a("u1", 40, "pre"), _a("u1", 70, "post")]
         report = self._report(engine, users, attempts)
         assert report["control"]["same_day"]["user_count"] == 1
@@ -285,7 +285,7 @@ class TestReAuditEdges:
         assert report["control"]["avg_gain"] is None
 
     def test_probes_from_the_fallback_bank_are_counted(self, engine):
-        users = [{"id": "u1", "study_group": "control"}]
+        users = [{"id": "u1", "study_group": "control", "consent_version": "test"}]
         attempts = [_a("u1", 40, "pre"), {**_a("u1", 70, "post"),
                     "quiz_meta": {"probe": "post", "source": "fallback"}}]
         report = self._report(engine, users, attempts)

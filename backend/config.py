@@ -251,6 +251,16 @@ VIDEO_TRACK_WINDOW_SECONDS = env_int("VIDEO_TRACK_WINDOW_SECONDS", 300)
 # there is no practice for the check to measure.
 CHECK_QUIZ_AFTER_ATTEMPTS = env_int("CHECK_QUIZ_AFTER_ATTEMPTS", 3)
 
+# Which wording of the consent statement a participant agreed to at sign-up.
+# Stored on each account with the time of agreement, so every participant's
+# consent can be shown against the exact text they saw. Change this whenever
+# the statement on the sign-up page or /privacy changes in substance (for
+# example, a new AI provider), so later sign-ups are distinguishable.
+CONSENT_VERSION = "2026-12-01"
+
+# Who participants are told to write to, on the sign-up page and /privacy.
+RESEARCH_CONTACT_EMAIL = os.environ.get("RESEARCH_CONTACT_EMAIL", "aggarwalkaavya23@gmail.com")
+
 # The results screen asks a few times whether the model-written feedback has
 # arrived (four checks per submission). Generous for that, small for a script.
 INSIGHT_POLL_MAX = env_int("INSIGHT_POLL_MAX", 60)
@@ -335,3 +345,22 @@ def load_fitted_bkt_params(path=None):
     if not isinstance(skills, dict):
         return {}
     return {k: v for k, v in skills.items() if isinstance(v, dict)}
+
+
+def ai_providers():
+    """External AI providers that can receive quiz content, as named to
+    participants. Groq always; the optional second provider only when it is
+    configured. Ollama is not listed: it runs on the same server, so nothing
+    leaves it."""
+    names = ["Groq"]
+    if LLM_FALLBACK_URL:
+        names.append(LLM_FALLBACK_NAME)
+    return names
+
+
+def consent_version():
+    """The version participants consent to. A configured second provider is
+    part of it, so turning one on changes the version and a sign-up page
+    loaded before the change is refused rather than silently accepted."""
+    extra = ai_providers()[1:]
+    return CONSENT_VERSION + "".join("+" + n for n in extra)

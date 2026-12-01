@@ -20,6 +20,7 @@ from backend.quiz.quiz_evaluator import normalise_responses
 from backend.quiz.quiz_insights import safe_link
 from backend.quiz.quiz_session import ActiveQuizStore, active_quiz_store
 from helpers import set_study_group
+from backend import config
 
 
 def _quiz(n=10, seconds=10):
@@ -34,7 +35,7 @@ def _quiz(n=10, seconds=10):
 
 def _register(client):
     email = f"submit-{uuid.uuid4().hex[:10]}@test.com"
-    client.post('/register', json={"name": "S", "email": email, "password": "pw"})
+    client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "name": "S", "email": email, "password": "pw"})
     with client.session_transaction() as sess:
         return sess['user_id']
 

@@ -13,6 +13,15 @@
     if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
     document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
   </script>
+  <style>
+    .consent-box { margin: 4px 0 18px; padding: 14px 16px; border: 1px solid var(--border-card); border-radius: 10px;
+      background: var(--bg-page); font-size: 0.86rem; line-height: 1.5; color: var(--text-dark); }
+    .consent-box h3 { font-size: 0.95rem; margin: 0 0 6px; }
+    .consent-box p { margin: 0 0 8px; color: var(--text-light); }
+    .consent-box a { color: var(--primary); }
+    .consent-check { display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; font-weight: 600; cursor: pointer; }
+    .consent-check input { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; accent-color: var(--primary); }
+  </style>
 </head>
 
 <body>
@@ -47,6 +56,24 @@
                         <label for="password">Password</label>
                         <input type="password" id="password" placeholder="••••••••" required>
                     </div>
+                    <div class="consent-box" role="group" aria-labelledby="consent-title"
+                        data-consent-version="{{ consent_version }}">
+                        <h3 id="consent-title">Taking part in research</h3>
+                        <p>This is a research study, open to adults (18 or over). Your quiz answers, response times
+                            and scores may be used in my research, including in an academic paper, reported only as
+                            anonymous aggregates, never individually and never by name.</p>
+                        <p>To write questions and feedback, your quiz questions, the options you picked, your scores
+                            and the system's estimate of your level are sent to an external AI provider
+                            ({{ ai_providers | join(', ') }}). Your name, email and account are never sent.</p>
+                        <p>You can stop at any time and ask for your data to be deleted, without giving a reason, by
+                            emailing <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>. Group-level
+                            statistics computed across everyone, which hold no name or id, cannot be undone.
+                            <a href="{{ url_for('privacy') }}" target="_blank" rel="noopener">Full details</a></p>
+                        <label class="consent-check" for="consent">
+                            <input type="checkbox" id="consent" required>
+                            <span>I am 18 or older, I have read this, and I agree to take part.</span>
+                        </label>
+                    </div>
                     <button type="submit" class="btn btn-primary">Sign Up</button>
                 </form>
                 <div id="message" style="margin-top: 15px; text-align: center; font-size: 0.9rem;"></div>
@@ -63,13 +90,15 @@
             const name = document.getElementById('name').value;
             const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
+            const consent = document.getElementById('consent').checked;
+            const consent_version = document.querySelector('.consent-box').dataset.consentVersion;
             const messageDiv = document.getElementById('message');
 
             try {
                 const response = await fetch('/register', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ name, email, password })
+                    body: JSON.stringify({ name, email, password, consent, consent_version })
                 });
                 const result = await response.json();
 

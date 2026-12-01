@@ -7,7 +7,7 @@ import random
 import secrets
 import threading
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import uuid
 from utils.constants import STATIC_CHEAT_SHEETS
 from backend import config
@@ -698,6 +698,13 @@ def about():
         "health_endpoint": "/health"
     })
 
+@app.route('/privacy')
+def privacy():
+    # Public: someone deciding whether to sign up must be able to read it.
+    return render_template('privacy.html', consent_version=config.consent_version(),
+                           ai_providers=config.ai_providers(),
+                           contact_email=config.RESEARCH_CONTACT_EMAIL)
+
 @app.route('/contact')
 def contact():
     # No support_email here. This advertised support@cogniloop.com, an address
@@ -769,6 +776,25 @@ def register():
         if not name or not email or not password:
             return jsonify({'success': False, 'message': 'Name, email, and password are required.'}), 400
 
+        # Research consent, required and recorded. Exactly `true`: a string
+        # "false" is truthy, and a box that was never ticked must not count.
+        # Checked here as well as on the page, because the page is not the
+        # only way to reach this endpoint.
+        if data.get('consent') is not True:
+            return jsonify({
+                'success': False,
+                'message': 'Please read the consent statement and tick the box to take part.'
+            }), 400
+        # The version the page showed must be the version now in force. A
+        # page loaded before a change to the statement (a new AI provider, say)
+        # would otherwise be recorded as agreeing to text it never displayed.
+        if data.get('consent_version') != config.consent_version():
+            return jsonify({
+                'success': False,
+                'message': 'The consent statement has changed since this page loaded. '
+                           'Please reload the page and read it again.'
+            }), 409
+
         address_key = f"address:{_client_address()}"
         if not register_limiter.record(address_key):
             return jsonify({
@@ -787,7 +813,9 @@ def register():
                 # worse in 34.7% of runs at ten participants, which is the size
                 # this is actually run at.
                 'study_group': assign_study_group(existing_users),
-                'created_at': datetime.now().isoformat()
+                'created_at': datetime.now().isoformat(),
+                'consented_at': datetime.now(timezone.utc).isoformat(),
+                'consent_version': config.consent_version(),
             }
 
         new_user = user_repo.create(email, build_user)
@@ -799,7 +827,9 @@ def register():
         session['study_group'] = new_user.get('study_group') or 'experimental'
         return jsonify({'success': True})
     
-    return render_template('register.html')
+    return render_template('register.html', consent_version=config.consent_version(),
+                           ai_providers=config.ai_providers(),
+                           contact_email=config.RESEARCH_CONTACT_EMAIL)
 
 @app.route('/logout')
 def logout():

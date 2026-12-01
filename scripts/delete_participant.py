@@ -76,7 +76,7 @@ def resolve_user(email, user_id):
     if not isinstance(users, list):
         sys.exit("users document is not a list; refusing to guess")
     for user in users:
-        if email and str(user.get("email", "")).lower() == email.lower():
+        if email and str(user.get("email", "")).strip().lower() == email.strip().lower():
             return user
         if user_id and str(user.get("id")) == str(user_id):
             return user

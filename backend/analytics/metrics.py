@@ -50,6 +50,11 @@ class AnalyticsEngine:
         for user in users:
             if not isinstance(user, dict) or user.get('deleted'):
                 continue
+            # Only participants who agreed to the research statement. Every
+            # account created since sign-up required it has one; an account
+            # without it never consented and its data is not ours to report.
+            if not user.get('consent_version'):
+                continue
             uid = user.get('id')
 
             # Measured on the probes only: the first quiz on a topic ("pre")

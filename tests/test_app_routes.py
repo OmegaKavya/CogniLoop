@@ -1,5 +1,6 @@
 import json
 from unittest.mock import patch
+from backend import config
 
 def test_landing_page(client):
     response = client.get('/')
@@ -8,7 +9,7 @@ def test_landing_page(client):
 
 def test_register_login_flow(client):
     # Register
-    res_reg = client.post('/register', json={
+    res_reg = client.post('/register', json={"consent": True, "consent_version": config.consent_version(), 
         "name": "Test User",
         "email": "test@test.com",
         "password": "password"
@@ -35,7 +36,7 @@ def test_dashboard_requires_login(client):
 
 def test_dashboard_logged_in(client):
     # Register/Login
-    client.post('/register', json={"name": "U", "email": "u@test.com", "password": "p"})
+    client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "name": "U", "email": "u@test.com", "password": "p"})
     
     res = client.get('/dashboard')
     assert res.status_code == 200
@@ -44,7 +45,7 @@ def test_dashboard_logged_in(client):
 @patch('backend.quiz.quiz_generator.quiz_gen.generate_quiz')
 def test_api_quiz_data(mock_generate, client):
     # Login
-    client.post('/register', json={"name": "U2", "email": "u2@test.com", "password": "p"})
+    client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "name": "U2", "email": "u2@test.com", "password": "p"})
     
     # Mock the generator
     mock_generate.return_value = {
@@ -60,7 +61,7 @@ def test_api_quiz_data(mock_generate, client):
     
 @patch('backend.quiz.quiz_evaluator.evaluator.evaluate')
 def test_api_quiz_submit(mock_evaluate, client):
-    client.post('/register', json={"name": "U3", "email": "u3@test.com", "password": "p"})
+    client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "name": "U3", "email": "u3@test.com", "password": "p"})
     
     # Mock evaluate to return a fixed score
     mock_evaluate.return_value = {

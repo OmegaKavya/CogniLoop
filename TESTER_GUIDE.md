@@ -13,21 +13,25 @@ right.
 
 ## Before you start: one line of consent
 
-By taking part you're agreeing that your quiz answers, response times and
-scores can be used in my research, including in an academic paper, **reported
-only as anonymous aggregates, never individually and never by name**.
+The study is open to adults only (18 or over). By taking part you're agreeing
+that your quiz answers, response times and scores can be used in my research,
+including in an academic paper, **reported only as anonymous aggregates, never
+individually and never by name**.
 
 **One thing you should know:** to generate questions and write your feedback,
-the system sends quiz content and your answers to an external AI provider
-(Groq). **Your name, email and account are never sent**, only the question
-text, which option you picked, and how long you took. If you'd rather that
-didn't happen, don't take part, and no hard feelings.
+the system sends quiz content to an external AI provider (Groq): the
+questions and their answers, which options you picked and how long you took,
+your score, and the system's estimate of your level. **Your name, email and
+account are never sent.** If you'd rather that didn't happen, don't take part,
+and no hard feelings.
 
-You can stop at any point, and ask me to delete everything, without giving a
-reason. Just tell me: I have a script that removes your account, attempts,
-progress and learning estimates, and confirms nothing is left. The only thing
-it can't take back is your small share in two group-level statistics,
-computed across everyone, that hold no name, email or id.
+You can stop at any point, and ask me to delete your data, without giving a
+reason. Tell me, or email aggarwalkaavya23@gmail.com: I have a script that
+removes your account, attempts, progress and learning estimates, and confirms
+nothing is left. The only thing it can't take back is your small share in
+group-level statistics, computed across everyone, that hold no name, email or
+id. The full privacy notice is at
+https://cogniloop-2svo.onrender.com/privacy.
 
 ---
 
@@ -53,7 +57,8 @@ First load can take a minute, because the free server sleeps. Leave it open whil
 read on.
 
 **2. Sign up.** Any email, never contacted or shared. **Use a throwaway
-password, not a real one.**
+password, not a real one.** The sign-up page shows the consent statement in
+short and asks you to tick a box agreeing to it.
 
 **3. Pick ONE topic:**
 
@@ -174,14 +179,18 @@ One line each.
 
 ## Privacy
 
-Your answers, timings and scores, nothing else. Your email is a login and is
-never contacted.
+Recorded: your name and email (to sign in, never contacted), your quiz
+answers, timings and scores, whether you opened hints, how you watch the topic
+videos, and what the system estimates from those. The full list, who else
+handles it, and how long it's kept are on the privacy page:
+https://cogniloop-2svo.onrender.com/privacy.
 
-Your answers pass through an external AI provider (Groq) to be graded and to
-generate feedback, **without your name or email attached**. Nothing goes
-anywhere else, and no one but me sees your individual results.
+Your quiz content passes through an external AI provider (Groq) to generate
+questions and write feedback, **without your name or email attached**.
+Grading is done on the server. No one but me sees your individual results.
 
-Say the word and I delete everything tied to you.
+Say the word, or email aggarwalkaavya23@gmail.com, and I delete your data,
+apart from your small share in the anonymous group-level statistics.
 
 ## If something goes wrong
 

@@ -443,7 +443,7 @@ class TestFirstRunHonesty:
     def _fresh(self, client):
         import uuid
         email = f"firstrun-{uuid.uuid4().hex[:8]}@test.com"
-        client.post('/register', json={"name": "New", "email": email, "password": "pw"})
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "name": "New", "email": email, "password": "pw"})
         return client.get('/dashboard').data.decode()
 
     def test_new_account_is_not_welcomed_back(self, client):

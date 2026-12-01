@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy and consent - CogniLoop</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script>
+        (function(){try{var t=localStorage.getItem('cogniloop-theme');
+        if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+        document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+    </script>
+    <style>
+        body { background: var(--bg-page); }
+        .privacy { max-width: 720px; margin: 0 auto; padding: 40px 16px 64px; color: var(--text-dark); line-height: 1.65; }
+        .privacy h1 { font-size: 1.8rem; margin-bottom: 4px; }
+        .privacy h2 { font-size: 1.1rem; margin: 28px 0 8px; }
+        .privacy p, .privacy li { color: var(--text-light); }
+        .privacy p { margin: 0 0 10px; }
+        .privacy ul { padding-left: 20px; }
+        .privacy a { color: var(--primary); }
+        .privacy .meta { font-size: 0.85rem; color: var(--text-light); margin-bottom: 24px; }
+    </style>
+</head>
+
+<body>
+    <main class="privacy">
+        <h1>Privacy and consent</h1>
+        <p class="meta">CogniLoop is a research project by Kavya Aggarwal, an independent researcher.
+            Consent statement version {{ consent_version }}.</p>
+
+        <h2>About the study</h2>
+        <p>CogniLoop adapts the difficulty of your next quiz to how you answered the last one. The study asks whether
+            that helps people learn. Participants are placed automatically, half in a group whose quiz difficulty
+            adapts and half in a group with a fixed, medium difficulty. You are not told which.</p>
+        <p>Taking part means one sitting of about 15 minutes, or three of about 15 minutes over roughly two weeks.
+            There are no known risks beyond those of taking an ordinary online quiz, and no direct benefit beyond the
+            practice. It is entirely voluntary.</p>
+        <p>The study is <strong>open to adults only (18 or over)</strong>. It is independent research and has not
+            been reviewed by an institutional ethics board.</p>
+
+        <h2>What taking part means</h2>
+        <p>By signing up you agree that your quiz answers, response times and scores can be used in my research,
+            including in an academic paper, <strong>reported only as anonymous aggregates, never individually and
+            never by name</strong>.</p>
+
+        <h2>What is recorded</h2>
+        <ul>
+            <li>Your name and email. The email is used only to sign you in and is never contacted or shared; your
+                name is shown on your own dashboard.</li>
+            <li>Your password, stored only as a salted hash, never in readable form.</li>
+            <li>For each quiz: the questions, the option you picked, how long you took on each, whether you opened
+                the hint, and your score.</li>
+            <li>How you watch the topic videos: how much you watched, and how often you paused, rewound or skipped.
+                The system uses this to group similar learning styles.</li>
+            <li>What the system works out from all of that: its estimate of your mastery, your learning-style
+                group, and which difficulty it chose next.</li>
+            <li>Which of the study's two groups you were placed in.</li>
+            <li>When you agreed to this statement, and which version of it you saw.</li>
+        </ul>
+        <p>Your IP address is held briefly in the server's memory to limit abuse, such as repeated sign-ups. It is
+            never stored.</p>
+
+        <h2>The external AI provider</h2>
+        <p>To generate questions and write feedback, the following is sent to an external AI provider,
+            <strong>{{ ai_providers | join(', ') }}</strong>: the quiz questions and their correct answers, the
+            options you picked and how long you took, your score, and the system's estimates of your level, pace
+            and learning-style group. <strong>Your name, email and account are never sent.</strong> Grading itself
+            is done on the server, not by the AI provider. If you would rather none of this were sent, please do not
+            take part.</p>
+
+        <h2>Other services the site uses</h2>
+        <p>The app runs on Render and your data is stored in a managed PostgreSQL database. Pages load fonts from
+            Google Fonts and a charting library from jsDelivr, and the topic videos are YouTube videos shown in
+            YouTube's privacy-enhanced mode. Like any website, these services see your IP address when your browser
+            loads from them. These services may process data outside India, including in the United States.</p>
+        <p>Your data is not sold, and only I see individual results.</p>
+
+        <h2>Cookies</h2>
+        <p>CogniLoop sets two cookies, both needed for the site to work: one keeps you signed in, and one protects
+            your submissions against forged requests. Your light or dark theme choice is kept in your own browser.
+            There are no analytics or advertising cookies. YouTube's privacy-enhanced mode does not set cookies
+            unless you play a video.</p>
+
+        <h2>How long it is kept</h2>
+        <p>Your account and everything identifying you (name, email, password) is deleted within six months of
+            the study ending. The research data, with no name or email attached, is kept for the paper and its
+            review.</p>
+
+        <h2>Your rights</h2>
+        <p>You can ask for a copy of your data, ask for it to be corrected, withdraw your consent, or ask for it to
+            be deleted, at any time and without giving a reason. Withdrawing is as easy as agreeing: one email. I
+            reply within 48 hours, and confirm when deletion is complete.</p>
+        <p>The one thing deletion cannot take back is your small share in group-level statistics computed across
+            everyone, such as the system's running record of which difficulty works best and models fitted to
+            everyone's data. None of them holds a name, email or id.</p>
+        <p>If you are not satisfied with my response, you can complain to the Data Protection Board of India.</p>
+
+        <h2>Contact</h2>
+        <p>For any question or request, email <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
+
+        <p><a href="{{ url_for('register') }}">Back to sign up</a></p>
+    </main>
+</body>
+
+</html>

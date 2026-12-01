@@ -20,6 +20,7 @@ import pytest
 
 from app import bounded_number
 from helpers import set_study_group
+from backend import config
 
 
 class TestBoundedNumber:
@@ -100,7 +101,7 @@ def signed_in(client):
     comes back 403 and the test measures the CSRF guard instead of the thing
     it meant to measure.
     """
-    client.post('/register', json={
+    client.post('/register', json={"consent": True, "consent_version": config.consent_version(), 
         "name": "Hardening", "email": "hardening@test.com", "password": "pw12345"})
     response = client.post('/login', json={
         "email": "hardening@test.com", "password": "pw12345"})

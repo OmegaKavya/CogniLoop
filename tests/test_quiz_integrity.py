@@ -19,6 +19,7 @@ from unittest.mock import patch
 from app import app
 from helpers import set_study_group
 from backend.quiz.quiz_session import ActiveQuizStore, public_view
+from backend import config
 
 
 def _register(client, email=None, group='experimental'):
@@ -29,7 +30,7 @@ def _register(client, email=None, group='experimental'):
     test would land in either arm depending on who registered before it.
     """
     email = email or f"integrity-{uuid.uuid4().hex[:10]}@test.com"
-    client.post('/register', json={"name": "Integrity", "email": email, "password": "pw"})
+    client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "name": "Integrity", "email": email, "password": "pw"})
     with client.session_transaction() as sess:
         user_id = sess['user_id']
     set_study_group(user_id, group)
@@ -301,7 +302,7 @@ class TestCsrfProtection:
     def test_registration_does_not_require_a_token(self, client):
         """There is no session to ride before login, and requiring a token
         would reject the first request every new visitor makes."""
-        res = client.post('/register', json={
+        res = client.post('/register', json={"consent": True, "consent_version": config.consent_version(), 
             "name": "Fresh", "email": f"fresh-{uuid.uuid4().hex[:8]}@test.com",
             "password": "pw"})
         assert res.status_code in (200, 201)
@@ -313,7 +314,7 @@ class TestCsrfProtection:
             mine = sess['csrf_token']
 
         other = app.test_client()
-        other.post('/register', json={
+        other.post('/register', json={"consent": True, "consent_version": config.consent_version(), 
             "name": "Other", "email": f"other-{uuid.uuid4().hex[:8]}@test.com",
             "password": "pw"})
         res = other.post('/api/video-track',

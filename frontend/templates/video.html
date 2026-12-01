@@ -605,6 +605,9 @@
               return;
           }
           player = new YT.Player('player', {
+              // Privacy-enhanced mode: YouTube sets no cookies until the
+              // learner plays the video. /privacy says so; keep them in step.
+              host: 'https://www.youtube-nocookie.com',
               height: '100%',
               width: '100%',
               videoId: submodules[0].video_id,

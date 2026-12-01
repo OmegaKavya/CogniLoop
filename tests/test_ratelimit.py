@@ -67,7 +67,7 @@ class TestLoginThrottling:
                                            "password": password})
 
     def test_repeated_failures_are_eventually_blocked(self, client):
-        client.post('/register', json={"name": "V", "email": "victim@test.com",
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "name": "V", "email": "victim@test.com",
                                        "password": "right"})
         for _ in range(config.LOGIN_MAX_ATTEMPTS):
             self._login(client, "wrong")
@@ -77,14 +77,14 @@ class TestLoginThrottling:
 
     def test_blocked_even_with_the_correct_password(self, client):
         """Otherwise the throttle could be probed away by a lucky guess."""
-        client.post('/register', json={"name": "V", "email": "victim@test.com",
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "name": "V", "email": "victim@test.com",
                                        "password": "right"})
         for _ in range(config.LOGIN_MAX_ATTEMPTS):
             self._login(client, "wrong")
         assert self._login(client, "right").status_code == 429
 
     def test_successful_login_clears_the_counter(self, client):
-        client.post('/register', json={"name": "V", "email": "victim@test.com",
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "name": "V", "email": "victim@test.com",
                                        "password": "right"})
         for _ in range(config.LOGIN_MAX_ATTEMPTS - 1):
             self._login(client, "wrong")
@@ -93,7 +93,7 @@ class TestLoginThrottling:
 
     def test_unknown_and_wrong_account_responses_are_identical(self, client):
         """The response must not reveal whether an email is registered."""
-        client.post('/register', json={"name": "V", "email": "victim@test.com",
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "name": "V", "email": "victim@test.com",
                                        "password": "right"})
         wrong = self._login(client, "nope")
         unknown = client.post('/login', json={"email": "ghost@nowhere.test",
@@ -113,7 +113,7 @@ class TestSessionCookieHardening:
         assert app.config['SESSION_COOKIE_SECURE'] == config.SESSION_COOKIE_SECURE
 
     def test_session_cookie_is_set_with_hardening_on_login(self, client):
-        client.post('/register', json={"name": "C", "email": "cookie@test.com",
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "name": "C", "email": "cookie@test.com",
                                        "password": "pw"})
         res = client.post('/login', json={"email": "cookie@test.com",
                                           "password": "pw"})
@@ -129,7 +129,7 @@ class TestSessionCookieHardening:
     def test_csrf_cookie_is_readable_by_script_but_still_same_site(self, client):
         """The CSRF cookie is deliberately not HttpOnly - the page's own
         JavaScript has to read it to echo it back in a header."""
-        client.post('/register', json={"name": "C", "email": "csrfcookie@test.com",
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "name": "C", "email": "csrfcookie@test.com",
                                        "password": "pw"})
         res = client.get('/dashboard')
         csrf_cookies = [value for value in res.headers.getlist('Set-Cookie')
