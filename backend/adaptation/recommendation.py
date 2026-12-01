@@ -4,25 +4,25 @@ class RecommendationEngine:
 
     def get_recommendation(self, score, mastery, speed_label, behavior_cluster):
         
+        # Plain statements about the estimate, nothing more. This used to
+        # promise "simpler resources" had been unlocked (nothing is unlocked)
+        # and remark on a learning style that, without the clustering model,
+        # is "General Learner" for everyone.
         decision = {
-            "action": "Proceed to next topic",
-            "message": "Great job! You're showing steady progress.",
+            "action": "Keep going",
+            "message": "You are making progress. Look over the questions you missed, then take the next quiz.",
             "next_difficulty": "medium"
         }
 
         if mastery < 0.4:
-            decision["action"] = "Revision Recommended"
-            decision["message"] = "You might want to review this concept again. We've unlocked some simpler resources for you."
+            decision["action"] = "Worth revising"
+            decision["message"] = ("Your estimate for this topic is still low. Read the lesson notes and the "
+                                   "questions you missed before your next quiz.")
             decision["next_difficulty"] = "easy"
         elif mastery > 0.8:
-            decision["action"] = "Concept Mastered"
-            decision["message"] = "Impressive mastery! Ready for more challenging content?"
+            decision["action"] = "Strong"
+            decision["message"] = "Your estimate for this topic is high. Keep practising to confirm it holds."
             decision["next_difficulty"] = "hard"
-        
-        if behavior_cluster == "Detail-Oriented":
-            decision["message"] += " We noticed you take your time - that's great for deep understanding!"
-        elif behavior_cluster == "Fast-Paced":
-            decision["message"] += " You're moving fast! Don't forget to double-check the tricky details."
 
         return decision
 

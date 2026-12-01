@@ -1424,10 +1424,11 @@ def quiz_submit():
             if study_group == 'experimental':
                 # Update Bandit Policy
                 bandit_adapter.update_policy(cluster, new_mastery, current_difficulty, score)
-                recommendation = recommender.get_recommendation(score, new_mastery, speed_label, cluster)
-            else:
-                # Static control group logic
-                recommendation = "Continue reviewing the material sequentially."
+            # The same feedback rule for both groups. Control used to get a
+            # bare sentence where experimental got a heading and a message, so
+            # the results page differed by group and could reveal it. The
+            # recommendation reads only the mastery estimate, never difficulty.
+            recommendation = recommender.get_recommendation(score, new_mastery, speed_label, cluster)
 
             videos = video_repo.get_all_videos()
             video = next((v for v in videos if v['id'] == topic_id), {'title': topic_id})

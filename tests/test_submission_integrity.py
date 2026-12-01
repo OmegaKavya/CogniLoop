@@ -55,7 +55,13 @@ class TestCohortComesFromTheStoredUser:
         body = json.loads(_submit(client, token, [
             {"question_id": 1, "selected_answer": "B", "time_taken": 5}]).data)
         assert body['success']
-        assert body['recommendation'] == "Continue reviewing the material sequentially."
+        # The control path: difficulty is held at medium, not chosen by the bandit.
+        assert body['served_difficulty'] == 'medium'
+        assert body['next_difficulty'] == 'medium'
+        assert 'fixed' in body['next_difficulty_reason']
+        # Feedback is the same shape as the experimental group's, so the
+        # results page cannot tell a participant which group they are in.
+        assert set(body['recommendation']) >= {'action', 'message'}
 
     def test_registration_records_the_assigned_cohort_in_the_session(self, client):
         user_id = _register(client)
