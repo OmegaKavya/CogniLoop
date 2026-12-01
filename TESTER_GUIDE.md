@@ -72,8 +72,8 @@ to you per topic. Switching restarts it from zero and wastes everything.
 
 ## Track A: one sitting
 
-Take the same quiz **4 times in a row**. Each run is 8 to 10 questions,
-2 to 3 minutes. Your first one is labelled **Starting quiz**.
+Take the same quiz **4 times in a row**. Each run is 6 to 10 questions,
+3 minutes at most. Your first one is labelled **Starting quiz**.
 
 Then press **Take the final check quiz** on the results page and do that one
 too. **This last one is the one that counts most**: without it, your runs
