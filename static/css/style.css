@@ -1259,6 +1259,9 @@ h1 { font-weight: 700; }
     background: rgba(15,23,42,.92);
 }
 
+/* The teal wordmark nearly disappears on the dark navbar. */
+[data-theme="dark"] .logo { color: var(--text-900); }
+
 [data-theme="dark"] .site-footer {
     background: linear-gradient(145deg, #0a1628 0%, #111827 50%, #0a1628 100%);
 }
@@ -1457,22 +1460,29 @@ button, input, select, textarea, .btn {
    --------------------------------------------------------------------------- */
 
 @media (max-width: 760px) {
+    /* One row on phones: the mark on the left, links and the theme toggle on
+       the right. Wrapping put the links and the toggle on rows of their own. */
     .navbar {
         padding: 10px 16px;
         height: auto;
-        min-height: 60px;
-        flex-wrap: wrap;
-        row-gap: 10px;
+        min-height: 56px;
+        flex-wrap: nowrap;
+        gap: 12px;
     }
+
+    .logo { font-size: 1.12rem; gap: 7px; }
+    .logo svg { width: 20px; height: 20px; }
 
     .nav-links {
-        flex-wrap: wrap;
-        gap: 10px !important;
-        width: 100%;
-        justify-content: flex-start;
+        display: flex;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 14px !important;
+        justify-content: flex-end;
     }
 
-    .nav-links a { margin-left: 0; font-size: .9rem; }
+    .nav-links a { margin-left: 0; font-size: .86rem; white-space: nowrap; }
+    .theme-toggle { width: 32px; height: 32px; }
 
     /* The badges are decoration, not navigation. They shrink first so the
        links they were crowding out stay reachable. */
@@ -1482,6 +1492,15 @@ button, input, select, textarea, .btn {
     }
 
     .nav-buttons { width: 100%; justify-content: flex-start; }
+}
+
+@media (max-width: 400px) {
+    .navbar { padding: 8px 12px; gap: 8px; }
+    .logo { font-size: 1rem; gap: 5px; }
+    .logo svg { width: 18px; height: 18px; }
+    .nav-links { gap: 9px !important; }
+    .nav-links a { font-size: .78rem; }
+    .theme-toggle { width: 30px; height: 30px; }
 }
 
 @media (max-width: 520px) {
@@ -1605,3 +1624,39 @@ html, body {
     border-color: var(--primary);
     color: var(--on-primary-light);
 }
+
+/* ---------------------------------------------------------------------------
+   Icons: Lucide line icons from static/icons/lucide.svg, drawn in the
+   current text colour. Replaces the emoji that used to stand in for icons.
+   --------------------------------------------------------------------------- */
+.ic {
+    width: 1.1em;
+    height: 1.1em;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vertical-align: -0.18em;
+}
+
+.field-help {
+    display: block;
+    margin-top: 6px;
+    font-size: .82rem;
+    color: var(--text-400);
+}
+
+.skip-link {
+    position: absolute;
+    left: 12px;
+    top: -48px;
+    z-index: 200;
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: var(--primary);
+    color: #fff;
+    text-decoration: none;
+}
+.skip-link:focus { top: 12px; }

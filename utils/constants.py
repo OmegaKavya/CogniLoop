@@ -136,7 +136,7 @@ SUBMODULE_DEFINITIONS = {
         {
             "title": "Percentages",
             "objective": "Convert between fractions and percentages, compute percentage change, and spot where successive changes do not cancel.",
-            "exam_angle": "\U0001f3af Placement tip: successive percentage change is the single most common trap - a rise then an equal fall never returns to the original value.",
+            "exam_angle": "Placement tip: successive percentage change is the single most common trap - a rise then an equal fall never returns to the original value.",
             "video_id": "RWdNhJWwzSs",
             "start_sec": 0,
             "end_sec": 3106,
@@ -170,7 +170,7 @@ SUBMODULE_DEFINITIONS = {
         {
             "title": "Ratio and Proportion",
             "objective": "Split a total in a given ratio, chain two ratios into one, and recover a quantity from a known part.",
-            "exam_angle": "\U0001f3af Placement tip: a ratio names PARTS, not amounts. 2:3 means five parts in total, which is where most errors start.",
+            "exam_angle": "Placement tip: a ratio names PARTS, not amounts. 2:3 means five parts in total, which is where most errors start.",
             "video_id": "jfoJBivWlnQ",
             "start_sec": 0,
             "end_sec": 3511,
@@ -204,7 +204,7 @@ SUBMODULE_DEFINITIONS = {
         {
             "title": "Speed, Distance and Time",
             "objective": "Apply speed = distance / time, convert units reliably, and handle average speed over equal distances.",
-            "exam_angle": "\U0001f3af Placement tip: average speed over equal distances is NOT the average of the two speeds - it is the harmonic mean, 2ab/(a+b).",
+            "exam_angle": "Placement tip: average speed over equal distances is NOT the average of the two speeds - it is the harmonic mean, 2ab/(a+b).",
             "video_id": "jzNxXm5twx4",
             "start_sec": 0,
             "end_sec": 2502,
@@ -238,7 +238,7 @@ SUBMODULE_DEFINITIONS = {
         {
             "title": "Time and Work",
             "objective": "Turn 'days to finish' into work per day, combine workers, and scale a job across a different number of people.",
-            "exam_angle": "\U0001f3af Placement tip: never add days. Convert each worker to a rate (1/days), add the rates, then invert.",
+            "exam_angle": "Placement tip: never add days. Convert each worker to a rate (1/days), add the rates, then invert.",
             "video_id": "KE7tQf9spPg",
             "start_sec": 0,
             "end_sec": 2595,
@@ -274,7 +274,7 @@ SUBMODULE_DEFINITIONS = {
         {
             "title": "Process & Thread Lifecycle",
             "objective": "Understand how processes are created, scheduled, and terminated - and how threads differ from processes.",
-            "exam_angle": "🎯 GATE Tip: Process state diagrams and context switch overhead appear in almost every OS paper.",
+            "exam_angle": "GATE tip: Process state diagrams and context switch overhead appear in almost every OS paper.",
             # Replaced 26QPDBe-NB8, which is a history of operating systems
             # (Multics, Unix, MS-DOS) and contains no process or thread content.
             "video_id": "hpfeXwS8s78",
@@ -307,7 +307,7 @@ SUBMODULE_DEFINITIONS = {
         {
             "title": "Virtual Memory & Page Replacement",
             "objective": "Master paging, virtual address translation, page faults, and replacement policies like LRU and FIFO.",
-            "exam_angle": "🎯 GATE Tip: Numerical questions on page fault counts with reference strings are extremely common.",
+            "exam_angle": "GATE tip: Numerical questions on page fault counts with reference strings are extremely common.",
             # Ran to 8:00, which stopped before "FIFO page replacement" at
             # 10:41 - the replacement half of this submodule's own title.
             "video_id": "FWoMSiMep80",
@@ -340,7 +340,7 @@ SUBMODULE_DEFINITIONS = {
         {
             "title": "Process Synchronisation & Semaphores",
             "objective": "Understand race conditions, the critical-section problem, and how semaphores and monitors enforce mutual exclusion.",
-            "exam_angle": "🎯 GATE Tip: Questions often ask whether a given semaphore usage actually guarantees mutual exclusion and progress.",
+            "exam_angle": "GATE tip: Questions often ask whether a given semaphore usage actually guarantees mutual exclusion and progress.",
             # Ran to 8:00, cutting off mid-way through the producer-consumer
             # derivation and before semaphores are introduced at all.
             "video_id": "ph2awKa8r5Y",
@@ -373,7 +373,7 @@ SUBMODULE_DEFINITIONS = {
         {
             "title": "Disk Scheduling Algorithms",
             "objective": "Work through FCFS, SSTF, SCAN and LOOK, and compute total head movement for a given request queue.",
-            "exam_angle": "🎯 GATE Tip: Disk scheduling questions usually require calculating total head movement in cylinder steps.",
+            "exam_angle": "GATE tip: Disk scheduling questions usually require calculating total head movement in cylinder steps.",
             # Replaced Ak1a0MnvTH0, a 118-minute video with no chapters that
             # was served in full. Retitled to match what is actually taught:
             # file allocation methods are not covered here.
@@ -415,7 +415,7 @@ SUBMODULE_DEFINITIONS = {
         {
             "title": "Complexity Analysis & Linear Structures",
             "objective": "Master abstract data types, Big-O reasoning, and the cost model behind static arrays, dynamic arrays and linked lists.",
-            "exam_angle": "🎯 GATE Tip: Time complexity questions often compare array vs linked list for insert/delete at arbitrary positions.",
+            "exam_angle": "GATE tip: Time complexity questions often compare array vs linked list for insert/delete at arbitrary positions.",
             # 0:00-58:26 of the full course: abstract data types, Big-O,
             # static and dynamic arrays, singly and doubly linked lists.
             # Previously ran to 7:00, which ended inside the Big-O section and
@@ -450,7 +450,7 @@ SUBMODULE_DEFINITIONS = {
         {
             "title": "Stacks & Queues",
             "objective": "Understand stack and queue semantics, their array and linked-list implementations, and where each is the right choice.",
-            "exam_angle": "🎯 GATE Tip: Questions often ask which structure models a given access pattern, or to simulate a sequence of push/pop operations.",
+            "exam_angle": "GATE tip: Questions often ask which structure models a given access pattern, or to simulate a sequence of push/pop operations.",
             # 58:26-91:32: stack introduction, implementation and code, then
             # queue introduction, implementation and code.
             "video_id": "RBSGKlAvoiM",
@@ -483,7 +483,7 @@ SUBMODULE_DEFINITIONS = {
         {
             "title": "Binary Search Trees & Traversals",
             "objective": "Master BST insertion, removal and the four traversal orders, and understand why an unbalanced BST degrades to a list.",
-            "exam_angle": "🎯 GATE Tip: BST worst-case height (skewed tree = O(n)) vs a balanced tree's O(log n) is a classic exam contrast.",
+            "exam_angle": "GATE tip: BST worst-case height (skewed tree = O(n)) vs a balanced tree's O(log n) is a classic exam contrast.",
             # 183:54-239:26: BST introduction, insertion, removal, traversals
             # and code. The previous video (qH6yxkw0u78) was a 15-minute
             # introduction to trees that contained no BST content at all,
@@ -518,7 +518,7 @@ SUBMODULE_DEFINITIONS = {
         {
             "title": "Hashing & Hash Tables",
             "objective": "Understand hash functions, separate chaining, open addressing and linear probing, and how load factor drives performance.",
-            "exam_angle": "🎯 GATE Tip: Collision-resolution questions ask you to simulate probing sequences and count comparisons.",
+            "exam_angle": "GATE tip: Collision-resolution questions ask you to simulate probing sequences and count comparisons.",
             # 239:26-286:36: hash functions, separate chaining and its code,
             # open addressing, linear probing. Hashing was previously named in
             # the graphs submodule's title but appeared in no video.
@@ -552,7 +552,7 @@ SUBMODULE_DEFINITIONS = {
         {
             "title": "Heaps & Priority Queues",
             "objective": "Master the heap property, heapify, heap sort, and how an array represents a complete binary tree.",
-            "exam_angle": "🎯 GATE Tip: Build-Heap being O(n) rather than O(n log n) is a frequently tested subtlety.",
+            "exam_angle": "GATE tip: Build-Heap being O(n) rather than O(n log n) is a frequently tested subtlety.",
             # The full 51-minute lecture: binary tree representation, complete
             # trees, insert, delete, heap sort, heapify, priority queues.
             "video_id": "HqPJF2L5h9U",
@@ -585,7 +585,7 @@ SUBMODULE_DEFINITIONS = {
         {
             "title": "Graphs: Representation & Traversal",
             "objective": "Understand adjacency lists and matrices, depth-first and breadth-first traversal, and how to answer reachability questions on a graph.",
-            "exam_angle": "🎯 GATE Tip: Questions ask which traversal to use, and compare adjacency list vs matrix space for sparse and dense graphs.",
+            "exam_angle": "GATE tip: Questions ask which traversal to use, and compare adjacency list vs matrix space for sparse and dense graphs.",
             # 2:23-60:44: graph basics, depth-first and breadth-first traversal,
             # has-path, undirected path, connected components. Previously ran
             # 0:00-8:00, which was the course introduction and stopped as
@@ -620,7 +620,7 @@ SUBMODULE_DEFINITIONS = {
         {
             "title": "Union-Find & Minimum Spanning Trees",
             "objective": "Understand the union-find (disjoint set) structure with path compression, and how Kruskal's algorithm uses it to build a minimum spanning tree.",
-            "exam_angle": "🎯 GATE Tip: Kruskal vs Prim trade-offs, and the near-constant amortised cost of union-find with path compression, are both commonly examined.",
+            "exam_angle": "GATE tip: Kruskal vs Prim trade-offs, and the near-constant amortised cost of union-find with path compression, are both commonly examined.",
             # 148:26-183:54 of the full course: union-find introduction,
             # Kruskal's algorithm, union and find operations, path compression
             # and code. Added because minimum spanning trees are core GATE
@@ -655,7 +655,7 @@ SUBMODULE_DEFINITIONS = {
         {
             "title": "Shortest Paths: Dijkstra's Algorithm",
             "objective": "Work through Dijkstra's single-source shortest path algorithm step by step, and understand the assumption that makes it fail on negative edges.",
-            "exam_angle": "🎯 GATE Tip: Questions ask you to trace the algorithm's distance array step by step, and to explain why negative weights break it.",
+            "exam_angle": "GATE tip: Questions ask you to trace the algorithm's distance array step by step, and to explain why negative weights break it.",
             # Added for the same reason as the submodule above: single-source
             # shortest paths are core GATE material that no video covered. The
             # graph traversal submodule teaches BFS and DFS only.
@@ -691,7 +691,7 @@ SUBMODULE_DEFINITIONS = {
         {
             "title": "Relational Model, Keys & SQL Fundamentals",
             "objective": "Understand relational algebra, key types, SQL joins, and aggregate functions with GROUP BY and HAVING.",
-            "exam_angle": "🎯 GATE Tip: Relational algebra expressions and SQL query output prediction are near-guaranteed exam questions.",
+            "exam_angle": "GATE tip: Relational algebra expressions and SQL query output prediction are near-guaranteed exam questions.",
             # Ran 0:00-7:00 of a 260-minute course, which is its introduction.
             # "Tables & Keys" begins at 23:10 and "SQL Basics" at 43:31, so
             # neither subject named in this submodule's title was reached.
@@ -726,7 +726,7 @@ SUBMODULE_DEFINITIONS = {
         {
             "title": "Normalisation & Database Design",
             "objective": "Apply functional dependencies, identify anomalies, and normalise relations to 1NF, 2NF, 3NF, and BCNF.",
-            "exam_angle": "🎯 GATE Tip: Given a relation and FDs, finding the highest normal form it satisfies is a classic 2-mark question.",
+            "exam_angle": "GATE tip: Given a relation and FDs, finding the highest normal form it satisfies is a classic 2-mark question.",
             # Ran to 8:00, which ends inside 2NF. 3NF, 4NF and 5NF were never
             # shown despite being the substance of the submodule.
             "video_id": "GFQaEYEc8_8",
@@ -759,7 +759,7 @@ SUBMODULE_DEFINITIONS = {
         {
             "title": "Transactions, Concurrency & Recovery",
             "objective": "Master ACID properties, isolation levels, concurrency control protocols, and crash recovery mechanisms.",
-            "exam_angle": "🎯 GATE Tip: Serializability of schedules (conflict vs view) and lock-based protocol questions are very common.",
+            "exam_angle": "GATE tip: Serializability of schedules (conflict vs view) and lock-based protocol questions are very common.",
             # Ran to 8:00, ending just after "Atomicity and aborts". Isolation
             # levels (9:44) and serializability (21:53) were never reached.
             "video_id": "5ZjhNTM8XU8",
@@ -792,7 +792,7 @@ SUBMODULE_DEFINITIONS = {
         {
             "title": "Indexing with B-Trees and B+ Trees",
             "objective": "Master multi-level indexing, m-way search trees, and B-tree and B+ tree structure, insertion and node capacity.",
-            "exam_angle": "🎯 GATE Tip: Understanding the minimum and maximum node capacity of a B+ Tree of order 'p' is a core GATE calculation.",
+            "exam_angle": "GATE tip: Understanding the minimum and maximum node capacity of a B+ Tree of order 'p' is a core GATE calculation.",
             # Retitled: this covers index structures thoroughly but does not
             # cover algebraic query plan optimisation, which the old title
             # promised.
@@ -828,7 +828,7 @@ SUBMODULE_DEFINITIONS = {
         {
             "title": "Network Architecture & Addressing",
             "objective": "Understand OSI vs TCP/IP layering, IP addressing, subnetting, and ARP/ICMP roles.",
-            "exam_angle": "🎯 GATE Tip: Subnetting calculations (hosts per subnet, network address, broadcast) are standard numerical questions.",
+            "exam_angle": "GATE tip: Subnetting calculations (hosts per subnet, network address, broadcast) are standard numerical questions.",
             # Ran to 7:00, which stopped before "Packet switching and IP" at
             # 9:11 - the addressing half of this submodule's own title.
             "video_id": "3QhU9jd03a0",
@@ -861,7 +861,7 @@ SUBMODULE_DEFINITIONS = {
         {
             "title": "Transport Layer: TCP and UDP",
             "objective": "Understand what the transport layer is responsible for, how TCP provides reliable ordered delivery, and when UDP is the better choice.",
-            "exam_angle": "🎯 GATE Tip: TCP sequence number and acknowledgement number calculations appear in numerical questions.",
+            "exam_angle": "GATE tip: TCP sequence number and acknowledgement number calculations appear in numerical questions.",
             # Replaced Hyx1RaIVOxU, a 117-minute video with no chapters that was
             # served as its first 8 minutes.
             "video_id": "kAty4mKczEg",
@@ -894,7 +894,7 @@ SUBMODULE_DEFINITIONS = {
         {
             "title": "Application Layer Protocols",
             "objective": "Understand HTTP, FTP, SMTP and POP: what each protocol is for, which transport it runs over, and the port numbers they use.",
-            "exam_angle": "🎯 GATE Tip: Protocol-to-port-number mappings and which protocols use TCP versus UDP are frequently examined.",
+            "exam_angle": "GATE tip: Protocol-to-port-number mappings and which protocols use TCP versus UDP are frequently examined.",
             # Retitled: web security is not covered in this lecture. It is
             # taught in the cryptography submodule that follows.
             "video_id": "pnoWCK82apU",
@@ -927,7 +927,7 @@ SUBMODULE_DEFINITIONS = {
         {
             "title": "Network Security & Cryptography",
             "objective": "Master cryptographic concepts (symmetric vs asymmetric keys), digital signatures, firewalls, and the RSA algorithm.",
-            "exam_angle": "🎯 GATE Tip: Number theory questions in cryptography frequently ask you to calculate RSA ciphertexts using modular arithmetic.",
+            "exam_angle": "GATE tip: Number theory questions in cryptography frequently ask you to calculate RSA ciphertexts using modular arithmetic.",
             # Served all 135 minutes, including DES/AES/MD5/SHA walkthroughs and
             # an "Interview Questions" segment. Now ends at 32:59, after
             # symmetric and asymmetric key cryptography and hashing.

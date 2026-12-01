@@ -1,0 +1,7 @@
+{# Lucide icons (static/icons/lucide.svg, ISC). Decorative unless a label is given. #}
+{% macro icon(name, cls='ic', label=None) -%}
+<svg class="{{ cls }}"{% if label %} role="img" aria-label="{{ label }}"{% else %} aria-hidden="true"{% endif %} focusable="false"><use href="{{ url_for('static', filename='icons/lucide.svg') }}#i-{{ name }}"></use></svg>
+{%- endmacro %}
+
+{# One recognisable icon per subject. #}
+{% set topic_icons = {'ds': 'list-tree', 'os': 'cpu', 'dbms': 'database', 'cn': 'network', 'qa': 'calculator'} %}

@@ -52,11 +52,17 @@
     button.setAttribute('aria-pressed', String(dark));
     button.setAttribute('title', dark ? 'Switch to light theme' : 'Switch to dark theme');
     button.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
-    button.textContent = dark ? '☀' : '☾';
+    // Lucide sun and moon (static/icons/lucide.svg), not text symbols.
+    button.innerHTML = '<svg class="ic" aria-hidden="true" focusable="false"><use href="/static/icons/lucide.svg#i-'
+      + (dark ? 'sun' : 'moon') + '"></use></svg>';
   }
 
   function build() {
-    var host = document.querySelector('.nav-links, .nav-buttons, .navbar');
+    // A page can name where the toggle goes; otherwise the navbar. (A single
+    // selector list returns the first match in document order, which is
+    // always the navbar itself, so the hint has to be checked first.)
+    var host = document.querySelector('[data-theme-host]')
+      || document.querySelector('.nav-links, .nav-buttons, .navbar');
     if (!host) return;
 
     button = document.createElement('button');
