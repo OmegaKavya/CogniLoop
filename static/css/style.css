@@ -51,7 +51,7 @@
     --shadow-hover:  0 8px 24px -4px rgba(26,107,114,0.12), 0 2px 6px -1px rgba(0,0,0,0.04);
     --text-900: #1c1917;   /* stone-900 - warm near-black */
     --text-600: #57534e;   /* stone-600 readable body */
-    --text-400: #a8a29e;   /* stone-400 muted caption */
+    --text-400: #78716c;   /* stone-500: 4.8:1 on white (stone-400 was 2.5:1) */
 
     /* Topic accent colours - each subject gets its own feel */
     --accent-os:   #7c3aed;  /* violet */
@@ -106,7 +106,7 @@
     --ink-strong: #1e293b;
     --ink-body: #475569;
     --ink-muted: #64748b;
-    --ink-faint: #94a3b8;
+    --ink-faint: #64748b;  /* slate-500: 4.8:1 on white (slate-400 was 2.6:1) */
     --ink-warm: #57534e;
     --ink-warm-muted: #78716c;
     --ink-grey: #6b7280;
