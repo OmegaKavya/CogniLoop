@@ -1,7 +1,7 @@
 from dotenv import load_dotenv
 load_dotenv()
 
-from flask import Flask, render_template, request, redirect, url_for, session, jsonify
+from flask import Flask, render_template, request, redirect, url_for, session, jsonify, g
 import os
 import random
 import secrets
@@ -39,6 +39,11 @@ app.config.update(
     SESSION_COOKIE_SAMESITE='Lax',
     SESSION_COOKIE_SECURE=config.SESSION_COOKIE_SECURE,
     PERMANENT_SESSION_LIFETIME=timedelta(seconds=config.SESSION_LIFETIME_SECONDS),
+    # The largest legitimate body is a quiz submission, a few kilobytes. With
+    # no cap, any visitor could make the single worker read and parse
+    # megabytes of JSON per request. Werkzeug refuses a larger body with 413
+    # before the route runs; the handler below gives it the app's JSON shape.
+    MAX_CONTENT_LENGTH=256 * 1024,
 )
 
 from backend.ratelimit import SlidingWindowLimiter
@@ -521,6 +526,11 @@ def _csrf_token():
     return token
 
 
+@app.errorhandler(413)
+def request_too_large(_error):
+    return jsonify({'success': False, 'message': 'Request too large.'}), 413
+
+
 @app.errorhandler(StorageCorrupted)
 def storage_unreadable(exc):
     """A damaged document is logged and answered, not rendered as a raw 500.
@@ -557,9 +567,19 @@ def resolve_session_user():
     if user is None:
         session.clear()
         return None
-    group = user.get('study_group') or 'experimental'
-    if session.get('study_group') != group:
-        session['study_group'] = group
+    # Revocation: logging out bumps the account's epoch, so a copy of an
+    # older cookie (another browser, or one taken from this one) stops working
+    # instead of staying valid for the rest of its seven days.
+    if int(session.get('epoch', 0)) != int(user.get('session_epoch', 0)):
+        session.clear()
+        return None
+    # The arm is read from the stored account on every request and kept off
+    # the cookie. A Flask session is signed, not encrypted: anything put in it
+    # can be read by base64-decoding the cookie, and a participant who could
+    # read their own arm would no longer be blind to it. Cookies issued before
+    # this change still carry the key, so it is removed on sight.
+    session.pop('study_group', None)
+    g.study_group = user.get('study_group') or 'experimental'
     return None
 
 
@@ -765,9 +785,21 @@ def login():
         if user and verify_password(password, user.get('password')):
             # Only failures count toward the limit, so ordinary use is unaffected.
             login_limiter.reset(account_key)
+            # Registration refuses an account without current consent, but an
+            # account can still lack it: one created before consent was
+            # recorded, or one that agreed to an older statement. Signing it in
+            # would let it start quizzes, which sends answers to the AI
+            # provider, on terms the person never agreed to.
+            if user.get('consent_version') != config.consent_version():
+                return jsonify({
+                    'success': False,
+                    'message': ('The consent statement has changed since this account '
+                                f'was created. Please email {config.RESEARCH_CONTACT_EMAIL} '
+                                'and we will sort it out.'),
+                }), 403
             session['user_id'] = user['id']
             session['user_name'] = user['name']
-            session['study_group'] = user.get('study_group', 'experimental')
+            session['epoch'] = int(user.get('session_epoch', 0))
             return jsonify({'success': True})
 
         login_limiter.record(account_key)
@@ -840,7 +872,7 @@ def register():
 
         session['user_id'] = new_user['id']
         session['user_name'] = new_user['name']
-        session['study_group'] = new_user.get('study_group') or 'experimental'
+        session['epoch'] = int(new_user.get('session_epoch', 0))
         return jsonify({'success': True})
     
     return render_template('register.html', consent_version=config.consent_version(),
@@ -849,6 +881,10 @@ def register():
 
 @app.route('/logout')
 def logout():
+    # Clearing the cookie only empties this browser's copy; bumping the epoch
+    # is what makes every other copy of it stop working.
+    if 'user_id' in session:
+        user_repo.bump_session_epoch(session['user_id'])
     session.clear()
     return redirect(url_for('login'))
 
@@ -1253,7 +1289,7 @@ def api_quiz_data(topic_id):
             'message': 'Too many quizzes started. Please wait a moment.'
         }), 429, {'Retry-After': str(quiz_generate_limiter.retry_after(str(user_id)))}
 
-    study_group = session.get('study_group', 'experimental')
+    study_group = g.study_group
     user_video_progress = progress_repo.get_progress(user_id, topic_id)
     watch_time = user_video_progress.get('last_position', 0)
 
@@ -1347,7 +1383,7 @@ def quiz_submit():
         "new_difficulty": current_difficulty # Recorded for historical purposes
     }
     
-    study_group = session.get('study_group', 'experimental')
+    study_group = g.study_group
     
     is_correct_overall = score >= 70
     # One transaction for the four documents a submission writes: the
@@ -1490,41 +1526,10 @@ def quiz_submit():
         score, round(new_mastery, 2), reviewed_questions,
         time_limit=question_time_limit)
     
-    # What the policy will serve next, and the reason. The system adapts
-    # silently otherwise: a learner has no way to tell that difficulty is being
-    # chosen for them rather than fixed, which is the one thing that makes this
-    # different from a static quiz app.
-    if study_group == 'experimental':
-        next_difficulty = bandit_adapter.get_action(cluster, new_mastery)
-        # Counted in the store. The attempt just written is included, which is
-        # what the message below means by "attempts on this topic".
-        topic_attempts = quiz_repo.count_user_attempts(user_id, topic_id=topic_id)
-
-        # Explain the mechanism, not a story about the learner.
-        #
-        # An earlier version said "you are scoring well enough to be stretched"
-        # whenever the tier went up. That is not why the tier went up: Thompson
-        # sampling draws from each arm's posterior, so early on a change is
-        # usually exploration, and the sentence was attributing a judgement to
-        # the policy that the policy had not made. A learner who had just
-        # scored 20% was told they were doing well.
-        if topic_attempts < 3:
-            why = (f"Trying {next_difficulty} next. With "
-                   f"{topic_attempts} attempt{'' if topic_attempts == 1 else 's'} "
-                   f"on this topic, the system is still sampling levels to find "
-                   f"which one suits you - expect it to move around at first.")
-        elif next_difficulty == current_difficulty:
-            why = (f"Staying at {next_difficulty}. On the evidence so far this "
-                   f"level is producing your best results.")
-        elif config.DIFFICULTY_TIERS.index(next_difficulty) > config.DIFFICULTY_TIERS.index(current_difficulty):
-            why = (f"Moving up to {next_difficulty}. Across your attempts, the "
-                   f"harder level is doing at least as well for you as this one.")
-        else:
-            why = (f"Easing to {next_difficulty}. Across your attempts, the "
-                   f"easier level has been producing better outcomes.")
-    else:
-        next_difficulty = current_difficulty
-        why = "Your group follows a fixed curriculum, so the difficulty does not change."
+    # No "next difficulty" or reason is returned. The reason text differed by
+    # arm (the control arm's named the fixed curriculum), and even when no page
+    # displays it, a JSON response is readable in the browser's developer
+    # tools. The next quiz's difficulty is chosen when that quiz is built.
 
     # Offer the final check once there is something to measure, by the same
     # rule the quiz route enforces. Offered, not forced, and only once.
@@ -1542,9 +1547,6 @@ def quiz_submit():
         'recommendation': recommendation,
         'attempt_id': attempt_id,
         'ai_insights': ai_insights,
-        'served_difficulty': current_difficulty,
-        'next_difficulty': next_difficulty,
-        'next_difficulty_reason': why,
         'probe': probe,
         'check_available': check_available,
         'topic_id': topic_id,

@@ -323,48 +323,43 @@ class TestCsrfProtection:
         assert res.status_code == 403
 
 
-class TestAdaptationIsExplainedHonestly:
-    """The result page tells the learner what the policy will serve next.
+class TestResultsDoNotRevealTheArm:
+    """A participant must not be able to tell which arm they are in.
 
-    The first version of that sentence said "you are scoring well enough to be
-    stretched" whenever the tier rose. That is not why Thompson sampling
-    raises a tier - early on it is exploration - so a learner who had just
-    scored 20% was congratulated on their performance. The explanation must
-    describe the mechanism, not invent a rationale for it.
+    The quiz result once carried the next difficulty and a sentence explaining
+    it, and the control arm's sentence named the fixed curriculum. No page
+    displayed it, but a JSON response is readable in the browser's developer
+    tools, so it was a blinding leak (audit F-01, 2 Dec 2026). The result now
+    carries neither, for either arm.
     """
 
-    def _submit(self, client, user_id, score_pattern):
+    ARM_FIELDS = ('served_difficulty', 'next_difficulty', 'next_difficulty_reason')
+
+    def _submit(self, client, user_id):
         from backend.quiz.quiz_session import active_quiz_store
         quiz = _quiz(difficulty="easy")
         token = active_quiz_store.issue(user_id, quiz)
-        responses = [
-            {"question_id": q["id"],
-             "selected_answer": q["options"][0] if score_pattern else "A",
-             "time_taken": 9}
-            for q in quiz["questions"]
-        ]
+        responses = [{"question_id": q["id"], "selected_answer": "A", "time_taken": 9}
+                     for q in quiz["questions"]]
         return client.post('/api/quiz-submit', json={
             "topic_id": "test_topic", "quiz_token": token, "responses": responses})
 
-    def test_response_names_the_next_tier_and_a_reason(self, client):
-        user_id = _register(client)
-        body = json.loads(self._submit(client, user_id, False).data)
-        assert body['next_difficulty'] in ('easy', 'medium', 'hard')
-        assert body['served_difficulty'] == 'easy'
-        assert body['next_difficulty_reason']
+    def test_neither_arm_is_told_a_difficulty_or_a_reason(self, client):
+        for group in ('experimental', 'control'):
+            with app.test_client() as fresh:
+                user_id = _register(fresh, group=group)
+                body = json.loads(self._submit(fresh, user_id).data)
+                assert body['success'], body
+                leaked = [k for k in self.ARM_FIELDS if k in body]
+                assert not leaked, f"{group} result carries {leaked}"
+                text = json.dumps(body).lower()
+                for phrase in ('fixed curriculum', 'your group', 'sampling levels'):
+                    assert phrase not in text, f"{group} result says '{phrase}'"
 
-    def test_a_poor_score_is_never_described_as_doing_well(self, client):
-        user_id = _register(client)
-        body = json.loads(self._submit(client, user_id, False).data)
-        assert body['score'] < 50, "this test needs a poor score to be meaningful"
-        reason = body['next_difficulty_reason'].lower()
-        for flattering in ('scoring well', 'doing well', 'well enough'):
-            assert flattering not in reason, (
-                f"a {body['score']}% score was described as: "
-                f"{body['next_difficulty_reason']}")
-
-    def test_early_attempts_are_described_as_exploration(self, client):
-        user_id = _register(client)
-        body = json.loads(self._submit(client, user_id, False).data)
-        assert 'sampling levels' in body['next_difficulty_reason'], (
-            "with almost no evidence the policy is exploring, and should say so")
+    def test_both_arms_get_the_same_response_keys(self, client):
+        keys = {}
+        for group in ('experimental', 'control'):
+            with app.test_client() as fresh:
+                user_id = _register(fresh, group=group)
+                keys[group] = set(json.loads(self._submit(fresh, user_id).data))
+        assert keys['experimental'] == keys['control']

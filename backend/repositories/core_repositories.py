@@ -56,6 +56,29 @@ class UserRepository(BaseJsonRepository):
 
         self._store.update_replacing(mutate, default=list)
 
+    def bump_session_epoch(self, user_id):
+        """Invalidate every session cookie issued to this user so far.
+
+        The session is a signed cookie, so clearing it on logout only empties
+        the copy in that browser: a copy taken earlier stays valid for its
+        whole lifetime. Each cookie records the epoch it was issued under, and
+        `resolve_session_user` rejects one that no longer matches. Done inside
+        the store's lock, so a concurrent write to another account cannot be
+        lost. Returns the new epoch, or None if the user does not exist.
+        """
+        result = {}
+
+        def mutate(users):
+            for user in users:
+                if user.get("id") == user_id:
+                    user["session_epoch"] = int(user.get("session_epoch", 0)) + 1
+                    result["epoch"] = user["session_epoch"]
+                    break
+            return users
+
+        self._store.update_replacing(mutate, default=list)
+        return result.get("epoch")
+
     def create(self, email, build_user):
         """Atomically allocate an id and append a new user.
 

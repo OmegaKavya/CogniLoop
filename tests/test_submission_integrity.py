@@ -55,28 +55,111 @@ class TestCohortComesFromTheStoredUser:
         body = json.loads(_submit(client, token, [
             {"question_id": 1, "selected_answer": "B", "time_taken": 5}]).data)
         assert body['success']
-        # The control path: difficulty is held at medium, not chosen by the bandit.
-        assert body['served_difficulty'] == 'medium'
-        assert body['next_difficulty'] == 'medium'
-        assert 'fixed' in body['next_difficulty_reason']
+        # Recorded under the control arm. The response no longer says which
+        # arm or difficulty it was (that is the blinding fix), so the stored
+        # attempt is where the arm is checked.
+        attempt = quiz_repo.latest_attempt(user_id)
+        assert attempt['study_group'] == 'control'
         # Feedback is the same shape as the experimental group's, so the
         # results page cannot tell a participant which group they are in.
         assert set(body['recommendation']) >= {'action', 'message'}
 
-    def test_registration_records_the_assigned_cohort_in_the_session(self, client):
-        user_id = _register(client)
-        stored = user_repo.find_by_id(user_id)['study_group']
+    def test_the_arm_is_never_written_into_the_session_cookie(self, client):
+        """A Flask session is signed, not encrypted: anyone can base64-decode
+        it. The arm in it would let a participant read their own group."""
+        _register(client)
+        client.get('/dashboard')
         with client.session_transaction() as sess:
-            assert sess['study_group'] == stored
+            assert 'study_group' not in sess
 
-    def test_a_tampered_session_cohort_is_overwritten(self, client):
+    def test_an_old_cookie_carrying_the_arm_has_it_removed(self, client):
         user_id = _register(client)
         set_study_group(user_id, 'control')
         with client.session_transaction() as sess:
             sess['study_group'] = 'experimental'
         client.get('/dashboard')
         with client.session_transaction() as sess:
-            assert sess['study_group'] == 'control'
+            assert 'study_group' not in sess
+
+
+class TestLogoutRevokesTheCookie:
+    def test_a_cookie_copied_before_logout_stops_working(self, client):
+        """Clearing the cookie on logout only empties that browser's copy; a
+        copy taken earlier stayed valid for seven days (audit F-07)."""
+        _register(client)
+        with client.session_transaction() as sess:
+            stolen = dict(sess)
+        assert client.get('/dashboard').status_code == 200
+        client.get('/logout')
+        with app.test_client() as attacker:
+            with attacker.session_transaction() as sess:
+                sess.update(stolen)
+            res = attacker.get('/dashboard')
+            assert res.status_code == 302, "the old cookie still signed someone in"
+
+    def test_logging_in_again_after_logout_works(self, client):
+        email = f"relog-{uuid.uuid4().hex[:8]}@test.com"
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(),
+                                       "name": "R", "email": email, "password": "pw"})
+        client.get('/logout')
+        res = client.post('/login', json={"email": email, "password": "pw"})
+        assert json.loads(res.data)['success']
+        assert client.get('/dashboard').status_code == 200
+
+
+class TestLoginRequiresCurrentConsent:
+    def _account(self, client, **changes):
+        email = f"consent-{uuid.uuid4().hex[:8]}@test.com"
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(),
+                                       "name": "C", "email": email, "password": "pw"})
+        with client.session_transaction() as sess:
+            user_id = sess['user_id']
+        client.get('/logout')
+        user = user_repo.find_by_id(user_id)
+        for key, value in changes.items():
+            if value is None:
+                user.pop(key, None)
+            else:
+                user[key] = value
+        user_repo.save(user_id, user)
+        return email
+
+    def test_an_account_without_recorded_consent_cannot_sign_in(self, client):
+        email = self._account(client, consent_version=None, consented_at=None)
+        res = client.post('/login', json={"email": email, "password": "pw"})
+        assert res.status_code == 403
+        with client.session_transaction() as sess:
+            assert 'user_id' not in sess
+
+    def test_an_account_that_agreed_to_an_older_statement_cannot_sign_in(self, client):
+        email = self._account(client, consent_version="2025-01-01")
+        res = client.post('/login', json={"email": email, "password": "pw"})
+        assert res.status_code == 403
+
+    def test_a_consented_account_signs_in(self, client):
+        email = self._account(client)
+        res = client.post('/login', json={"email": email, "password": "pw"})
+        assert res.status_code == 200 and json.loads(res.data)['success']
+
+
+class TestRequestSizeLimits:
+    def test_an_oversized_body_is_refused_before_it_is_parsed(self, client):
+        res = client.post('/login', data=b'{"email": "' + b'a' * (300 * 1024) + b'"}',
+                          content_type='application/json')
+        assert res.status_code == 413
+        assert json.loads(res.data)['success'] is False
+
+    def test_a_submission_keeps_only_the_fields_it_uses(self):
+        cleaned = normalise_responses(_quiz(n=1), [
+            {"question_id": 1, "selected_answer": "B", "time_taken": 3,
+             "used_hint": False, "injected": "x" * 1000, "is_correct": True}])
+        assert set(cleaned[0]) == {"question_id", "time_taken", "selected_answer", "used_hint"}
+
+    def test_an_absurdly_long_answer_is_truncated(self):
+        from backend.quiz.quiz_evaluator import MAX_ANSWER_CHARS
+        cleaned = normalise_responses(_quiz(n=1), [
+            {"question_id": 1, "selected_answer": "B" * 100_000, "time_taken": 3}])
+        assert len(cleaned[0]["selected_answer"]) == MAX_ANSWER_CHARS
 
 
 class TestDuplicateAndOutOfRangeResponses:

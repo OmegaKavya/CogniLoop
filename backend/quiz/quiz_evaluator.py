@@ -3,6 +3,9 @@ import math
 from backend import config
 from backend.llm import LLMClient, llm_client
 
+# Longer than any option text; see normalise_responses.
+MAX_ANSWER_CHARS = 500
+
 
 def _time_budget(quiz):
     try:
@@ -59,12 +62,20 @@ def normalise_responses(quiz, responses):
             selected = str(selected)
         if not isinstance(selected, str):
             selected = None
+        elif len(selected) > MAX_ANSWER_CHARS:
+            # Options are a few words. Anything this long is not a choice the
+            # page offered, and storing it would let one request write
+            # arbitrarily large text into the attempt record.
+            selected = selected[:MAX_ANSWER_CHARS]
 
-        item = dict(resp)
-        item.update(question_id=q_id, time_taken=time_taken,
-                    selected_answer=selected,
-                    used_hint=bool(resp.get("used_hint", False)))
-        cleaned.append(item)
+        # Only the four fields the grader and the record use. Copying the
+        # whole client object used to store any extra keys a request added.
+        cleaned.append({
+            "question_id": q_id,
+            "time_taken": time_taken,
+            "selected_answer": selected,
+            "used_hint": bool(resp.get("used_hint", False)),
+        })
     return cleaned
 
 
