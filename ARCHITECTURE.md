@@ -216,9 +216,9 @@ element as the most recent attempt.
 - **Privacy:** `/privacy` states what is recorded, what is sent to the AI
   provider (never a name, email or account), the other services used, the two
   cookies, retention (identifying data deleted within six months of the study
-  ending) and how to request deletion. `scripts/delete_participant.py`
-  removes a participant's account, attempts, progress, estimates, behaviour
-  rows and open quizzes.
+  ending, and no later than 30 June 2027) and how to request deletion.
+  `scripts/delete_participant.py` removes a participant's account, attempts,
+  progress, estimates, behaviour rows and open quizzes.
 - **Ethics review:** the pilot is independent research without institutional
   review, which `/privacy` states.
 - **Third-party content:** videos play through the official YouTube player in

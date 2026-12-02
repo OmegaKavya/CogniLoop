@@ -76,7 +76,7 @@ def test_privacy_page_is_public_and_covers_the_notice(client):
     assert r.status_code == 200
     page = " ".join(r.get_data(as_text=True).split())
     for phrase in ("Groq", config.consent_version(), "never individually and never by name",
-                   "18 or over", "within six months", "within 48 hours",
+                   "18 or over", "within six months", "no later than 30 June 2027", "within 48 hours",
                    "Data Protection Board of India", "privacy-enhanced", config.RESEARCH_CONTACT_EMAIL):
         assert phrase in page, phrase
 
