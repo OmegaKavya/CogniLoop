@@ -120,6 +120,13 @@ class UserRepository(BaseJsonRepository):
         return created.get("user")
 
 
+def _is_research_admin(user):
+    """Whether this account is on the ADMIN_EMAILS allowlist, which marks the
+    researcher's own accounts rather than participants'."""
+    email = user.get("email")
+    return isinstance(email, str) and email.strip().lower() in config.ADMIN_EMAILS
+
+
 def assign_study_group(existing_users, groups=("control", "experimental"),
                        rng=None):
     """Put the next participant in whichever cohort is currently smaller.
@@ -139,10 +146,19 @@ def assign_study_group(existing_users, groups=("control", "experimental"),
     It runs inside the same lock that allocates the user id, so two
     simultaneous registrations cannot both read the same counts and pick the
     same arm.
+
+    Research admin accounts (ADMIN_EMAILS) are left out of the count. The
+    researcher's own account is given a group at sign-up like any other but
+    is not a participant and takes no quizzes. Counted, it sent the first
+    participant to the other arm every time, and left an even number of
+    participants two apart half the time: two participants could both land
+    in control.
     """
     rng = rng or random
     counts = {group: 0 for group in groups}
     for user in existing_users or []:
+        if _is_research_admin(user):
+            continue
         group = user.get("study_group")
         if group in counts:
             counts[group] += 1

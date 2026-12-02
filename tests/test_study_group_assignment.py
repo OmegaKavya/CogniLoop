@@ -10,9 +10,11 @@ people dropping out - still leaves something comparable.
 """
 import random
 import threading
+from unittest.mock import patch
 
 import pytest
 
+from backend import config
 from backend.repositories.core_repositories import (
     UserRepository, assign_study_group)
 
@@ -37,9 +39,24 @@ class TestAssignStudyGroup:
                 for seed in range(30)}
         assert seen == {"control", "experimental"}
 
-    def test_ignores_users_with_no_cohort(self):
-        """Accounts predating the field, or seeded fixtures, must not skew it."""
+    def test_ignores_accounts_that_are_not_participants(self):
+        """Accounts predating the field, seeded fixtures and the researcher's
+        own admin account must not skew it. The admin account is given a
+        group at sign-up; counted, it sent the first participant to the other
+        arm every time and could put the first two in the same arm."""
         assert assign_study_group(_users(2, 0) + [{"name": "no group"}] * 5) == "experimental"
+
+        admin = {"email": " Admin@Test.invalid", "study_group": "experimental"}
+        with patch.object(config, "ADMIN_EMAILS", frozenset({"admin@test.invalid"})):
+            first = {assign_study_group([admin], rng=random.Random(seed))
+                     for seed in range(30)}
+            assert first == {"control", "experimental"}
+            for seed in range(30):
+                rng = random.Random(seed)
+                users = [admin]
+                for _ in range(2):
+                    users.append({"study_group": assign_study_group(users, rng=rng)})
+                assert sorted(u["study_group"] for u in users[1:]) == ["control", "experimental"], seed
 
     def test_ignores_unknown_cohort_values(self):
         assert assign_study_group(_users(0, 2) + [{"study_group": "pilot"}]) == "control"
