@@ -61,10 +61,17 @@ flowchart LR
 - Routes, sessions and the request pipeline. Passwords are hashed with
   PBKDF2-HMAC-SHA256 (600,000 iterations, per-account salt, constant-time
   comparison).
+- **Sessions:** the signed cookie holds the user id, name, CSRF token and a
+  session epoch, and nothing about the study arm, which is read from the
+  stored account on each request. Logging out bumps the account's epoch, so
+  every earlier copy of the cookie stops working. Request bodies are capped
+  at 256 KB, and a quiz submission keeps only the four fields it uses.
 - **Consent:** registration requires an explicit `consent: true` and the
   current `consent_version` (409 if the page was loaded under an older
   statement), and stores `consented_at` (UTC) and `consent_version` on the
   account. A second model provider, if configured, is part of the version.
+  Log-in refuses an account whose stored version is not the current one, so
+  changing the statement means asking existing participants to agree again.
 - **Pages built from the stored state:** the dashboard derives the learner's
   focus topic and study-track position from their attempts; progress derives
   per-topic averages and the estimate after each quiz.
@@ -172,7 +179,7 @@ element as the most recent attempt.
    estimate is updated; the bandit is updated for the experimental group.
 2. The response carries the score, the estimate before and after, the
    deterministic feedback and whether the check quiz is now open. Nothing in
-   it that the page displays differs by group.
+   it differs by group, whether the page displays it or not.
 3. The model's rewrite of the feedback arrives in the background; the results
    page polls for it briefly.
 4. `/quiz-review/<attempt_id>` and `/export-cheat-sheet/<attempt_id>` show the
@@ -182,7 +189,7 @@ element as the most recent attempt.
 
 ## 4. Verification
 
-**664 unit and integration tests** in `pytest`:
+**673 unit and integration tests** in `pytest`:
 - **Models:** knowledge-tracing updates and parameter fitting, and Beta
   posterior behaviour in the bandit.
 - **Concurrency:** concurrent writes against every persisted store, asserting
@@ -202,8 +209,10 @@ element as the most recent attempt.
 
 - **Consent** is required at sign-up and recorded per account with its
   version; see section 2.
-- **Blinding:** no page shows a participant anything that depends on their
-  group. Tests assert the feedback rule is shared.
+- **Blinding:** no page, response or cookie carries anything that depends on
+  a participant's group. Tests assert the feedback rule is shared, that the
+  quiz result carries no difficulty or arm-specific text, and that the arm
+  never enters the session cookie.
 - **Privacy:** `/privacy` states what is recorded, what is sent to the AI
   provider (never a name, email or account), the other services used, the two
   cookies, retention (identifying data deleted within six months of the study

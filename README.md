@@ -3,7 +3,7 @@
 **Author**: Kavya Aggarwal
 
 [![Python Version](https://img.shields.io/badge/python-3.12-blue.svg)](https://python.org)
-[![Tests Passed](https://img.shields.io/badge/tests-664%20passed-emerald.svg)](#)
+[![Tests Passed](https://img.shields.io/badge/tests-673%20passed-emerald.svg)](#)
 [![License](https://img.shields.io/badge/license-MIT-amber.svg)](LICENSE)
 [![Evaluation](https://img.shields.io/badge/real--learner%20pilot-in%20progress-lightgrey.svg)](#evaluation-status)
 
@@ -67,8 +67,10 @@ The pilot asks whether difficulty that adapts to a learner helps them learn.
   change between them; practice scores are not used, because their
   difficulty differs by group. The admin-only report is at
   `/api/research-analytics`.
-- **Blinding.** Nothing a participant sees differs by group: the results page
-  shows no difficulty level, and both groups get the same feedback rule.
+- **Blinding.** Nothing a participant can see differs by group, including in
+  the browser's developer tools: no response carries a difficulty level or
+  arm-specific text, the arm is never put in the session cookie, and both
+  groups get the same feedback rule.
 - **Consent.** Sign-up requires ticking a consent statement (adults only).
   The server refuses anything but an explicit agreement to the statement
   version currently shown, and stores the time and version on the account.
@@ -137,7 +139,7 @@ Every lesson includes:
 
 ## Verification
 
-**664 automated tests** in pytest cover BKT transitions and parameter
+**673 automated tests** in pytest cover BKT transitions and parameter
 fitting, bandit selection, concurrency safety of all persisted state,
 credential handling and abuse limits, consent and blinding, LLM provider
 routing, the links shown with feedback, and full-stack route flows.
