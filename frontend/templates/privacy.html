@@ -54,9 +54,10 @@
             <li>For each quiz: the questions, the option you picked, how long you took on each, whether you opened
                 the hint, and your score.</li>
             <li>How you watch the topic videos: how much you watched, and how often you paused, rewound or skipped.
-                The system uses this to group similar learning styles.</li>
-            <li>What the system works out from all of that: its estimate of your mastery, your learning-style
-                group, and which difficulty it chose next.</li>
+                This is recorded for analysis only and does not change what you are shown.</li>
+            <li>What the system works out from your quizzes: its estimate of your mastery and which difficulty it
+                chose next. Grouping learners by learning style is switched off in this study, so everyone is
+                recorded under the same general profile.</li>
             <li>Which of the study's two groups you were placed in.</li>
             <li>When you agreed to this statement, and which version of it you saw.</li>
         </ul>
@@ -67,7 +68,7 @@
         <p>To generate questions and write feedback, the following is sent to an external AI provider,
             <strong>{{ ai_providers | join(', ') }}</strong>: the quiz questions and their correct answers, the
             options you picked and how long you took, your score, and the system's estimates of your level, pace
-            and learning-style group. <strong>Your name, email and account are never sent.</strong> Grading itself
+            and the general learner profile, which is the same for everyone. <strong>Your name, email and account are never sent.</strong> Grading itself
             is done on the server, not by the AI provider. If you would rather none of this were sent, please do not
             take part.</p>
 
@@ -75,14 +76,16 @@
         <p>The app runs on Render and your data is stored in a managed PostgreSQL database. Pages load fonts from
             Google Fonts, and the topic videos are YouTube videos shown in
             YouTube's privacy-enhanced mode. Like any website, these services see your IP address when your browser
-            loads from them. These services may process data outside India, including in the United States.</p>
+            loads from them. For YouTube that happens as soon as a video page opens, before you press play, because
+            the page loads YouTube's player from youtube.com. These services may process data outside India,
+            including in the United States.</p>
         <p>Your data is not sold, and only I see individual results.</p>
 
         <h2>Cookies</h2>
         <p>CogniLoop sets two cookies, both needed for the site to work: one keeps you signed in, and one protects
             your submissions against forged requests. Your light or dark theme choice is kept in your own browser.
-            There are no analytics or advertising cookies. YouTube's privacy-enhanced mode does not set cookies
-            unless you play a video.</p>
+            There are no analytics or advertising cookies. In privacy-enhanced mode, YouTube says it does not store
+            information about you from a video unless you play it.</p>
 
         <h2>How long it is kept</h2>
         <p>Your account and everything identifying you (name, email, password) is deleted within six months of
@@ -96,6 +99,8 @@
         <p>The one thing deletion cannot take back is your small share in group-level statistics computed across
             everyone, such as the system's running record of which difficulty works best and models fitted to
             everyone's data. None of them holds a name, email or id.</p>
+        <p>You can also nominate someone to exercise these rights for you if you die or become unable to, as
+            India's Digital Personal Data Protection Act allows. Email me their name and contact details.</p>
         <p>If you are not satisfied with my response, you can complain to the Data Protection Board of India.</p>
 
         <h2>Contact</h2>
