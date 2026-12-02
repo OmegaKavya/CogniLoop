@@ -405,3 +405,25 @@ class TestTransaction:
         a, _ = two
         a.update_replacing(lambda r: r + [{"x": 1}], default=list)
         assert a.read() == [{"x": 1}]
+
+
+class TestDroppedConnections:
+    def test_a_connection_dropped_while_idle_is_replaced_not_used(self, store_factory):
+        """Neon drops idle connections when its compute suspends. The next
+        request must get a working connection, not a 500. This reproduces the
+        drop by shutting the socket under a connection while it sits in the
+        pool; before the pool checked connections, the read below raised
+        OperationalError ("consuming input failed")."""
+        import socket
+        from backend.storage_pg import pool
+
+        store = store_factory("dropped")
+        store.write({"ok": True})
+
+        with pool().connection() as conn:
+            held = conn
+        sock = socket.socket(fileno=os.dup(held.pgconn.socket))
+        sock.shutdown(socket.SHUT_RDWR)
+        sock.close()
+
+        assert store.read() == {"ok": True}

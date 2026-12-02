@@ -271,3 +271,36 @@ class TestStoreSelection:
 
         key = storage_pg.PgStore._key_for("data/users.json")
         assert key == "data/users.json"
+
+
+class TestPoolConfiguration:
+    """The pool must not hand a request a connection Neon has already closed.
+
+    Neon closes idle connections when its free compute suspends. Without a
+    check on checkout, the first request after a quiet spell ran its query on a
+    dead connection and the landing page answered 500 ("SSL connection has been
+    closed unexpectedly"), three times on 2 Dec 2026. The live behaviour is
+    exercised in tests/test_storage_postgres.py; this asserts the settings
+    without needing a database, so CI catches anyone removing them.
+    """
+
+    def test_pool_checks_connections_and_retires_idle_ones(self, monkeypatch):
+        import psycopg_pool
+        import backend.storage_pg as storage_pg
+
+        captured = {}
+
+        class FakePool:
+            check_connection = psycopg_pool.ConnectionPool.check_connection
+
+            def __init__(self, conninfo, **kwargs):
+                captured.update(kwargs)
+
+        monkeypatch.setenv("DATABASE_URL", "postgresql://user:pw@example.invalid/db")
+        monkeypatch.setattr(psycopg_pool, "ConnectionPool", FakePool)
+        monkeypatch.setattr(storage_pg, "_pool", None)
+
+        storage_pg.pool()
+
+        assert captured["check"] is psycopg_pool.ConnectionPool.check_connection
+        assert captured["max_idle"] <= 300, "idle connections outlive Neon's suspend"

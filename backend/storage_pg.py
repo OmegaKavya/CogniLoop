@@ -133,12 +133,26 @@ def pool():
                 # Small pool: a free Postgres allows few connections and this
                 # runs on one small instance. Opening lazily keeps a cold start
                 # cheap, and min_size=0 lets Neon scale to zero undisturbed.
+                #
+                # check: Neon closes idle connections when its compute
+                # suspends, and the pool does not notice until a query fails
+                # on one. In production that was the first page after a quiet
+                # spell answering 500 ("SSL connection has been closed
+                # unexpectedly"), three times on 2 Dec 2026. check_connection
+                # runs an empty statement as each connection is handed out and
+                # replaces a dead one with a fresh connection, so the request
+                # never sees it. It costs one round trip per checkout.
+                #
+                # max_idle: close connections idle for a minute rather than the
+                # default ten, so few dead ones are left for the check to find.
                 _pool = ConnectionPool(
                     _dsn(),
                     min_size=0,
                     max_size=4,
                     open=True,
                     timeout=10.0,
+                    max_idle=60.0,
+                    check=ConnectionPool.check_connection,
                     kwargs={"prepare_threshold": None},
                 )
     return _pool
