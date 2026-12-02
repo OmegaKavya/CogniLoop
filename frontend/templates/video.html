@@ -727,24 +727,22 @@
           }
       }
 
-      // Backup telemetry transmit using navigator.sendBeacon during page unload / hide events
+      // Last save as the page is left. fetch with keepalive survives the
+      // unload the way sendBeacon does, and unlike sendBeacon it goes through
+      // security_guard.js, which adds the X-CSRF-Token header. sendBeacon
+      // cannot send headers, so the server refused every one of these with
+      // 403 and the final stretch of watching was never recorded.
       window.addEventListener('pagehide', function() {
           const payload = JSON.stringify({
               topic_id: videoId,
               ...trackingData
           });
-          if (navigator.sendBeacon) {
-              const blob = new Blob([payload], { type: 'application/json' });
-              navigator.sendBeacon('/api/video-track', blob);
-          } else {
-              // Sync fallback fetch if beacon not supported
-              fetch('/api/video-track', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: payload,
-                  keepalive: true
-              });
-          }
+          fetch('/api/video-track', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: payload,
+              keepalive: true
+          }).catch(function () {});
       });
     </script>
     <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
