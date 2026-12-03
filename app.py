@@ -183,46 +183,6 @@ def build_review_rows(attempts, topic_map):
     return rows
 
 
-def build_topic_heatmap_rows(attempts, topic_map):
-    rows = []
-    for topic_id, topic_name in topic_map.items():
-        topic_attempts = [a for a in attempts if a.get('topic_id') == topic_id]
-        if topic_attempts:
-            count = len(topic_attempts)
-            avg_score = round(sum(a.get('score', 0) for a in topic_attempts) / count, 1)
-            avg_mastery = round((sum(a.get('mastery', 0) for a in topic_attempts) / count) * 100, 1)
-            avg_time = round(sum(a.get('avg_time', 0) for a in topic_attempts) / count, 1)
-            speed_values = [a.get('adaptation', {}).get('speed_label', 'Steady') for a in topic_attempts]
-            fast_count = len([s for s in speed_values if s == 'Fast'])
-            steady_count = len([s for s in speed_values if s == 'Steady'])
-            slow_count = len([s for s in speed_values if s == 'Slow'])
-            dominant_speed = 'Fast' if fast_count >= steady_count and fast_count >= slow_count else 'Slow' if slow_count >= steady_count else 'Steady'
-        else:
-            count = 0
-            avg_score = 0
-            avg_mastery = 0
-            avg_time = 0
-            dominant_speed = 'N/A'
-
-        rows.append({
-            'topic_id': topic_id,
-            'topic_name': topic_name,
-            'attempts': count,
-            'score_value': avg_score,
-            'mastery_value': avg_mastery,
-            'speed_value': 95 if dominant_speed == 'Fast' else 70 if dominant_speed == 'Steady' else 45 if dominant_speed == 'Slow' else 0,
-            'avg_time_value': max(0, min(100, int(100 - min(avg_time, 40) * 2.5))) if count else 0,
-            'avg_score': avg_score,
-            'avg_mastery': avg_mastery,
-            'avg_time': avg_time,
-            'dominant_speed': dominant_speed
-        })
-    return rows
-
-
-
-
-
 def get_static_cheat_sheet(topic_id, topic_name):
     if topic_id in STATIC_CHEAT_SHEETS:
         return STATIC_CHEAT_SHEETS[topic_id]

@@ -118,7 +118,7 @@ class TestSetInsights:
         refinement is in flight survives it."""
         repo.add_attempt({"attempt_id": "a3", "user_id": "u1"})
         repo.set_insights("u1", "a1", {"summary": "model"})
-        assert repo.count_user_attempts("u1") == 2
+        assert len(repo.get_user_attempts("u1")) == 2
 
 
 class TestBackgroundRefinement:

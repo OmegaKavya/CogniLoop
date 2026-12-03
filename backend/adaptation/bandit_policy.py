@@ -76,9 +76,6 @@ class ContextualBanditAdapter:
                     item["beta"] = max(0.1, (1.0 - q) * max(2.0, float(c)))
         return data
 
-    def _save_q_table(self):
-        self._store.write(self.q_table)
-
     def _get_state_key(self, cluster, mastery):
         if mastery > config.MASTERY_BIN_HIGH:
             mastery_bin = "High"

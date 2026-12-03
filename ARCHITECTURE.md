@@ -174,9 +174,9 @@ carries the full text, options and per-question feedback of the quiz that
 produced it, so rendering one learner's dashboard was transferring every
 attempt by every learner.
 
-`query_list(match, drop_keys)` and `count_list(match)` push the filter and the
-key removal into SQL. `JsonStore` implements the same two methods against the
-parsed document, so callers cannot tell the backends apart; matches compare as
+`query_list(match, drop_keys)` pushes the filter and the key removal into
+SQL. `JsonStore` implements the same method against the parsed document, so
+callers cannot tell the backends apart; matches compare as
 text on both, because Postgres `->>` always yields text and a silent
 string-versus-integer disagreement would only appear in production. Document
 order is preserved through `WITH ORDINALITY`, since callers read the last
@@ -229,7 +229,7 @@ element as the most recent attempt.
 
 ## 4. Verification
 
-**749 unit and integration tests** in `pytest`:
+**735 unit and integration tests** in `pytest`:
 - **Models:** knowledge-tracing updates and parameter fitting, and Beta
   posterior behaviour in the bandit.
 - **Concurrency:** concurrent writes against every persisted store, asserting

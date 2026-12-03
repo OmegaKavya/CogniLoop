@@ -2,11 +2,6 @@ import json
 from unittest.mock import patch
 from backend import config
 
-def test_landing_page(client):
-    response = client.get('/')
-    assert response.status_code == 200
-    assert b"Personalized Learning" in response.data or b"Test Topic" in response.data
-
 def test_register_login_flow(client):
     # Register
     res_reg = client.post('/register', json={"consent": True, "consent_version": config.consent_version(), 

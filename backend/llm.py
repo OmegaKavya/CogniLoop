@@ -31,10 +31,6 @@ from backend import config
 from backend.math_text import plain_math
 
 
-class LLMUnavailable(Exception):
-    """No provider is configured, or every configured provider failed."""
-
-
 # LaTeX written inside JSON strings with the backslash unescaped. Several
 # commands begin with a letter JSON reads as an escape: "\frac" parsed as a form
 # feed followed by "rac", and a participant saw "( rac{3}{4} + rac{2}{5} )".

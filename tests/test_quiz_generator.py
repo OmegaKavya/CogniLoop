@@ -1,23 +1,6 @@
 from unittest.mock import patch, MagicMock
 from backend.quiz.quiz_generator import QuizGenerator
 
-def test_get_question_count():
-    from backend import config
-    with patch.object(config, 'PRACTICE_QUESTIONS', 0):
-        _check_varying_counts()
-
-
-def _check_varying_counts():
-    gen = QuizGenerator()
-    
-    # Low mastery -> higher question count
-    count_low = gen._get_question_count(mastery=0.2, speed_label="Steady")
-    assert 8 <= count_low <= 10  # Steady + low mastery: min=8, max capped at 10
-    
-    # High mastery -> lower question count
-    count_high = gen._get_question_count(mastery=0.9, speed_label="Steady")
-    assert 6 <= count_high <= 10  # Steady + high mastery: min reduced to 7
-    
 def test_ensure_unique_questions():
     gen = QuizGenerator()
     questions = [

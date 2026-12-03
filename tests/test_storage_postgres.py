@@ -276,25 +276,6 @@ class TestQueryList:
         s = store_factory("map", default=dict)
         s.write({"a": 1})
         assert s.query_list(match={"user_id": "u1"}) == []
-        assert s.count_list() == 0
-
-
-class TestCountList:
-    @pytest.fixture
-    def store(self, store_factory):
-        s = store_factory("counts", default=list)
-        s.write(TestQueryList._rows())
-        return s
-
-    def test_counts_matches(self, store):
-        assert store.count_list(match={"user_id": "u1"}) == 3
-        assert store.count_list(match={"user_id": "u1", "topic_id": "os"}) == 2
-
-    def test_counts_everything_with_no_match(self, store):
-        assert store.count_list() == 4
-
-    def test_absent_is_zero(self, store):
-        assert store.count_list(match={"user_id": "nobody"}) == 0
 
 
 class TestMatchSemanticsAgainstPostgres:
@@ -334,9 +315,6 @@ class TestMatchSemanticsAgainstPostgres:
     def test_a_present_field_does_not_match_none(self, store):
         assert store.query_list(match={"id": None}) == []
 
-    def test_count_list_agrees_with_query_list(self, store):
-        for m in ({"flag": True}, {"flag": False}, {"missing": None}, {"n": 5}):
-            assert store.count_list(match=m) == len(store.query_list(match=m)), m
 
 
 class TestTransaction:

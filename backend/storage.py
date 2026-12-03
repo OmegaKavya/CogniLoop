@@ -289,14 +289,6 @@ class JsonStore:
         return [_without(item, drop_keys) for item in data
                 if isinstance(item, dict) and _matches(item, match)]
 
-    def count_list(self, match=None):
-        """How many items match, without materialising them."""
-        data = self.read()
-        if not isinstance(data, list):
-            return 0
-        return sum(1 for item in data
-                   if isinstance(item, dict) and _matches(item, match))
-
     def ensure_exists(self):
         with self._locked(exclusive=True):
             if not os.path.exists(self.path):

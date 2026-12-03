@@ -386,19 +386,6 @@ class PgStore:
                 row = cur.fetchone()
         return [] if row is None else row[0]
 
-    def count_list(self, match=None):
-        where, params = self._list_where(match)
-        sql = f"""
-            SELECT count(*)
-            FROM {self._ITEMS}
-            WHERE {where}
-        """
-        with _connection() as (conn, _owned):
-            with conn.cursor() as cur:
-                cur.execute(sql, params)
-                row = cur.fetchone()
-        return 0 if row is None else row[0]
-
     def ensure_exists(self):
         with _connection() as (conn, owned):
             with conn.cursor() as cur:

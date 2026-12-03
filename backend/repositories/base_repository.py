@@ -27,9 +27,6 @@ class BaseJsonRepository:
             self._store_cache = open_store(self.file_path)
         return self._store_cache
 
-    def _read_data(self):
-        return self._store.read()
-
     def _write_data(self, data):
         self._store.write(data)
 

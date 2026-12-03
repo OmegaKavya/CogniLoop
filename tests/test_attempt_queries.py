@@ -77,11 +77,6 @@ class TestProjection:
         assert all("question_results" in a for a in repo.get_user_attempts("u1"))
 
 
-class TestCount:
-    def test_counts_without_fetching(self, repo):
-        assert repo.count_user_attempts("u1") == 3
-        assert repo.count_user_attempts("u1", topic_id="os") == 2
-        assert repo.count_user_attempts("nobody") == 0
 
 
 class TestSingleAttempt:
@@ -116,7 +111,6 @@ class TestNonListDocuments:
         store = JsonStore(str(tmp_path / "m.json"), default=dict)
         store.write({"a": 1})
         assert store.query_list(match={"user_id": "u1"}) == []
-        assert store.count_list() == 0
 
 
 class TestMatchSemantics:
@@ -201,6 +195,3 @@ class TestUnsupportedMatchTypes:
     def test_none_is_still_supported(self, store):
         assert len(store.query_list(match={"absent": None})) == 1
 
-    def test_count_list_refuses_the_same_types(self, store):
-        with pytest.raises(TypeError):
-            store.count_list(match={"meta": {"tier": 1}})

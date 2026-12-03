@@ -185,47 +185,6 @@ def _is_research_admin(user):
     return isinstance(email, str) and email.strip().lower() in config.ADMIN_EMAILS
 
 
-def assign_study_group(existing_users, groups=("control", "experimental"),
-                       rng=None):
-    """Put the next participant in whichever cohort is currently smaller.
-
-    Assignment was `random.choice` per registration, which is unbiased in
-    expectation and badly unbalanced in practice at the sizes that matter
-    here: with ten participants a fair coin lands 7-3 or worse in 34.7% of
-    runs, measured over 10,000 simulated allocations. A pilot that small
-    cannot afford a one-in-three chance of losing a third of one arm.
-
-    Counting the existing members and filling the smaller arm keeps the split
-    even at every point, so stopping after any number of participants still
-    leaves balanced cohorts - which matters when people drop out or simply
-    never finish. Ties break randomly, so the sequence is not fully
-    predictable from the outside.
-
-    It runs inside the same lock that allocates the user id, so two
-    simultaneous registrations cannot both read the same counts and pick the
-    same arm.
-
-    Research admin accounts (ADMIN_EMAILS) are left out of the count. The
-    researcher's own account is given a group at sign-up like any other but
-    is not a participant and takes no quizzes. Counted, it sent the first
-    participant to the other arm every time, and left an even number of
-    participants two apart half the time: two participants could both land
-    in control.
-    """
-    rng = rng or random
-    counts = {group: 0 for group in groups}
-    for user in existing_users or []:
-        if _is_research_admin(user):
-            continue
-        group = user.get("study_group")
-        if group in counts:
-            counts[group] += 1
-
-    fewest = min(counts.values())
-    smallest = [group for group in groups if counts[group] == fewest]
-    return rng.choice(smallest)
-
-
 def assign_balanced_group(existing_users, starting_score, cut=None, form=None,
                           groups=("control", "experimental"), rng=None):
     """The group for a participant who has just finished their starting quiz.
@@ -317,13 +276,6 @@ class QuizAttemptRepository(BaseJsonRepository):
             match["topic_id"] = topic_id
         drop = () if include_responses else self.RESPONSE_KEYS
         return self._store.query_list(match=match, drop_keys=drop)
-
-    def count_user_attempts(self, user_id, topic_id=None):
-        """Only the number, so the rows themselves are never fetched."""
-        match = {"user_id": user_id}
-        if topic_id is not None:
-            match["topic_id"] = topic_id
-        return self._store.count_list(match=match)
 
     def get_attempt(self, user_id, attempt_id):
         """One attempt, complete, scoped to its owner.

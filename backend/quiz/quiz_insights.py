@@ -205,8 +205,6 @@ class QuizInsightsEngine:
             lessons = [m.get("title") for m in SUBMODULE_DEFINITIONS.get(topic_id, []) if m.get("title")]
             focus_concepts = kws or lessons[:3] or [topic_name]
 
-        pace_advice = diagnoses["pace_advice"]
-
         # Build action plan from pitfalls + drills
         cheat_sheet = []
         if pitfalls:
