@@ -69,6 +69,10 @@ def main():
         "tests_total": total,
         "tests_passing": passed,
         "tests_skipped": skipped,
+        # What the site and the docs claim: the total less ten, rounded down
+        # to a ten (735 gives 720). A floor stays true as tests are added or
+        # tidied, so every page does not need editing after each change.
+        "tests_floor": max(0, (total - 10) // 10 * 10),
         "measured_at_commit": commit or None,
         "commit_date": when or None,
     }

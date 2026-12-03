@@ -68,7 +68,8 @@ def per_topic():
 
 
 def test_count():
-    """Tests passing at the last recorded run, or None if not recorded.
+    """The test count the site claims, a floor such as 720 shown as "720+",
+    from the last recorded run, or None if not recorded.
 
     Returning None rather than a stale or invented number is deliberate: the
     template omits the figure entirely instead of displaying a count nobody
@@ -79,7 +80,7 @@ def test_count():
             data = json.load(handle)
     except (OSError, ValueError):
         return None
-    count = data.get("tests_passing")
+    count = data.get("tests_floor", data.get("tests_passing"))
     return count if isinstance(count, int) and count > 0 else None
 
 

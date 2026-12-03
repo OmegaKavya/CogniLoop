@@ -1,7 +1,8 @@
 {
-  "tests_total": 675,
-  "tests_passing": 675,
-  "tests_skipped": 0,
-  "measured_at_commit": "2f07591",
-  "commit_date": "2026-12-03T14:53:09+05:30"
+  "tests_total": 735,
+  "tests_passing": 705,
+  "tests_skipped": 30,
+  "tests_floor": 720,
+  "measured_at_commit": "4495b0c",
+  "commit_date": "2026-12-03T22:06:06+05:30"
 }

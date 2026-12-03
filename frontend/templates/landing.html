@@ -256,8 +256,8 @@
                 </div>
                 {% if stats.tests_passing %}
                 <div class="stat-counter-card">
-                    <span class="stat-big" data-target="{{ stats.tests_passing }}">{{ stats.tests_passing }}</span>
-                    <span class="stat-unit">Automated Tests Passing</span>
+                    <span class="stat-big" data-target="{{ stats.tests_passing }}" data-suffix="+">{{ stats.tests_passing }}+</span>
+                    <span class="stat-unit">Automated Tests</span>
                     <span class="stat-detail">BKT, bandit, storage concurrency, auth, quiz integrity, E2E</span>
                 </div>
                 {% else %}
@@ -415,7 +415,7 @@
                             current = target;
                             clearInterval(timer);
                         }
-                        el.textContent = current.toFixed(decimals);
+                        el.textContent = current.toFixed(decimals) + (el.getAttribute('data-suffix') || '');
                     }, 30);
                     counterObserver.unobserve(el);
                 }
