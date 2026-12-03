@@ -41,6 +41,14 @@ def _sample_questions(n=5):
 # ── Question count caps (max 10) ────────────────────────────────────────────
 
 class TestQuestionCountCaps:
+    """The old varying rule, kept behind PRACTICE_QUESTIONS=0."""
+
+    @pytest.fixture(autouse=True)
+    def _varying_count(self):
+        from backend import config
+        with patch.object(config, "PRACTICE_QUESTIONS", 0):
+            yield
+
     def test_slow_learner_gets_max_10(self):
         gen = QuizGenerator()
         for _ in range(20):

@@ -79,6 +79,33 @@ class UserRepository(BaseJsonRepository):
         self._store.update_replacing(mutate, default=list)
         return result.get("epoch")
 
+    def remember_probe_form(self, user_id, topic_id, choose):
+        """The written form this participant starts on for a topic, chosen
+        once with `choose()` and kept on their record.
+
+        A starting quiz left open past its three-hour expiry is drawn again,
+        and drawing the form afresh could hand them the other one, so their
+        check quiz would be a form they had already seen.
+        """
+        existing = ((self.find_by_id(user_id) or {}).get("probe_forms") or {}).get(topic_id)
+        if existing:
+            return existing
+        # Chosen before the lock is taken: `choose` reads other documents,
+        # the users one among them, and reading it under its own lock would
+        # wait on itself. Under the lock a form saved meanwhile is kept.
+        candidate = choose()
+        result = {}
+
+        def mutate(users):
+            for user in users:
+                if user.get("id") == user_id:
+                    result["form"] = user.setdefault("probe_forms", {}).setdefault(topic_id, candidate)
+                    break
+            return users
+
+        self._store.update_replacing(mutate, default=list)
+        return result.get("form") or candidate
+
     def assign_group_once(self, user_id, starting_score, assigned_at, form=None):
         """Give this participant a group if they have none yet; return it.
 

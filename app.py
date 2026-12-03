@@ -405,17 +405,21 @@ def _choose_form(topic_id):
     first less often on this topic, ties at random. The check quiz is then
     the other form, so each form is the starting quiz equally often and any
     difference between them cancels out (backend/quiz/probe_sets.py)."""
+    from backend.repositories.core_repositories import _is_research_admin
+    users = user_repo.get_all()
+    admins = {str(u.get('id')) for u in (users if isinstance(users, list) else [])
+              if isinstance(u, dict) and _is_research_admin(u)}
     counts = {'A': 0, 'B': 0}
     for attempt in quiz_repo.all_attempts(include_responses=False):
         meta = attempt.get('quiz_meta') or {}
         if (attempt.get('topic_id') == topic_id and meta.get('probe') == 'pre'
-                and meta.get('form') in counts):
+                and meta.get('form') in counts and str(attempt.get('user_id')) not in admins):
             counts[meta['form']] += 1
     fewest = min(counts.values())
     return random.choice([form for form, n in counts.items() if n == fewest])
 
 
-def build_written_probe(topic_id, probe, user_topic_attempts):
+def build_written_probe(topic_id, probe, user_topic_attempts, user_id=None):
     """The starting or check quiz from the topic's written forms.
 
     None when the topic has no written forms, or for a check quiz whose
@@ -428,7 +432,8 @@ def build_written_probe(topic_id, probe, user_topic_attempts):
     if probe_form(topic_id, 'A') is None:
         return None
     if probe == 'pre':
-        form = _choose_form(topic_id)
+        form = (user_repo.remember_probe_form(user_id, topic_id, lambda: _choose_form(topic_id))
+                if user_id else _choose_form(topic_id))
     else:
         pre = next((a for a in user_topic_attempts if _probe_of(a) == 'pre'), None)
         first = ((pre or {}).get('quiz_meta') or {}).get('form')
@@ -562,7 +567,7 @@ def build_quiz_payload(user_id, topic_id, video, watch_time, study_group='experi
     if probe != 'post':
         avoid_questions = avoid_questions[:30]
 
-    quiz = build_written_probe(topic_id, probe, user_topic_attempts) if probe else None
+    quiz = build_written_probe(topic_id, probe, user_topic_attempts, user_id) if probe else None
     if quiz is None:
         quiz = quiz_gen.generate_quiz(
             topic_id,

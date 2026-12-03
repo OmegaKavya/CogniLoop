@@ -198,9 +198,12 @@ class TestBanditCreditAssignment:
         from backend.llm import LLMClient
         from backend.quiz.quiz_generator import QuizGenerator
 
+        from backend import config
+        from unittest.mock import patch as _patch
         gen = QuizGenerator(client=LLMClient(groq_api_key="", ollama_enabled=False))
-        slow = [gen._get_question_count(0.5, "Slow") for _ in range(50)]
-        fast = [gen._get_question_count(0.5, "Fast") for _ in range(50)]
+        with _patch.object(config, "PRACTICE_QUESTIONS", 0):
+            slow = [gen._get_question_count(0.5, "Slow") for _ in range(50)]
+            fast = [gen._get_question_count(0.5, "Fast") for _ in range(50)]
         assert sum(slow) / len(slow) > sum(fast) / len(fast)
 
 

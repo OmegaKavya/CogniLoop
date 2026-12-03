@@ -49,11 +49,13 @@ bandit table and refit the clustering model from the remaining data, or to say
 plainly that these two aggregates retain an unattributable statistical trace.
 
 Usage:
-    python3 scripts/delete_participant.py --email someone@example.com --dry-run
+    python3 scripts/delete_participant.py --email someone@example.com      # dry run: lists, deletes nothing
     python3 scripts/delete_participant.py --email someone@example.com --confirm
 
 Runs against whatever DATABASE_URL points at, or the local JSON files when it
 is unset. It prints what it will remove and does nothing without --confirm.
+It needs a read-write connection even for the dry run, because opening a
+store first makes sure its table exists.
 """
 import argparse
 import os

@@ -234,6 +234,13 @@ RULE_MOVE_DOWN_BELOW = env_float("RULE_MOVE_DOWN_BELOW", 40.0)
 # few in the same group and decide the comparison by itself.
 GROUP_BALANCE_CUT = env_float("GROUP_BALANCE_CUT", 50.0)
 
+# Questions in every practice quiz, the same in both groups. The count used to
+# follow mastery and pace, but control is generated from fixed inputs, so it
+# always got 8 to 10 while experimental could get 6 or 7: a cue a participant
+# could notice, and less practice for the group being tested. 0 restores the
+# old rule. The starting and check quizzes have their own 10.
+PRACTICE_QUESTIONS = env_int("PRACTICE_QUESTIONS", 8)
+
 # Prior pseudo-counts for an arm in a state no learner has reached yet.
 #
 # With a uniform Beta(1, 1) on every tier, Thompson sampling picks uniformly at

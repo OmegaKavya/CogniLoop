@@ -104,6 +104,8 @@ class QuizGenerator:
             return None
 
     def _get_question_count(self, mastery, speed_label):
+        if config.PRACTICE_QUESTIONS > 0:
+            return config.PRACTICE_QUESTIONS
         speed = (speed_label or "Steady").lower()
         if speed == "slow":
             base_min, base_max = 9, 10

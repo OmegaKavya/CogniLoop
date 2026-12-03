@@ -121,10 +121,10 @@ flowchart LR
   hand-written questions whose answers `tests/test_hard_pool.py` recomputes.
   The model reasons before it answers, and the reasoning counts against the
   output budget (`QUIZ_MAX_TOKENS`) and the provider's per-minute allowance; a
-  quiz refused for that waits once and retries. Question count follows the
-  learner's pace, read as a fraction of the question's time limit (fast under
-  a third, slow over five sixths); recent questions are excluded to avoid
-  repeats. Each question gets 30 seconds, or 60 for Quantitative Aptitude, at
+  quiz refused for that waits once and retries. Every practice quiz has 8
+  questions in both groups (`PRACTICE_QUESTIONS`; it used to follow mastery and
+  pace, which gave the two groups different lengths); recent questions are
+  excluded to avoid repeats. Each question gets 30 seconds, or 60 for Quantitative Aptitude, at
   every tier (`config.question_seconds`), and each attempt records its limit.
   Maths the model writes as LaTeX is kept through JSON parsing and returned as
   plain text such as 3/4, x² and × (`backend/math_text.py`).
@@ -229,7 +229,7 @@ element as the most recent attempt.
 
 ## 4. Verification
 
-**742 unit and integration tests** in `pytest`:
+**745 unit and integration tests** in `pytest`:
 - **Models:** knowledge-tracing updates and parameter fitting, and Beta
   posterior behaviour in the bandit.
 - **Concurrency:** concurrent writes against every persisted store, asserting

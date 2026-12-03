@@ -2,6 +2,12 @@ from unittest.mock import patch, MagicMock
 from backend.quiz.quiz_generator import QuizGenerator
 
 def test_get_question_count():
+    from backend import config
+    with patch.object(config, 'PRACTICE_QUESTIONS', 0):
+        _check_varying_counts()
+
+
+def _check_varying_counts():
     gen = QuizGenerator()
     
     # Low mastery -> higher question count
@@ -68,3 +74,12 @@ def test_generate_quiz_fallback(mock_post):
     # Should fallback to static questions
     assert quiz['num_questions'] > 0
     assert "Test Topic" in quiz['questions'][0]['text'] or "Test Topic" in quiz['questions'][1]['text']
+
+
+def test_practice_quizzes_have_the_same_length_in_both_groups():
+    """A fixed count by default: control's fixed inputs gave it 8 to 10
+    questions while experimental could get 6 or 7."""
+    from backend import config
+    gen = QuizGenerator()
+    counts = {gen._get_question_count(m, s) for m in (0.1, 0.5, 0.95) for s in ("Slow", "Steady", "Fast")}
+    assert counts == {config.PRACTICE_QUESTIONS} == {8}

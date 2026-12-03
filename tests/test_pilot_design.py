@@ -435,3 +435,29 @@ def test_the_browser_copy_cannot_tell_the_groups_apart(qa_client):
         seen[group], submitted[group] = set(quiz), set(body)
     assert seen["control"] == seen["experimental"]
     assert submitted["control"] == submitted["experimental"]
+
+
+def test_a_starting_quiz_drawn_again_after_expiry_keeps_its_form(qa_client):
+    """An open starting quiz expires after three hours and is then drawn
+    again; drawing the form afresh could swap it, spoiling the check quiz."""
+    user_id = _register(qa_client)
+    first = _issue(qa_client)
+    stored = app_module.active_quiz_store.get(first['quiz_token'], user_id)
+    with patch.object(app_module.active_quiz_store, 'find_probe', return_value=None), \
+         patch('app._choose_form', side_effect=AssertionError("form chosen twice")):
+        again = _issue(qa_client)
+    second = app_module.active_quiz_store.get(again['quiz_token'], user_id)
+    assert second['form'] == stored['form']
+    assert app_module.user_repo.find_by_id(user_id)['probe_forms'] == {'qa': stored['form']}
+
+
+def test_admin_starting_quizzes_do_not_move_the_form_count():
+    attempts = [{"user_id": "admin1", "topic_id": "qa", "quiz_meta": {"probe": "pre", "form": "A"}},
+                {"user_id": "admin1", "topic_id": "qa", "quiz_meta": {"probe": "pre", "form": "A"}},
+                {"user_id": "p1", "topic_id": "qa", "quiz_meta": {"probe": "pre", "form": "B"}}]
+    users = [{"id": "admin1", "email": "boss@test.invalid"}, {"id": "p1", "email": "p1@test.invalid"}]
+    with patch.object(config, 'ADMIN_EMAILS', frozenset({"boss@test.invalid"})), \
+         patch.object(app_module.quiz_repo, 'all_attempts', return_value=attempts), \
+         patch.object(app_module.user_repo, 'get_all', return_value=users):
+        # Counting the admin would give A=2, B=1 and pick B; without it, A=0, B=1.
+        assert {app_module._choose_form('qa') for _ in range(20)} == {'A'}

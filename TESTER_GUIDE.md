@@ -72,8 +72,8 @@ to you per topic. Switching restarts it from zero and wastes everything.
 
 ## Track A: one sitting
 
-Take the same quiz **4 times in a row**. Each run is 6 to 10 questions, with
-60 seconds a question. Press **Save and next** to lock in each answer. Your
+Take the same quiz **4 times in a row**. Each practice run is 8 questions, with
+60 seconds a question; the starting and final check quizzes are 10. Press **Save and next** to lock in each answer. Your
 first one is labelled **Starting quiz**: it runs from easy to hard and has no
 hints, so don't worry about the hard ones.
 

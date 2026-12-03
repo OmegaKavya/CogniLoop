@@ -3,7 +3,7 @@
 These need a real database and are skipped without one, so the default suite
 and CI stay dependency-free:
 
-    DATABASE_URL=postgresql://... PYTHONPATH=. pytest tests/test_storage_postgres.py
+    RUN_PG_TESTS=1 DATABASE_URL=postgresql://... PYTHONPATH=. pytest tests/test_storage_postgres.py
 
 They use their own key namespace (`tests/_pg_*`) and delete it afterwards, so
 running them against the production database cannot touch application data.
@@ -35,9 +35,13 @@ import pytest
 # to this module, because fixtures run at test time, not collection time.
 _PG_URL = os.environ.get("_PG_TEST_URL", "").strip()
 
+# Opt-in by an explicit flag, not merely by a URL being findable. The URL in
+# .env is the live database, so a plain `pytest` ran these against it on every
+# run, and an interrupted run on 3 Dec 2026 left two test documents behind.
+# Run them deliberately: RUN_PG_TESTS=1 pytest tests/test_storage_postgres.py
 pytestmark = pytest.mark.skipif(
-    not _PG_URL,
-    reason="DATABASE_URL is not set; Postgres integration tests are opt-in",
+    not _PG_URL or os.environ.get("RUN_PG_TESTS") != "1",
+    reason="Postgres integration tests are opt-in: set RUN_PG_TESTS=1",
 )
 
 
