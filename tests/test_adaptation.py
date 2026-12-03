@@ -14,6 +14,15 @@ def test_speed_label_boundaries():
     assert adapter.speed_label(10) == "Steady"
     assert adapter.speed_label(25) == "Steady"
 
+    # Given the questions' limit, the thresholds scale with it: the same 10 s
+    # and 25 s at 30 seconds a question, 20 s and 50 s at 60. Fixed seconds
+    # called anyone using half of a 60 second question "Slow".
+    scaled = SpeedAdaptation()
+    assert [scaled.speed_label(t, limit=30) for t in (9.9, 10, 25, 25.1)] == \
+        ["Fast", "Steady", "Steady", "Slow"]
+    assert [scaled.speed_label(t, limit=60) for t in (19.9, 20, 30, 50, 50.1)] == \
+        ["Fast", "Steady", "Steady", "Steady", "Slow"]
+
 
 def test_speed_adaptation_does_not_touch_difficulty():
     """Difficulty has one owner, the bandit.

@@ -104,7 +104,7 @@
       }
 
       .timer-bar {
-        height: 4px;
+        height: 3px;
         background: var(--border-soft);
         margin-bottom: 30px;
         overflow: hidden;
@@ -121,11 +121,21 @@
         font-size: 0.92rem;
       }
 
+      /* Calm by design: participants found an orange bar distracting. Grey,
+         and amber only for the last ten seconds. */
       .timer-fill {
         height: 100%;
-        background: var(--secondary-color);
+        background: var(--text-400);
         width: 100%;
-        transition: width 1s linear;
+        transition: width 1s linear, background-color 0.3s;
+      }
+      .timer-fill.is-low { background: var(--amber); }
+
+      /* Read by screen readers, not shown: the time left, which the bar shows
+         sighted readers. */
+      .sr-only {
+        position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+        overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
       }
 
       /* ── Immersive AI Loading Overlay ──────────────────── */
@@ -532,6 +542,7 @@
       <div class="nav-links">
         <a href="{{ url_for('dashboard') }}">Dashboard</a>
         <a href="{{ url_for('progress_page') }}">Progress</a>
+        <a href="{{ url_for('feedback_page') }}">Feedback</a>
         <a href="{{ url_for('logout') }}">Log out</a>
       </div>
     </nav>
@@ -719,9 +730,7 @@
             margin-bottom: 12px;
           "
         >
-          <strong style="color: var(--text-dark)"
-            >Time for this question: <span id="timeLabel">--s</span></strong
-          >
+          <span class="sr-only">Time left on this question: <span id="timeLabel">--s</span></span>
           <span
             id="hint-status"
             style="font-size: 0.9rem; color: var(--text-light)"
@@ -762,11 +771,11 @@
               style="width: auto"
               onclick="handleNext()"
             >
-              Next Question
+              Save and next
             </button>
           </div>
           <p class="quiz-hintbar">
-            <kbd>1</kbd> to <kbd>4</kbd> to answer · <kbd>Enter</kbd> to continue · <kbd>H</kbd> for a hint
+            <kbd>1</kbd> to <kbd>4</kbd> to answer · <kbd>Enter</kbd> to save and continue · <kbd>H</kbd> for a hint
           </p>
         </div>
       </div>
@@ -787,6 +796,7 @@
           <a id="nextQuizLink" href="{{ url_for('quiz_page', topic_id=topic_id) }}" class="btn-go">Take the next quiz {{ icon('arrow-right') }}</a>
           <a id="checkQuizLink" href="#" class="btn-check" style="display: none">Take the final check quiz</a>
           <a href="{{ url_for('dashboard') }}" class="btn-quiet">Back to dashboard</a>
+          <a href="{{ url_for('feedback_page') }}" class="btn-quiet">Tell me how it went</a>
         </div>
 
         <section class="res-sec" id="recommendation-box">
@@ -947,11 +957,23 @@
           document.getElementById('timeLabel').innerText = `${questionTimeLeft}s`;
           updateHintState();
 
+          // Back to full at once. The width used to stay where the last
+          // question left it and animate back up through the first second, so
+          // the old question's nearly empty bar ran into the new one.
+          const fill = document.getElementById('timer');
+          fill.style.transition = 'none';
+          fill.style.width = '100%';
+          fill.classList.remove('is-low');
+          void fill.offsetWidth;
+          fill.style.transition = '';
+
           if (timerInterval) clearInterval(timerInterval);
           timerInterval = setInterval(() => {
               questionTimeLeft--;
               const percent = (questionTimeLeft / questionTimeLimit) * 100;
-              document.getElementById('timer').style.width = Math.max(0, percent) + '%';
+              fill.style.width = Math.max(0, percent) + '%';
+              // Grey until the last ten seconds, then amber.
+              fill.classList.toggle('is-low', questionTimeLeft <= 10);
               document.getElementById('timeLabel').innerText = `${Math.max(0, questionTimeLeft)}s`;
               updateHintState();
 
@@ -1060,9 +1082,9 @@
           questionStartTime = Date.now();
           startTimer();
           if (currentQuestionIdx === quizQuestions.length - 1) {
-              document.getElementById('nextBtn').innerText = 'Submit Quiz';
+              document.getElementById('nextBtn').innerText = 'Save and finish';
           } else {
-              document.getElementById('nextBtn').innerText = 'Next Question';
+              document.getElementById('nextBtn').innerText = 'Save and next';
           }
       }
 

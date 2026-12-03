@@ -36,17 +36,27 @@ def test_generate_quiz_success(mock_post):
         {"text": f"Question {i}?", "options": ["A", "B", "C", "D"], "answer": "A", "hint": f"Hint {i}"}
         for i in range(1, 11)
     ]
+    # One question written the way the model writes maths: LaTeX, with the
+    # backslash unescaped inside the JSON string. "\frac" parsed as a form feed
+    # and "rac", and a participant saw "( rac{3}{4} + rac{2}{5} )".
+    questions[1] = {"text": "What is \\( \\frac{3}{4} + \\frac{2}{5} \\)?",
+                    "options": ["\\frac{23}{20}", "19/20", "13/20", "11/20"],
+                    "answer": "\\frac{23}{20}", "hint": "4 \\times 5 = 20, and n^2 grows fast"}
     mock_response.json.return_value = {
-        'response': json.dumps({"questions": questions})
+        'response': json.dumps({"questions": questions}).replace("\\\\", "\\")
     }
     mock_post.return_value = mock_response
 
     gen = QuizGenerator()
     gen.client.ollama_enabled = True   # the suite disables providers; this test stubs one
     quiz = gen.generate_quiz("topic_1", "Test Topic", youtube_id=None)
-    
+
     assert quiz['num_questions'] >= 5
     assert quiz['questions'][0]['text'] == "Question 1?"
+    maths = next(q for q in quiz['questions'] if '3/4' in q['text'])
+    assert maths['text'] == "What is 3/4 + 2/5?"
+    assert maths['answer'] == "23/20" and "23/20" in maths['options']
+    assert maths['hint'] == "4 × 5 = 20, and n² grows fast"
 
 @patch('requests.post')
 def test_generate_quiz_fallback(mock_post):

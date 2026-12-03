@@ -287,18 +287,28 @@ class TestQuizSubmit:
         assert len(summary) > 10, "Summary should not be empty for perfect score"
 
     def test_submit_creates_reviewable_attempt(self, client):
+        import re
+        from backend.quiz.quiz_session import active_quiz_store
         client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "submitrev@test.com", "name": "R", "password": "p"})
-        payload = {
-            'topic_id': 'os', 'video_id': 'xyz123', 'session_id': 'e2e',
-            'question_results': [
-                {'id': 1, 'text': 'Q?', 'is_correct': True, 'selected_answer': 'A',
-                 'correct_answer': 'A', 'time_taken': 8.0, 'used_hint': False, 'feedback': ''}
-            ],
-            'score': 100, 'total': 1,
-        }
-        client.post('/api/quiz-submit', json=payload)
+        with client.session_transaction() as sess:
+            user_id = sess['user_id']
+        # A real attempt: graded against a quiz the server issued. Posting
+        # results without a token is refused, so this used to create nothing.
+        token = active_quiz_store.issue(user_id, {
+            "topic_id": "os", "difficulty": "medium", "question_time_seconds": 30,
+            "questions": [{"id": 1, "text": "Q?", "options": ["A", "B", "C", "D"],
+                           "answer": "A", "hint": "h"}]})
+        submitted = client.post('/api/quiz-submit', json={
+            'topic_id': 'os', 'quiz_token': token,
+            'responses': [{'question_id': 1, 'selected_answer': 'A', 'time_taken': 8.0}]})
+        assert submitted.get_json()['success']
         r = client.get('/quiz-review')
         assert r.status_code == 200
+        # Attempt times leave the server as UTC with an explicit Z, for the
+        # browser to show in the reader's own zone. Sent without an offset, they
+        # were read as local time and showed 5.5 hours early in India.
+        stamps = re.findall(r'data-ts="([^"]*)"', r.get_data(as_text=True))
+        assert stamps and all(s.endswith('Z') for s in stamps), stamps
 
 
 # ── Video tracking API ────────────────────────────────────────────────────────

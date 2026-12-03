@@ -21,6 +21,8 @@ What it removes, by document:
   micro_patterns  the behaviour log              matched on user_id
   active_quizzes  any quiz issued and not yet    keyed by token, user_id
                   submitted                      inside the value
+  feedback        what they sent through the     matched on user_id
+                  Feedback page
 
 What it cannot remove, and why that is disclosed rather than hidden.
 
@@ -68,6 +70,7 @@ DOCUMENTS = {
     "bkt_states": "data/bkt_states.json",
     "micro_patterns": "data/micro_patterns.json",
     "active_quizzes": "data/active_quizzes.json",
+    "feedback": "data/feedback.json",
 }
 
 
@@ -91,6 +94,10 @@ def count_matches(uid):
     patterns = open_store(DOCUMENTS["micro_patterns"], default=list).read()
     found["micro_patterns"] = sum(
         1 for p in patterns if isinstance(p, dict) and str(p.get("user_id")) == uid)
+    feedback = open_store(DOCUMENTS["feedback"], default=list).read()
+    found["feedback"] = sum(
+        1 for f in feedback if isinstance(f, dict) and str(f.get("user_id")) == uid
+    ) if isinstance(feedback, list) else 0
     for name in ("user_progress", "bkt_states"):
         doc = open_store(DOCUMENTS[name], default=dict).read()
         found[name] = 1 if isinstance(doc, dict) and uid in doc else 0
@@ -139,6 +146,7 @@ def _delete(uid):
 
     removed["quiz_attempts"] = drop_from_list(DOCUMENTS["quiz_attempts"], "user_id")
     removed["micro_patterns"] = drop_from_list(DOCUMENTS["micro_patterns"], "user_id")
+    removed["feedback"] = drop_from_list(DOCUMENTS["feedback"], "user_id")
 
     for name in ("user_progress", "bkt_states"):
         store = open_store(DOCUMENTS[name], default=dict)

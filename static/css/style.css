@@ -415,6 +415,23 @@ h1 { font-weight: 700; }
     box-shadow: 0 0 0 3px rgba(26,107,114,.12);
 }
 
+/* Password with a show/hide button inside the field, so a learner can check
+   what they typed. */
+.password-field { position: relative; }
+.password-field input { padding-right: 46px; }
+.password-toggle {
+    position: absolute; top: 50%; right: 6px; transform: translateY(-50%);
+    width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;
+    border: 0; border-radius: 8px; background: transparent; color: var(--text-600); cursor: pointer;
+}
+.password-toggle:hover, .password-toggle:focus-visible { background: var(--border-soft); }
+.password-toggle svg { width: 18px; height: 18px; }
+.remember-me {
+    display: flex; align-items: center; gap: 8px; margin: -6px 0 18px;
+    font-size: 0.9rem; color: var(--text-600); cursor: pointer;
+}
+.remember-me input { width: 16px; height: 16px; margin: 0; accent-color: var(--primary); }
+
 .auth-footer { margin-top:20px; text-align:center; color:var(--text-400); font-size:.9rem; }
 .auth-footer a { color:var(--primary); text-decoration:none; font-weight:600; }
 .auth-footer a:hover { color:var(--primary-dark); }
@@ -1502,6 +1519,18 @@ button, input, select, textarea, .btn {
     .nav-links { gap: 9px !important; }
     .nav-links a { font-size: .78rem; }
     .theme-toggle { width: 30px; height: 30px; }
+}
+
+/* Signed-in pages carry four links (Dashboard, Progress, Feedback, Log out)
+   and the theme toggle, which no longer fit one row beside the full wordmark
+   on a phone: the toggle was pushed off the right edge. The mark stays and
+   the word goes; screen readers still read it. The landing page, which has
+   fewer links, keeps its word. */
+@media (max-width: 440px) {
+    .navbar:has(a[href="/feedback"]) .logo { font-size: 0; gap: 0; }
+}
+@media (max-width: 360px) {
+    .navbar:has(a[href="/feedback"]) .nav-links { gap: 7px !important; }
 }
 
 @media (max-width: 520px) {

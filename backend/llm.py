@@ -21,14 +21,40 @@ missing key or a disabled Ollama costs nothing instead of a timeout.
 """
 
 import json
+import re
 
 import requests
 
 from backend import config
+from backend.math_text import plain_math
 
 
 class LLMUnavailable(Exception):
     """No provider is configured, or every configured provider failed."""
+
+
+# LaTeX written inside JSON strings with the backslash unescaped. Several
+# commands begin with a letter JSON reads as an escape: "\frac" parsed as a form
+# feed followed by "rac", and a participant saw "( rac{3}{4} + rac{2}{5} )".
+# Others ("\(", "\le", "\%") are not escapes at all and made the whole response
+# unparseable, which silently sent the quiz to the hand-written bank. Doubling
+# the backslash keeps each command as text for plain_math to make readable.
+_LATEX_BACKSLASH = re.compile(
+    r"(?<!\\)\\(?=(?:d?frac|tfrac|times|div|cdot|sqrt|left|right|leq?|geq?|neq|approx"
+    r"|pm|pi|theta|alpha|beta|infty|text|mathrm|mathbf|operatorname|circ|rightarrow|to"
+    r"|log|ln|quad|cdots|ldots|dots)(?![A-Za-z])|[()\[\]%$&#{},;:! ])")
+
+
+def _readable(value):
+    """plain_math on every string in a parsed response, so an answer and the
+    option it must match are always transformed alike."""
+    if isinstance(value, str):
+        return plain_math(value)
+    if isinstance(value, list):
+        return [_readable(item) for item in value]
+    if isinstance(value, dict):
+        return {key: _readable(item) for key, item in value.items()}
+    return value
 
 
 def _extract_json(text):
@@ -36,6 +62,8 @@ def _extract_json(text):
 
     Models occasionally wrap JSON in prose or a fenced block despite being asked
     not to, so fall back to the outermost bracketed span before giving up.
+    Maths written as LaTeX is kept through parsing and returned as readable
+    text (see `_LATEX_BACKSLASH` and `backend.math_text`).
     """
     if not text:
         return None
@@ -44,6 +72,12 @@ def _extract_json(text):
         text = text.split("```")[1] if len(text.split("```")) > 1 else text
         if text.lstrip().lower().startswith("json"):
             text = text.lstrip()[4:]
+    text = _LATEX_BACKSLASH.sub(r"\\\\", text)
+    parsed = _parse_json(text)
+    return _readable(parsed) if parsed is not None else None
+
+
+def _parse_json(text):
     try:
         return json.loads(text)
     except ValueError:

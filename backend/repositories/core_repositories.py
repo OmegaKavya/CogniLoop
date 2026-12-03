@@ -273,6 +273,25 @@ class QuizAttemptRepository(BaseJsonRepository):
         return found["ok"]
 
 
+class FeedbackRepository(BaseJsonRepository):
+    """What participants choose to send through the Feedback page, one entry per
+    submission, keyed to the account so deletion can find it."""
+
+    def __init__(self, file_path=None):
+        super().__init__(file_path or config.FEEDBACK_PATH)
+
+    def add(self, entry):
+        def mutate(rows):
+            rows.append(entry)
+            return rows
+
+        self._store.update_replacing(mutate, default=list)
+
+    def all(self):
+        rows = self.get_all()
+        return rows if isinstance(rows, list) else []
+
+
 class VideoRepository(BaseJsonRepository):
     def __init__(self, file_path=None):
         super().__init__(file_path or config.VIDEOS_PATH)
@@ -293,3 +312,4 @@ user_repo = UserRepository()
 progress_repo = UserProgressRepository()
 quiz_repo = QuizAttemptRepository()
 video_repo = VideoRepository()
+feedback_repo = FeedbackRepository()

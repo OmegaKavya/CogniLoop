@@ -115,6 +115,7 @@ Rules:
 3. Each question: one clearly correct answer + 3 plausible distractors.
 4. Hints: guide reasoning without revealing the answer.
 5. Avoid repeating: {avoid_list}
+6. Write maths as plain text a learner can read, never LaTeX: fractions as 3/4, powers as x², × for multiplication, no backslashes or dollar signs.
 
 Return ONLY valid JSON:
 {{"topic_id":"{topic_id}","difficulty":"{adaptive_difficulty}","num_questions":{num_questions},"questions":[{{"id":1,"text":"...","options":["A","B","C","D"],"answer":"exact correct option text","hint":"..."}}]}}"""

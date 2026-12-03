@@ -1,0 +1,101 @@
+{% from "_icons.html" import icon with context %}<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Feedback received - CogniLoop</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/security_guard.js') }}"></script>
+  <script>
+    (function(){try{var t=localStorage.getItem('cogniloop-theme');
+    if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+    document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+  </script>
+  <style>
+    .pg { max-width: 900px; margin: 0 auto; padding: 48px 24px 80px; color: var(--text-900); }
+    .pg h1 { font-family: var(--font-display); font-size: clamp(2rem, 4.4vw, 2.6rem); margin: 0; }
+    .pg h2 { font-family: var(--font-display); font-size: 1.25rem; margin: 44px 0 14px; }
+    .lede { margin: 12px 0 0; color: var(--text-600); }
+    table.t { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-bottom: 18px; table-layout: fixed; }
+    .t th:first-child { width: 52%; }
+    .t caption { text-align: left; font-weight: 600; padding-bottom: 8px; }
+    .t th { text-align: left; font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em;
+      color: var(--text-400); padding: 0 12px 8px 0; border-bottom: 1px solid var(--border); }
+    .t td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--border); }
+    .t .num { text-align: right; }
+    .entry { border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin-top: 14px; background: var(--surface); }
+    .entry header { font-size: .88rem; color: var(--text-400); margin-bottom: 10px; }
+    .entry dl { margin: 0; }
+    .entry dt { font-weight: 600; font-size: .92rem; margin-top: 10px; }
+    .entry dd { margin: 4px 0 0; color: var(--text-600); white-space: pre-wrap; }
+    .empty { color: var(--text-400); }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <a href="{{ url_for('index') }}" class="logo" style="text-decoration: none">CogniLoop</a>
+    <div class="nav-links">
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('logout') }}">Log out</a>
+    </div>
+  </nav>
+
+  <main class="pg">
+    <h1>Feedback received</h1>
+    <p class="lede">{{ entries|length }} {{ 'submission' if entries|length == 1 else 'submissions' }}
+      from {{ people }} {{ 'participant' if people == 1 else 'participants' }}. Only admin
+      accounts can open this page; it shows study groups, which participants never see.</p>
+
+    {% if entries %}
+    <h2>Answers so far</h2>
+    {% for block in summary %}
+    <table class="t">
+      <caption>{{ block.legend }}</caption>
+      <thead><tr><th>Answer</th><th class="num">All</th><th class="num">Control</th><th class="num">Experimental</th></tr></thead>
+      <tbody>
+        {% for row in block.rows %}
+        <tr><td>{{ row.text }}</td><td class="num">{{ row.total }}</td><td class="num">{{ row.control }}</td><td class="num">{{ row.experimental }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endfor %}
+
+    <h2>Every submission, newest first</h2>
+    {% for e in entries %}
+    <article class="entry">
+      <header><span class="when" data-ts="{{ e.created_at|utc_iso }}">{{ e.created_at[:10] }}</span>
+        · participant {{ e.user_id }} · {{ arms.get(e.user_id) or 'unknown' }} group</header>
+      <dl>
+        {% for q in questions %}
+          {% set choice = e.get(q.field) if q.field else None %}
+          {% set text = e.get(q.text_field) if q.text_field else '' %}
+          {% if choice or text %}
+          <dt>{{ q.legend }}</dt>
+          {% if choice %}<dd>{{ choice_labels[q.field].get(choice, choice) }}</dd>{% endif %}
+          {% if text %}<dd>{{ text }}</dd>{% endif %}
+          {% endif %}
+        {% endfor %}
+      </dl>
+    </article>
+    {% endfor %}
+    {% else %}
+    <p class="empty" style="margin-top:28px;">Nothing yet.</p>
+    {% endif %}
+  </main>
+
+  <script>
+    (function () {
+      var fmt = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      document.querySelectorAll('.when[data-ts]').forEach(function (el) {
+        var t = new Date(el.dataset.ts); if (!isNaN(t)) el.textContent = fmt.format(t);
+      });
+    })();
+  </script>
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</body>
+
+</html>

@@ -39,7 +39,7 @@ https://cogniloop-2svo.onrender.com/privacy.
 
 | | **Track A: one sitting** | **Track B: contributor** |
 |---|---|---|
-| Time | 15 minutes, once | 15 minutes × 3, over ~2 weeks |
+| Time | About 20 to 30 minutes, once | About 15 minutes × 3, over ~2 weeks |
 | What it gives me | Response-time data, bug reports, question quality | All of that **plus** whether people actually learn |
 | Pick this if | You can spare one block | You're willing to come back twice |
 
@@ -77,8 +77,9 @@ to you per topic. Switching restarts it from zero and wastes everything.
 
 ## Track A: one sitting
 
-Take the same quiz **4 times in a row**. Each run is 6 to 10 questions,
-3 minutes at most. Your first one is labelled **Starting quiz**.
+Take the same quiz **4 times in a row**. Each run is 6 to 10 questions, with
+30 seconds a question (60 for Quantitative Aptitude). Press **Save and next**
+to lock in each answer. Your first one is labelled **Starting quiz**.
 
 Then press **Take the final check quiz** on the results page and do that one
 too. **This last one is the one that counts most**: without it, your runs
@@ -122,7 +123,8 @@ than a completed Track A.
 - look anything up mid-quiz
 
 If you don't know, guess and move on, or let the timer run out. Both are real
-and both are useful.
+and both are useful. An answer you have picked is kept even if the time runs
+out before you press Save and next.
 
 ---
 
@@ -164,16 +166,19 @@ everything wrong is exactly as useful as one where you aced it.
 
 ---
 
-## Tell me four things at the end
+## Tell me how it went, on the Feedback page
 
-One line each.
+When you finish, open **Feedback** in the menu, or **Tell me how it went** on your
+results page. It asks:
 
 1. **Did the difficulty change** as you went, or feel flat?
-2. **Were the questions sensible?** Say if any were nonsense or wrong.
+2. **Were the questions sensible?** Say which ones were nonsense or wrong.
 3. **Was the advice after each quiz useful, or generic filler?**
-4. **Anything that broke, confused or annoyed you.** Especially small things.
+4. **Did anything break, look wrong or confuse you?** Especially small things.
+5. **What would make it better to use?** Anything you wished it did.
 
-*Track B, also:* did it feel easier by session 3, or the same?
+*Track B, also:* whether it felt easier by session 3. Short answers are fine, and you
+can send it more than once. It comes straight to me; nobody else sees it.
 
 ---
 
@@ -196,7 +201,7 @@ apart from your small share in the anonymous group-level statistics.
 
 - **Won't load first time** → wait a minute, refresh. Server waking up.
 - **"Quiz session expired"** → refresh, start the quiz again.
-- **Anything else** → stop, tell me what you saw. A bug you found beats a quiz
-  you finished.
+- **Anything else** → stop and tell me what you saw, on the Feedback page or
+  directly. A bug you found beats a quiz you finished.
 
 Thanks. This is the part I can't do alone.

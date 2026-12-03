@@ -100,7 +100,12 @@ flowchart LR
   alone.
 - `backend/quiz/quiz_generator.py`: generation through Groq, then Ollama in
   development, then the hand-written bank. Question count follows the
-  learner's pace; recent questions are excluded to avoid repeats.
+  learner's pace, read as a fraction of the question's time limit (fast under
+  a third, slow over five sixths); recent questions are excluded to avoid
+  repeats. Each question gets 30 seconds, or 60 for Quantitative Aptitude, at
+  every tier (`config.question_seconds`), and each attempt records its limit.
+  Maths the model writes as LaTeX is kept through JSON parsing and returned as
+  plain text such as 3/4, x² and × (`backend/math_text.py`).
 - `backend/quiz/rag_retriever.py`: indexes lecture transcripts in ChromaDB and
   adds relevant passages to the generation prompt when a transcript is
   available; otherwise the prompt proceeds without one.
@@ -109,8 +114,9 @@ flowchart LR
   the verdict rather than asked for it, so feedback cannot contradict the
   grade.
 - `backend/quiz/quiz_insights.py`: a deterministic diagnosis from answer times
-  (rushed guess under 40% of the question's time limit, concept gap at 85% or
-  more, lucky guess for a correct answer under 20%, set in
+  (rushed guess under 40% of the question's time limit; "took long, still
+  wrong" at 85% or more, which timing cannot split into a gap in the idea or a
+  slip in the working; lucky guess for a correct answer under 20%, set in
   `config.DIAGNOSIS_*_FRACTION`), with focus concepts, rules to remember and
   links from a fixed list of checked pages. The model never supplies links.
   - **The model call runs after the response, not inside it.** Submission
@@ -220,7 +226,13 @@ element as the most recent attempt.
   cookies, retention (identifying data deleted within six months of the study
   ending, and no later than 30 June 2027) and how to request deletion.
   `scripts/delete_participant.py` removes a participant's account, attempts,
-  progress, estimates, behaviour rows and open quizzes.
+  progress, estimates, behaviour rows, open quizzes and feedback.
+- **Feedback:** `/feedback` asks the tester guide's questions plus one for bugs
+  and one for improvements, the same for both arms. Choices are fixed so they
+  can be counted; text is capped at 2,000 characters and submissions are
+  rate-limited per account. Entries are stored against the account
+  (`data/feedback.json`) and readable only by admin accounts at
+  `/admin/feedback`, which counts each choice by arm.
 - **Ethics review:** the pilot is independent research without institutional
   review, which `/privacy` states.
 - **Third-party content:** videos play through the official YouTube player in

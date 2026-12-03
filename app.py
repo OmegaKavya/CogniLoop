@@ -48,7 +48,7 @@ app.config.update(
 
 from backend.ratelimit import SlidingWindowLimiter
 from backend.repositories.core_repositories import (
-    user_repo, progress_repo, quiz_repo, video_repo, QuizAttemptRepository,
+    user_repo, progress_repo, quiz_repo, video_repo, feedback_repo, QuizAttemptRepository,
     assign_study_group)
 from backend.storage import StorageCorrupted, transaction
 
@@ -68,6 +68,8 @@ analytics_limiter = SlidingWindowLimiter(
     config.ANALYTICS_MAX, config.ANALYTICS_WINDOW_SECONDS)
 insight_poll_limiter = SlidingWindowLimiter(
     config.INSIGHT_POLL_MAX, config.INSIGHT_POLL_WINDOW_SECONDS)
+feedback_limiter = SlidingWindowLimiter(
+    config.FEEDBACK_MAX, config.FEEDBACK_WINDOW_SECONDS)
 
 ALL_LIMITERS = {
     "login": login_limiter,
@@ -77,6 +79,7 @@ ALL_LIMITERS = {
     "video tracking": video_track_limiter,
     "analytics": analytics_limiter,
     "insight polling": insight_poll_limiter,
+    "feedback": feedback_limiter,
 }
 
 
@@ -492,7 +495,8 @@ def build_quiz_payload(user_id, topic_id, video, watch_time, study_group='experi
     quiz['bandit_context'] = bandit_context
 
     question_count = len(quiz.get('questions', []))
-    question_time_seconds = 15 if quiz.get('difficulty') == 'easy' else 12 if quiz.get('difficulty') == 'medium' else 10
+    # By topic, the same at every tier (config.question_seconds says why).
+    question_time_seconds = config.question_seconds(topic_id)
     quiz['question_time_seconds'] = question_time_seconds
     quiz['hint_unlock_seconds'] = max(5, question_time_seconds // 2)
     quiz['topic_name'] = video['title']
@@ -742,6 +746,110 @@ def robots_txt():
     return app.response_class(body, mimetype='text/plain')
 
 
+
+# --- Feedback ---------------------------------------------------------------
+# One definition drives the form, the validation and the admin view, so a
+# question cannot be added to one and missed in another. The choices are
+# fixed so answers can be counted; the text boxes catch what they cannot.
+# Identical for both arms.
+FEEDBACK_QUESTIONS = [
+    {"field": "difficulty", "legend": "1. Did the difficulty change as you went?",
+     "choices": [("changed", "It changed"), ("flat", "It felt the same"), ("not_sure", "Not sure")]},
+    {"field": "questions", "legend": "2. Were the questions sensible?",
+     "choices": [("fine", "All fine"), ("some_wrong", "Some were wrong or confusing"),
+                 ("many_wrong", "Many were")],
+     "text_field": "questions_detail", "text_label": "Which ones, and what was wrong? (optional)"},
+    {"field": "advice", "legend": "3. Was the advice after each quiz useful?",
+     "choices": [("useful", "Useful"), ("generic", "Generic filler"), ("did_not_read", "I didn't read it")]},
+    {"legend": "4. Did anything break, look wrong or confuse you?",
+     "text_field": "problems",
+     "text_label": "Bugs and glitches, however small: what happened, and on which page?"},
+    {"legend": "5. What would make it better to use?",
+     "text_field": "improvements",
+     "text_label": "Features or changes you would want, for example more time, a clearer button, "
+                   "something missing."},
+    {"field": "sessions", "legend": "6. If you came back for more sessions, did it get easier?",
+     "choices": [("one_sitting", "I did one sitting"), ("easier", "Easier"), ("same", "About the same"),
+                 ("harder", "Harder")]},
+    {"legend": "Anything else?", "text_field": "comments", "text_label": "Optional."},
+]
+FEEDBACK_MAX_CHARS = 2000
+
+
+def clean_feedback(data):
+    """Only the known fields: a choice outside its list is dropped, text is
+    trimmed and cut to FEEDBACK_MAX_CHARS."""
+    entry = {}
+    for question in FEEDBACK_QUESTIONS:
+        if question.get("choices"):
+            value = data.get(question["field"])
+            allowed = {choice for choice, _ in question["choices"]}
+            entry[question["field"]] = value if value in allowed else None
+        if question.get("text_field"):
+            value = data.get(question["text_field"])
+            entry[question["text_field"]] = (value.strip()[:FEEDBACK_MAX_CHARS]
+                                             if isinstance(value, str) else "")
+    return entry
+
+
+@app.route('/feedback', methods=['GET', 'POST'])
+def feedback_page():
+    if 'user_id' not in session:
+        if request.method == 'POST':
+            return jsonify({'success': False, 'message': 'Please log in first.'}), 401
+        return redirect(url_for('login'))
+    if request.method == 'GET':
+        return render_template('feedback.html', questions=FEEDBACK_QUESTIONS,
+                               max_chars=FEEDBACK_MAX_CHARS)
+
+    user_id = str(session['user_id'])
+    if not feedback_limiter.record(user_id):
+        return jsonify({
+            'success': False,
+            'message': 'That is a lot of feedback in a short time. Please try again later.'
+        }), 429, {'Retry-After': str(feedback_limiter.retry_after(user_id))}
+    entry = clean_feedback(request.get_json(silent=True) or {})
+    if not any(entry.values()):
+        return jsonify({'success': False,
+                        'message': 'Nothing to send yet: pick an answer or write something.'}), 400
+    entry.update({
+        'id': secrets.token_hex(6),
+        'user_id': user_id,
+        'created_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
+    })
+    feedback_repo.add(entry)
+    return jsonify({'success': True})
+
+
+@app.route('/admin/feedback')
+def feedback_admin():
+    """Everything participants sent, newest first, with each answer counted
+    by arm. Admin accounts only: it names arms, which participants never see."""
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+    if not _is_admin(session['user_id']):
+        return 'Not available.', 403
+    entries = sorted(feedback_repo.all(), key=lambda e: str(e.get('created_at', '')), reverse=True)
+    users = user_repo.get_all()
+    arms = {str(u.get('id')): u.get('study_group') for u in (users if isinstance(users, list) else [])
+            if isinstance(u, dict)}
+    summary = []
+    for question in FEEDBACK_QUESTIONS:
+        if not question.get('choices'):
+            continue
+        rows = []
+        for value, text in question['choices']:
+            picked = [arms.get(e.get('user_id')) for e in entries if e.get(question['field']) == value]
+            rows.append({'text': text, 'total': len(picked),
+                         'control': picked.count('control'),
+                         'experimental': picked.count('experimental')})
+        summary.append({'legend': question['legend'], 'rows': rows})
+    choice_labels = {q['field']: dict(q['choices']) for q in FEEDBACK_QUESTIONS if q.get('choices')}
+    return render_template('feedback_admin.html', entries=entries, questions=FEEDBACK_QUESTIONS,
+                           arms=arms, summary=summary, choice_labels=choice_labels,
+                           people=len({e.get('user_id') for e in entries}))
+
+
 @app.route('/privacy')
 def privacy():
     # Public: someone deciding whether to sign up must be able to read it.
@@ -808,6 +916,10 @@ def login():
             session['user_id'] = user['id']
             session['user_name'] = user['name']
             session['epoch'] = int(user.get('session_epoch', 0))
+            # "Keep me signed in": a persistent cookie for the session lifetime.
+            # Without it the cookie lasts until the browser closes. Logout still
+            # revokes either kind through the epoch.
+            session.permanent = data.get('remember') is True
             return jsonify({'success': True})
 
         login_limiter.record(account_key)
@@ -1143,6 +1255,26 @@ from backend.adaptation.bandit_policy import bandit_adapter
 app.jinja_env.filters['safe_link'] = safe_link
 
 
+def utc_iso(value):
+    """A stored timestamp as an unambiguous UTC instant, for the browser to show
+    in the viewer's own time.
+
+    Timestamps are written with datetime.now(), the server's local time, which
+    on Render is UTC, and with no offset. A browser reads an offset-free string
+    as the viewer's local time, so every time showed 5.5 hours early in India.
+    astimezone() on a naive datetime assumes the system's own zone, which is
+    right wherever the server runs; the result carries an explicit Z.
+    """
+    try:
+        moment = datetime.fromisoformat(str(value))
+    except (TypeError, ValueError):
+        return ''
+    return moment.astimezone(timezone.utc).isoformat(timespec='seconds').replace('+00:00', 'Z')
+
+
+app.jinja_env.filters['utc_iso'] = utc_iso
+
+
 class QuizAlreadySubmitted(Exception):
     """Raised inside the submit transaction to roll it back when the token
     was spent by a concurrent submission between the check and the write."""
@@ -1385,7 +1517,8 @@ def quiz_submit():
     avg_time = eval_result['avg_time']
     
     # Still keep a speed label for UI purposes, but use bandit for actual difficulty
-    speed_label = speed_adapter.speed_label(avg_time)
+    speed_label = speed_adapter.speed_label(
+        avg_time, limit=quiz.get('question_time_seconds') or config.DEFAULT_QUESTION_SECONDS)
     adaptation = {
         "speed_label": speed_label,
         "new_difficulty": current_difficulty # Recorded for historical purposes

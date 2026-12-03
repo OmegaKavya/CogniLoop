@@ -76,6 +76,8 @@ BKT_PARAMS_PATH = _path("BKT_PARAMS_PATH", "models/bkt_params.json")
 CLUSTERING_MODEL_PATH = _path("CLUSTERING_MODEL_PATH", "models/clustering_model.pkl")
 RAG_DB_PATH = _path("RAG_DB_PATH", "data/chroma_db")
 ACTIVE_QUIZ_PATH = _path("ACTIVE_QUIZ_PATH", "data/active_quizzes.json")
+# What participants choose to send through the Feedback page.
+FEEDBACK_PATH = _path("FEEDBACK_PATH", "data/feedback.json")
 
 # --- Access control --------------------------------------------------------
 
@@ -99,6 +101,30 @@ ADMIN_EMAILS = frozenset(
 # out three separate times and could drift apart silently.
 SPEED_FAST_SECONDS = env_float("SPEED_FAST_SECONDS", 10.0)
 SPEED_SLOW_SECONDS = env_float("SPEED_SLOW_SECONDS", 25.0)
+
+# The same thresholds as fractions of each question's own time limit, which is
+# what the submit handler uses. At 30 seconds a question they are exactly 10 s
+# and 25 s; at 60 seconds (Quantitative Aptitude) they scale to 20 s and 50 s,
+# where fixed seconds would have called anyone using half their time "Slow".
+SPEED_FAST_FRACTION = env_float("SPEED_FAST_FRACTION", 10 / 30)
+SPEED_SLOW_FRACTION = env_float("SPEED_SLOW_FRACTION", 25 / 30)
+
+# Seconds a learner gets per question, set on 3 Dec 2026 from the first
+# participant. At the old 15, 12 and 10 seconds by tier (harder tiers got
+# less), the timer ended 36 of their 45 questions, and an answer the timer
+# submits is recorded as taking the whole limit, so their real time was lost.
+# The same at every tier, so a question's time never depends on what the
+# bandit served, and double for topics worked out on paper rather than
+# recalled. Every attempt stores its own limit (quiz_meta.timer_seconds), so
+# data gathered under the old limits stays separable.
+QUESTION_SECONDS = env_int("QUESTION_SECONDS", 30)
+CALCULATION_QUESTION_SECONDS = env_int("CALCULATION_QUESTION_SECONDS", 60)
+CALCULATION_TOPICS = frozenset({"qa"})
+
+
+def question_seconds(topic_id):
+    """Seconds per question for a topic."""
+    return CALCULATION_QUESTION_SECONDS if topic_id in CALCULATION_TOPICS else QUESTION_SECONDS
 
 # --- Quiz integrity --------------------------------------------------------
 
@@ -270,6 +296,10 @@ INSIGHT_POLL_WINDOW_SECONDS = env_int("INSIGHT_POLL_WINDOW_SECONDS", 300)
 # admin with a reload loop is still the most expensive request in the app.
 ANALYTICS_MAX = env_int("ANALYTICS_MAX", 30)
 ANALYTICS_WINDOW_SECONDS = env_int("ANALYTICS_WINDOW_SECONDS", 300)
+# Feedback submissions per account: generous for someone writing after each
+# session, low enough that a script cannot fill the document.
+FEEDBACK_MAX = env_int("FEEDBACK_MAX", 10)
+FEEDBACK_WINDOW_SECONDS = env_int("FEEDBACK_WINDOW_SECONDS", 3600)
 
 # --- Response-time diagnosis -----------------------------------------------
 # Expressed as fractions of the question's own time limit, not as seconds.
@@ -287,6 +317,9 @@ ANALYTICS_WINDOW_SECONDS = env_int("ANALYTICS_WINDOW_SECONDS", 300)
 DIAGNOSIS_LUCKY_GUESS_FRACTION = env_float("DIAGNOSIS_LUCKY_GUESS_FRACTION", 0.20)
 DIAGNOSIS_GUESSED_FRACTION = env_float("DIAGNOSIS_GUESSED_FRACTION", 0.40)
 DIAGNOSIS_CONFUSED_FRACTION = env_float("DIAGNOSIS_CONFUSED_FRACTION", 0.85)
+# Only for a stored quiz that carries no limit of its own, which means one from
+# before limits were stored; 12 s was the medium limit then. New quizzes take
+# theirs from question_seconds().
 DEFAULT_QUESTION_SECONDS = env_int("DEFAULT_QUESTION_SECONDS", 12)
 
 # --- Language model providers ----------------------------------------------

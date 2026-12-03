@@ -68,6 +68,7 @@
     <div class="nav-links">
       <a href="{{ url_for('dashboard') }}">Dashboard</a>
       <a href="{{ url_for('progress_page') }}" aria-current="page">Progress</a>
+      <a href="{{ url_for('feedback_page') }}">Feedback</a>
       <a href="{{ url_for('logout') }}">Log out</a>
     </div>
   </nav>
@@ -124,7 +125,7 @@
             <tbody>
               {% for r in rows %}
                 <tr>
-                  <td class="muted when" data-ts="{{ r.timestamp }}">{{ r.timestamp[:10] }}</td>
+                  <td class="muted when" data-ts="{{ r.timestamp|utc_iso }}">{{ r.timestamp[:10] }}</td>
                   <td>{{ r.topic_name }}</td>
                   <td><span class="kind {{ 'pre' if r.kind == 'Starting quiz' else ('post' if r.kind == 'Final check' else '') }}">{{ r.kind }}</span></td>
                   <td class="num"><b>{{ '%.0f'|format(r.score) }}%</b></td>

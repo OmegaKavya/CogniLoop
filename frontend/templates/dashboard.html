@@ -147,6 +147,7 @@
     <div class="nav-links">
       <a href="{{ url_for('dashboard') }}" aria-current="page">Dashboard</a>
       <a href="{{ url_for('progress_page') }}">Progress</a>
+      <a href="{{ url_for('feedback_page') }}">Feedback</a>
       <a href="{{ url_for('logout') }}">Log out</a>
     </div>
   </nav>
@@ -286,7 +287,7 @@
           {% for r in recent %}
             <tr>
               <td>{{ r.topic_name }}</td>
-              <td class="when" data-ts="{{ r.timestamp }}">{{ r.timestamp[:10] }}</td>
+              <td class="when" data-ts="{{ r.timestamp|utc_iso }}">{{ r.timestamp[:10] }}</td>
               <td class="score">{{ '%.0f'|format(r.score) }}%</td>
               <td class="go">{% if r.attempt_id %}<a href="{{ url_for('quiz_review_page', attempt_id=r.attempt_id) }}">Review</a>{% endif %}</td>
             </tr>

@@ -39,8 +39,8 @@ at the Journal of Educational Data Mining.
   it used.
 - **Grading and feedback.** Answers are graded by exact matching on the
   server. The model writes per-question feedback, told the verdict rather
-  than asked for it. Answer times feed a diagnosis (rushed guess, concept gap,
-  lucky guess), and the model rewrites the advice in the background after the
+  than asked for it. Answer times feed a diagnosis (rushed guess, took long but
+  still wrong, lucky guess), and the model rewrites the advice in the background after the
   response. Links shown with feedback come only from a fixed list of checked
   pages; the model is never trusted with a URL.
 - **Graceful degradation.** Generation, feedback and insights fall back from
@@ -105,8 +105,8 @@ across five topics, totalling 14.9 hours of lecture video:
 
 Quantitative Aptitude requires no computer science background. It was added so
 that the system could be evaluated by people outside the discipline, and its
-content is constrained by the 10-15 second question timer, which rules out the
-multi-minute problems the subject usually implies.
+content is shaped by its 60 second question timer (30 seconds for the other
+topics), which rules out the multi-minute problems the subject usually implies.
 
 Every lesson includes:
 - A lecture video, embedded with YouTube's privacy-enhanced player.

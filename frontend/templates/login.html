@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+{% from "_icons.html" import icon with context %}<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -41,8 +41,13 @@
                     </div>
                     <div class="input-group">
                         <label for="password">Password</label>
-                        <input type="password" id="password" autocomplete="current-password" placeholder="Your password" required>
+                        <div class="password-field">
+                            <input type="password" id="password" autocomplete="current-password" placeholder="Your password" required>
+                            <button type="button" class="password-toggle" data-toggle-password="password"
+                                aria-label="Show password" aria-pressed="false">{{ icon('eye') }}</button>
+                        </div>
                     </div>
+                    <label class="remember-me"><input type="checkbox" id="remember"> Keep me signed in on this device</label>
                     <button type="submit" class="btn btn-primary">Log in</button>
                 </form>
                 <div id="message" style="margin-top: 15px; text-align: center; font-size: 0.9rem;"></div>
@@ -64,7 +69,8 @@
                 const response = await fetch('/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email, password })
+                    body: JSON.stringify({ email, password,
+                        remember: document.getElementById('remember').checked })
                 });
                 const result = await response.json();
 
@@ -79,6 +85,7 @@
             }
         });
     </script>
+  <script src="{{ url_for('static', filename='js/password_toggle.js') }}"></script>
   <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 </body>
 

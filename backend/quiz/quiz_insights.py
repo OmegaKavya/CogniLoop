@@ -257,13 +257,18 @@ class QuizInsightsEngine:
         if guessed / n > 0.5:
             pace_advice = "Many wrong answers were selected very quickly: slow down and read each option carefully."
         elif confused / n > 0.5:
-            pace_advice = "Several questions took a long time and were still wrong: these are genuine concept gaps."
+            # Timing cannot tell a gap in the idea from a slip in the working,
+            # which on a calculation is the likelier one, so it says neither.
+            pace_advice = ("Several questions took most of the time and were still wrong. Timing "
+                           "can't tell a gap in the idea from a slip in the working, so redo them "
+                           "step by step to see which.")
         elif lucky_guesses >= 3:
             pace_advice = (f"{lucky_guesses} correct answers came suspiciously fast "
                            f"(under {config.DIAGNOSIS_LUCKY_GUESS_FRACTION * self._limit(time_limit):.0f}s): "
                            "make sure you're reading fully.")
         else:
-            pace_advice = "Some answers reflect specific misconceptions: targeted re-reading should help."
+            pace_advice = ("Some answers went wrong after some thought: compare your working with "
+                           "the explanation to find where it turned.")
 
         return {
             "guessed": guessed,

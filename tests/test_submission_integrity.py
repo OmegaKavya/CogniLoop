@@ -141,6 +141,20 @@ class TestLoginRequiresCurrentConsent:
         res = client.post('/login', json={"email": email, "password": "pw"})
         assert res.status_code == 200 and json.loads(res.data)['success']
 
+        # Without "keep me signed in" the cookie ends with the browser session;
+        # with it, the cookie carries an expiry. Logout revokes either kind.
+        name = app.config['SESSION_COOKIE_NAME']
+
+        def session_cookie(response):
+            return next(h for h in response.headers.getlist('Set-Cookie')
+                        if h.startswith(name + '='))
+
+        assert 'Expires=' not in session_cookie(res)
+        client.get('/logout')
+        kept = client.post('/login', json={"email": email, "password": "pw", "remember": True})
+        assert json.loads(kept.data)['success']
+        assert 'Expires=' in session_cookie(kept)
+
 
 class TestRequestSizeLimits:
     def test_an_oversized_body_is_refused_before_it_is_parsed(self, client):

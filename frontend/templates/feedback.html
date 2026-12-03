@@ -1,0 +1,124 @@
+{% from "_icons.html" import icon with context %}<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feedback - CogniLoop</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/security_guard.js') }}"></script>
+  <script>
+    (function(){try{var t=localStorage.getItem('cogniloop-theme');
+    if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+    document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+  </script>
+  <style>
+    .pg { max-width: 760px; margin: 0 auto; padding: 48px 24px 80px; color: var(--text-900); }
+    .pg h1 { font-family: var(--font-display); font-size: clamp(2rem, 4.4vw, 2.6rem); margin: 0; }
+    .lede { margin: 12px 0 0; font-size: 1.04rem; color: var(--text-600); line-height: 1.6; }
+    fieldset { border: 0; padding: 0; margin: 34px 0 0; min-width: 0; }
+    legend { font-weight: 600; font-size: 1.05rem; margin-bottom: 12px; color: var(--text-900); padding: 0; }
+    .choices { display: flex; flex-wrap: wrap; gap: 10px; }
+    .choice input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .choice label { display: inline-flex; align-items: center; padding: 10px 16px; border: 1.5px solid var(--border);
+      border-radius: 999px; cursor: pointer; background: var(--surface-2); color: var(--text-600); font-size: .95rem; }
+    .choice input:checked + label { border-color: var(--primary); color: var(--text-900); font-weight: 600;
+      background: color-mix(in srgb, var(--primary) 12%, transparent); }
+    .choice input:focus-visible + label { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .sub { display: block; margin-top: 14px; font-size: .9rem; color: var(--text-600); }
+    textarea { width: 100%; min-height: 96px; margin-top: 8px; padding: 12px 14px; border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm); background: var(--surface-2); color: var(--text-900); font: inherit; resize: vertical; }
+    textarea:focus { border-color: var(--primary); outline: none; }
+    .privacy-note { margin-top: 30px; font-size: .88rem; color: var(--text-400); line-height: 1.6; }
+    .privacy-note a { color: inherit; }
+    .send { margin-top: 18px; width: auto; }
+    #status { margin-top: 14px; min-height: 1.4em; font-size: .95rem; }
+    .sent { margin-top: 32px; padding: 22px 24px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+    .sent h2 { font-family: var(--font-display); margin: 0 0 6px; font-size: 1.3rem; }
+    .sent p { margin: 0; color: var(--text-600); }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <a href="{{ url_for('index') }}" class="logo" style="text-decoration: none">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--amber); flex-shrink: 0;" aria-hidden="true">
+        <path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4zm0 0c2 2.67 4 4 6 4a4 4 0 1 0 0-8c-2 0-4 1.33-6 4z"></path>
+      </svg>
+      CogniLoop
+    </a>
+    <div class="nav-links">
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('progress_page') }}">Progress</a>
+      <a href="{{ url_for('feedback_page') }}" aria-current="page">Feedback</a>
+      <a href="{{ url_for('logout') }}">Log out</a>
+    </div>
+  </nav>
+
+  <main class="pg">
+    <h1>Feedback</h1>
+    <p class="lede">Tell me how it went. Short answers are fine, and every question is
+      optional. You can send this more than once, for example after each session.</p>
+
+    <form id="feedbackForm" novalidate>
+      {% for q in questions %}
+      <fieldset>
+        <legend>{{ q.legend }}</legend>
+        {% if q.choices %}
+        <div class="choices">
+          {% for value, text in q.choices %}
+          <span class="choice">
+            <input type="radio" id="{{ q.field }}-{{ value }}" name="{{ q.field }}" value="{{ value }}">
+            <label for="{{ q.field }}-{{ value }}">{{ text }}</label>
+          </span>
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% if q.text_field %}
+        <label class="sub" for="{{ q.text_field }}">{{ q.text_label }}</label>
+        <textarea id="{{ q.text_field }}" name="{{ q.text_field }}" maxlength="{{ max_chars }}"></textarea>
+        {% endif %}
+      </fieldset>
+      {% endfor %}
+
+      <p class="privacy-note">What you send is stored with your account and read only by me. It
+        is deleted with the rest of your data if you ask; see the
+        <a href="{{ url_for('privacy') }}">privacy page</a>.</p>
+      <button type="submit" class="btn btn-primary send">Send feedback</button>
+      <p id="status" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+
+  <script>
+    (function () {
+      var form = document.getElementById('feedbackForm');
+      var status = document.getElementById('status');
+      form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        var data = {};
+        new FormData(form).forEach(function (value, key) { data[key] = value; });
+        status.textContent = 'Sending...';
+        try {
+          var response = await fetch('{{ url_for('feedback_page') }}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          });
+          var result = await response.json();
+          if (result.success) {
+            form.outerHTML = '<div class="sent" role="status"><h2>Thank you, that reached me.</h2>' +
+              '<p>You can come back and send more at any time.</p></div>';
+          } else {
+            status.textContent = result.message || 'That did not send. Please try again.';
+          }
+        } catch (err) {
+          status.textContent = 'That did not send. Please check your connection and try again.';
+        }
+      });
+    })();
+  </script>
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</body>
+
+</html>

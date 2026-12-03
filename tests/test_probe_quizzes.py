@@ -86,6 +86,13 @@ def test_first_quiz_is_the_pre_test_with_fixed_inputs_in_both_arms(client):
         assert quiz["probe"] == "pre", group
         assert gen.calls[0] == _expected_probe_call(), group
         assert body["probe"] == "pre"
+        # Time per question is the same in both arms and at every tier: 30 s,
+        # or 60 s for a topic worked out on paper. It was 15, 12 and 10 s by
+        # tier, and the first participant ran out on 36 of 45 questions.
+        assert quiz["question_time_seconds"] == 30, group
+        assert quiz["hint_unlock_seconds"] == 15, group
+    assert config.question_seconds("qa") == 60
+    assert config.question_seconds("ds") == config.question_seconds("os") == 30
 
 
 def test_practice_adapts_and_credits_the_context_it_chose_in(client):

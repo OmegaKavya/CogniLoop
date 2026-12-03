@@ -29,6 +29,7 @@ def docs(tmp_path, monkeypatch):
         "user_progress": {"a1": {}, "b2": {}},
         "bkt_states": {"a1": {}, "b2": {}},
         "active_quizzes": {"t1": {"user_id": "a1"}, "t2": {"user_id": "b2"}},
+        "feedback": [{"user_id": "a1", "comments": "a"}, {"user_id": "b2", "comments": "b"}],
     }
     for name, path in paths.items():
         with open(path, "w") as fh:
@@ -44,7 +45,7 @@ def _load(path):
 
 def test_removes_one_participant_everywhere_and_no_one_else(docs):
     removed = dp.delete("a1")
-    assert removed == {"quiz_attempts": 2, "micro_patterns": 1, "user_progress": 1,
+    assert removed == {"quiz_attempts": 2, "micro_patterns": 1, "feedback": 1, "user_progress": 1,
                        "bkt_states": 1, "active_quizzes": 1, "users": 1}
     assert _load(docs["users"]) == [{"id": "b2", "email": "b@x.com"}]
     assert not any(v for v in dp.count_matches("a1").values())

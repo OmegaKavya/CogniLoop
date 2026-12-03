@@ -80,7 +80,8 @@ from app import app
 from backend.bkt.bkt_engine import bkt_engine
 from backend.adaptation.bandit_policy import bandit_adapter
 from backend.adaptation.micro_pattern import mp_manager
-from backend.repositories.core_repositories import user_repo, progress_repo, quiz_repo, video_repo
+from backend.repositories.core_repositories import (
+    user_repo, progress_repo, quiz_repo, video_repo, feedback_repo)
 from backend.quiz.quiz_session import active_quiz_store
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -201,9 +202,11 @@ def reset_rate_limiters():
     """Abuse limits are process-wide, so without this each test inherits the
     attempts made by every test before it."""
     from app import (login_limiter, register_limiter, quiz_generate_limiter,
-                     quiz_submit_limiter, video_track_limiter, analytics_limiter)
+                     quiz_submit_limiter, video_track_limiter, analytics_limiter,
+                     feedback_limiter)
     for limiter in (login_limiter, register_limiter, quiz_generate_limiter,
-                    quiz_submit_limiter, video_track_limiter, analytics_limiter):
+                    quiz_submit_limiter, video_track_limiter, analytics_limiter,
+                    feedback_limiter):
         limiter.clear()
     yield
 
@@ -248,7 +251,8 @@ def client(test_data_dir):
          patch.object(bkt_engine, 'storage_path', os.path.join(test_data_dir, 'bkt_states.json')), \
          patch.object(bandit_adapter, 'storage_path', os.path.join(test_data_dir, 'bandit_q_table.json')), \
          patch.object(mp_manager, 'storage_path', os.path.join(test_data_dir, 'micro_patterns.json')), \
-         patch.object(active_quiz_store, 'file_path', os.path.join(test_data_dir, 'active_quizzes.json')):
+         patch.object(active_quiz_store, 'file_path', os.path.join(test_data_dir, 'active_quizzes.json')), \
+         patch.object(feedback_repo, 'file_path', os.path.join(test_data_dir, 'feedback.json')):
 
         with app.test_client() as client:
             yield client
