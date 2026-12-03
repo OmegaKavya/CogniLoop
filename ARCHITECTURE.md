@@ -229,7 +229,7 @@ element as the most recent attempt.
 
 ## 4. Verification
 
-**741 unit and integration tests** in `pytest`:
+**742 unit and integration tests** in `pytest`:
 - **Models:** knowledge-tracing updates and parameter fitting, and Beta
   posterior behaviour in the bandit.
 - **Concurrency:** concurrent writes against every persisted store, asserting

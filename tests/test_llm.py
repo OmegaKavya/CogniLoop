@@ -214,12 +214,24 @@ class TestRateLimitAndEffort:
                 client.complete_json("hi", reasoning_effort="low")
             assert post.call_args.kwargs["json"].get("reasoning_effort") == sent
 
-    def test_a_limited_primary_hands_over_to_the_fallback_without_waiting(self):
+    def _with_fallback(self):
         client = LLMClient(groq_api_key="k", ollama_enabled=False)
         client.fallback_url, client.fallback_api_key = "https://fallback.invalid/v1", "f"
         client.fallback_model, client.fallback_name = "openai/gpt-oss-120b", "Groq"
+        return client
+
+    def test_a_short_limit_on_the_primary_is_waited_out_before_any_fallback(self):
+        client = self._with_fallback()
         with patch("backend.llm.requests.post") as post, patch("backend.llm.time.sleep") as nap:
             post.side_effect = [limited_response({"retry-after": "2"}), groq_response({"ok": 1})]
+            assert client.complete_json("hi", wait_on_limit=30) == {"ok": 1}
+        nap.assert_called_once_with(2.0)
+        assert all("fallback.invalid" not in c.args[0] for c in post.call_args_list)
+
+    def test_a_long_limit_on_the_primary_hands_over_to_the_fallback_without_waiting(self):
+        client = self._with_fallback()
+        with patch("backend.llm.requests.post") as post, patch("backend.llm.time.sleep") as nap:
+            post.side_effect = [limited_response({"retry-after": "50"}), groq_response({"ok": 1})]
             assert client.complete_json("hi", wait_on_limit=30) == {"ok": 1}
         nap.assert_not_called()
         assert "fallback.invalid" in post.call_args_list[1].args[0]

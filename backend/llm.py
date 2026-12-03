@@ -236,14 +236,16 @@ class LLMClient:
         """
         providers = self.openai_compatible_providers()
         for index, provider in enumerate(providers):
-            # Wait out a rate limit only on the last provider: with a second
-            # one configured, a refused request goes straight to it instead.
-            last = index == len(providers) - 1
+            # Wait out a short rate limit on the first provider only. It is
+            # the preferred model: measured on 3 Dec 2026, every free fallback
+            # tried wrote more wrong answer keys than it did, so a brief wait
+            # for it beats an immediate switch. A longer limit, or any other
+            # failure, moves straight on to the next provider.
             try:
                 result = self._call_openai_compatible(
                     provider, prompt, system, max_tokens, temperature,
                     reasoning_effort=reasoning_effort,
-                    wait_on_limit=wait_on_limit if last else 0)
+                    wait_on_limit=wait_on_limit if index == 0 else 0)
                 if result is not None:
                     return result
             except Exception as exc:
