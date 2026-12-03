@@ -82,10 +82,13 @@ def normalise_responses(quiz, responses):
 class QuizEvaluator:
     """Grades submitted answers, using a language model where one is available.
 
-    Grading must never depend on the model: an unreachable or misbehaving
-    provider falls back to exact answer matching, which is deterministic and
-    always correct for multiple-choice items. The model only adds semantic
-    tolerance and per-question feedback.
+    Grading never depends on the model: it is exact matching against the
+    stored option text, which is deterministic and always correct for
+    multiple-choice items. The model only writes the feedback sentence, and
+    not even that where an explanation was written by hand. A starting or
+    check quiz gets no feedback at all: those two quizzes measure the study's
+    outcome, and the starting quiz's explanations would teach the check quiz,
+    which asks the same ideas with new numbers.
     """
 
     def __init__(self, ollama_url=None, client=None):
@@ -111,6 +114,7 @@ class QuizEvaluator:
                 return None
 
             responses = normalise_responses(quiz, responses)
+            measured = bool(quiz.get('probe'))
             correct_count = 0
             total_time = 0
             question_results = []
@@ -136,12 +140,19 @@ class QuizEvaluator:
                     continue
                     
                 correct_ans = question_data.get('answer') or question_data.get('correct_answer') or question_data.get('correct') or ""
+                explanation = question_data.get('explanation') or ""
                 if not selected or str(selected).strip() == "" or str(selected).strip().lower() == "none":
+                    if measured:
+                        feedback = "No answer was selected."
+                    elif explanation:
+                        feedback = f"No answer was selected. {explanation}"
+                    else:
+                        feedback = f"No answer was selected. The correct concept focuses on: {correct_ans}"
                     results_map[q_id] = {
                         "question_id": q_id,
                         "is_correct": False,
                         "time_taken": time_taken,
-                        "feedback": f"No answer was selected. The correct concept focuses on: {correct_ans}"
+                        "feedback": feedback
                     }
                     continue
                     
@@ -150,7 +161,8 @@ class QuizEvaluator:
                     "question": question_data.get('text', ''),
                     "correct_answer": correct_ans,
                     "selected": selected,
-                    "time_taken": time_taken
+                    "time_taken": time_taken,
+                    "explanation": explanation,
                 })
                 
             # 2. Grade deterministically. This is the authority, for every
@@ -165,19 +177,26 @@ class QuizEvaluator:
             for req in eval_requests:
                 graded = self._match_fallback(req['selected'], req['correct_answer'])
                 req['is_correct'] = graded['is_correct']
+                if measured:
+                    feedback = ""
+                else:
+                    feedback = req['explanation'] or graded["feedback"]
                 results_map[req['id']] = {
                     "question_id": req['id'],
                     "is_correct": graded["is_correct"],
                     "time_taken": req['time_taken'],
-                    "feedback": graded["feedback"],
+                    "feedback": feedback,
                 }
 
             # 3. Ask the model for explanatory feedback only, and merge nothing
             #    else. It is told the verdict rather than asked for it, so its
             #    explanation always agrees with the grade the learner is shown.
-            if eval_requests:
+            #    Not on a measured quiz, and not where a checked explanation
+            #    was written by hand: the model's sentence can be wrong.
+            to_explain = [] if measured else [r for r in eval_requests if not r['explanation']]
+            if to_explain:
                 prompt = "Write feedback for each graded answer below.\n\n"
-                for req in eval_requests:
+                for req in to_explain:
                     verdict = "CORRECT" if req['is_correct'] else "INCORRECT"
                     prompt += (f"[ID: {req['id']}]\nQuestion: {req['question']}\n"
                                f"Correct Answer: {req['correct_answer']}\n"
@@ -200,8 +219,12 @@ class QuizEvaluator:
                     system="You are an expert tutor writing feedback on answers "
                            "that have already been graded. Return valid JSON "
                            "only, with no markdown and no explanation.",
-                    max_tokens=1500,
+                    # Room for the reasoning as well as the sentences, at low
+                    # effort: a 1,500 budget could be spent before any
+                    # feedback was written (see config.QUIZ_MAX_TOKENS).
+                    max_tokens=3000,
                     temperature=0.2,
+                    reasoning_effort="low",
                     ollama_timeout=config.OLLAMA_EVAL_TIMEOUT,
                 ) or []
 
@@ -211,11 +234,12 @@ class QuizEvaluator:
                                      or batch_results.get('evaluations') or [])
 
                 if isinstance(batch_results, list):
+                    asked = {r['id'] for r in to_explain}
                     for res in batch_results:
                         if not isinstance(res, dict):
                             continue
                         res_id = str(res.get('id'))
-                        entry = results_map.get(res_id)
+                        entry = results_map.get(res_id) if res_id in asked else None
                         feedback = res.get('feedback')
                         # Only the prose is taken. `is_correct` is ignored even
                         # when the model volunteers one.

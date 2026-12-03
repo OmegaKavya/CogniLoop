@@ -147,7 +147,8 @@ SUBMODULE_DEFINITIONS = {
                     "question": "A price rises by 20% and then falls by 20%. Compared with the original price, the final price is:",
                     "options": ["4% lower", "the same", "4% higher", "20% lower"],
                     "correct_index": 0,
-                    "explanation": "100 becomes 120, then 20% of 120 is 24, giving 96. That is 4% below the original, because the fall is taken on the larger number."
+                    "explanation": "100 becomes 120, then 20% of 120 is 24, giving 96. That is 4% below the original, because the fall is taken on the larger number.",
+                    "hint": "Start from 100 and apply each change in turn. The fall is taken on the new price."
                 },
                 {
                     "id": "qa-cp1-2",
@@ -155,7 +156,8 @@ SUBMODULE_DEFINITIONS = {
                     "question": "What is 15% of 240?",
                     "options": ["36", "32", "40", "24"],
                     "correct_index": 0,
-                    "explanation": "10% is 24 and 5% is half of that, 12. 24 + 12 = 36."
+                    "explanation": "10% is 24 and 5% is half of that, 12. 24 + 12 = 36.",
+                    "hint": "Find 10% first, then half of that for 5%."
                 },
                 {
                     "id": "qa-cp1-3",
@@ -163,7 +165,8 @@ SUBMODULE_DEFINITIONS = {
                     "question": "A value goes from 40 to 50. What is the percentage increase?",
                     "options": ["25%", "20%", "10%", "12.5%"],
                     "correct_index": 0,
-                    "explanation": "The increase is 10, taken over the ORIGINAL 40: 10/40 = 25%. Dividing by the new value instead gives 20%, which is the usual mistake."
+                    "explanation": "The increase is 10, taken over the ORIGINAL 40: 10/40 = 25%. Dividing by the new value instead gives 20%, which is the usual mistake.",
+                    "hint": "Divide the increase by the value it started from."
                 }
             ]
         },
@@ -181,7 +184,8 @@ SUBMODULE_DEFINITIONS = {
                     "question": "Divide 350 in the ratio 3:4. What is the smaller share?",
                     "options": ["150", "175", "140", "120"],
                     "correct_index": 0,
-                    "explanation": "3 + 4 = 7 parts, so one part is 50. The smaller share is 3 parts: 150."
+                    "explanation": "3 + 4 = 7 parts, so one part is 50. The smaller share is 3 parts: 150.",
+                    "hint": "Add the parts of the ratio to find what one part is worth."
                 },
                 {
                     "id": "qa-cp2-2",
@@ -189,7 +193,8 @@ SUBMODULE_DEFINITIONS = {
                     "question": "If a:b = 2:3 and b:c = 4:5, then a:b:c is:",
                     "options": ["8:12:15", "2:3:5", "2:12:5", "8:12:20"],
                     "correct_index": 0,
-                    "explanation": "Make b match: multiply the first ratio by 4 and the second by 3, giving 8:12 and 12:15, so a:b:c = 8:12:15."
+                    "explanation": "Make b match: multiply the first ratio by 4 and the second by 3, giving 8:12 and 12:15, so a:b:c = 8:12:15.",
+                    "hint": "Scale both ratios so that b is the same number in each."
                 },
                 {
                     "id": "qa-cp2-3",
@@ -197,7 +202,8 @@ SUBMODULE_DEFINITIONS = {
                     "question": "Two numbers are in the ratio 5:7. If the larger is 56, the smaller is:",
                     "options": ["40", "35", "42", "48"],
                     "correct_index": 0,
-                    "explanation": "7 parts = 56, so one part is 8. The smaller is 5 parts: 40."
+                    "explanation": "7 parts = 56, so one part is 8. The smaller is 5 parts: 40.",
+                    "hint": "Use the larger number to work out what one part is worth."
                 }
             ]
         },
@@ -215,7 +221,8 @@ SUBMODULE_DEFINITIONS = {
                     "question": "72 km/h expressed in metres per second is:",
                     "options": ["20 m/s", "25 m/s", "18 m/s", "36 m/s"],
                     "correct_index": 0,
-                    "explanation": "Multiply km/h by 5/18: 72 x 5/18 = 20 m/s."
+                    "explanation": "Multiply km/h by 5/18: 72 x 5/18 = 20 m/s.",
+                    "hint": "Convert kilometres to metres and hours to seconds."
                 },
                 {
                     "id": "qa-cp3-2",
@@ -223,7 +230,8 @@ SUBMODULE_DEFINITIONS = {
                     "question": "How long does a 150 km journey take at a steady 50 km/h?",
                     "options": ["3 hours", "2.5 hours", "3.5 hours", "2 hours"],
                     "correct_index": 0,
-                    "explanation": "Time = distance / speed = 150 / 50 = 3 hours."
+                    "explanation": "Time = distance / speed = 150 / 50 = 3 hours.",
+                    "hint": "Time is distance divided by speed."
                 },
                 {
                     "id": "qa-cp3-3",
@@ -231,7 +239,8 @@ SUBMODULE_DEFINITIONS = {
                     "question": "A car covers equal distances at 60 km/h and 40 km/h. Its average speed for the whole trip is:",
                     "options": ["48 km/h", "50 km/h", "52 km/h", "45 km/h"],
                     "correct_index": 0,
-                    "explanation": "Equal distances means the harmonic mean: 2 x 60 x 40 / (60 + 40) = 48 km/h. It is below 50 because more time is spent at the slower speed."
+                    "explanation": "Equal distances means the harmonic mean: 2 x 60 x 40 / (60 + 40) = 48 km/h. It is below 50 because more time is spent at the slower speed.",
+                    "hint": "Average speed is total distance over total time, not the average of the two speeds."
                 }
             ]
         },
@@ -249,7 +258,8 @@ SUBMODULE_DEFINITIONS = {
                     "question": "A finishes a job in 10 days and B in 15 days. Working together they finish it in:",
                     "options": ["6 days", "12.5 days", "5 days", "25 days"],
                     "correct_index": 0,
-                    "explanation": "Rates add: 1/10 + 1/15 = 1/6, so together they take 6 days. Adding or averaging the days is the common error."
+                    "explanation": "Rates add: 1/10 + 1/15 = 1/6, so together they take 6 days. Adding or averaging the days is the common error.",
+                    "hint": "Add the fraction of the job each one does in a day."
                 },
                 {
                     "id": "qa-cp4-2",
@@ -257,7 +267,8 @@ SUBMODULE_DEFINITIONS = {
                     "question": "If 6 workers complete a job in 12 days, how long do 8 workers take at the same rate?",
                     "options": ["9 days", "16 days", "8 days", "10 days"],
                     "correct_index": 0,
-                    "explanation": "Total work is 6 x 12 = 72 worker-days. Divided among 8 workers, that is 9 days."
+                    "explanation": "Total work is 6 x 12 = 72 worker-days. Divided among 8 workers, that is 9 days.",
+                    "hint": "Count the whole job in worker-days first."
                 },
                 {
                     "id": "qa-cp4-3",
@@ -265,7 +276,8 @@ SUBMODULE_DEFINITIONS = {
                     "question": "A works twice as fast as B. Together they finish a job in 8 days. B alone would take:",
                     "options": ["24 days", "16 days", "12 days", "32 days"],
                     "correct_index": 0,
-                    "explanation": "If B takes x days, A takes x/2. Their combined rate is 2/x + 1/x = 3/x = 1/8, so x = 24 days."
+                    "explanation": "If B takes x days, A takes x/2. Their combined rate is 2/x + 1/x = 3/x = 1/8, so x = 24 days.",
+                    "hint": "Write each person's daily rate in terms of B's time, then add the rates."
                 }
             ]
         }

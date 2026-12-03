@@ -144,8 +144,11 @@ class QuizInsightsEngine:
 
         is_correct = q.get("is_correct", False)
         if is_correct:
-            if time_taken < config.DIAGNOSIS_LUCKY_GUESS_FRACTION * limit:
-                return "lucky_guess"  # correct but suspiciously fast
+            # A fast right answer is not flagged. It used to be labelled a
+            # lucky guess below a fifth of the limit, which on a 60-second
+            # question meant anything under 12 seconds: the first participant
+            # answered "3x + 7 = 22" correctly in 11 seconds and was told it was
+            # a lucky guess, as were four more of his correct answers.
             return None
         if time_taken < config.DIAGNOSIS_GUESSED_FRACTION * limit:
             return "guessed"       # answered too fast - likely random
@@ -254,7 +257,12 @@ class QuizInsightsEngine:
         misconception = incorrect_diagnoses.count("misconception")
         n = len(incorrect_diagnoses) or 1
 
-        if guessed / n > 0.5:
+        if not incorrect_diagnoses:
+            # Nothing was wrong, so there is no pace problem to describe. The
+            # final branch below used to run here too, telling a learner who
+            # had answered everything correctly that "some answers went wrong".
+            pace_advice = None
+        elif guessed / n > 0.5:
             pace_advice = "Many wrong answers were selected very quickly: slow down and read each option carefully."
         elif confused / n > 0.5:
             # Timing cannot tell a gap in the idea from a slip in the working,
@@ -262,10 +270,6 @@ class QuizInsightsEngine:
             pace_advice = ("Several questions took most of the time and were still wrong. Timing "
                            "can't tell a gap in the idea from a slip in the working, so redo them "
                            "step by step to see which.")
-        elif lucky_guesses >= 3:
-            pace_advice = (f"{lucky_guesses} correct answers came suspiciously fast "
-                           f"(under {config.DIAGNOSIS_LUCKY_GUESS_FRACTION * self._limit(time_limit):.0f}s): "
-                           "make sure you're reading fully.")
         else:
             pace_advice = ("Some answers went wrong after some thought: compare your working with "
                            "the explanation to find where it turned.")
@@ -370,8 +374,11 @@ Return ONLY JSON:
                     system=f"You are an expert {topic_name} learning coach. "
                            "Return valid JSON only, with no markdown and no "
                            "explanation.",
-                    max_tokens=600,
+                    # The model reasons before it writes, and the reasoning
+                    # counts against this budget; 600 could run out first.
+                    max_tokens=2000,
                     temperature=0.4,
+                    reasoning_effort="low",
                 )
                 cleaned = _clean_model_insights(parsed)
                 if cleaned:

@@ -77,15 +77,23 @@ def public_view(quiz):
 
     redacted = dict(quiz)
     # Server bookkeeping: the bandit's decision context is for crediting the
-    # outcome, and the learner has no use for it.
-    redacted.pop("bandit_context", None)
+    # outcome, and the learner has no use for it. The rest would tell a
+    # participant their group in the browser's developer tools: the control
+    # group is always served "medium", the experimental group's level moves,
+    # and only a hard quiz comes from the written pool ("source": "pool").
+    # The page uses none of them. The form letter is for the analysis.
+    for key in ("bandit_context", "bandit_shadow", "policy", "form", "difficulty", "source"):
+        redacted.pop(key, None)
     questions = []
     for question in quiz.get("questions") or []:
         if isinstance(question, dict):
-            # Drop every spelling of the key the generator or a model might use.
+            # Drop every spelling of the key the generator or a model might
+            # use, and what would give it away before answering: a worked
+            # explanation, a written question's solution note, and its level.
             questions.append({
                 key: value for key, value in question.items()
-                if key not in ("answer", "correct_answer", "correct", "correct_index")
+                if key not in ("answer", "correct_answer", "correct", "correct_index",
+                               "explanation", "note", "level")
             })
         else:
             questions.append(question)

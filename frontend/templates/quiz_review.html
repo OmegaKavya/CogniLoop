@@ -486,6 +486,11 @@
         <!-- 3. Per-question breakdown -->
         <div class="panel">
           <div class="panel-title">{{ icon('list-checks') }} Question by question</div>
+          {% if hold_answers %}
+          <p style="margin:-6px 0 14px;font-size:.88rem;color:var(--text-400);">This was your starting
+            quiz. Its correct answers and solutions appear here after your final check quiz on this
+            topic, because that quiz tests the same ideas.</p>
+          {% endif %}
           {% for q in selected_attempt.question_results %}
           {% set t = q.time_taken|float %}
           {% set is_ok = q.is_correct %}
@@ -526,9 +531,11 @@
               <div class="answer-tag chosen-wrong">
                 {{ icon('x') }} You chose: {{ q.selected_answer if q.selected_answer else 'No answer' }}
               </div>
+              {% if not hold_answers %}
               <div class="answer-tag correct-ans">
                 {{ icon('check') }} Correct: {{ q.correct_answer }}
               </div>
+              {% endif %}
               {% else %}
               <div class="answer-tag chosen-right">
                 {{ icon('check') }} {{ q.selected_answer }}
@@ -547,6 +554,8 @@
 
             {% if q.feedback %}
             <div class="q-feedback">{{ q.feedback }}</div>
+            {% elif q.explanation and not hold_answers %}
+            <div class="q-feedback">{{ q.explanation }}</div>
             {% endif %}
           </div>
           {% endfor %}

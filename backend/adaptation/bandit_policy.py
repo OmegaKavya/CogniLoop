@@ -88,6 +88,10 @@ class ContextualBanditAdapter:
             mastery_bin = "Low"
         return f"{cluster}_{mastery_bin}"
         
+    def state_key(self, cluster, mastery):
+        """The context a decision is made in, as stored in the table."""
+        return self._get_state_key(cluster, mastery)
+
     def get_action(self, cluster, mastery):
         state = self._get_state_key(cluster, mastery)
 
@@ -143,6 +147,36 @@ class ContextualBanditAdapter:
             arm["beta"] += (1.0 - r)
             arm["count"] += 1
             # q_value is kept equal to the Beta posterior mean
+            arm["q_value"] = arm["alpha"] / (arm["alpha"] + arm["beta"])
+            return data
+
+        self.q_table = self._store.update(mutate)
+
+    def record_answers(self, cluster, mastery, action, correct, total):
+        """Count each question served as one success or failure for a tier;
+        a question left unanswered when time ran out is a failure.
+
+        `update_policy` counts a whole quiz as a single fractional
+        observation, so nine answers weigh the same as one and the prior,
+        worth four, takes several quizzes to overcome: in simulation the
+        bandit was still serving strong learners the easy tier on about half
+        their quizzes after six participants. Counted per question, one quiz
+        moves it as much as nine.
+        """
+        if action not in self.actions:
+            return
+        total = int(total)
+        correct = max(0, min(int(correct), total))
+        if total <= 0:
+            return
+        state = self._get_state_key(cluster, mastery)
+
+        def mutate(data):
+            self._normalise(data)
+            arm = data.setdefault(state, self._initial_arms(state))[action]
+            arm["alpha"] += correct
+            arm["beta"] += total - correct
+            arm["count"] += total
             arm["q_value"] = arm["alpha"] / (arm["alpha"] + arm["beta"])
             return data
 

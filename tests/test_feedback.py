@@ -9,6 +9,7 @@ import uuid
 from unittest.mock import patch
 
 import app as app_module
+from helpers import set_study_group
 from app import FEEDBACK_MAX_CHARS, FEEDBACK_QUESTIONS
 from backend import config
 from backend.repositories.core_repositories import feedback_repo
@@ -70,4 +71,9 @@ def test_the_feedback_list_is_for_admins_only(client):
     html = page.get_data(as_text=True)
     assert "Readable at last." in html and "Generic filler" in html
     assert f"participant {user_id}" in html
-    assert app_module.user_repo.find_by_id(user_id)["study_group"] + " group" in html
+    # A group is given at the starting quiz, so this participant has none yet.
+    assert "no group yet" in html
+    set_study_group(user_id, "control")
+    with patch.object(config, 'ADMIN_EMAILS', frozenset({email})):
+        html = client.get('/admin/feedback').get_data(as_text=True)
+    assert "control group" in html

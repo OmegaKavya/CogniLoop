@@ -23,6 +23,8 @@ missing key or a disabled Ollama costs nothing instead of a timeout.
 import json
 import re
 
+import time
+
 import requests
 
 from backend import config
@@ -154,23 +156,51 @@ class LLMClient:
             names.append("ollama")
         return names
 
-    def _call_openai_compatible(self, provider, prompt, system, max_tokens, temperature):
+    def _call_openai_compatible(self, provider, prompt, system, max_tokens, temperature,
+                                reasoning_effort=None, wait_on_limit=0):
+        body = {
+            "model": provider["model"],
+            "messages": [{"role": "system", "content": system},
+                         {"role": "user", "content": prompt}],
+            "temperature": temperature,
+            "max_tokens": max_tokens,
+            "response_format": {"type": "json_object"},
+        }
+        # Only models that reason before answering take this, and their
+        # reasoning is billed against the same per-minute token allowance as
+        # the answer. A one-sentence feedback note does not need much.
+        if reasoning_effort and str(provider["model"]).startswith("openai/gpt-oss"):
+            body["reasoning_effort"] = reasoning_effort
+        started = time.monotonic()
         response = requests.post(
             provider["url"],
             headers={"Authorization": f"Bearer {provider['key']}",
                      "Content-Type": "application/json"},
-            json={
-                "model": provider["model"],
-                "messages": [{"role": "system", "content": system},
-                             {"role": "user", "content": prompt}],
-                "temperature": temperature,
-                "max_tokens": max_tokens,
-                "response_format": {"type": "json_object"},
-            },
+            json=body,
             timeout=provider["timeout"],
         )
+        if response.status_code == 429 and wait_on_limit > 0:
+            # The free allowance is 8,000 tokens a minute and one quiz can use
+            # most of it, so the next quiz often arrived just after the
+            # feedback for the last one and was refused. Waiting out the
+            # window once beats a quiz from the small authored bank.
+            wait = _seconds_until_reset(response.headers)
+            if wait is not None and wait <= wait_on_limit:
+                print(f"[LLM] {provider['name']} rate limit reached; retrying in {wait:.0f}s")
+                time.sleep(wait)
+                return self._call_openai_compatible(provider, prompt, system, max_tokens,
+                                                    temperature, reasoning_effort, 0)
+        elapsed = time.monotonic() - started
         if response.status_code == 200:
-            return _extract_json(response.json()["choices"][0]["message"]["content"])
+            # One line per call, success included: only failures were logged,
+            # so a log with no [LLM] lines could not tell "every call worked"
+            # from "no call was made".
+            parsed = _extract_json(response.json()["choices"][0]["message"]["content"])
+            if parsed is None:
+                print(f"[LLM] {provider['name']} answered in {elapsed:.1f}s but not with readable JSON")
+            else:
+                print(f"[LLM] {provider['name']} ok in {elapsed:.1f}s")
+            return parsed
         if response.status_code == 429:
             print(f"[LLM] {provider['name']} rate limit reached; trying the next provider")
         else:
@@ -192,17 +222,28 @@ class LLMClient:
 
     def complete_json(self, prompt, system="Return valid JSON only, with no "
                       "markdown and no explanation.", max_tokens=2500,
-                      temperature=0.7, ollama_timeout=None):
+                      temperature=0.7, ollama_timeout=None, reasoning_effort=None,
+                      wait_on_limit=0):
         """Return parsed JSON from the first provider that answers, else None.
 
         Never raises on provider failure: callers are expected to have a
         deterministic fallback, and a grading request must not fail a learner's
         submission because an optional model was unreachable.
+
+        `wait_on_limit`: when a provider says its rate limit resets within this
+        many seconds, wait and try it once more. Only for a caller whose user
+        is already looking at a loading screen; a submission is not held up.
         """
-        for provider in self.openai_compatible_providers():
+        providers = self.openai_compatible_providers()
+        for index, provider in enumerate(providers):
+            # Wait out a rate limit only on the last provider: with a second
+            # one configured, a refused request goes straight to it instead.
+            last = index == len(providers) - 1
             try:
                 result = self._call_openai_compatible(
-                    provider, prompt, system, max_tokens, temperature)
+                    provider, prompt, system, max_tokens, temperature,
+                    reasoning_effort=reasoning_effort,
+                    wait_on_limit=wait_on_limit if last else 0)
                 if result is not None:
                     return result
             except Exception as exc:
@@ -219,6 +260,28 @@ class LLMClient:
                 print(f"[LLM] Ollama request failed: {exc}")
 
         return None
+
+
+def _seconds_until_reset(headers):
+    """Seconds until a 429 may be retried, from the provider's headers.
+
+    `retry-after` is plain seconds; Groq's `x-ratelimit-reset-tokens` reads
+    like "34.095s", "1m2.5s" or "450ms". None when neither can be read.
+    """
+    value = headers.get("retry-after")
+    if value:
+        try:
+            return max(0.0, float(value))
+        except ValueError:
+            pass
+    reset = headers.get("x-ratelimit-reset-tokens")
+    if not reset:
+        return None
+    total, matched = 0.0, False
+    for amount, unit in re.findall(r"(\d+(?:\.\d+)?)(ms|h|m|s)", reset):
+        matched = True
+        total += float(amount) * {"ms": 0.001, "s": 1, "m": 60, "h": 3600}[unit]
+    return total if matched else None
 
 
 llm_client = LLMClient()

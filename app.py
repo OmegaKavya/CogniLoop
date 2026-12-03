@@ -13,6 +13,8 @@ from utils.constants import STATIC_CHEAT_SHEETS
 from backend import config
 from backend.auth.auth_service import hash_password, verify_password
 from backend.quiz.quiz_session import active_quiz_store, public_view
+from backend.quiz.probe_sets import probe_form, probe_texts
+from backend.adaptation.difficulty_rule import next_tier
 from backend.adaptation.speed_adaptation import speed_adapter
 from backend import curriculum_stats
 from backend import mastery_scale
@@ -48,8 +50,7 @@ app.config.update(
 
 from backend.ratelimit import SlidingWindowLimiter
 from backend.repositories.core_repositories import (
-    user_repo, progress_repo, quiz_repo, video_repo, feedback_repo, QuizAttemptRepository,
-    assign_study_group)
+    user_repo, progress_repo, quiz_repo, video_repo, feedback_repo, QuizAttemptRepository)
 from backend.storage import StorageCorrupted, transaction
 
 login_limiter = SlidingWindowLimiter(
@@ -399,6 +400,68 @@ def probe_for(attempts, want_check):
     return None, 'not_yet'
 
 
+def _choose_form(topic_id):
+    """The written form a new starting quiz uses: whichever has been given
+    first less often on this topic, ties at random. The check quiz is then
+    the other form, so each form is the starting quiz equally often and any
+    difference between them cancels out (backend/quiz/probe_sets.py)."""
+    counts = {'A': 0, 'B': 0}
+    for attempt in quiz_repo.all_attempts(include_responses=False):
+        meta = attempt.get('quiz_meta') or {}
+        if (attempt.get('topic_id') == topic_id and meta.get('probe') == 'pre'
+                and meta.get('form') in counts):
+            counts[meta['form']] += 1
+    fewest = min(counts.values())
+    return random.choice([form for form, n in counts.items() if n == fewest])
+
+
+def build_written_probe(topic_id, probe, user_topic_attempts):
+    """The starting or check quiz from the topic's written forms.
+
+    None when the topic has no written forms, or for a check quiz whose
+    starting quiz was not written (an account that began before the forms
+    existed): the two must be the same kind of quiz, so that learner keeps
+    the generated kind. No hints: these two quizzes measure what the learner
+    can do unaided. Options are shuffled per learner; the answer is stored as
+    text, so the order cannot invalidate it.
+    """
+    if probe_form(topic_id, 'A') is None:
+        return None
+    if probe == 'pre':
+        form = _choose_form(topic_id)
+    else:
+        pre = next((a for a in user_topic_attempts if _probe_of(a) == 'pre'), None)
+        first = ((pre or {}).get('quiz_meta') or {}).get('form')
+        if first not in ('A', 'B'):
+            return None
+        form = 'B' if first == 'A' else 'A'
+    questions = []
+    for idx, item in enumerate(probe_form(topic_id, form), start=1):
+        options = list(item['options'])
+        random.shuffle(options)
+        questions.append({'id': idx, 'text': item['text'], 'options': options,
+                          'answer': item['answer'], 'level': item['level'],
+                          'note': item['note']})
+    return {'topic_id': topic_id, 'difficulty': PROBE_INPUTS['difficulty'],
+            'num_questions': len(questions), 'questions': questions,
+            'source': 'form', 'form': form, 'hints': False}
+
+
+def _answers_by_level(quiz, question_results, served_level):
+    """(right, served) per level for one submitted quiz; a question left
+    unanswered when time ran out counts as served and wrong. A written
+    question carries its own level; every other question is at the level
+    served."""
+    levels = {str(q.get('id')): q.get('level')
+              for q in quiz.get('questions', []) if isinstance(q, dict)}
+    counts = {}
+    for result in question_results:
+        level = levels.get(str(result.get('question_id'))) or served_level
+        right, total = counts.get(level, (0, 0))
+        counts[level] = (right + (1 if result.get('is_correct') else 0), total + 1)
+    return counts
+
+
 def build_quiz_payload(user_id, topic_id, video, watch_time, study_group='experimental',
                        want_check=False):
     current_mastery = bkt_engine.get_mastery(user_id, topic_id)
@@ -425,18 +488,41 @@ def build_quiz_payload(user_id, topic_id, video, watch_time, study_group='experi
 
     probe, check_declined = probe_for(user_topic_attempts, want_check)
 
+    policy = None
     if probe:
         current_difficulty = PROBE_INPUTS['difficulty']
         current_mastery = PROBE_INPUTS['mastery']
         current_cluster = PROBE_INPUTS['cluster']
         current_speed = PROBE_INPUTS['speed']
-    elif study_group == 'control':
+    elif study_group == 'experimental':
+        if config.DIFFICULTY_POLICY == 'bandit':
+            current_difficulty = bandit_adapter.get_action(current_cluster, current_mastery)
+            policy = 'bandit'
+        else:
+            # The pilot's rule: this learner's own last result decides.
+            current_difficulty = next_tier(user_topic_attempts)
+            policy = 'rule'
+    else:
+        # Control, and anyone without a group yet. The starting quiz assigns
+        # one, so only an account from before that rule could arrive here
+        # without; it gets the fixed level rather than adaptation.
         current_difficulty = 'medium'
         current_speed = 'Steady'
         current_mastery = 0.5  # Static midpoint
         current_cluster = 'General Learner'
-    else:
-        current_difficulty = bandit_adapter.get_action(current_cluster, current_mastery)
+        policy = 'fixed'
+
+    # What the bandit would have served, recorded on every practice quiz in
+    # both groups and served only when it is the policy. Set against what was
+    # served, it shows how often a bandit would have agreed with the rule.
+    bandit_shadow = None
+    if not probe:
+        would = (current_difficulty if policy == 'bandit' else
+                 bandit_adapter.get_action(bandit_context['cluster'], bandit_context['mastery']))
+        bandit_shadow = {
+            'state': bandit_adapter.state_key(bandit_context['cluster'], bandit_context['mastery']),
+            'would_choose': would,
+        }
 
     if probe == 'post':
         # Every question this learner has seen on the topic, the pre-test's
@@ -476,23 +562,30 @@ def build_quiz_payload(user_id, topic_id, video, watch_time, study_group='experi
     if probe != 'post':
         avoid_questions = avoid_questions[:30]
 
-    quiz = quiz_gen.generate_quiz(
-        topic_id,
-        video['title'],
-        video['video_id'],
-        watch_time,
-        difficulty=current_difficulty,
-        mastery=current_mastery,
-        cluster=current_cluster,
-        speed_label=current_speed,
-        avoid_questions=avoid_questions
-    )
+    quiz = build_written_probe(topic_id, probe, user_topic_attempts) if probe else None
+    if quiz is None:
+        quiz = quiz_gen.generate_quiz(
+            topic_id,
+            video['title'],
+            video['video_id'],
+            watch_time,
+            difficulty=current_difficulty,
+            mastery=current_mastery,
+            cluster=current_cluster,
+            speed_label=current_speed,
+            avoid_questions=avoid_questions,
+            # Never shown to the model, only filtered out of what it writes.
+            exclude_questions=probe_texts(topic_id),
+        )
 
     if probe:
         quiz['difficulty'] = PROBE_INPUTS['difficulty']
     quiz['probe'] = probe
     quiz['check_declined'] = check_declined
     quiz['bandit_context'] = bandit_context
+    quiz['policy'] = policy
+    quiz['bandit_shadow'] = bandit_shadow
+    quiz.setdefault('hints', True)
 
     question_count = len(quiz.get('questions', []))
     # By topic, the same at every tier (config.question_seconds says why).
@@ -591,7 +684,11 @@ def resolve_session_user():
     # read their own arm would no longer be blind to it. Cookies issued before
     # this change still carry the key, so it is removed on sight.
     session.pop('study_group', None)
-    g.study_group = user.get('study_group') or 'experimental'
+    # None until the participant's starting quiz assigns a group (see
+    # UserRepository.assign_group_once). It used to default to
+    # 'experimental', which would now adapt the practice of someone not
+    # yet in any group.
+    g.study_group = user.get('study_group')
     return None
 
 
@@ -976,11 +1073,12 @@ def register():
                 'name': name,
                 'email': email,
                 'password': hash_password(password),
-                # Fills whichever cohort is smaller, inside the lock that
-                # allocates the id. random.choice per registration lands 7-3 or
-                # worse in 34.7% of runs at ten participants, which is the size
-                # this is actually run at.
-                'study_group': assign_study_group(existing_users),
+                # No group yet: it is given when the starting quiz is
+                # submitted, balanced on that quiz's score as well as on
+                # numbers (UserRepository.assign_group_once). The starting
+                # quiz is the same in both groups, so nothing is lost by
+                # waiting.
+                'study_group': None,
                 'created_at': datetime.now().isoformat(),
                 'consented_at': datetime.now(timezone.utc).isoformat(),
                 'consent_version': config.consent_version(),
@@ -1429,7 +1527,7 @@ def api_quiz_data(topic_id):
             'message': 'Too many quizzes started. Please wait a moment.'
         }), 429, {'Retry-After': str(quiz_generate_limiter.retry_after(str(user_id)))}
 
-    study_group = g.study_group
+    study_group = getattr(g, 'study_group', None)
     user_video_progress = progress_repo.get_progress(user_id, topic_id)
     watch_time = user_video_progress.get('last_position', 0)
 
@@ -1524,7 +1622,7 @@ def quiz_submit():
         "new_difficulty": current_difficulty # Recorded for historical purposes
     }
     
-    study_group = g.study_group
+    study_group = getattr(g, 'study_group', None)
     
     is_correct_overall = score >= 70
     # One transaction for the four documents a submission writes: the
@@ -1560,22 +1658,36 @@ def quiz_submit():
                     user_id, topic_id=topic_id, include_responses=False)):
                 probe = None
 
+            # The group is given here, on the first starting quiz, balanced
+            # on its score (UserRepository.assign_group_once). The attempt
+            # below records it, so the report reads the same arm from every
+            # attempt of this participant.
+            if probe == 'pre' and not study_group:
+                study_group = user_repo.assign_group_once(
+                    user_id, score, datetime.now(timezone.utc).isoformat(),
+                    form=quiz.get('form')) or study_group
+
             mastery_before = bkt_engine.get_mastery(user_id, topic_id)
             new_mastery = bkt_engine.update_mastery(user_id, topic_id, is_correct_overall, difficulty=current_difficulty)
 
             cluster = mp_manager.predict_cluster(interaction)
 
-            if study_group == 'experimental':
-                # Credited to the context the tier was chosen in, recorded when
-                # the quiz was issued. The estimate after this quiz belongs to
-                # the next decision, not this one. A quiz issued before the
-                # context was recorded falls back to the estimate before this
-                # update, which is the same value unless another quiz on the
-                # topic was submitted in between.
+            # Every answer teaches the bandit, one success or failure per
+            # question. Under the pilot's rule it decides nothing, so it learns
+            # from both groups without coupling them; if it ever decides
+            # (DIFFICULTY_POLICY=bandit), only the group it decides for may
+            # teach it. Credited to the context recorded when the quiz was
+            # issued, since the estimate after this quiz belongs to the next
+            # decision. A written question is credited at its own level.
+            if not _is_admin(user_id) and (config.DIFFICULTY_POLICY != 'bandit'
+                                           or study_group == 'experimental'):
                 context = quiz.get('bandit_context') or {}
-                bandit_adapter.update_policy(context.get('cluster', cluster),
-                                             context.get('mastery', mastery_before),
-                                             current_difficulty, score)
+                served = _answers_by_level(quiz, eval_result.get('question_results', []),
+                                           current_difficulty)
+                for level, (right, answered) in served.items():
+                    bandit_adapter.record_answers(context.get('cluster', cluster),
+                                                  context.get('mastery', mastery_before),
+                                                  level, right, answered)
             # The same feedback rule for both groups. Control used to get a
             # bare sentence where experimental got a heading and a message, so
             # the results page differed by group and could reveal it. The
@@ -1614,7 +1726,7 @@ def quiz_submit():
                 qid = str(q_res.get('question_id'))
                 q_data = next((q for q in quiz.get('questions', []) if str(q.get('id')) == qid), {})
                 user_data = answer_map.get(qid, {})
-                reviewed_questions.append({
+                row = {
                     'id': qid,
                     'text': q_data.get('text'),
                     'options': q_data.get('options', []),
@@ -1625,7 +1737,16 @@ def quiz_submit():
                     'hint': q_data.get('hint', ''),
                     'used_hint': user_data.get('used_hint', False),
                     'time_taken': user_data.get('time_taken', q_res.get('time_taken', 0))
-                })
+                }
+                # A written question's level, for the analysis, and the
+                # worked solution of an authored question. On a starting quiz
+                # the review page keeps it back until the check quiz is done.
+                if q_data.get('level'):
+                    row['level'] = q_data['level']
+                explanation = q_data.get('note') or q_data.get('explanation')
+                if explanation:
+                    row['explanation'] = explanation
+                reviewed_questions.append(row)
 
             attempt_id = f"{user_id}-{uuid.uuid4().hex[:10]}"
 
@@ -1656,9 +1777,17 @@ def quiz_submit():
                     # "pre", "post" or None. The research outcome is computed
                     # from the probe attempts only; see PROBE_INPUTS.
                     "probe": probe,
-                    # "model" or "fallback". A fallback check quiz may repeat
+                    # "form" (written, backend/quiz/probe_sets.py), "model",
+                    # "mixed" or "fallback". A fallback quiz may repeat
                     # questions already seen; see QuizGenerator._fallback.
                     "source": quiz.get('source'),
+                    # Which written form, on a starting or check quiz.
+                    "form": quiz.get('form'),
+                    # Who chose this practice level: "rule", "bandit" or
+                    # "fixed" (control); None on a starting or check quiz.
+                    "policy": quiz.get('policy'),
+                    # What the bandit would have served (see build_quiz_payload).
+                    "bandit_shadow": quiz.get('bandit_shadow'),
                 },
                 "question_results": reviewed_questions,
                 "ai_insights": ai_insights
@@ -1670,10 +1799,14 @@ def quiz_submit():
                         'message': 'This quiz was already submitted, or replaced by '
                                    'a newer one opened in another tab.'}), 409
 
-    refine_insights_in_background(
-        user_id, attempt_id, video.get('title', topic_id),
-        score, round(new_mastery, 2), reviewed_questions,
-        time_limit=question_time_limit)
+    # Not after a starting quiz: the rewrite explains the questions answered
+    # wrongly, and the check quiz asks the same ideas with new numbers, so it
+    # would teach the outcome measure. The fixed advice stays.
+    if probe != 'pre':
+        refine_insights_in_background(
+            user_id, attempt_id, video.get('title', topic_id),
+            score, round(new_mastery, 2), reviewed_questions,
+            time_limit=question_time_limit)
     
     # No "next difficulty" or reason is returned. The reason text differed by
     # arm (the control arm's named the fixed curriculum), and even when no page
@@ -1685,15 +1818,20 @@ def quiz_submit():
     check_available = check_quiz_open(quiz_repo.get_user_attempts(
         user_id, topic_id=topic_id, include_responses=False))
 
+    # `adaptation` is stored with the attempt but not sent: it names the tier
+    # that was served, and the control group's is always "medium", so the
+    # response would tell a participant their group in the developer tools.
     return jsonify({
         'success': True, 
         'score': score,
-        'adaptation': adaptation,
         'mastery': round(new_mastery, 2),
         'mastery_before': round(mastery_before, 2),
         'cluster': cluster,
         'results': eval_result['question_results'],
-        'recommendation': recommendation,
+        # Its next_difficulty is a tier name; the page shows only the action
+        # and the message, and the attempt keeps the whole recommendation.
+        'recommendation': {k: v for k, v in (recommendation or {}).items()
+                           if k != 'next_difficulty'},
         'attempt_id': attempt_id,
         'ai_insights': ai_insights,
         'probe': probe,
@@ -1745,7 +1883,15 @@ def quiz_review_page(attempt_id):
         if isinstance(q, dict):
             q['signal'] = insights_engine.diagnose_question(q, limit) or 'correct'
 
-    return render_template('quiz_review.html', review_rows=review_rows, selected_attempt=selected_attempt)
+    # A starting quiz's correct answers and solutions wait until the check
+    # quiz on that topic is done: the check asks the same ideas with new
+    # numbers, so showing them first would teach the outcome measure.
+    hold_answers = (_probe_of(selected_attempt) == 'pre' and not any(
+        _probe_of(a) == 'post' for a in user_attempts
+        if a.get('topic_id') == selected_attempt.get('topic_id')))
+
+    return render_template('quiz_review.html', review_rows=review_rows,
+                           selected_attempt=selected_attempt, hold_answers=hold_answers)
 
 from backend.analytics.metrics import analytics_engine
 

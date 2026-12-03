@@ -66,9 +66,11 @@ class TestDiagnosis:
         assert _engine()._diagnose_question(
             _qr(is_correct=True, time_taken=8.0), self.LIMIT) is None
 
-    def test_fast_correct_is_a_lucky_guess(self):
+    def test_a_fast_correct_answer_is_not_flagged(self):
+        """It was labelled a lucky guess below a fifth of the limit, which on
+        a 60-second question called every right answer under 12 s luck."""
         assert _engine()._diagnose_question(
-            _qr(is_correct=True, time_taken=1.0), self.LIMIT) == "lucky_guess"
+            _qr(is_correct=True, time_taken=1.0), self.LIMIT) is None
 
     def test_every_diagnosis_is_reachable_within_the_real_time_budget(self):
         """The regression test for the actual bug: with times the client can
@@ -78,7 +80,7 @@ class TestDiagnosis:
         seen = {e._diagnose_question(_qr(is_correct=c, time_taken=t), self.LIMIT)
                 for c, t in [(True, 1.0), (True, 8.0), (False, 2.0),
                              (False, 7.0), (False, self.LIMIT)]}
-        assert seen == {"lucky_guess", None, "guessed", "misconception", "confused"}
+        assert seen == {None, "guessed", "misconception", "confused"}
 
     def test_thresholds_scale_with_difficulty(self):
         """The same 9 seconds is a misconception on an easy question and
@@ -152,11 +154,10 @@ class TestSmartFallback:
         # cheat sheet should contain real content, not the generic "do nothing"
         assert len(result["cheat_sheet"]) >= 2
 
-    def test_fallback_keeps_lucky_guesses_and_the_real_time_limit(self):
+    def test_fallback_uses_the_real_time_limit(self):
         # Regression: the fallback recomputed diagnoses without the quiz's
-        # time limit and hardcoded lucky_guess to 0. A 10s hard quiz: 1.5s
-        # correct is a lucky guess (< 0.20 x 10), 9s wrong is confused
-        # (>= 0.85 x 10) but would be a misconception against the 12s default.
+        # time limit. A 10s quiz: 9s wrong is confused (>= 0.85 x 10) but
+        # would be a misconception against the 12s default.
         e = _engine()
         results = [_qr(True, 1.5), _qr(True, 1.5), _qr(True, 1.5),
                    _qr(False, 9.0, text="anything")]
@@ -164,15 +165,26 @@ class TestSmartFallback:
                                      topic_id="os", use_model=False,
                                      time_limit=10)
         diag = result["diagnoses"]
-        assert diag["lucky_guess"] == 3
+        assert diag["lucky_guess"] == 0
         assert diag["confused"] == 1
         assert diag["misconception"] == 0
 
-    def test_lucky_guess_advice_states_the_threshold_it_used(self):
+    def test_a_perfect_quiz_gets_no_pace_advice(self):
+        """It used to fall through to "Some answers went wrong after some
+        thought", which the first participant was shown after 9 of 9."""
         e = _engine()
-        results = [_qr(True, 1.0)] * 3 + [_qr(False, 9.0)]
-        advice = e._compute_diagnoses(results, 15)["pace_advice"]
-        assert "under 3s" in advice and "2.5" not in advice
+        diag = e._compute_diagnoses([_qr(True, 20.0)] * 9, 60)
+        assert diag["pace_advice"] is None
+        result = e.generate_insights("Quantitative Aptitude", 100, 0.9,
+                                     [_qr(True, 2.0)] * 5, topic_id="qa",
+                                     use_model=False, time_limit=60)
+        assert result["diagnoses"]["pace_advice"] is None
+        assert result["diagnoses"]["lucky_guess"] == 0
+
+    def test_pace_advice_still_describes_wrong_answers(self):
+        e = _engine()
+        advice = e._compute_diagnoses([_qr(True, 20.0), _qr(False, 25.0)], 60)["pace_advice"]
+        assert advice and "went wrong" in advice
 
     def test_perfect_score_returns_advanced_content(self):
         e = _engine()

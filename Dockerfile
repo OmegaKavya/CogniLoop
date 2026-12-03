@@ -15,6 +15,10 @@ EXPOSE 5001
 # Set environment variables
 ENV FLASK_APP=app.py
 ENV FLASK_ENV=production
+# Write log lines out at once. Without this Python holds print() output in
+# a buffer when it is not writing to a terminal, so the app's own lines
+# ([QuizGen], [LLM]) did not reach Render's log as they happened.
+ENV PYTHONUNBUFFERED=1
 
 # Run the application with a production WSGI server.
 # Render (and most PaaS hosts) inject $PORT; default to 5001 for local `docker run`.

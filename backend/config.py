@@ -204,8 +204,35 @@ BANDIT_STRATEGY = os.environ.get("BANDIT_STRATEGY", "thompson")
 
 # Wilson, Shenhav, Straccia & Cohen (2019) derive an optimal training accuracy
 # of about 85% for gradient-descent learners. Their result is not about human
-# classroom learning, so this is a principled starting value, not evidence.
-BANDIT_TARGET_RATE = env_float("BANDIT_TARGET_RATE", 0.85)
+# classroom learning, so it was a principled starting value, not evidence. The
+# pilot's rule (below) moves a learner up at 70%, and the bandit, which only
+# shadows that rule during the pilot, aims at the same rate so that where the
+# two disagree it is over the learner, not over the target.
+BANDIT_TARGET_RATE = env_float("BANDIT_TARGET_RATE", 0.70)
+
+# Who picks the experimental group's next practice level.
+#
+# "rule": the learner's own last result. 70% or more moves them up a level,
+# under 40% down one, anything between keeps the level; the first practice
+# quiz starts from the starting quiz's score on the same cut-offs. The bandit
+# still sees every answer and records what it would have chosen, but decides
+# nothing.
+#
+# "bandit": the contextual bandit decides. It learns across learners, so it
+# needs many before its choices mean anything: simulated with the pilot's
+# settings, the first strong participants were served easy on 45 to 63% of
+# practice quizzes. A pilot of about ten people would mostly measure its
+# warm-up, which is why the pilot runs the rule.
+DIFFICULTY_POLICY = os.environ.get("DIFFICULTY_POLICY", "rule")
+RULE_MOVE_UP_AT = env_float("RULE_MOVE_UP_AT", 70.0)
+RULE_MOVE_DOWN_BELOW = env_float("RULE_MOVE_DOWN_BELOW", 40.0)
+
+# Participants are given a group after their starting quiz, not at sign-up,
+# so that the groups can be balanced on ability as well as size: each group
+# gets as many people scoring at least this on the starting quiz as below it.
+# With ten participants, one unlucky split could otherwise put the strongest
+# few in the same group and decide the comparison by itself.
+GROUP_BALANCE_CUT = env_float("GROUP_BALANCE_CUT", 50.0)
 
 # Prior pseudo-counts for an arm in a state no learner has reached yet.
 #
@@ -314,7 +341,6 @@ FEEDBACK_WINDOW_SECONDS = env_int("FEEDBACK_WINDOW_SECONDS", 3600)
 # Fractions also make the diagnosis mean the same thing at every difficulty,
 # which seconds did not: five seconds is half of an easy question's budget and
 # a third of a hard one's.
-DIAGNOSIS_LUCKY_GUESS_FRACTION = env_float("DIAGNOSIS_LUCKY_GUESS_FRACTION", 0.20)
 DIAGNOSIS_GUESSED_FRACTION = env_float("DIAGNOSIS_GUESSED_FRACTION", 0.40)
 DIAGNOSIS_CONFUSED_FRACTION = env_float("DIAGNOSIS_CONFUSED_FRACTION", 0.85)
 # Only for a stored quiz that carries no limit of its own, which means one from
@@ -328,6 +354,21 @@ GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
 GROQ_URL = os.environ.get("GROQ_URL", "https://api.groq.com/openai/v1/chat/completions")
 GROQ_MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-20b")
 GROQ_TIMEOUT = env_float("GROQ_TIMEOUT", 20.0)
+
+# Output budget for writing a quiz. The model reasons before it answers and
+# the reasoning counts against this budget: measured on 3 Dec 2026, an easy
+# eight-question quiz used 1,848 reasoning tokens of 2,305, and at medium and
+# hard the old budget of 2,500 ran out before any question was written, so
+# the provider returned nothing and the quiz came from the authored bank. One
+# medium eight-question quiz used 7,493, so ten questions need more than 8,000.
+QUIZ_MAX_TOKENS = env_int("QUIZ_MAX_TOKENS", 12000)
+
+# The free Groq allowance is 8,000 tokens a minute, and writing one quiz can
+# use 4,000 to 7,500 of them, so a quiz requested just after the feedback for
+# the last one was often refused and served from the bank instead. Writing a
+# quiz waits for the allowance to come back, once, when that is due within
+# this many seconds; the learner is on a loading screen meanwhile.
+QUIZ_RATE_LIMIT_WAIT = env_int("QUIZ_RATE_LIMIT_WAIT", 45)
 
 # An optional second OpenAI-compatible provider, tried if the primary fails or
 # is rate-limited. Any endpoint exposing /chat/completions works unchanged --
@@ -383,12 +424,23 @@ def load_fitted_bkt_params(path=None):
 def ai_providers():
     """External AI providers that can receive quiz content, as named to
     participants. Groq always; the optional second provider only when it is
-    configured. Ollama is not listed: it runs on the same server, so nothing
-    leaves it."""
+    configured on a different company's server. A second Groq model on the
+    same account sends the data nowhere new, so it does not change what
+    participants agreed to. Ollama is not listed: it runs on
+    the same server, so nothing leaves it."""
     names = ["Groq"]
-    if LLM_FALLBACK_URL:
+    if LLM_FALLBACK_URL and not _same_host(LLM_FALLBACK_URL, GROQ_URL):
         names.append(LLM_FALLBACK_NAME)
     return names
+
+
+def _same_host(url_a, url_b):
+    """Whether two endpoints are the same company's server. Decided by the
+    address, not the configured name, so a name cannot hide where the data
+    actually goes."""
+    from urllib.parse import urlparse
+    host_a = (urlparse(url_a).hostname or "").lower()
+    return bool(host_a) and host_a == (urlparse(url_b).hostname or "").lower()
 
 
 def consent_version():

@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CogniLoop | An adaptive learning study</title>
-    <meta name="description" content="CogniLoop is an adaptive learning system that chooses quiz difficulty with Bayesian Knowledge Tracing and a bandit. It is running as a small learning research study.">
+    <meta name="description" content="CogniLoop is an adaptive learning system: quiz difficulty follows how you did, Bayesian Knowledge Tracing estimates what you know, and a contextual bandit learns which level works best. It is running as a small learning research study.">
     <meta property="og:title" content="CogniLoop | An adaptive learning study">
     <meta property="og:description" content="A learning research study by Kavya Aggarwal: short quizzes on one topic, about 20 to 30 minutes, testing whether quizzes that adapt to you help you learn.">
     <!-- Absolute address: WhatsApp and LinkedIn ignore a relative og:image.
@@ -160,7 +160,7 @@
                         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                     </div>
                     <h3>Adaptive Quiz</h3>
-                    <p>Take a quiz written by an AI model from the lesson content. In the adaptive group a Thompson-sampling bandit picks the difficulty from your mastery estimate; the other group stays at medium.</p>
+                    <p>Take a quiz written by an AI model from the lesson content. In the adaptive group the difficulty follows how you did on your last quiz; the other group stays at medium.</p>
                 </div>
                 <div class="step-connector">
                     <svg width="40" height="2" viewBox="0 0 40 2"><line x1="0" y1="1" x2="40" y2="1" stroke="var(--amber)" stroke-width="2" stroke-dasharray="6 4"/></svg>
@@ -196,8 +196,8 @@
                     <div class="feature-icon" style="background: linear-gradient(135deg, var(--tint-amber), var(--tint-amber)); color: var(--on-amber);">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
                     </div>
-                    <h3>Thompson Sampling Bandit</h3>
-                    <p>Selects question difficulty via a contextual multi-armed bandit policy. Each arm (easy/medium/hard) maintains Beta distributions updated by learning outcomes.</p>
+                    <h3>Contextual Bandit</h3>
+                    <p>Learns from every answer which difficulty works at each mastery level. Each arm (easy/medium/hard) keeps a Beta distribution; in this study it runs alongside a simple rule and records what it would choose.</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon" style="background: linear-gradient(135deg, var(--tint-green), var(--tint-green-2)); color: var(--on-green);">
@@ -287,7 +287,7 @@
                 <div class="proof-card">
                     <div class="proof-number">02</div>
                     <h3>Difficulty that adapts</h3>
-                    <p>In the adaptive group, a Thompson-sampling bandit picks easy, medium or hard for each practice quiz, <strong>learning from your scores</strong> which level to serve next. Whether that helps you learn is what this study tests.</p>
+                    <p>In the adaptive group, each practice quiz gets harder when you do well on the last one and easier when you struggle: <strong>the difficulty follows you</strong>. Whether that helps you learn is what this study tests.</p>
                 </div>
                 <div class="proof-card">
                     <div class="proof-number">03</div>

@@ -164,3 +164,80 @@ class TestGradingDegradation:
         result = ev.evaluate(self.QUIZ,
                              [{"question_id": 1, "selected_answer": "", "time_taken": 3}])
         assert result["question_results"][0]["is_correct"] is False
+
+
+def limited_response(headers):
+    r = MagicMock()
+    r.status_code = 429
+    r.headers = headers
+    r.text = "rate limited"
+    return r
+
+
+class TestRateLimitAndEffort:
+    """The free Groq allowance is 8,000 tokens a minute and writing one quiz
+    can use most of it (measured 3 Dec 2026), so a quiz requested just after
+    the last one's feedback was refused and served from the bank."""
+
+    def test_a_quiz_waits_out_a_short_rate_limit_once(self):
+        client = LLMClient(groq_api_key="k", ollama_enabled=False)
+        with patch("backend.llm.requests.post") as post, patch("backend.llm.time.sleep") as nap:
+            post.side_effect = [limited_response({"x-ratelimit-reset-tokens": "2.5s"}),
+                                groq_response({"ok": True})]
+            assert client.complete_json("hi", wait_on_limit=30) == {"ok": True}
+        nap.assert_called_once_with(2.5)
+        assert post.call_count == 2
+
+    def test_it_does_not_wait_longer_than_allowed_or_twice(self):
+        client = LLMClient(groq_api_key="k", ollama_enabled=False)
+        with patch("backend.llm.requests.post") as post, patch("backend.llm.time.sleep") as nap:
+            post.return_value = limited_response({"retry-after": "45"})
+            assert client.complete_json("hi", wait_on_limit=30) is None
+            post.side_effect = [limited_response({"retry-after": "1"}),
+                                limited_response({"retry-after": "1"})]
+            assert client.complete_json("hi", wait_on_limit=30) is None
+        assert nap.call_count == 1
+
+    def test_without_permission_to_wait_a_limit_is_not_retried(self):
+        client = LLMClient(groq_api_key="k", ollama_enabled=False)
+        with patch("backend.llm.requests.post") as post, patch("backend.llm.time.sleep") as nap:
+            post.return_value = limited_response({"retry-after": "1"})
+            assert client.complete_json("hi") is None
+        nap.assert_not_called()
+        assert post.call_count == 1
+
+    def test_reasoning_effort_goes_only_to_models_that_take_it(self):
+        for model, sent in (("openai/gpt-oss-20b", "low"), ("llama-3.3-70b-versatile", None)):
+            client = LLMClient(groq_api_key="k", groq_model=model, ollama_enabled=False)
+            with patch("backend.llm.requests.post") as post:
+                post.return_value = groq_response({"ok": True})
+                client.complete_json("hi", reasoning_effort="low")
+            assert post.call_args.kwargs["json"].get("reasoning_effort") == sent
+
+    def test_a_limited_primary_hands_over_to_the_fallback_without_waiting(self):
+        client = LLMClient(groq_api_key="k", ollama_enabled=False)
+        client.fallback_url, client.fallback_api_key = "https://fallback.invalid/v1", "f"
+        client.fallback_model, client.fallback_name = "openai/gpt-oss-120b", "Groq"
+        with patch("backend.llm.requests.post") as post, patch("backend.llm.time.sleep") as nap:
+            post.side_effect = [limited_response({"retry-after": "2"}), groq_response({"ok": 1})]
+            assert client.complete_json("hi", wait_on_limit=30) == {"ok": 1}
+        nap.assert_not_called()
+        assert "fallback.invalid" in post.call_args_list[1].args[0]
+
+
+class TestConsentNamesProviders:
+    def test_a_second_groq_model_leaves_the_consent_text_alone(self):
+        from backend import config
+        with patch.object(config, "LLM_FALLBACK_URL", "https://api.groq.com/openai/v1/chat/completions"), \
+             patch.object(config, "LLM_FALLBACK_NAME", "Groq"):
+            assert config.ai_providers() == ["Groq"]
+            assert config.consent_version() == config.CONSENT_VERSION
+
+    def test_another_company_is_named_whatever_the_fallback_is_called(self):
+        from backend import config
+        url = "https://api.cloudflare.com/client/v4/accounts/x/ai/v1/chat/completions"
+        for name in ("Cloudflare", "Groq"):
+            with patch.object(config, "LLM_FALLBACK_URL", url), \
+                 patch.object(config, "LLM_FALLBACK_NAME", name):
+                assert config.ai_providers() == ["Groq", name]
+                assert config.consent_version() == config.CONSENT_VERSION + "+" + name

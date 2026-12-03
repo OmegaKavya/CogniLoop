@@ -79,6 +79,37 @@ class UserRepository(BaseJsonRepository):
         self._store.update_replacing(mutate, default=list)
         return result.get("epoch")
 
+    def assign_group_once(self, user_id, starting_score, assigned_at, form=None):
+        """Give this participant a group if they have none yet; return it.
+
+        Inside the store's lock, for the same reason `create` is: the choice
+        depends on everyone else's groups, and two participants finishing
+        their starting quizzes at the same moment must not both read the same
+        counts. A participant who already has a group keeps it.
+        """
+        result = {}
+
+        def mutate(users):
+            for user in users:
+                if user.get("id") != user_id:
+                    continue
+                if user.get("study_group"):
+                    result["group"] = user["study_group"]
+                    break
+                others = [u for u in users if u is not user]
+                group, stratum = assign_balanced_group(others, starting_score, form=form)
+                user["study_group"] = group
+                user["group_balance"] = {"stratum": stratum,
+                                         "starting_score": starting_score,
+                                         "form": form,
+                                         "assigned_at": assigned_at}
+                result["group"] = group
+                break
+            return users
+
+        self._store.update_replacing(mutate, default=list)
+        return result.get("group")
+
     def create(self, email, build_user):
         """Atomically allocate an id and append a new user.
 
@@ -166,6 +197,57 @@ def assign_study_group(existing_users, groups=("control", "experimental"),
     fewest = min(counts.values())
     smallest = [group for group in groups if counts[group] == fewest]
     return rng.choice(smallest)
+
+
+def assign_balanced_group(existing_users, starting_score, cut=None, form=None,
+                          groups=("control", "experimental"), rng=None):
+    """The group for a participant who has just finished their starting quiz.
+
+    Returns (group, stratum). Two things are balanced between the groups:
+    ability, read as which side of `cut` the starting score falls, and which
+    written form the participant started on. Each candidate group is scored
+    by how many people it already has from the newcomer's half, counted
+    twice, plus how many started on the newcomer's form, and the newcomer
+    joins the group with the lower score (ties to the smaller group overall,
+    then at random). This is minimisation over two factors, the usual method
+    for trials too small for stratified blocks.
+
+    Why both: with about ten participants, chance alone could put the
+    strongest few in one group, and a difference between the groups would
+    then say more about who was in them than about the difficulty rule.
+    Balancing ability alone left the form order to chance: simulated over ten
+    participants, the two groups' share starting on form A differed by 60
+    points or more in about 38% of runs, and any difference between the forms
+    would then shift one group's gain. Waiting until the starting quiz costs
+    nothing: it is the same quiz in both groups.
+
+    Participants assigned at sign-up have no recorded half or form, so they
+    count toward the overall numbers only. Admin accounts count toward none.
+    """
+    cut = config.GROUP_BALANCE_CUT if cut is None else cut
+    rng = rng or random
+    stratum = "high" if starting_score >= cut else "low"
+    same_half = {group: 0 for group in groups}
+    same_form = {group: 0 for group in groups}
+    overall = {group: 0 for group in groups}
+    for user in existing_users or []:
+        if _is_research_admin(user):
+            continue
+        group = user.get("study_group")
+        if group not in overall:
+            continue
+        overall[group] += 1
+        balance = user.get("group_balance") or {}
+        if balance.get("stratum") == stratum:
+            same_half[group] += 1
+        if form and balance.get("form") == form:
+            same_form[group] += 1
+
+    def rank(group):
+        return (2 * same_half[group] + same_form[group], overall[group])
+
+    best = min(rank(group) for group in groups)
+    return rng.choice([group for group in groups if rank(group) == best]), stratum
 
 
 class UserProgressRepository(BaseJsonRepository):

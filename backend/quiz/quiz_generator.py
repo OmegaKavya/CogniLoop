@@ -1,7 +1,79 @@
 import json
 import random
+import re
+from decimal import Decimal, InvalidOperation
 
+from backend import config
 from backend.llm import LLMClient, llm_client
+from backend.quiz.hard_pool import HARD_POOL
+
+# What each level means, written out for the model. The prompt used to say
+# only "Difficulty: hard", and the model's idea of hard for Quantitative
+# Aptitude was the textbook average-speed question: the first participant
+# answered every "medium" quiz almost perfectly and never met a hard one.
+LEVEL_DEFINITIONS = {
+    "easy": (
+        "Easy: two steps of reasoning with the standard method and no trick, such as "
+        "combining two facts, or one conversion followed by one calculation. A learner who "
+        "has studied the topic gets it right after a little thought. Too easy, never write: "
+        "a single recalled fact, a single arithmetic operation, a percentage of a number, a "
+        "unit conversion, the average of a few numbers, or distance from speed and time. For "
+        "a computer science topic, apply one concept to a small concrete case (trace three "
+        "operations on a stack, say) rather than ask for a definition."
+    ),
+    "medium": (
+        "Medium: three or more steps, or a common mistake waiting to happen. One of the "
+        "wrong options must be exactly what that mistake produces. A two-step textbook "
+        "exercise is easy, not medium."
+    ),
+    "hard": (
+        "Hard: a twist that defeats the usual method, such as a hidden condition, two "
+        "unknowns that must be set up together, a repeating cycle, or a shortcut that only "
+        "works once the problem is seen the right way. A strong student who has practised "
+        "the topic should find it genuinely difficult, and the wrong options must be what "
+        "the most likely wrong methods produce. Not hard: a ratio with its sum or difference "
+        "given, a sequence to continue, or anything finished in two routine steps. It must "
+        "still be answerable within the time limit once the twist is seen, so no long "
+        "calculations."
+    ),
+}
+
+# Worked examples per level for Quantitative Aptitude, the topic the pilot
+# uses. Deliberately unlike any question in the written starting and check
+# quizzes (backend/quiz/probe_sets.py), so the model is not nudged toward
+# writing practice versions of the questions the study measures with.
+LEVEL_EXAMPLES = {
+    "qa": {
+        "easy": [
+            "A sum earns Rs 960 at 8% simple interest a year over 3 years. What is the sum? "
+            "(Rs 4,000: 960 / 3 = 320 a year, and 320 / 0.08 = 4,000.)",
+            "Pens bought at Rs 8 each are sold at Rs 10 each. What is the profit percentage? "
+            "(25%: a profit of 2 on a cost of 8.)",
+        ],
+        "medium": [
+            "A's salary is 25% more than B's. By what percentage is B's salary less than A's? "
+            "(20%: 25 / 125. The mistake gives 25%.)",
+            "Walking at 5 km/h a student reaches school 6 minutes late, and at 6 km/h 4 minutes "
+            "early. How far away is the school? (5 km: d/5 - d/6 = 10/60 hours.)",
+        ],
+        "hard": [
+            "A boat travels 48 km downstream and 48 km back upstream in 14 hours. It covers "
+            "4 km downstream in the time it covers 3 km upstream. What is the speed of the "
+            "stream? (1 km/h: the speeds are 4k and 3k, 48/4k + 48/3k = 14 gives k = 2, so "
+            "8 and 6 km/h.)",
+            "At simple interest a sum becomes 4 times itself in 10 years. In how many years "
+            "does it become 10 times itself? (30 years: it gains 3 times itself every 10 "
+            "years and needs to gain 9 times. Scaling 10 years by 10/4 gives the wrong 25.)",
+            "Rice at Rs 40 and Rs 55 a kg is mixed and sold at Rs 54 a kg for a 20% profit. "
+            "In what ratio were they mixed? (2:1: the mixture cost 54 / 1.2 = 45 a kg, and "
+            "(55 - 45) : (45 - 40) = 2:1. Taking 54 as the cost gives the wrong 1:14.)",
+        ],
+    },
+}
+
+# An option made of a number with optional text before and after it, such as
+# "Rs 1,250", "12.5%" or "8.75 km/h". A fraction such as "3/4" does not match.
+_NUMERIC_OPTION = re.compile(r"^(\D*?)(-?\d[\d,]*(?:\.\d+)?)(\D*)$")
 
 
 class QuizGenerator:
@@ -92,12 +164,19 @@ class QuizGenerator:
 
     def _build_prompt(self, topic_id, topic_name, num_questions, adaptive_difficulty,
                       cluster, speed_label, mastery, context_prompt, avoid_questions):
-        if mastery < 0.4:
-            mastery_instruction = "Focus on foundational concepts - the learner has low mastery."
-        elif mastery > 0.7:
-            mastery_instruction = "Include challenging analytical questions - the learner has high mastery."
-        else:
-            mastery_instruction = "Balance conceptual and applied questions."
+        """The generation prompt. The level is the only thing that sets how
+        hard the questions are.
+
+        It used to add a sentence chosen by mastery ("focus on foundational
+        concepts", "include challenging analytical questions") and ask for the
+        first 30% of every quiz to be foundational, so a hard quiz opened with
+        easy questions and two quizzes at one level could differ by learner.
+        `cluster`, `speed_label` and `mastery` are kept in the signature for
+        callers but no longer reach the prompt.
+        """
+        level = adaptive_difficulty if adaptive_difficulty in LEVEL_DEFINITIONS else "medium"
+        examples = (LEVEL_EXAMPLES.get(topic_id) or {}).get(level) or []
+        example_line = "".join(f"\nExample at this level (do not reuse it): {e}" for e in examples)
 
         # Forty, not fifteen: the check quiz passes every question the learner
         # has seen, and with only fifteen in the prompt the model was free to
@@ -106,19 +185,84 @@ class QuizGenerator:
 
         return f"""{context_prompt}
 Generate a {num_questions}-question MCQ quiz on: {topic_name}
-Difficulty: {adaptive_difficulty}. Learner profile: {cluster}. Speed: {speed_label}.
-{mastery_instruction}
+Difficulty: {level}.
+{LEVEL_DEFINITIONS[level]}{example_line}
 
 Rules:
 1. Questions MUST test {topic_name} concepts only - no study habits or generic advice.
-2. Progression: first ~30% foundational, middle ~40% mechanisms/applications, last ~30% scenario/edge-cases.
-3. Each question: one clearly correct answer + 3 plausible distractors.
-4. Hints: guide reasoning without revealing the answer.
-5. Avoid repeating: {avoid_list}
-6. Write maths as plain text a learner can read, never LaTeX: fractions as 3/4, powers as x², × for multiplication, no backslashes or dollar signs.
+2. Every question is at the level above. Order them from the most direct to the most twisted within that level.
+3. Each question has exactly one correct option and three wrong ones. Solve each question yourself before writing it, check that what it describes is possible, and give as "answer" the exact text of the correct option. Write amounts of money in Rs.
+4. If the answer is a number with decimals, write the other options with the same number of decimal places.
+5. A hint names the method or the first step. It never contains the answer or a number from the working.
+6. Avoid repeating: {avoid_list}
+7. Write maths as plain text a learner can read, never LaTeX: fractions as 3/4, powers as x², × for multiplication, no backslashes or dollar signs.
 
 Return ONLY valid JSON:
-{{"topic_id":"{topic_id}","difficulty":"{adaptive_difficulty}","num_questions":{num_questions},"questions":[{{"id":1,"text":"...","options":["A","B","C","D"],"answer":"exact correct option text","hint":"..."}}]}}"""
+{{"topic_id":"{topic_id}","difficulty":"{level}","num_questions":{num_questions},"questions":[{{"id":1,"text":"...","options":["A","B","C","D"],"answer":"exact correct option text","hint":"..."}}]}}"""
+
+    def _valid_questions(self, questions):
+        """The well-formed questions, each with `answer` set to its option's
+        exact text.
+
+        Validation used to reject the whole quiz for one bad question, so a
+        single answer that did not match its options sent all ten to the
+        authored bank; harder questions make such slips likelier. Now only
+        the bad question is dropped, and the generator makes up a short quiz
+        from the bank as it already did when questions were filtered out as
+        seen.
+        """
+        valid = []
+        for idx, q in enumerate(questions if isinstance(questions, list) else []):
+            if not self._is_valid_quiz({"questions": [q]}, min_questions=1):
+                print(f"[QuizGen] dropped question {idx + 1}: malformed")
+                continue
+            wanted = self._normalize_text(q.get("answer"))
+            q["answer"] = next(opt for opt in q["options"] if self._normalize_text(opt) == wanted)
+            valid.append(self._match_decimal_places(q))
+        return valid
+
+    @staticmethod
+    def _match_decimal_places(question):
+        """Write all of a question's numeric options to the same number of
+        decimal places.
+
+        The first participant noticed that when the answer was a decimal it
+        was the only decimal among whole numbers (8.75 next to 9, 10 and 11),
+        which gave it away; all three such model questions in his run were
+        like that. Formatting every option alike removes the cue. Options
+        that are not all numbers with the same surrounding text are left
+        alone.
+        """
+        options = question.get("options")
+        if not isinstance(options, list) or len(options) < 2:
+            return question
+        parts = []
+        for option in options:
+            match = _NUMERIC_OPTION.match(str(option).strip())
+            if not match:
+                return question
+            parts.append(match.groups())
+        if len({p[0].strip() for p in parts}) > 1 or len({p[2].strip() for p in parts}) > 1:
+            return question
+        places = [len(p[1].split(".")[1]) if "." in p[1] else 0 for p in parts]
+        target = max(places)
+        if target == 0 or min(places) == target:
+            return question
+        grouped = any("," in p[1] for p in parts)
+        try:
+            formatted = [
+                f"{p[0]}{Decimal(p[1].replace(',', '')):{',' if grouped else ''}.{target}f}{p[2]}"
+                for p in parts
+            ]
+        except InvalidOperation:
+            return question
+        if len(set(formatted)) != len(formatted):
+            return question
+        mapping = dict(zip(options, formatted))
+        if question.get("answer") in mapping:
+            question["answer"] = mapping[question["answer"]]
+            question["options"] = formatted
+        return question
 
     def _is_valid_quiz(self, quiz_data, min_questions=5):
         if not quiz_data or not isinstance(quiz_data, dict):
@@ -154,11 +298,27 @@ Return ONLY valid JSON:
 
     def generate_quiz(self, topic_id, topic_name, youtube_id, watch_time=0,
                       difficulty="medium", mastery=0.3, cluster="General Learner",
-                      speed_label="Steady", avoid_questions=None):
+                      speed_label="Steady", avoid_questions=None, exclude_questions=None):
+        """A quiz at `difficulty`, written by the model where it can be.
+
+        `avoid_questions` are shown to the model and filtered out of what it
+        writes. `exclude_questions` are only filtered out, never shown: they
+        are the written starting and check quizzes, and listing them in the
+        prompt would invite practice versions of exactly those questions.
+        """
 
         num_questions = self._get_question_count(mastery, speed_label)
         adaptive_difficulty = self._get_adaptive_difficulty(difficulty, speed_label)
         print(f"[QuizGen] difficulty={adaptive_difficulty}, questions={num_questions}, mastery={mastery:.2f}, cluster={cluster}, speed={speed_label}")
+
+        # Hard questions on a topic with a written pool never come from the
+        # model: see backend/quiz/hard_pool.py for what it wrote when asked.
+        pool = HARD_POOL.get(topic_id) if adaptive_difficulty == "hard" else None
+        if pool:
+            quiz = self._from_pool(topic_id, pool, adaptive_difficulty, num_questions,
+                                   list(avoid_questions or []) + list(exclude_questions or []))
+            print(f"[QuizGen] hard quiz from the written pool: {len(quiz['questions'])} questions")
+            return quiz
 
         transcript_context = self._get_transcript_text(youtube_id, watch_time)
         if transcript_context and transcript_context != "No relevant context found in transcript.":
@@ -175,8 +335,14 @@ Return ONLY valid JSON:
             prompt,
             system="You are an expert educational quiz generator. Always return "
                    "valid JSON only, no markdown, no explanation.",
-            max_tokens=2500,
+            max_tokens=config.QUIZ_MAX_TOKENS,
             temperature=0.7,
+            wait_on_limit=config.QUIZ_RATE_LIMIT_WAIT,
+            # Default reasoning effort, on purpose. At "low" the same request
+            # used about a tenth of the tokens, but 5 of 8 medium and 2 of 8
+            # easy answer keys came back wrong (3 Dec 2026); at the default,
+            # all 48 checked that day were right. The reasoning is what makes
+            # the keys right.
         )
         if not quiz_data:
             print(f"[QuizGen] No model output from {self.client.providers() or 'any provider'}")
@@ -186,11 +352,15 @@ Return ONLY valid JSON:
             print("[QuizGen] Using static fallback questions")
             return self._fallback(topic_id, topic_name, adaptive_difficulty, num_questions, avoid_questions)
 
+        written = quiz_data.get("questions", [])
+        valid = self._valid_questions(written)
         cleaned_questions = self._ensure_unique_questions(
-            quiz_data.get("questions", []),
+            valid,
             num_questions,
-            avoid_questions=avoid_questions
+            avoid_questions=list(avoid_questions or []) + list(exclude_questions or [])
         )
+        print(f"[QuizGen] model wrote {len(written) if isinstance(written, list) else 0} "
+              f"questions: {len(valid)} well formed, {len(cleaned_questions)} new")
 
         quiz_data["questions"] = cleaned_questions
         quiz_data["num_questions"] = len(cleaned_questions)
@@ -209,6 +379,8 @@ Return ONLY valid JSON:
             taken = [q.get("text") for q in cleaned_questions]
             bank = self._get_fallback_quiz(topic_id, topic_name, adaptive_difficulty, num_questions,
                                            list(avoid_questions or []) + taken)
+            print(f"[QuizGen] mixed: {len(cleaned_questions)} from the model, "
+                  f"{num_questions - len(cleaned_questions)} from the bank")
             questions = cleaned_questions + bank["questions"][:num_questions - len(cleaned_questions)]
             for idx, question in enumerate(questions, start=1):
                 question["id"] = idx
@@ -219,12 +391,26 @@ Return ONLY valid JSON:
                 return self._shuffle_question_options(quiz_data)
 
         if not self._is_valid_quiz(quiz_data, min_questions=5):
-            print("[QuizGen] Validation failed for LLM generated quiz. Falling back to static questions.")
+            print("[QuizGen] no usable questions from the model; using the bank")
             return self._fallback(topic_id, topic_name, adaptive_difficulty, num_questions, avoid_questions)
 
         print(f"[QuizGen] Returning {len(cleaned_questions)} unique questions")
         quiz_data["source"] = "model"
         return self._shuffle_question_options(quiz_data)
+
+    def _from_pool(self, topic_id, pool, difficulty, num_questions, avoid_questions):
+        """A quiz drawn from a written pool, questions not yet seen first.
+
+        Copies, so that numbering and shuffling never touch the pool itself.
+        """
+        questions = [dict(q, options=list(q["options"])) for q in pool]
+        random.shuffle(questions)
+        chosen = self._unseen_first(questions, num_questions, avoid_questions)
+        for idx, question in enumerate(chosen, start=1):
+            question["id"] = idx
+        quiz = {"topic_id": topic_id, "difficulty": difficulty,
+                "num_questions": len(chosen), "questions": chosen, "source": "pool"}
+        return self._shuffle_question_options(quiz)
 
     def _fallback(self, topic_id, topic_name, difficulty, num_questions, avoid_questions):
         # Marked, because a topic's authored bank is small (twelve questions
@@ -282,7 +468,12 @@ Return ONLY valid JSON:
                             # against the wrong answer.
                             "options": list(cp["options"]),
                             "answer": correct_text,
-                            "hint": cp["explanation"]
+                            # The hint used to be the worked explanation, so
+                            # "Take a hint" handed over the answer; on the first
+                            # participant's check quiz 7 of 10 hints stated it.
+                            # The explanation is now shown only after answering.
+                            "hint": cp.get("hint", ""),
+                            "explanation": cp["explanation"]
                         })
                 if all_questions:
                     random.shuffle(all_questions)

@@ -36,10 +36,11 @@ class _Generator:
 
     def __call__(self, topic_id, topic_name, youtube_id, watch_time=0, difficulty="medium",
                  mastery=0.3, cluster="General Learner", speed_label="Steady",
-                 avoid_questions=None):
+                 avoid_questions=None, exclude_questions=None):
         self.calls.append({"difficulty": difficulty, "mastery": mastery,
                            "cluster": cluster, "speed": speed_label})
         self.avoided.append(list(avoid_questions or []))
+        self.excluded = list(exclude_questions or [])
         n = len(self.calls)
         if self.per_quiz == 1:
             texts = [f"Q{n}?"]
@@ -95,31 +96,69 @@ def test_first_quiz_is_the_pre_test_with_fixed_inputs_in_both_arms(client):
     assert config.question_seconds("ds") == config.question_seconds("os") == 30
 
 
-def test_practice_adapts_and_credits_the_context_it_chose_in(client):
-    """Each outcome is credited to the mastery the learner had when the quiz
-    was issued, not the estimate after the update. Crediting the later value
-    moved every result that crossed a mastery band into the next band."""
+def test_practice_follows_the_rule_and_the_bandit_learns_where_it_would_have_chosen(client):
+    """Under the pilot's rule the learner's own result picks the next level,
+    and the bandit only shadows it: it records what it would have served and
+    learns one success or failure per answer. Each answer is credited to the
+    mastery the learner had when the quiz was issued, not the estimate after
+    the update, which moved every result that crossed a band into the next."""
     user_id = _register(client, "experimental")
-    gen = _Generator()
+    gen = _Generator(per_quiz=3)
 
     def mastery():
         return app_module.bkt_engine.get_mastery(user_id, "test_topic")
 
     with patch.object(app_module.quiz_gen, 'generate_quiz', gen), \
          patch('app.refine_insights_in_background'), \
-         patch.object(app_module.bandit_adapter, 'get_action', return_value='hard'), \
-         patch.object(app_module.bandit_adapter, 'update_policy') as credit:
+         patch.object(app_module.bandit_adapter, 'get_action', return_value='easy'), \
+         patch.object(app_module.bandit_adapter, 'record_answers') as credit:
         at_issue = [mastery()]
-        pre, _ = _take(client)             # pre-test
+        pre, _ = _take(client)             # starting quiz, every answer right
         at_issue.append(mastery())
         quiz, _ = _take(client)            # practice
     assert quiz["probe"] is None
+    # 100% on the starting quiz leads to hard; the bandit's "easy" is not served.
     assert gen.calls[1]["difficulty"] == "hard"
-    credited = [call.args[1] for call in credit.call_args_list]
-    assert credited == at_issue, f"credited {credited}, chosen at {at_issue}"
-    assert [call.args[2] for call in credit.call_args_list] == ["medium", "hard"]
+    assert [call.args[1] for call in credit.call_args_list] == at_issue
+    assert [call.args[2:] for call in credit.call_args_list] == [("medium", 3, 3), ("hard", 3, 3)]
+    stored = app_module.quiz_repo.get_user_attempts(user_id, topic_id="test_topic")[-1]["quiz_meta"]
+    assert stored["policy"] == "rule"
+    assert stored["bandit_shadow"]["would_choose"] == "easy"
     # Server bookkeeping only: the copy the browser receives never carries it.
-    assert "bandit_context" not in pre and "bandit_context" not in quiz
+    for key in ("bandit_context", "bandit_shadow", "policy"):
+        assert key not in pre and key not in quiz
+
+
+def test_the_bandit_learns_from_control_only_while_it_decides_nothing(client):
+    """Learning from the control group is safe only while the bandit chooses
+    for no one; if it is made the policy, only its own group may teach it."""
+    _register(client, "control")
+    with patch.object(app_module.quiz_gen, 'generate_quiz', _Generator()), \
+         patch('app.refine_insights_in_background'), \
+         patch.object(app_module.bandit_adapter, 'record_answers') as credit:
+        _take(client)
+    assert credit.call_count == 1
+
+    client.get('/logout')
+    _register(client, "control")
+    with patch.object(app_module.quiz_gen, 'generate_quiz', _Generator()), \
+         patch('app.refine_insights_in_background'), \
+         patch.object(config, 'DIFFICULTY_POLICY', 'bandit'), \
+         patch.object(app_module.bandit_adapter, 'record_answers') as credit:
+        _take(client)
+    assert credit.call_count == 0
+
+
+def test_with_the_bandit_as_policy_it_picks_the_experimental_level(client):
+    _register(client, "experimental")
+    gen = _Generator()
+    with patch.object(app_module.quiz_gen, 'generate_quiz', gen), \
+         patch('app.refine_insights_in_background'), \
+         patch.object(config, 'DIFFICULTY_POLICY', 'bandit'), \
+         patch.object(app_module.bandit_adapter, 'get_action', return_value='easy'):
+        _take(client)
+        _take(client)
+    assert gen.calls[1]["difficulty"] == "easy"
 
 
 def test_the_check_quiz_is_the_post_test_and_identical_in_both_arms(client):
@@ -136,7 +175,7 @@ def test_the_check_quiz_is_the_post_test_and_identical_in_both_arms(client):
             _take(client)                  # practice
             quiz, body = _take(client, check=True)
         assert quiz["probe"] == "post", group
-        assert quiz["difficulty"] == PROBE_INPUTS["difficulty"]
+        assert "difficulty" not in quiz, group
         assert body["check_available"] is False
         calls[group] = gen.calls[-1]
     assert calls["control"] == calls["experimental"] == _expected_probe_call()

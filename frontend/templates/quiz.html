@@ -763,7 +763,7 @@
               onclick="showHint()"
               disabled
             >
-              Take a Hint
+              Take a hint
             </button>
             <button
               id="nextBtn"
@@ -847,6 +847,8 @@
       let timerInterval;
       let loadingTipInterval;
       let hintsUnlocked = false;
+      // False on the starting and check quizzes, which show no hints.
+      let hintsAllowed = true;
       let isAdvancing = false;
       const hintUsedByQuestion = {};
       const _jsData = document.getElementById('quiz-js-data');
@@ -936,19 +938,24 @@
           return `${mins}:${secs}`;
       }
 
+      // The countdown is on the button itself. It used to be small grey text
+      // at the top of the card while the button looked clickable, and the
+      // first participant reported the locked button as broken.
       function updateHintState() {
+          const hintBtn = document.getElementById('hintBtn');
+          if (!hintBtn) return;
+          if (!hintsAllowed) {
+              hintsUnlocked = false;
+              return;
+          }
           const elapsed = questionTimeLimit - questionTimeLeft;
           hintsUnlocked = elapsed >= (questionTimeLimit / 2);
-          const hintBtn = document.getElementById('hintBtn');
-          const hintStatus = document.getElementById('hint-status');
-          if (!hintBtn || !hintStatus) return;
-
           hintBtn.disabled = !hintsUnlocked;
           if (hintsUnlocked) {
-              hintStatus.innerText = 'Hint unlocked for this question.';
+              hintBtn.textContent = 'Take a hint';
           } else {
               const remaining = Math.ceil((questionTimeLimit / 2) - elapsed);
-              hintStatus.innerText = `Hint unlocks in ${remaining}s`;
+              hintBtn.textContent = `Hint in ${remaining}s`;
           }
       }
 
@@ -1318,7 +1325,8 @@
           const probeNote = document.getElementById('result-probe');
           const nextLink = document.getElementById('nextQuizLink');
           if (result.probe === 'pre') {
-              probeNote.textContent = 'This was your starting quiz. It measures where you begin, so the score itself does not matter.';
+              probeNote.textContent = 'This was your starting quiz. It measures where you begin, so the score itself does not matter. '
+                  + 'Its answers are shown after your final check quiz, because that quiz tests the same ideas.';
               probeNote.style.display = 'block';
           } else if (result.probe === 'post') {
               probeNote.textContent = 'That was your final check quiz. Thank you: your part of the study on this topic is done.';
@@ -1436,11 +1444,12 @@
               const probeBanner = document.getElementById('probe-banner');
               if (quizData.probe === 'pre') {
                   probeBanner.textContent = 'Starting quiz. Everyone takes the same kind of quiz first, '
-                      + 'so we can measure where you begin. Just do your best.';
+                      + 'so we can measure where you begin. It runs from easy to hard and has no hints, '
+                      + 'so do not worry about the hard ones. Just do your best.';
                   probeBanner.style.display = 'block';
               } else if (quizData.probe === 'post') {
                   probeBanner.textContent = 'Final check quiz. The same kind of quiz as your first one, '
-                      + 'for everyone, so it measures how far you have come.';
+                      + 'for everyone, with no hints, so it measures how far you have come.';
                   probeBanner.style.display = 'block';
               } else if (quizData.check_declined === 'done') {
                   probeBanner.textContent = 'You have already taken the final check quiz on this topic, '
@@ -1457,6 +1466,11 @@
               }
               quizQuestions = quizData.questions || [];
               questionTimeLimit = Number(quizData.question_time_seconds || 12);
+              hintsAllowed = quizData.hints !== false;
+              document.getElementById('hintBtn').style.display = hintsAllowed ? '' : 'none';
+              document.getElementById('hint-status').textContent = hintsAllowed
+                  ? 'Hint unlocks halfway through each question'
+                  : 'No hints on this quiz';
               currentQuestionIdx = 0;
               responses = [];
 

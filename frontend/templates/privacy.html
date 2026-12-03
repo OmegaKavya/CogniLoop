@@ -65,8 +65,8 @@
         <p>Your IP address is held briefly in the server's memory to limit abuse, such as repeated sign-ups. It is
             never stored.</p>
 
-        <h2>The external AI provider</h2>
-        <p>To generate questions and write feedback, the following is sent to an external AI provider,
+        <h2>The external AI {{ 'providers' if ai_providers|length > 1 else 'provider' }}</h2>
+        <p>To generate questions and write feedback, the following is sent to {{ 'external AI providers' if ai_providers|length > 1 else 'an external AI provider' }},
             <strong>{{ ai_providers | join(', ') }}</strong>: the quiz questions and their correct answers, the
             options you picked and how long you took, your score, and the system's estimates of your level, pace
             and the general learner profile, which is the same for everyone. <strong>Your name, email and account are never sent.</strong> Grading itself

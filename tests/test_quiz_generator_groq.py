@@ -184,14 +184,56 @@ class TestPromptBuilder:
                                    "General Learner", "Steady", 0.5, "", avoid)
         assert "What is a process?" in prompt
 
-    def test_low_mastery_instruction(self):
+    def test_the_level_alone_sets_how_hard_the_questions_are(self):
+        """Mastery used to add its own sentence ("focus on foundational
+        concepts") and every quiz opened with 30% foundational questions, so
+        a hard quiz started easy and two quizzes at one level differed by
+        learner."""
         gen = QuizGenerator()
-        prompt = gen._build_prompt("os", "OS", 8, "medium",
-                                   "General Learner", "Steady", 0.2, "", [])
-        assert "foundational" in prompt.lower()
+        low = gen._build_prompt("os", "OS", 8, "hard", "General Learner", "Slow", 0.2, "", [])
+        high = gen._build_prompt("os", "OS", 8, "hard", "Visual Learner", "Fast", 0.9, "", [])
+        assert low == high
+        assert "foundational" not in low.lower()
 
-    def test_high_mastery_instruction(self):
+    def test_each_level_is_defined_in_the_prompt(self):
+        from backend.quiz.quiz_generator import LEVEL_DEFINITIONS
         gen = QuizGenerator()
-        prompt = gen._build_prompt("os", "OS", 8, "medium",
-                                   "General Learner", "Steady", 0.8, "", [])
-        assert "analytical" in prompt.lower() or "challenging" in prompt.lower()
+        for level, definition in LEVEL_DEFINITIONS.items():
+            prompt = gen._build_prompt("os", "OS", 8, level, "General Learner", "Steady", 0.5, "", [])
+            assert definition in prompt
+            assert f"Difficulty: {level}." in prompt
+        easy = gen._build_prompt("os", "OS", 8, "easy", "General Learner", "Steady", 0.5, "", [])
+        assert "never write: a single recalled fact" in easy
+        assert "Not hard: a ratio" in gen._build_prompt(
+            "os", "OS", 8, "hard", "General Learner", "Steady", 0.5, "", [])
+
+    def test_an_unknown_level_is_written_as_medium(self):
+        gen = QuizGenerator()
+        prompt = gen._build_prompt("os", "OS", 8, "legendary", "General Learner", "Steady", 0.5, "", [])
+        assert "Difficulty: medium." in prompt
+
+    def test_quantitative_aptitude_gets_a_worked_example_per_level(self):
+        from backend.quiz.quiz_generator import LEVEL_EXAMPLES
+        gen = QuizGenerator()
+        for level in ("easy", "medium", "hard"):
+            prompt = gen._build_prompt("qa", "Quantitative Aptitude", 8, level,
+                                       "General Learner", "Steady", 0.5, "", [])
+            for example in LEVEL_EXAMPLES["qa"][level]:
+                assert example in prompt
+        assert "Example at this level" not in gen._build_prompt(
+            "os", "OS", 8, "hard", "General Learner", "Steady", 0.5, "", [])
+
+    def test_the_examples_are_not_the_measured_questions(self):
+        """The written starting and check quizzes must not be modelled in the
+        prompt, or practice would rehearse them."""
+        from backend.quiz.quiz_generator import LEVEL_EXAMPLES
+        from backend.quiz.probe_sets import probe_texts
+        examples = " ".join(e for level in LEVEL_EXAMPLES["qa"].values() for e in level).lower()
+        for text in probe_texts("qa"):
+            assert text.lower()[:40] not in examples
+
+    def test_the_prompt_asks_for_hints_that_do_not_give_the_answer(self):
+        gen = QuizGenerator()
+        prompt = gen._build_prompt("qa", "QA", 8, "medium", "General Learner", "Steady", 0.5, "", [])
+        assert "never contains the answer" in prompt
+        assert "same number of decimal places" in prompt
