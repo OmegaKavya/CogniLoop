@@ -60,15 +60,10 @@ read on.
 password, not a real one.** The sign-up page shows the consent statement in
 short and asks you to tick a box agreeing to it.
 
-**3. Pick ONE topic:**
-
-| If you | Pick |
-|---|---|
-| Know a CS subject | Data Structures, Operating Systems, DBMS, or Computer Networks |
-| Don't, or aren't sure | **Quantitative Aptitude** |
-
-Quantitative Aptitude needs no background: percentages, ratios, speed and
-distance, time and work. School level. **If in doubt, pick this.**
+**3. Pick Quantitative Aptitude.** Everyone in this pilot takes the same
+topic, so that everyone's results can be compared: percentages, ratios, speed
+and distance, time and work. It needs no background, though the hardest
+questions are genuinely hard.
 
 **Do not switch topics, ever, including between sessions.** The system adapts
 to you per topic. Switching restarts it from zero and wastes everything.
@@ -78,8 +73,9 @@ to you per topic. Switching restarts it from zero and wastes everything.
 ## Track A: one sitting
 
 Take the same quiz **4 times in a row**. Each run is 6 to 10 questions, with
-30 seconds a question (60 for Quantitative Aptitude). Press **Save and next**
-to lock in each answer. Your first one is labelled **Starting quiz**.
+60 seconds a question. Press **Save and next** to lock in each answer. Your
+first one is labelled **Starting quiz**: it runs from easy to hard and has no
+hints, so don't worry about the hard ones.
 
 Then press **Take the final check quiz** on the results page and do that one
 too. **This last one is the one that counts most**: without it, your runs
@@ -141,19 +137,20 @@ timings replace my guesses with real ones.
 Speed up to save me time, and you'll be logged as guessing on questions you
 were genuinely thinking about.
 
-**2. Whether difficulty adaptation does anything.** The system picks your next
-difficulty from how you did. Three or four runs is the minimum before that
-shows up; below that it's deliberately still experimenting. Your **starting
-quiz** and **final check quiz** are the same kind of quiz for everyone, whatever
-group you're in. Comparing those two is what tells me whether you learned, not
-just whether you were given easier questions.
+**2. Whether difficulty adaptation does anything.** In one of two groups, each
+quiz gets harder or easier depending on how you did on the last one; in the
+other it stays at one level. You won't be told which group you're in. Your
+**starting quiz** and **final check quiz** are the same two hand-written
+quizzes for everyone, whatever group you're in. Comparing those two is what
+tells me whether you learned, not just whether you were given easier questions.
 
 → *This is why one quiz is no use, and why switching topics wastes it.*
 
-**3. Whether the generated questions are any good.** Questions are written by a
-model, fresh for each quiz (your starting and final check quizzes stay the same
-if you reload them, and a few may come from a short hand-written set when the
-model is unavailable). Nobody outside my own testing has judged them.
+**3. Whether the generated questions are any good.** Practice questions are
+written by a model, fresh for each quiz, except the hard ones, which are
+hand-written and checked, like the starting and final check quizzes. A few may
+come from a short hand-written set when the model is unavailable. Nobody
+outside my own testing has judged them.
 
 → *This is why "question 4 was nonsense" is genuinely valuable.*
 

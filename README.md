@@ -3,15 +3,15 @@
 **Author**: Kavya Aggarwal
 
 [![Python Version](https://img.shields.io/badge/python-3.12-blue.svg)](https://python.org)
-[![Tests Passed](https://img.shields.io/badge/tests-675%20passed-emerald.svg)](#)
+[![Tests Passed](https://img.shields.io/badge/tests-741%20passed-emerald.svg)](#)
 [![License](https://img.shields.io/badge/license-MIT-amber.svg)](LICENSE)
 [![Evaluation](https://img.shields.io/badge/real--learner%20pilot-in%20progress-lightgrey.svg)](#evaluation-status)
 
 CogniLoop is an adaptive learning system built around video lectures. It
 estimates what a learner knows with Bayesian Knowledge Tracing, chooses the
-difficulty of each practice quiz with a Thompson-sampling bandit, and
-generates questions with a language model, grounded in the lecture transcript
-when one is available. It is running as a small research pilot that compares
+difficulty of each practice quiz from the learner's own results with a
+contextual bandit learning alongside, and generates questions with a language
+model, grounded in the lecture transcript when one is available. It is running as a small research pilot that compares
 adaptive difficulty with a fixed medium difficulty.
 
 Live at [cogniloop-2svo.onrender.com](https://cogniloop-2svo.onrender.com).
@@ -25,23 +25,29 @@ at the Journal of Educational Data Mining.
 
 - **Knowledge tracing.** Bayesian Knowledge Tracing with guess and slip set by
   difficulty tier updates a mastery estimate for each topic after every quiz.
-- **Choosing difficulty.** A Thompson-sampling bandit picks easy, medium or
-  hard for the next practice quiz from the learner's mastery band, learning
-  from scores which tier to serve. By default it favours the tier with the
-  best sampled success rate; an opt-in `target` mode instead aims at a set
-  rate (85% by default; see Configuration). A K-Means model of video-watching behaviour can add a
-  learner type to that context; none is fitted in the deployed pilot, so
-  every learner is "General Learner" there.
-- **Writing questions.** Groq (`openai/gpt-oss-20b` by default) generates the
-  quiz from the lesson, with transcript passages retrieved through ChromaDB
-  when a transcript is available. A hand-written question bank covers every
-  topic when the model is unavailable, and each attempt records which source
-  it used.
+- **Choosing difficulty.** In the pilot, the learner's last result picks easy,
+  medium or hard for the next practice quiz: 70% or more moves up a level,
+  under 40% down one. A contextual bandit sees every answer, one success or
+  failure per question by mastery band, and records the tier it would have
+  served; with `DIFFICULTY_POLICY=bandit` it decides instead. By default it
+  favours the tier with the best sampled success rate; `target` mode aims at a
+  set rate (70% by default; see Configuration). A K-Means model of
+  video-watching behaviour can add a learner type to that context; none is
+  fitted in the deployed pilot, so every learner is "General Learner" there.
+- **Writing questions.** Groq (`openai/gpt-oss-20b` by default) writes each
+  quiz to a written definition of its level, with transcript passages
+  retrieved through ChromaDB when a transcript is available. Hard Quantitative
+  Aptitude quizzes come from a hand-written, checked pool instead: tested on
+  3 December 2026, this model's hard questions were right but not hard, and a
+  larger model's were hard but mostly wrong. A hand-written question bank
+  covers every topic when the model is unavailable, and each attempt records
+  which source it used.
 - **Grading and feedback.** Answers are graded by exact matching on the
   server. The model writes per-question feedback, told the verdict rather
-  than asked for it. Answer times feed a diagnosis (rushed guess, took long but
-  still wrong, lucky guess), and the model rewrites the advice in the background after the
-  response. Links shown with feedback come only from a fixed list of checked
+  than asked for it, except where a checked explanation was written by hand;
+  the starting and check quizzes get none. Answer times feed a diagnosis
+  (rushed guess, took long but still wrong), and the model rewrites the advice
+  in the background after the response. Links shown with feedback come only from a fixed list of checked
   pages; the model is never trusted with a URL.
 - **Graceful degradation.** Generation, feedback and insights fall back from
   the hosted model to a local Ollama model (development only) to the
@@ -58,14 +64,19 @@ at the Journal of Educational Data Mining.
 
 The pilot asks whether difficulty that adapts to a learner helps them learn.
 
-- **Two groups.** New accounts are assigned to `control` (fixed medium
-  difficulty) or `experimental` (bandit-chosen difficulty), filling whichever
-  group is smaller.
+- **Two groups.** Each participant is given a group after their starting
+  quiz: `control` (fixed medium difficulty) or `experimental` (difficulty that
+  follows their last result). They join whichever group has fewer people who
+  scored on the same side of 50% on the starting quiz, so the groups are
+  balanced on ability as well as size.
 - **What is measured.** The first quiz on a topic (the starting quiz) and a
-  final check quiz the learner starts after two practice quizzes are
-  generated with identical inputs in both groups. Learning is the normalised
-  change between them; practice scores are not used, because their
-  difficulty differs by group. The admin-only report is at
+  final check quiz the learner starts after two practice quizzes are two
+  matched hand-written forms for Quantitative Aptitude, running from easy to
+  hard, with no hints. Each participant gets one form first and the other
+  last, each form comes first equally often, and the starting quiz's answers
+  are shown only after the check quiz. Learning is the normalised change
+  between them; practice scores are not used, because their difficulty
+  differs by group. The admin-only report is at
   `/api/research-analytics`.
 - **Blinding.** Nothing a participant can see differs by group, including in
   the browser's developer tools: no response carries a difficulty level or
@@ -139,7 +150,7 @@ Every lesson includes:
 
 ## Verification
 
-**675 automated tests** in pytest cover BKT transitions and parameter
+**741 automated tests** in pytest cover BKT transitions and parameter
 fitting, bandit selection, concurrency safety of all persisted state,
 credential handling and abuse limits, consent and blinding, LLM provider
 routing, the links shown with feedback, and full-stack route flows.
@@ -156,12 +167,14 @@ deployment. The values that matter most:
 | --- | --- | --- |
 | `GROQ_API_KEY` | unset | Hosted model for generation, grading and insights. Without it the system falls back to the static pool and exact-match grading. |
 | `OLLAMA_ENABLED` | `true` | Set `false` wherever no local Ollama runs, otherwise every request pays a connection timeout. |
-| `BANDIT_STRATEGY` | `thompson` | `target` selects the tier nearest `BANDIT_TARGET_RATE` instead of maximising reward. Opt-in: it needs a target calibrated from real learners. |
+| `DIFFICULTY_POLICY` | `rule` | Who picks the experimental group's practice level: `rule` (the learner's last score against `RULE_MOVE_UP_AT`, 70, and `RULE_MOVE_DOWN_BELOW`, 40) or `bandit`. |
+| `BANDIT_STRATEGY` | `thompson` | `target` selects the tier nearest `BANDIT_TARGET_RATE` (0.70) instead of maximising reward. Opt-in: it needs a target calibrated from real learners. |
+| `QUIZ_MAX_TOKENS` | `12000` | Output budget for writing a quiz. The model's reasoning counts against it; 2,500 ran out before any question was written. |
 | `BKT_USE_FITTED_PARAMS` | `true` | Loads per-skill parameters fitted by `scripts/train_models.py`; falls back to defaults when absent or unidentifiable. |
 | `SESSION_COOKIE_SECURE` | on in production | Follows `FLASK_ENV`; must stay off for local HTTP development. |
 | `ADMIN_EMAILS` | unset | Comma-separated emails allowed to read `/api/research-analytics`. Empty denies everyone. |
 | `RESEARCH_CONTACT_EMAIL` | the author's | The address participants are told to write to on the sign-up page and `/privacy`. |
-| `LLM_FALLBACK_URL`, `LLM_FALLBACK_NAME` | unset | An optional second model provider. Setting it adds the provider's name to the consent text and changes the consent version, so earlier sign-up pages are refused. |
+| `LLM_FALLBACK_URL`, `LLM_FALLBACK_NAME` | unset | An optional second model provider, tried when the first fails or is rate limited. A different company's name is added to the consent text and changes the consent version, so earlier sign-up pages are refused; a second Groq model, on Groq's own server, changes neither (decided by the address, not the name). |
 | `DATABASE_URL` | unset | Postgres connection string. Set, documents are stored in Postgres; unset, they are JSON files under `data/`. Required in any deployment with an ephemeral filesystem, which is every free tier. Use the pooled endpoint. |
 
 ## Maintenance

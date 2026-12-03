@@ -19,7 +19,8 @@ flowchart LR
     F --> QG[Quiz generator]
     F --> QE[Quiz evaluator]
     F --> QI[Feedback and diagnosis]
-    F --> CB[Thompson-sampling bandit]
+    F --> DR[Difficulty rule]
+    F --> CB[Contextual bandit, shadowing]
     F --> BKT[Bayesian Knowledge Tracing]
     F --> MP[Video-behaviour patterns]
     F --> RA[Research report]
@@ -27,6 +28,8 @@ flowchart LR
     QG -->|primary| GR[Groq: openai/gpt-oss-20b]
     QG -->|development only| O[Ollama: llama3.2]
     QG -->|always available| HB[Hand-written question bank]
+    QG -->|hard Quantitative Aptitude| HP[Hand-written hard pool]
+    F --> PF[Written starting and check quizzes]
     QI -->|background rewrite| GR
     QG --> RAG[Transcript retrieval: ChromaDB]
     RAG --> YT[YouTube transcripts, when available]
@@ -85,21 +88,40 @@ flowchart LR
   set by difficulty tier (easy $0.30/0.05$, medium $0.20/0.10$, hard
   $0.10/0.15$). `scripts/train_models.py` can fit per-skill parameters and
   refuses degenerate fits.
-- `backend/adaptation/bandit_policy.py`: **Thompson-sampling bandit** over the
-  three tiers, one Beta posterior per tier per context
-  $s = \langle C, M_{bin} \rangle$, updated with the quiz score in the context
-  recorded when the quiz was issued; the estimate after the update belongs to
-  the next decision, not this one. The default
-  `thompson` strategy picks the tier with the best sampled success rate; the
-  opt-in `target` strategy picks the tier nearest `BANDIT_TARGET_RATE`. It
-  serves the experimental group only; the control group stays at medium.
+- `backend/adaptation/difficulty_rule.py`: **the pilot's difficulty rule** for
+  the experimental group. After a practice quiz, 70% or more moves the learner
+  up a tier, under 40% down one; a starting or check quiz mixes the tiers, so
+  its score is read as if taken at medium. Per learner and immediate. The
+  control group stays at medium.
+- `backend/adaptation/bandit_policy.py`: **contextual bandit** over the three
+  tiers, one Beta posterior per tier per context $s = \langle C, M_{bin}
+  \rangle$, updated with one success or failure per question served, a timeout counting as a failure (a
+  written question at its own tier) in the context recorded when the quiz was
+  issued; the estimate after the update belongs to the next decision, not this
+  one. In the pilot it decides nothing: every practice quiz records the tier it
+  would have served, and it learns from both groups. With
+  `DIFFICULTY_POLICY=bandit` it decides for the experimental group and learns
+  from that group only. The default `thompson` strategy picks the tier with
+  the best sampled success rate; `target` picks the tier nearest
+  `BANDIT_TARGET_RATE` (0.70). Simulated with the pilot's settings, it served
+  the first strong participants easy on 45 to 63% of practice quizzes, because
+  it learns across learners; that is why the pilot runs the rule.
 - `backend/adaptation/micro_pattern.py`: records pause, rewind, skip and
   watch-percentage events, and classifies learners with a K-Means model when
   one has been fitted. None is fitted in the deployed pilot, so the context
   $C$ is "General Learner" for everyone and the bandit adapts on mastery band
   alone.
 - `backend/quiz/quiz_generator.py`: generation through Groq, then Ollama in
-  development, then the hand-written bank. Question count follows the
+  development, then the hand-written bank. The prompt defines each tier in
+  words, with worked Quantitative Aptitude examples, and the tier is the only
+  thing that sets difficulty. A malformed question is dropped on its own
+  rather than sinking the quiz, and numeric options are written to the same
+  number of decimal places so a lone decimal cannot give the answer away. Hard
+  Quantitative Aptitude quizzes come from `backend/quiz/hard_pool.py`, thirty
+  hand-written questions whose answers `tests/test_hard_pool.py` recomputes.
+  The model reasons before it answers, and the reasoning counts against the
+  output budget (`QUIZ_MAX_TOKENS`) and the provider's per-minute allowance; a
+  quiz refused for that waits once and retries. Question count follows the
   learner's pace, read as a fraction of the question's time limit (fast under
   a third, slow over five sixths); recent questions are excluded to avoid
   repeats. Each question gets 30 seconds, or 60 for Quantitative Aptitude, at
@@ -112,11 +134,13 @@ flowchart LR
 - `backend/quiz/quiz_evaluator.py`: grades multiple-choice answers by exact
   match. The model writes one sentence of feedback per question and is told
   the verdict rather than asked for it, so feedback cannot contradict the
-  grade.
+  grade. A question with a hand-written explanation uses that instead, and the
+  starting and check quizzes get no feedback, since the starting quiz's
+  explanations would teach the check quiz.
 - `backend/quiz/quiz_insights.py`: a deterministic diagnosis from answer times
   (rushed guess under 40% of the question's time limit; "took long, still
   wrong" at 85% or more, which timing cannot split into a gap in the idea or a
-  slip in the working; lucky guess for a correct answer under 20%, set in
+  slip in the working; a correct answer is never flagged, set in
   `config.DIAGNOSIS_*_FRACTION`), with focus concepts, rules to remember and
   links from a fixed list of checked pages. The model never supplies links.
   - **The model call runs after the response, not inside it.** Submission
@@ -129,7 +153,7 @@ flowchart LR
 - `backend/adaptation/recommendation.py`: one short recommendation from the
   mastery estimate, the same rule for both study groups.
 - `backend/analytics/metrics.py`: Computes each arm's normalised change from pre to post (Marx and Cummings, 2007): a gain divided by the room to gain, $\frac{\text{Post} - \text{Pre}}{100 - \text{Pre}}$, a loss by the room to lose, $\frac{\text{Post} - \text{Pre}}{\text{Pre}}$, so every participant lies in $[-1, 1]$ and one bad check quiz cannot outweigh several gains. No change at 0 or 100 is undefined and counted as `gain_undefined`. Arms are compared with Welch's t-test, which does not assume equal variances.
-  - **Pre and Post are probe quizzes, not practice quizzes.** The first quiz on a topic (pre) and a final check quiz the learner starts (post) are generated with identical inputs in both arms (`app.PROBE_INPUTS`: medium difficulty, fixed mastery and profile). Practice quizzes differ by arm by design, so comparing first and last practice scores would measure which tier was served as much as what was learned, the difficulty confound in raw scores. Participants who never take the check quiz are reported per arm as `without_check_quiz`, so differential drop-out is visible. The server records one check quiz per topic, after the pre-test and two practice quizzes; a pre-test or check quiz not yet submitted is handed back unchanged on reload (and never evicted by the cap on open quizzes, and issued once even under simultaneous requests), so neither can be redrawn while it is open; one abandoned for over three hours expires. Practice quizzes avoid the questions of an open probe. The check quiz avoids every question the learner has seen, the pre-test's first; a model quiz left short by that filter is topped up from the topic's authored bank, and a quiz drawn wholly or partly from the bank may repeat some seen questions. Each attempt records its `source` (model, mixed or fallback), and the report counts, per arm, the participants with such a probe (`participants_with_bank_probe`). A duplicate probe from a second tab is recorded as practice. Each attempt records the arm it was served under. Gains are reported pooled and split by the time between the two probes (same day, or across sessions), since the tester guide's one-sitting and two-week tracks measure different things.
+  - **Pre and Post are probe quizzes, not practice quizzes.** The first quiz on a topic (pre) and a final check quiz the learner starts (post) are the same for both arms: for Quantitative Aptitude, two matched hand-written forms, each given first equally often; for other topics, generated with identical inputs (`app.PROBE_INPUTS`: medium difficulty, fixed mastery and profile). Practice quizzes differ by arm by design, so comparing first and last practice scores would measure which tier was served as much as what was learned, the difficulty confound in raw scores. Participants who never take the check quiz are reported per arm as `without_check_quiz`, so differential drop-out is visible. The server records one check quiz per topic, after the pre-test and two practice quizzes; a pre-test or check quiz not yet submitted is handed back unchanged on reload (and never evicted by the cap on open quizzes, and issued once even under simultaneous requests), so neither can be redrawn while it is open; one abandoned for over three hours expires. Practice quizzes avoid the questions of an open probe. The check quiz avoids every question the learner has seen, the pre-test's first; a model quiz left short by that filter is topped up from the topic's authored bank, and a quiz drawn wholly or partly from the bank may repeat some seen questions. Each attempt records its `source` (form, model, mixed, fallback, or pool for a hard practice quiz from the written pool) and, on a probe, its `form`, and the report counts, per arm, the participants with a probe drawn from the bank (`participants_with_bank_probe`). A duplicate probe from a second tab is recorded as practice. Each attempt records the arm it was served under. Gains are reported pooled and split by the time between the two probes (same day, or across sessions), since the tester guide's one-sitting and two-week tracks measure different things.
 
 ### Repository & Persistence Layer (`backend/repositories/` & `data/`)
 - Implements the Repository Pattern over `backend/storage.py`, which holds a single advisory lock across each read-modify-write and swaps the file in with an atomic `os.replace`. Reading and writing under separate locks loses concurrent updates, which is what the earlier implementation did.
@@ -175,29 +199,37 @@ element as the most recent attempt.
 1. The server decides whether this is the starting quiz (first on the topic),
    the final check (requested with `?check=1`, allowed once after two
    practice quizzes) or practice.
-2. Starting and check quizzes use fixed inputs in both groups
-   (`app.PROBE_INPUTS`) and are held unchanged until submitted.
+2. Starting and check quizzes are the same for both groups and are held
+   unchanged until submitted. For Quantitative Aptitude they are two matched
+   hand-written forms (`backend/quiz/probe_sets.py`), easy to hard, no hints;
+   the form given first alternates between participants. Other topics
+   generate them with fixed inputs (`app.PROBE_INPUTS`).
 3. Practice quizzes use medium difficulty for the control group and the
-   bandit's choice for the experimental group.
+   difficulty rule for the experimental group; the bandit's own choice is
+   recorded for both.
 4. The generator builds the prompt (with transcript passages when available),
    filters repeats, and returns a redacted copy and a token.
 
 ### C. Submitting and reviewing (`POST /api/quiz-submit`)
 1. The token is checked, answers are graded by exact match, and the mastery
-   estimate is updated; the bandit is updated for the experimental group.
+   estimate is updated; the bandit learns one success or failure per answer.
+   A participant's first starting quiz gives them a group, balanced on its
+   score (`UserRepository.assign_group_once`).
 2. The response carries the score, the estimate before and after, the
    deterministic feedback and whether the check quiz is now open. Nothing in
    it differs by group, whether the page displays it or not.
 3. The model's rewrite of the feedback arrives in the background; the results
    page polls for it briefly.
 4. `/quiz-review/<attempt_id>` and `/export-cheat-sheet/<attempt_id>` show the
-   full review and a printable revision sheet.
+   full review and a printable revision sheet. A starting quiz's correct
+   answers and solutions are held back until the check quiz on that topic is
+   done.
 
 ---
 
 ## 4. Verification
 
-**675 unit and integration tests** in `pytest`:
+**741 unit and integration tests** in `pytest`:
 - **Models:** knowledge-tracing updates and parameter fitting, and Beta
   posterior behaviour in the bandit.
 - **Concurrency:** concurrent writes against every persisted store, asserting
@@ -207,7 +239,9 @@ element as the most recent attempt.
   unreachable, and under rate limiting.
 - **Research safeguards:** consent required and recorded, stale consent
   versions refused, unconsented accounts left out of the report, identical
-  feedback for both groups, probe quizzes held and issued once.
+  feedback for both groups, probe quizzes held and issued once, groups
+  balanced on the starting quiz, and every answer in the written starting,
+  check and hard practice quizzes recomputed from the question's numbers.
 - **Routes:** every page and endpoint, authentication flows and report
   exports, end to end.
 
