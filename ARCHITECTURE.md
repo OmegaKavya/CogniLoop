@@ -87,7 +87,9 @@ flowchart LR
   refuses degenerate fits.
 - `backend/adaptation/bandit_policy.py`: **Thompson-sampling bandit** over the
   three tiers, one Beta posterior per tier per context
-  $s = \langle C, M_{bin} \rangle$, updated with the quiz score. The default
+  $s = \langle C, M_{bin} \rangle$, updated with the quiz score in the context
+  recorded when the quiz was issued; the estimate after the update belongs to
+  the next decision, not this one. The default
   `thompson` strategy picks the tier with the best sampled success rate; the
   opt-in `target` strategy picks the tier nearest `BANDIT_TARGET_RATE`. It
   serves the experimental group only; the control group stays at medium.

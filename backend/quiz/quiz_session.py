@@ -76,6 +76,9 @@ def public_view(quiz):
         return quiz
 
     redacted = dict(quiz)
+    # Server bookkeeping: the bandit's decision context is for crediting the
+    # outcome, and the learner has no use for it.
+    redacted.pop("bandit_context", None)
     questions = []
     for question in quiz.get("questions") or []:
         if isinstance(question, dict):

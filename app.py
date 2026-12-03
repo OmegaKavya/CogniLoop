@@ -411,6 +411,13 @@ def build_quiz_payload(user_id, topic_id, video, watch_time, study_group='experi
         current_cluster = 'General Learner'
         current_speed = 'Steady'
 
+    # The context the bandit decides in, kept on the server's copy so the
+    # outcome is credited to that same context. Crediting the estimate after
+    # the update instead moved every result that crossed a mastery band into
+    # the next band. Taken before the probe and control overrides below: they
+    # change what the quiz is generated from, not where the learner stands.
+    bandit_context = {'cluster': current_cluster, 'mastery': current_mastery}
+
     from backend.adaptation.bandit_policy import bandit_adapter
 
     probe, check_declined = probe_for(user_topic_attempts, want_check)
@@ -482,6 +489,7 @@ def build_quiz_payload(user_id, topic_id, video, watch_time, study_group='experi
         quiz['difficulty'] = PROBE_INPUTS['difficulty']
     quiz['probe'] = probe
     quiz['check_declined'] = check_declined
+    quiz['bandit_context'] = bandit_context
 
     question_count = len(quiz.get('questions', []))
     question_time_seconds = 15 if quiz.get('difficulty') == 'easy' else 12 if quiz.get('difficulty') == 'medium' else 10
@@ -1425,8 +1433,16 @@ def quiz_submit():
             cluster = mp_manager.predict_cluster(interaction)
 
             if study_group == 'experimental':
-                # Update Bandit Policy
-                bandit_adapter.update_policy(cluster, new_mastery, current_difficulty, score)
+                # Credited to the context the tier was chosen in, recorded when
+                # the quiz was issued. The estimate after this quiz belongs to
+                # the next decision, not this one. A quiz issued before the
+                # context was recorded falls back to the estimate before this
+                # update, which is the same value unless another quiz on the
+                # topic was submitted in between.
+                context = quiz.get('bandit_context') or {}
+                bandit_adapter.update_policy(context.get('cluster', cluster),
+                                             context.get('mastery', mastery_before),
+                                             current_difficulty, score)
             # The same feedback rule for both groups. Control used to get a
             # bare sentence where experimental got a heading and a message, so
             # the results page differed by group and could reveal it. The

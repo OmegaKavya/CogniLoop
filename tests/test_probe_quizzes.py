@@ -88,16 +88,31 @@ def test_first_quiz_is_the_pre_test_with_fixed_inputs_in_both_arms(client):
         assert body["probe"] == "pre"
 
 
-def test_practice_still_adapts_for_the_experimental_arm(client):
-    _register(client, "experimental")
+def test_practice_adapts_and_credits_the_context_it_chose_in(client):
+    """Each outcome is credited to the mastery the learner had when the quiz
+    was issued, not the estimate after the update. Crediting the later value
+    moved every result that crossed a mastery band into the next band."""
+    user_id = _register(client, "experimental")
     gen = _Generator()
+
+    def mastery():
+        return app_module.bkt_engine.get_mastery(user_id, "test_topic")
+
     with patch.object(app_module.quiz_gen, 'generate_quiz', gen), \
          patch('app.refine_insights_in_background'), \
-         patch.object(app_module.bandit_adapter, 'get_action', return_value='hard'):
-        _take(client)                      # pre-test
+         patch.object(app_module.bandit_adapter, 'get_action', return_value='hard'), \
+         patch.object(app_module.bandit_adapter, 'update_policy') as credit:
+        at_issue = [mastery()]
+        pre, _ = _take(client)             # pre-test
+        at_issue.append(mastery())
         quiz, _ = _take(client)            # practice
     assert quiz["probe"] is None
     assert gen.calls[1]["difficulty"] == "hard"
+    credited = [call.args[1] for call in credit.call_args_list]
+    assert credited == at_issue, f"credited {credited}, chosen at {at_issue}"
+    assert [call.args[2] for call in credit.call_args_list] == ["medium", "hard"]
+    # Server bookkeeping only: the copy the browser receives never carries it.
+    assert "bandit_context" not in pre and "bandit_context" not in quiz
 
 
 def test_the_check_quiz_is_the_post_test_and_identical_in_both_arms(client):
