@@ -22,6 +22,17 @@ services:
         sync: false
       - key: GROQ_MODEL
         value: openai/gpt-oss-20b
+      # Fallback: Groq's larger model on the same key, with its own per-minute
+      # allowance. Same company and server, so the consent text and version do
+      # not change. The key is the same GROQ_API_KEY value, set by hand.
+      - key: LLM_FALLBACK_URL
+        value: https://api.groq.com/openai/v1/chat/completions
+      - key: LLM_FALLBACK_MODEL
+        value: openai/gpt-oss-120b
+      - key: LLM_FALLBACK_NAME
+        value: Groq
+      - key: LLM_FALLBACK_API_KEY
+        sync: false
       - key: OLLAMA_ENABLED
         value: "false"
       - key: RAG_ENABLED
