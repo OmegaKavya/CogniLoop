@@ -2,6 +2,12 @@
 
 Thanks for doing this.
 
+I know reading instructions for someone else's project is the boring part.
+Please read this one through anyway: it takes about seven minutes, and almost
+everything that can quietly ruin a session (switching topics, rushing,
+skipping the final check quiz) is covered below. Your time is what makes the
+study work, and I'm grateful for it.
+
 CogniLoop is an adaptive learning system I built. It changes the difficulty of
 your next quiz based on how you answered the last one. It has only ever been
 tested on simulated learners. I need real ones.
