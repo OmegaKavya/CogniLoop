@@ -9,6 +9,24 @@ tested on simulated learners. I need real ones.
 **Getting answers wrong is useful.** Possibly more useful than getting them
 right.
 
+## Why I'm asking you
+
+You're doing two jobs for me, and they matter equally:
+
+1. **Giving me data.** Your answers and timings are what the study runs on.
+   Simulated learners can only tell me what I already assumed.
+2. **Telling me what's bad.** I built this, so I'm the worst person to judge
+   it. I need you to find what doesn't work: a wrong answer key, a badly
+   worded question, an "easy" question that's trivial or a "hard" one that
+   isn't, advice that says nothing, a screen that confuses you, anything that
+   looks broken or cheap.
+
+**Please don't be polite.** "This is fine" tells me nothing. "Question 6 had
+two right answers" or "the progress chart makes no sense" is exactly what I'm
+after. I'd much rather hear it from you now than from a stranger later. Not
+every point will change the system, but every one gets read and checked
+against your data.
+
 ---
 
 ## Before you start: one line of consent
