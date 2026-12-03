@@ -89,9 +89,9 @@ questions at the bottom of this page.
 ## Track B: contributor
 
 **Session 1 (today):** take the quiz **3 times**. The first is labelled
-**Starting quiz**: that's your starting point. The results page will offer
-**Take the final check quiz** after your third run. **Don't take it yet**: it
-can be taken only once, and in Track B it belongs at the end of session 3.
+**Starting quiz**: that's your starting point. The results page starts
+offering **Take the final check quiz** from session 2. **Don't take it until
+the end of session 3**: it can be taken only once.
 
 **Then, before session 2:** spend 10 to 15 minutes on that topic's modules inside
 the app (the videos and notes on the topic page). This matters: I'm testing

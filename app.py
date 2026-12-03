@@ -366,7 +366,7 @@ def _probe_of(attempt):
 def check_quiz_open(attempts):
     """Whether the final check quiz may be issued on this topic.
 
-    After the pre-test and at least two practice quizzes, and only once. The
+    After the pre-test and at least three practice quizzes, and only once. The
     server decides: the quiz page shows the button only when this holds, but
     the request is a query parameter anyone can add, and a reload of a check
     quiz's results page used to issue a second check, which the report then

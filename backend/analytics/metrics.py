@@ -31,16 +31,16 @@ class AnalyticsEngine:
             users = []
 
         report = {
-            "control": {"nlg": [], "scores": [], "engagement": [], "gap_hours": []},
-            "experimental": {"nlg": [], "scores": [], "engagement": [], "gap_hours": []}
+            "control": {"nlg": [], "scores": [], "engagement": [], "gap_hours": [], "by_level": {}},
+            "experimental": {"nlg": [], "scores": [], "engagement": [], "gap_hours": [], "by_level": {}}
         }
 
         # Read once and group, rather than once per registered user. The old
         # loop called get_user_attempts inside it, so the cost of this endpoint
-        # was the whole attempts document times the number of accounts. Scores
-        # are all it reads, so the per-question results are left behind too.
+        # was the whole attempts document times the number of accounts. The
+        # per-question results are read for the score at each level (below).
         by_user = {}
-        for attempt in quiz_repo.all_attempts(include_responses=False):
+        for attempt in quiz_repo.all_attempts(include_responses=True):
             by_user.setdefault(str(attempt.get('user_id')), []).append(attempt)
 
         excluded = {"control": 0, "experimental": 0}
@@ -109,6 +109,12 @@ class AnalyticsEngine:
                 continue
 
             pre, post, topic_attempts = best
+            # The score on each level of question, before and after: whether a
+            # group improved on the hard questions in particular. Taken before
+            # the undefined-gain check, since 100 to 100 overall can still hide
+            # a change on one level.
+            for level, scores in _level_scores(pre, post).items():
+                report[group]["by_level"].setdefault(level, []).append(scores)
             gain = self.calculate_nlg(pre.get('score', 0), post.get('score', 0))
             if gain is None:
                 undefined[group] += 1
@@ -148,7 +154,18 @@ class AnalyticsEngine:
                 "avg_gain": _mean(nlg_list),
                 "same_day": {"user_count": len(same_day), "avg_gain": _mean(same_day)},
                 "across_sessions": {"user_count": len(later), "avg_gain": _mean(later)},
-                "avg_engagement_quizzes": round(sum(eng_list) / len(eng_list), 1) if eng_list else 0
+                "avg_engagement_quizzes": round(sum(eng_list) / len(eng_list), 1) if eng_list else 0,
+                # Mean % correct on each level of the written starting and
+                # check quizzes, per participant, and the mean change. Same
+                # questions for both groups, so "did the experimental group
+                # improve more on the hard ones" reads straight off this.
+                "by_level": {
+                    level: {"user_count": len(pairs),
+                            "starting": _mean([a for a, _ in pairs]),
+                            "check": _mean([b for _, b in pairs]),
+                            "change": _mean([b - a for a, b in pairs])}
+                    for level, pairs in sorted(report[group]["by_level"].items())
+                },
             }
 
         summary["statistical_significance"] = _welch(
@@ -157,6 +174,21 @@ class AnalyticsEngine:
 
 
 SAME_DAY_HOURS = 12
+
+
+def _level_scores(pre, post):
+    """{level: (% correct on the starting quiz, % on the check quiz)} for the
+    levels both written quizzes carry. Generated probes have no levels."""
+    def tally(attempt):
+        counts = {}
+        for q in attempt.get('question_results') or []:
+            level = q.get('level') if isinstance(q, dict) else None
+            if level:
+                right, total = counts.get(level, (0, 0))
+                counts[level] = (right + bool(q.get('is_correct')), total + 1)
+        return {lvl: 100.0 * r / t for lvl, (r, t) in counts.items() if t}
+    before, after = tally(pre), tally(post)
+    return {lvl: (before[lvl], after[lvl]) for lvl in before if lvl in after}
 
 
 def _spread(values):

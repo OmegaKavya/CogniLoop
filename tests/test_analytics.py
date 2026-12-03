@@ -290,3 +290,32 @@ class TestReAuditEdges:
                     "quiz_meta": {"probe": "post", "source": "fallback"}}]
         report = self._report(engine, users, attempts)
         assert report["control"]["participants_with_bank_probe"] == 1
+
+
+class TestScoresByLevel:
+    """Whether a group improved on the hard questions, read off the same
+    written starting and check quizzes both groups take."""
+
+    def _q(self, level, correct):
+        return {"level": level, "is_correct": correct}
+
+    def test_each_level_is_scored_before_and_after_per_group(self, engine):
+        users = [{"id": "c1", "study_group": "control", "consent_version": "t"},
+                 {"id": "e1", "study_group": "experimental", "consent_version": "t"}]
+        def probe(uid, probe_kind, hard_right, score):
+            results = [self._q("easy", True)] * 2 + [self._q("medium", True)] * 4
+            results += [self._q("hard", i < hard_right) for i in range(4)]
+            return _a(uid, score, probe_kind, question_results=results)
+        attempts = [probe("c1", "pre", 1, 70), probe("c1", "post", 1, 70),
+                    probe("e1", "pre", 1, 70), probe("e1", "post", 3, 90)]
+        report = TestOutcomeUsesProbesOnly._report(None, engine, users, attempts)
+        assert report["control"]["by_level"]["hard"] == {"user_count": 1, "starting": 25.0, "check": 25.0, "change": 0.0}
+        assert report["experimental"]["by_level"]["hard"]["change"] == 50.0
+        assert report["experimental"]["by_level"]["easy"]["check"] == 100.0
+
+    def test_generated_probes_without_levels_add_nothing(self, engine):
+        users = [{"id": "u1", "study_group": "control", "consent_version": "t"}]
+        attempts = [_a("u1", 40, "pre", question_results=[{"is_correct": True}]),
+                    _a("u1", 60, "post", question_results=[{"is_correct": True}])]
+        report = TestOutcomeUsesProbesOnly._report(None, engine, users, attempts)
+        assert report["control"]["by_level"] == {}

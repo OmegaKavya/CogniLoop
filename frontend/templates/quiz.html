@@ -1366,7 +1366,7 @@
 
           if (result.attempt_id) {
               document.getElementById('reviewLink').href = `/quiz-review/${result.attempt_id}`;
-              // Offered once the pre-test and two practice quizzes are done.
+              // Offered once the pre-test and three practice quizzes are done.
               if (result.check_available && result.topic_id) {
                   const check = document.getElementById('checkQuizLink');
                   check.href = `/quiz/${encodeURIComponent(result.topic_id)}?check=1`;
@@ -1460,7 +1460,7 @@
                       + 'quiz existed, so it cannot be measured here. This is a practice quiz.';
                   probeBanner.style.display = 'block';
               } else if (quizData.check_declined === 'not_yet') {
-                  probeBanner.textContent = 'The final check quiz opens after your starting quiz and two '
+                  probeBanner.textContent = 'The final check quiz opens after your starting quiz and three '
                       + 'practice quizzes, so this is a practice quiz.';
                   probeBanner.style.display = 'block';
               }

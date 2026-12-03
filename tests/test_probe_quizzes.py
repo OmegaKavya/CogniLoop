@@ -173,6 +173,7 @@ def test_the_check_quiz_is_the_post_test_and_identical_in_both_arms(client):
             _take(client)                  # pre
             _take(client)                  # practice
             _take(client)                  # practice
+            _take(client)                  # practice
             quiz, body = _take(client, check=True)
         assert quiz["probe"] == "post", group
         assert "difficulty" not in quiz, group
@@ -190,13 +191,13 @@ def test_a_check_request_before_any_quiz_is_the_pre_test(client):
     assert quiz["probe"] == "pre"
 
 
-def test_the_check_is_offered_after_the_pre_test_and_two_practice_quizzes(client):
+def test_the_check_is_offered_after_the_pre_test_and_three_practice_quizzes(client):
     _register(client, "control")
     gen = _Generator()
     with patch.object(app_module.quiz_gen, 'generate_quiz', gen), \
          patch('app.refine_insights_in_background'):
-        offered = [_take(client)[1]["check_available"] for _ in range(3)]
-    assert offered == [False, False, True]
+        offered = [_take(client)[1]["check_available"] for _ in range(4)]
+    assert offered == [False, False, False, True]
 
 
 def test_the_probe_is_stored_on_the_attempt(client):
@@ -231,7 +232,7 @@ def test_the_check_is_issued_once_so_a_reload_cannot_replace_it(client):
     gen = _Generator()
     with patch.object(app_module.quiz_gen, 'generate_quiz', gen), \
          patch('app.refine_insights_in_background'):
-        for _ in range(3):
+        for _ in range(4):
             _take(client)
         _take(client, check=True)
         again, body = _take(client, check=True)    # the results page reloaded
@@ -354,13 +355,13 @@ def test_reloading_a_check_quiz_hands_back_the_same_one(client):
     gen = _Generator()
     with patch.object(app_module.quiz_gen, 'generate_quiz', gen), \
          patch('app.refine_insights_in_background'):
-        for _ in range(3):
+        for _ in range(4):
             _take(client)
         first, again = _issue(client, check=True), _issue(client, check=True)
     assert first["quiz"]["probe"] == "post"
     assert again["quiz_token"] == first["quiz_token"]
     assert again["quiz"]["questions"] == first["quiz"]["questions"]
-    assert len(gen.calls) == 4
+    assert len(gen.calls) == 5
 
 
 def test_reloading_the_starting_quiz_hands_back_the_same_one(client):
@@ -490,7 +491,7 @@ def test_practice_avoids_the_questions_of_an_open_check_quiz(client):
     gen = _Generator()
     with patch.object(app_module.quiz_gen, 'generate_quiz', gen), \
          patch('app.refine_insights_in_background'):
-        for _ in range(3):
+        for _ in range(4):
             _take(client)
         held = _issue(client, check=True)["quiz"]["questions"][0]["text"]
         _issue(client)                               # practice while it is open

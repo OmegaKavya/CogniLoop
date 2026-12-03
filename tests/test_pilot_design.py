@@ -117,7 +117,7 @@ def test_the_check_quiz_is_the_other_form_and_forms_alternate_between_people(qa_
         user_id = _register(qa_client)
         with patch.object(app_module.quiz_gen, 'generate_quiz', _generator()):
             _answer(qa_client, _issue(qa_client), lambda n: True)
-            for _ in range(2):
+            for _ in range(3):
                 _answer(qa_client, _issue(qa_client), lambda n: True)
             _answer(qa_client, _issue(qa_client, check=True), lambda n: True)
         probes = {a['quiz_meta']['probe']: a['quiz_meta']['form']
@@ -186,7 +186,7 @@ def test_a_starting_quizs_answers_wait_for_the_check_quiz(qa_client):
         pre = _answer(qa_client, _issue(qa_client), lambda n: n > 5)
         page = qa_client.get(f"/quiz-review/{pre['attempt_id']}").get_data(as_text=True)
         assert "Correct: " not in page and "appear here after your final check quiz" in page
-        for _ in range(2):
+        for _ in range(3):
             _answer(qa_client, _issue(qa_client), lambda n: True)
         _answer(qa_client, _issue(qa_client, check=True), lambda n: True)
         page = qa_client.get(f"/quiz-review/{pre['attempt_id']}").get_data(as_text=True)

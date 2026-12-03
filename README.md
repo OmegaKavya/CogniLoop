@@ -3,7 +3,7 @@
 **Author**: Kavya Aggarwal
 
 [![Python Version](https://img.shields.io/badge/python-3.12-blue.svg)](https://python.org)
-[![Tests Passed](https://img.shields.io/badge/tests-747%20passed-emerald.svg)](#)
+[![Tests Passed](https://img.shields.io/badge/tests-749%20passed-emerald.svg)](#)
 [![License](https://img.shields.io/badge/license-MIT-amber.svg)](LICENSE)
 [![Evaluation](https://img.shields.io/badge/real--learner%20pilot-in%20progress-lightgrey.svg)](#evaluation-status)
 
@@ -70,13 +70,15 @@ The pilot asks whether difficulty that adapts to a learner helps them learn.
   scored on the same side of 50% on the starting quiz, so the groups are
   balanced on ability as well as size.
 - **What is measured.** The first quiz on a topic (the starting quiz) and a
-  final check quiz the learner starts after two practice quizzes are two
+  final check quiz the learner starts after three practice quizzes are two
   matched hand-written forms for Quantitative Aptitude, running from easy to
   hard, with no hints. Each participant gets one form first and the other
   last, each form comes first equally often, and the starting quiz's answers
   are shown only after the check quiz. Learning is the normalised change
   between them; practice scores are not used, because their difficulty
-  differs by group. The admin-only report is at
+  differs by group. The report also gives each group's score on each level of
+  question, easy, medium and hard, on both quizzes, so whether practising at
+  a higher level helped on the hard questions reads straight off it. The admin-only report is at
   `/api/research-analytics`.
 - **Blinding.** Nothing a participant can see differs by group, including in
   the browser's developer tools: no response carries a difficulty level or
@@ -133,7 +135,7 @@ Every lesson includes:
 ## The interface
 
 - **Dashboard:** the learner's next step, their position in the study track
-  (starting quiz, two practice quizzes, final check), how their mastery
+  (starting quiz, three practice quizzes, final check), how their mastery
   estimate has moved, their topics and recent quizzes.
 - **Results:** the score, the estimate before and after the quiz (the first
   quiz shows a starting estimate only, since the model's prior is not a
@@ -150,7 +152,7 @@ Every lesson includes:
 
 ## Verification
 
-**747 automated tests** in pytest cover BKT transitions and parameter
+**749 automated tests** in pytest cover BKT transitions and parameter
 fitting, bandit selection, concurrency safety of all persisted state,
 credential handling and abuse limits, consent and blinding, LLM provider
 routing, the links shown with feedback, and full-stack route flows.
