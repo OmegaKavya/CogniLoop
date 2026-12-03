@@ -139,7 +139,7 @@ Every lesson includes:
 
 ## Verification
 
-**673 automated tests** in pytest cover BKT transitions and parameter
+**675 automated tests** in pytest cover BKT transitions and parameter
 fitting, bandit selection, concurrency safety of all persisted state,
 credential handling and abuse limits, consent and blinding, LLM provider
 routing, the links shown with feedback, and full-stack route flows.
