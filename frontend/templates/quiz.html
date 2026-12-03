@@ -83,6 +83,14 @@
         text-align: center;
       }
 
+      .quiz-skipwarn {
+        margin: 12px 0 0;
+        padding-left: 12px;
+        border-left: 3px solid var(--amber);
+        color: var(--text-600);
+        font-size: .9rem;
+      }
+
       .quiz-hintbar kbd {
         font-family: var(--font-mono);
         font-size: .74rem;
@@ -774,6 +782,9 @@
               Save and next
             </button>
           </div>
+          <p class="quiz-skipwarn" id="skipWarn" role="status" aria-live="polite" hidden>
+            You have not picked an answer. Press again to move on without one.
+          </p>
           <p class="quiz-hintbar">
             <kbd>1</kbd> to <kbd>4</kbd> to answer · <kbd>Enter</kbd> to save and continue · <kbd>H</kbd> for a hint
           </p>
@@ -999,6 +1010,29 @@
           });
           element.classList.add('selected');
           element.setAttribute('aria-checked', 'true');
+          disarmSkip();
+      }
+
+      // Moving on with no answer takes a second press. The first participant
+      // of 3 Dec pressed "Save and next" by mistake and lost the question; on
+      // a starting or check quiz that is a point lost from the measurement.
+      // Shown on the page rather than in a confirm() dialog, which would
+      // freeze the countdown while the clock behind it kept running. The
+      // timer running out still moves on at once.
+      let skipArmed = false;
+
+      function setNextLabel() {
+          const last = currentQuestionIdx === quizQuestions.length - 1;
+          document.getElementById('nextBtn').innerText = skipArmed
+              ? (last ? 'Finish without answering' : 'Skip without answering')
+              : (last ? 'Save and finish' : 'Save and next');
+      }
+
+      function disarmSkip() {
+          if (!skipArmed) return;
+          skipArmed = false;
+          document.getElementById('skipWarn').hidden = true;
+          setNextLabel();
       }
 
       // The option text, without the number badge that labels it.
@@ -1088,19 +1122,23 @@
           renderQuestion(currentQuestionIdx);
           questionStartTime = Date.now();
           startTimer();
-          if (currentQuestionIdx === quizQuestions.length - 1) {
-              document.getElementById('nextBtn').innerText = 'Save and finish';
-          } else {
-              document.getElementById('nextBtn').innerText = 'Save and next';
-          }
+          skipArmed = false;
+          document.getElementById('skipWarn').hidden = true;
+          setNextLabel();
       }
 
       function handleNext(isAutoAdvance = false) {
           if (isAdvancing) return;
-          isAdvancing = true;
 
           const activeCard = document.querySelector('.question-card.active');
           const selectedOpt = activeCard ? activeCard.querySelector('.option.selected') : null;
+          if (!selectedOpt && !isAutoAdvance && !skipArmed) {
+              skipArmed = true;
+              document.getElementById('skipWarn').hidden = false;
+              setNextLabel();
+              return;
+          }
+          isAdvancing = true;
           const timeTaken = (Date.now() - questionStartTime) / 1000;
 
           const currentQuestion = quizQuestions[currentQuestionIdx];

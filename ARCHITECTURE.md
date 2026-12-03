@@ -116,9 +116,11 @@ flowchart LR
   words, with worked Quantitative Aptitude examples, and the tier is the only
   thing that sets difficulty. A malformed question is dropped on its own
   rather than sinking the quiz, and numeric options are written to the same
-  number of decimal places so a lone decimal cannot give the answer away. Hard
-  Quantitative Aptitude quizzes come from `backend/quiz/hard_pool.py`, a hundred
-  hand-written questions whose answers `tests/test_hard_pool.py` recomputes.
+  number of decimal places so a lone decimal cannot give the answer away. Easy
+  and hard Quantitative Aptitude quizzes come from hand-written pools,
+  `backend/quiz/easy_pool.py` (sixty) and `backend/quiz/hard_pool.py` (a
+  hundred), whose answers `tests/test_easy_pool.py` and `tests/test_hard_pool.py`
+  recompute.
   The model reasons before it answers, and the reasoning counts against the
   output budget (`QUIZ_MAX_TOKENS`) and the provider's per-minute allowance; a
   quiz refused for that waits once and retries. Every practice quiz has 8

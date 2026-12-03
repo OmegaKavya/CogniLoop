@@ -8,8 +8,9 @@ continue), and the larger openai/gpt-oss-120b wrote hard-looking ones of which
 six of eight were wrong or unanswerable (contradictory givens, a key of 891
 where the answer is 693, two with more than one answer). Only hard questions
 reach the learners the difficulty rule has moved up, so they are the ones that
-must be right. The model still writes easy and medium quizzes, whose keys
-were correct in all 40 checked that day.
+must be right. The model still writes medium quizzes, whose keys were
+correct in all 40 easy and medium ones checked that day; easy quizzes moved to
+a written pool too (backend/quiz/easy_pool.py), for being too easy.
 
 A hundred questions, in 24 kinds of twist, all within the topic's areas:
 percentages, ratios, speed and distance, and time and work, with interest,

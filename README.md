@@ -36,10 +36,11 @@ at the Journal of Educational Data Mining.
   fitted in the deployed pilot, so every learner is "General Learner" there.
 - **Writing questions.** Groq (`openai/gpt-oss-20b` by default) writes each
   quiz to a written definition of its level, with transcript passages
-  retrieved through ChromaDB when a transcript is available. Hard Quantitative
-  Aptitude quizzes come from a hand-written, checked pool instead: tested on
-  3 December 2026, this model's hard questions were right but not hard, and a
-  larger model's were hard but mostly wrong. A hand-written question bank
+  retrieved through ChromaDB when a transcript is available. Easy and hard
+  Quantitative Aptitude quizzes come from hand-written, checked pools instead:
+  tested on 3 December 2026, this model's hard questions were right but not
+  hard, and a larger model's were hard but mostly wrong; in the pilot its easy
+  questions broke the level's rules and repeated across quizzes. A hand-written question bank
   covers every topic when the model is unavailable, and each attempt records
   which source it used.
 - **Grading and feedback.** Answers are graded by exact matching on the

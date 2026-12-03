@@ -5,6 +5,7 @@ from decimal import Decimal, InvalidOperation
 
 from backend import config
 from backend.llm import LLMClient, llm_client
+from backend.quiz.easy_pool import EASY_POOL
 from backend.quiz.hard_pool import HARD_POOL
 
 # What each level means, written out for the model. The prompt used to say
@@ -313,13 +314,17 @@ Return ONLY valid JSON:
         adaptive_difficulty = self._get_adaptive_difficulty(difficulty, speed_label)
         print(f"[QuizGen] difficulty={adaptive_difficulty}, questions={num_questions}, mastery={mastery:.2f}, cluster={cluster}, speed={speed_label}")
 
-        # Hard questions on a topic with a written pool never come from the
-        # model: see backend/quiz/hard_pool.py for what it wrote when asked.
-        pool = HARD_POOL.get(topic_id) if adaptive_difficulty == "hard" else None
+        # Easy and hard questions on a topic with a written pool never come
+        # from the model: see backend/quiz/easy_pool.py and hard_pool.py for
+        # what it wrote when asked. Only medium, which both groups practise
+        # at, is still written by the model.
+        pools = {"easy": EASY_POOL, "hard": HARD_POOL}
+        pool = pools.get(adaptive_difficulty, {}).get(topic_id)
         if pool:
             quiz = self._from_pool(topic_id, pool, adaptive_difficulty, num_questions,
                                    list(avoid_questions or []) + list(exclude_questions or []))
-            print(f"[QuizGen] hard quiz from the written pool: {len(quiz['questions'])} questions")
+            print(f"[QuizGen] {adaptive_difficulty} quiz from the written pool: "
+                  f"{len(quiz['questions'])} questions")
             return quiz
 
         transcript_context = self._get_transcript_text(youtube_id, watch_time)
