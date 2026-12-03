@@ -1276,7 +1276,7 @@
 
           // The server's own message, where it sent one. Falling back to a
           // status-specific sentence rather than a generic failure, because a
-          // participant has fifteen minutes and needs to know whether to retry.
+          // participant has one short sitting and needs to know whether to retry.
           if (!response.ok || result.success === false) {
               submitting = false;
               let mode = 'reload';

@@ -81,8 +81,8 @@ The pilot asks whether difficulty that adapts to a learner helps them learn.
   is independent research and has not been reviewed by an institutional
   ethics board, which `/privacy` states.
 - **Taking part.** [TESTER_GUIDE.md](TESTER_GUIDE.md) is what participants
-  are given: one sitting of about 15 minutes, or three sessions over about two
-  weeks.
+  are given: one sitting of about 20 to 30 minutes, or three sessions of about
+  15 minutes over about two weeks.
 
 ---
 

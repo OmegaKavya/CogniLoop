@@ -130,7 +130,7 @@ class AnalyticsEngine:
 
             # The tester guide offers two tracks: one sitting, or three
             # sessions over about two weeks. Gains across a two-week gap and
-            # within fifteen minutes are different quantities, so the report
+            # within one sitting are different quantities, so the report
             # splits them by the time actually elapsed between the two probes
             # rather than pooling them. An unknown gap counts as same day.
             same_day = [g for g, h in zip(nlg_list, gaps) if h is None or h < SAME_DAY_HOURS]
