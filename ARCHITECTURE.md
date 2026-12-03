@@ -117,7 +117,7 @@ flowchart LR
   thing that sets difficulty. A malformed question is dropped on its own
   rather than sinking the quiz, and numeric options are written to the same
   number of decimal places so a lone decimal cannot give the answer away. Hard
-  Quantitative Aptitude quizzes come from `backend/quiz/hard_pool.py`, thirty
+  Quantitative Aptitude quizzes come from `backend/quiz/hard_pool.py`, a hundred
   hand-written questions whose answers `tests/test_hard_pool.py` recomputes.
   The model reasons before it answers, and the reasoning counts against the
   output budget (`QUIZ_MAX_TOKENS`) and the provider's per-minute allowance; a
@@ -229,7 +229,7 @@ element as the most recent attempt.
 
 ## 4. Verification
 
-**745 unit and integration tests** in `pytest`:
+**747 unit and integration tests** in `pytest`:
 - **Models:** knowledge-tracing updates and parameter fitting, and Beta
   posterior behaviour in the bandit.
 - **Concurrency:** concurrent writes against every persisted store, asserting

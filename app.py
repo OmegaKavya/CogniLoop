@@ -440,13 +440,15 @@ def build_written_probe(topic_id, probe, user_topic_attempts, user_id=None):
         if first not in ('A', 'B'):
             return None
         form = 'B' if first == 'A' else 'A'
+    from backend.quiz.quiz_generator import QuizGenerator
     questions = []
     for idx, item in enumerate(probe_form(topic_id, form), start=1):
-        options = list(item['options'])
-        random.shuffle(options)
-        questions.append({'id': idx, 'text': item['text'], 'options': options,
-                          'answer': item['answer'], 'level': item['level'],
-                          'note': item['note']})
+        normalized = QuizGenerator._match_decimal_places({
+            'id': idx, 'text': item['text'], 'options': list(item['options']),
+            'answer': item['answer'], 'level': item['level'], 'note': item['note'],
+        })
+        random.shuffle(normalized['options'])
+        questions.append(normalized)
     return {'topic_id': topic_id, 'difficulty': PROBE_INPUTS['difficulty'],
             'num_questions': len(questions), 'questions': questions,
             'source': 'form', 'form': form, 'hints': False}

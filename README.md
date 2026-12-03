@@ -3,7 +3,7 @@
 **Author**: Kavya Aggarwal
 
 [![Python Version](https://img.shields.io/badge/python-3.12-blue.svg)](https://python.org)
-[![Tests Passed](https://img.shields.io/badge/tests-745%20passed-emerald.svg)](#)
+[![Tests Passed](https://img.shields.io/badge/tests-747%20passed-emerald.svg)](#)
 [![License](https://img.shields.io/badge/license-MIT-amber.svg)](LICENSE)
 [![Evaluation](https://img.shields.io/badge/real--learner%20pilot-in%20progress-lightgrey.svg)](#evaluation-status)
 
@@ -150,7 +150,7 @@ Every lesson includes:
 
 ## Verification
 
-**745 automated tests** in pytest cover BKT transitions and parameter
+**747 automated tests** in pytest cover BKT transitions and parameter
 fitting, bandit selection, concurrency safety of all persisted state,
 credential handling and abuse limits, consent and blinding, LLM provider
 routing, the links shown with feedback, and full-stack route flows.

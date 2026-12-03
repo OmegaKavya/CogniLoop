@@ -36,10 +36,11 @@ PROBE_FORMS = {
              "note": "The difference is one part, so one part is 12 and 9 parts make 108. 60 is the "
                      "girls only, 48 the boys only."},
             {"level": "medium",
-             "text": "A price rises by 25% and then falls by 20%. Compared with the original, the "
+             "text": "A price rises by 20% and then falls by 15%. Compared with the original, the "
                      "final price is:",
-             "answer": "the same", "options": ["the same", "5% higher", "5% lower", "4% higher"],
-             "note": "1.25 x 0.8 = 1. 5% higher subtracts the percentages instead of multiplying."},
+             "answer": "2% higher", "options": ["2% higher", "5% higher", "3% lower", "the same"],
+             "note": "1.20 x 0.85 = 1.02 (2% higher). 5% higher subtracts the percentages (20 - 15), "
+                     "3% lower multiplies 20% by 15%, and 'the same' assumes they balance out."},
             {"level": "medium",
              "text": "A car drives from P to Q at 30 km/h and returns by the same road at 60 km/h. "
                      "What is its average speed for the round trip?",
@@ -50,7 +51,8 @@ PROBE_FORMS = {
              "text": "A and B together finish a job in 12 days. A alone takes 20 days. How long "
                      "would B take alone?",
              "answer": "30 days", "options": ["30 days", "8 days", "32 days", "24 days"],
-             "note": "Subtract the daily rates: 1/12 - 1/20 = 1/30. 8 days subtracts the days."},
+             "note": "Subtract the daily rates: 1/12 - 1/20 = 1/30. 8 days subtracts the days, "
+                     "and 32 days adds 12 and 20."},
             {"level": "medium",
              "text": "A shopkeeper sells a lamp for Rs 1,500 at a 25% profit. What did the lamp "
                      "cost him?",
@@ -59,32 +61,35 @@ PROBE_FORMS = {
                      "is a percentage of cost."},
             {"level": "hard",
              "text": "A shopkeeper's scale is rigged: when it shows 1 kg, the customer actually gets "
-                     "900 g. He sells at 10% below the cost price. What is his profit or loss?",
+                     "900 g. He prices his goods 10% below his cost price per kg. What is his profit "
+                     "or loss?",
              "answer": "No profit, no loss",
              "options": ["No profit, no loss", "10% loss", "1% loss", "10% profit"],
              "note": "He is paid 90% of the cost of 1 kg for goods that cost him 90% of it. 10% "
                      "profit counts only the scale, 10% loss only the discount, and 1% loss treats "
                      "the scale as a 10% gain and multiplies 1.1 by 0.9."},
             {"level": "hard",
-             "text": "Two people start walking towards each other from points 60 km apart, at 4 "
-                     "km/h and 6 km/h. At the same moment a dog starts running back and forth "
-                     "between them at 15 km/h until they meet. How far does the dog run in total?",
-             "answer": "90 km", "options": ["90 km", "60 km", "45 km", "75 km"],
-             "note": "They meet after 60 / 10 = 6 hours, and the dog runs all that time: 6 x 15 = "
-                     "90 km. Adding up the separate legs is the trap."},
+             "text": "A bus travels at 50 km/h when it makes no stops, and 40 km/h overall "
+                     "including stops. For how many minutes does it stop per hour?",
+             "answer": "12 minutes", "options": ["12 minutes", "15 minutes", "10 minutes", "48 minutes"],
+             "note": "At 50 km/h it loses 10 km in an hour due to stops, which takes 10 / 50 = "
+                     "1/5 hour = 12 minutes. 15 minutes divides 10 by 40 km/h, 10 minutes treats "
+                     "the km/h drop as minutes, and 48 minutes is the moving time."},
             {"level": "hard",
              "text": "A, B and C can do a job in 20, 30 and 60 days. A works every day, and B and C "
                      "join him on every third day. In how many days is the job done?",
              "answer": "15 days", "options": ["15 days", "10 days", "12 days", "18 days"],
              "note": "Each 3-day cycle does 3/20 + 1/30 + 1/60 = 1/5, so 5 cycles. 10 days has all "
-                     "three working every day."},
+                     "three working every day, and 12 days leaves C out of the daily rate."},
             {"level": "hard",
              "text": "A train passes a man walking at 6 km/h in the same direction in 18 seconds, "
-                     "and a man walking at 6 km/h towards it in 12 seconds. What is the train's "
-                     "speed?",
-             "answer": "30 km/h", "options": ["30 km/h", "36 km/h", "24 km/h", "42 km/h"],
-             "note": "The train's length is the same both times: 18(v - 6) = 12(v + 6), so v = 30. "
-                     "The train is 120 m long."},
+                     "and a man walking at 6 km/h towards it in 12 seconds. What is the length of "
+                     "the train?",
+             "answer": "120 m", "options": ["120 m", "150 m", "180 m", "100 m"],
+             "note": "Equal length gives 18(v - 6) = 12(v + 6), so v = 30 km/h. In the same "
+                     "direction relative speed is 24 km/h, giving 18 x 24 x 5/18 = 120 m. 150 m "
+                     "uses 30 km/h over 18 s without subtracting 6, 180 m adds 6 instead, and "
+                     "100 m uses 30 km/h over 12 s."},
         ],
         "B": [
             {"level": "easy",
@@ -102,9 +107,9 @@ PROBE_FORMS = {
             {"level": "medium",
              "text": "A price rises by 50% and then falls by 30%. Compared with the original, the "
                      "final price is:",
-             "answer": "5% higher", "options": ["5% higher", "20% higher", "the same", "5% lower"],
-             "note": "1.5 x 0.7 = 1.05. 20% higher subtracts the percentages instead of "
-                     "multiplying."},
+             "answer": "5% higher", "options": ["5% higher", "20% higher", "15% lower", "the same"],
+             "note": "1.50 x 0.70 = 1.05 (5% higher). 20% higher subtracts 30% from 50%, 15% lower "
+                     "multiplies 50% by 30%, and 'the same' assumes they offset."},
             {"level": "medium",
              "text": "A cyclist rides to a village at 12 km/h and back by the same road at 24 km/h. "
                      "What is the average speed for the whole trip?",
@@ -115,7 +120,8 @@ PROBE_FORMS = {
              "text": "Two pipes together fill a tank in 6 hours. One of them alone takes 10 hours. "
                      "How long does the other take alone?",
              "answer": "15 hours", "options": ["15 hours", "4 hours", "16 hours", "12 hours"],
-             "note": "Subtract the hourly rates: 1/6 - 1/10 = 1/15. 4 hours subtracts the times."},
+             "note": "Subtract the hourly rates: 1/6 - 1/10 = 1/15. 4 hours subtracts the times, "
+                     "and 16 hours adds 6 and 10."},
             {"level": "medium",
              "text": "A trader sells a chair for Rs 1,020 at a 15% loss. What did the chair cost "
                      "him?",
@@ -124,19 +130,21 @@ PROBE_FORMS = {
                      "percentage of cost."},
             {"level": "hard",
              "text": "A trader's scale is rigged: when it shows 1 kg, the customer actually gets "
-                     "800 g. He sells at 10% below the cost price. What is his profit or loss?",
-             "answer": "12.5% profit",
-             "options": ["12.5% profit", "10% profit", "2.5% profit", "20% profit"],
-             "note": "He is paid 90% of the cost of 1 kg for goods that cost him 80% of it: "
-                     "0.9 / 0.8 = 1.125. 10% profit nets 20% and 10%, and 20% profit leaves out "
-                     "the discount."},
+                     "750 g. He prices his goods 10% below his cost price per kg. What is his profit "
+                     "or loss?",
+             "answer": "20% profit",
+             "options": ["20% profit", "15% profit", "25% profit", "10% loss"],
+             "note": "He is paid 90% of the cost of 1 kg for goods that cost him 75% of it: "
+                     "0.90 / 0.75 = 1.20 (20% profit). 15% profit treats the scale as a 25% gain "
+                     "(250 g / 1,000 g) and subtracts 10%, 25% profit ignores the discount, and "
+                     "10% loss counts only the discount."},
             {"level": "hard",
-             "text": "Two cyclists start towards each other from towns 90 km apart, at 10 km/h and "
-                     "20 km/h. At the same moment a bird starts flying back and forth between them "
-                     "at 40 km/h until they meet. How far does the bird fly in total?",
-             "answer": "120 km", "options": ["120 km", "90 km", "80 km", "160 km"],
-             "note": "They meet after 90 / 30 = 3 hours, and the bird flies all that time: 3 x 40 "
-                     "= 120 km. Adding up the separate legs is the trap."},
+             "text": "A train travels at 72 km/h when it makes no stops, and 54 km/h overall "
+                     "including stops. For how many minutes does it stop per hour?",
+             "answer": "15 minutes", "options": ["15 minutes", "20 minutes", "18 minutes", "45 minutes"],
+             "note": "At 72 km/h it loses 18 km in an hour due to stops, which takes 18 / 72 = "
+                     "1/4 hour = 15 minutes. 20 minutes divides 18 by 54 km/h, 18 minutes treats "
+                     "the km/h drop as minutes, and 45 minutes is the moving time."},
             {"level": "hard",
              "text": "A, B and C can do a job in 24, 36 and 72 days. A works every day, and B and C "
                      "join him on every third day. In how many days is the job done?",
@@ -146,10 +154,12 @@ PROBE_FORMS = {
             {"level": "hard",
              "text": "A train passes a cyclist riding at 9 km/h in the same direction in 20 "
                      "seconds, and a cyclist riding at 9 km/h towards it in 12 seconds. What is "
-                     "the train's speed?",
-             "answer": "36 km/h", "options": ["36 km/h", "45 km/h", "27 km/h", "30 km/h"],
-             "note": "The train's length is the same both times: 20(v - 9) = 12(v + 9), so v = 36. "
-                     "The train is 150 m long."},
+                     "the length of the train?",
+             "answer": "150 m", "options": ["150 m", "200 m", "250 m", "120 m"],
+             "note": "Equal length gives 20(v - 9) = 12(v + 9), so v = 36 km/h. In the same "
+                     "direction relative speed is 27 km/h = 7.5 m/s, giving 20 x 7.5 = 150 m. "
+                     "200 m uses 36 km/h over 20 s without subtracting 9, 250 m adds 9 instead, "
+                     "and 120 m uses 36 km/h over 12 s."},
         ],
     },
 }

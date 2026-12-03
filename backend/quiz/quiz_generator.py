@@ -408,6 +408,7 @@ Return ONLY valid JSON:
         questions = [dict(q, options=list(q["options"])) for q in pool]
         random.shuffle(questions)
         chosen = self._unseen_first(questions, num_questions, avoid_questions)
+        chosen = [self._match_decimal_places(q) for q in chosen]
         for idx, question in enumerate(chosen, start=1):
             question["id"] = idx
         quiz = {"topic_id": topic_id, "difficulty": difficulty,
