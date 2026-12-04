@@ -168,8 +168,13 @@
       .quiz-clock.is-low, .quiz-clock.is-low .ic { color: var(--amber-dark); }
       [data-theme="dark"] .quiz-clock.is-low, [data-theme="dark"] .quiz-clock.is-low .ic { color: var(--amber); }
       @media (max-width: 640px) {
-        /* Kept in view while a long question is scrolled. */
-        #quiz-head { position: sticky; top: 0; z-index: 4; background: var(--surface); padding: 8px 0; }
+        /* Kept in view while a long question is scrolled. The site-wide
+           overflow-x: hidden makes <body> a scroll container that never
+           scrolls, so sticky did nothing; clip stops sideways scrolling the
+           same way without that. Browsers without clip keep hidden. */
+        html, body { overflow-x: clip; }
+        /* Below the navigation bar, which now sticks too (56px tall here). */
+        #quiz-head { position: sticky; top: 56px; z-index: 4; background: var(--surface); padding: 8px 0; }
       }
 
       /* Read by screen readers, not shown: the time left, which the bar shows
