@@ -185,12 +185,12 @@ def test_a_starting_quizs_answers_wait_for_the_check_quiz(qa_client):
     with patch.object(app_module.quiz_gen, 'generate_quiz', _generator()):
         pre = _answer(qa_client, _issue(qa_client), lambda n: n > 5)
         page = qa_client.get(f"/quiz-review/{pre['attempt_id']}").get_data(as_text=True)
-        assert "Correct: " not in page and "appear here after your final check quiz" in page
+        assert "Correct answer" not in page and "appear here after your final check quiz" in page
         for _ in range(3):
             _answer(qa_client, _issue(qa_client), lambda n: True)
         _answer(qa_client, _issue(qa_client, check=True), lambda n: True)
         page = qa_client.get(f"/quiz-review/{pre['attempt_id']}").get_data(as_text=True)
-    assert "Correct: " in page and "appear here after your final check quiz" not in page
+    assert "Correct answer" in page and "appear here after your final check quiz" not in page
     stored = app_module.quiz_repo.get_attempt(user_id, pre['attempt_id'])
     assert all(q.get('level') and q.get('explanation') for q in stored['question_results'])
 

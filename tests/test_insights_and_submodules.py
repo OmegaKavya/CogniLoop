@@ -433,13 +433,14 @@ class TestReviewSpeedLabelConsistency:
         assert row["speed_label"] == "Fast"
         assert "speed_label" not in attempt
 
-    def test_detail_template_reads_the_same_field_as_the_list(self):
+    def test_detail_template_reads_no_missing_field(self):
+        """The detail view no longer shows a pace label at all (5 Dec 2026:
+        time is context, not a verdict). It must still never read the
+        top-level field the stored attempt does not have."""
         import os
         here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         html = open(os.path.join(here, "frontend/templates/quiz_review.html")).read()
-        assert "selected_attempt.adaptation.speed_label" in html, (
-            "the detail view is reading a field the stored attempt does not "
-            "have, so it will always display the default")
+        assert "selected_attempt.speed_label" not in html
 
 
 class TestFirstRunHonesty:

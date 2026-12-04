@@ -277,9 +277,11 @@ class TestModelLinksAreChecked:
         html = client.get(f'/quiz-review/{attempt_id}').data.decode()
         assert "javascript:alert" not in html
         assert 'href="https://example.org/"' in html
-        # 9.5s of a 10s budget, wrong: the server's thresholds say confused,
-        # which the template's old fixed "> 25s" rule could never show.
-        assert 'data-result="confused"' in html
+        # Time is shown as a fact, not a verdict: a tester pointed out on
+        # 4 Dec 2026 that taking long to read or check is not a gap, so the
+        # "took long, still wrong" label is gone and the status is the answer.
+        assert '9.5 s' in html and 'Took long' not in html
+        assert 'Wrong' in html
 
 
 class TestDeletedAccountsLoseTheirSession:

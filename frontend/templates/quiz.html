@@ -157,9 +157,20 @@
         height: 100%;
         background: var(--text-400);
         width: 100%;
-        transition: width 1s linear, background-color 0.3s;
+        transition: background-color 0.3s;
       }
       .timer-fill.is-low { background: var(--amber); }
+      /* The seconds left, in figures. A tester on a phone could not track the
+         time from the thin bar alone. */
+      .quiz-clock { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: .95rem;
+        color: var(--text-900); font-variant-numeric: tabular-nums; }
+      .quiz-clock .ic { width: 16px; height: 16px; color: var(--text-400); }
+      .quiz-clock.is-low, .quiz-clock.is-low .ic { color: var(--amber-dark); }
+      [data-theme="dark"] .quiz-clock.is-low, [data-theme="dark"] .quiz-clock.is-low .ic { color: var(--amber); }
+      @media (max-width: 640px) {
+        /* Kept in view while a long question is scrolled. */
+        #quiz-head { position: sticky; top: 0; z-index: 4; background: var(--surface); padding: 8px 0; }
+      }
 
       /* Read by screen readers, not shown: the time left, which the bar shows
          sighted readers. */
@@ -534,6 +545,34 @@
       .res-qs li.miss .res-mark { background: var(--coral); }
       .res-q { font-weight: 600; color: var(--text-900); }
       .res-fb { margin-top: 4px; font-size: .92rem; color: var(--text-600); }
+      .res-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin: 36px 0 4px; }
+      .res-tabs button { appearance: none; border: 0; background: none; padding: 12px 16px; font: inherit; font-weight: 600;
+        color: var(--text-600); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+      .res-tabs button[aria-selected="true"] { color: var(--primary); border-bottom-color: var(--primary); }
+      [data-theme="dark"] .res-tabs button[aria-selected="true"] { color: var(--sage); border-bottom-color: currentColor; }
+      .res-tabs button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+      .res-count { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 10px;
+        font-size: .75rem; background: var(--surface-2); color: var(--text-600); text-align: center; }
+      .res-count:empty { display: none; }
+      .res-panel { padding-top: 6px; }
+      .res-lead { color: var(--text-600); font-size: .93rem; line-height: 1.6; margin: 14px 0 4px; }
+      .res-lead:empty { display: none; }
+      .res-qmeta { font-size: .78rem; font-weight: 700; letter-spacing: .04em; color: var(--text-400); margin-bottom: 4px; }
+      .res-answers { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 8px; }
+      .res-ans span { display: block; font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-400); }
+      .res-ans b { font-weight: 500; color: var(--text-900); }
+      .res-qs li.miss .res-ans--yours b { color: var(--rose); }
+      .res-qs li.ok .res-ans--yours b, .res-ans--key b { color: var(--emerald); font-weight: 600; }
+      .res-why { margin: 8px 0 0; font-size: .92rem; color: var(--text-600); line-height: 1.6; max-width: 70ch; }
+      .res-revise { list-style: none; margin: 10px 0 0; padding: 0; }
+      .res-revise li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--border); }
+      .res-revise h4 { margin: 0 0 4px; font-family: var(--font-display); font-size: 1.05rem; color: var(--text-900); }
+      .res-revise p { margin: 0; color: var(--text-600); font-size: .92rem; }
+      .res-families { color: var(--text-400); }
+      [data-theme="dark"] .res-revise .btn-quiet { color: var(--sage); }
+      .res-pace-note { margin: 20px 0 0; padding-left: 12px; border-left: 3px solid var(--amber); color: var(--text-600); font-size: .9rem; line-height: 1.6; }
+      .res-sub { margin: 24px 0 6px; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-400); }
+      @media (max-width: 560px) { .res-revise li { flex-direction: column; align-items: flex-start; } }
       .res-more { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; color: var(--primary); font-weight: 600; text-decoration: none; }
       [data-theme="dark"] .res .btn-check, [data-theme="dark"] .res-sec h3 .ic { color: var(--amber); }
       [data-theme="dark"] .res-links a, [data-theme="dark"] .res-more { color: var(--sage); }
@@ -760,7 +799,7 @@
             margin-bottom: 12px;
           "
         >
-          <span class="sr-only">Time left on this question: <span id="timeLabel">--s</span></span>
+          <span class="quiz-clock" id="quiz-clock">{{ icon('timer') }}<span class="sr-only">Time left on this question:</span> <span id="timeLabel">--</span></span>
           <span
             id="hint-status"
             style="font-size: 0.9rem; color: var(--text-light)"
@@ -850,24 +889,36 @@
           <p id="rec-message"></p>
         </section>
 
-        <section class="res-sec" id="insights-box">
-          <h3>{{ icon('lightbulb') }} What to focus on next</h3>
-          <p class="res-ai-note" id="insight-source-note">Based on your answers and the time you took on each.</p>
-          <p id="insight-refined-note" class="res-ai-note" style="display: none">Updated with a model-written breakdown of your answers.</p>
-          <p id="insight-pace" class="res-pace" style="display:none"></p>
-          <p id="insight-summary"></p>
-          <div class="res-cols">
-            <div><h4>Concepts to revise</h4><ul id="insight-concepts"></ul></div>
-            <div><h4>Rules to remember</h4><ul id="insight-cheats"></ul></div>
+        <!-- Two sections, one at a time: what went wrong and what is correct,
+             and which lessons to revise. It was one long page. -->
+        <div class="res-tabs" role="tablist" aria-label="Results sections">
+          <button type="button" role="tab" id="res-tab-q" aria-controls="res-panel-q" aria-selected="true">Questions <span class="res-count" id="res-count-q"></span></button>
+          <button type="button" role="tab" id="res-tab-r" aria-controls="res-panel-r" aria-selected="false" tabindex="-1">What to revise <span class="res-count" id="res-count-r" hidden></span></button>
+        </div>
+
+        <section id="res-panel-r" role="tabpanel" aria-labelledby="res-tab-r" class="res-panel" hidden>
+          <p class="res-lead" id="revise-lead"></p>
+          <ul class="res-revise" id="revise-list"></ul>
+          <!-- Topics without lesson notes keep the general advice. -->
+          <div id="insights-box" style="display:none">
+            <p class="res-ai-note" id="insight-source-note">Based on your answers.</p>
+            <p id="insight-refined-note" class="res-ai-note" style="display: none">Updated with a model-written breakdown of your answers.</p>
+            <p id="insight-summary"></p>
+            <div class="res-cols">
+              <div><h4>Concepts to revise</h4><ul id="insight-concepts"></ul></div>
+              <div><h4>Rules to remember</h4><ul id="insight-cheats"></ul></div>
+            </div>
           </div>
-          <h4>Read more</h4>
+          <p id="insight-pace" class="res-pace-note" style="display:none"></p>
+          <h4 class="res-sub">More practice</h4>
           <ul id="insight-resources" class="res-links">
             <li><a href="{{ url_for('video_page', topic_id=topic_id) }}">{{ topic_name }}: lessons and notes in CogniLoop</a></li>
           </ul>
         </section>
 
-        <section class="res-sec" id="ai-feedback-area">
-          <h3>{{ icon('list-checks') }} Question by question</h3>
+        <section id="res-panel-q" role="tabpanel" aria-labelledby="res-tab-q" class="res-panel">
+          <p class="res-lead" id="hold-note" style="display:none">This was your starting quiz, so the correct
+            answers stay hidden until your final check quiz on this topic: that quiz tests the same ideas.</p>
           <ol id="question-breakdown" class="res-qs"></ol>
           <a id="reviewLink" href="{{ url_for('quiz_review_list') }}" class="res-more">Open the full review {{ icon('arrow-right') }}</a>
         </section>
@@ -1005,42 +1056,64 @@
           }
       }
 
-      function startTimer(remaining) {
-          questionTimeLeft = remaining === undefined
-              ? questionTimeLimit : Math.max(0, Math.ceil(remaining));
-          document.getElementById('timeLabel').innerText = `${questionTimeLeft}s`;
-          updateHintState();
+      // The clock runs to a deadline, not by counting ticks. Counting a
+      // one-second interval drifted, and a browser slows intervals in a
+      // background tab, so the page's clock fell behind the server's; the bar,
+      // moved once a second with a one-second transition, also stuttered.
+      let questionDeadline = 0;
+      let timerFrame = null;
+      let timerRunning = false;
 
-          // Back to full at once. The width used to stay where the last
-          // question left it and animate back up through the first second, so
-          // the old question's nearly empty bar ran into the new one.
+      // One update of the bar, the figures and the hint. Returns true once
+      // the time is up, after moving on.
+      function tickTimer() {
+          if (!timerRunning) return true;
+          const msLeft = Math.max(0, questionDeadline - Date.now());
           const fill = document.getElementById('timer');
-          fill.style.transition = 'none';
-          fill.style.width = (questionTimeLeft / questionTimeLimit) * 100 + '%';
-          fill.classList.toggle('is-low', questionTimeLeft <= 10);
-          void fill.offsetWidth;
-          fill.style.transition = '';
-
-          if (timerInterval) clearInterval(timerInterval);
-          // Time ran out while the page was away: move on at once.
-          if (questionTimeLeft <= 0) {
-              setTimeout(() => handleNext(true), 0);
-              return;
-          }
-          timerInterval = setInterval(() => {
-              questionTimeLeft--;
-              const percent = (questionTimeLeft / questionTimeLimit) * 100;
-              fill.style.width = Math.max(0, percent) + '%';
-              // Grey until the last ten seconds, then amber.
-              fill.classList.toggle('is-low', questionTimeLeft <= 10);
-              document.getElementById('timeLabel').innerText = `${Math.max(0, questionTimeLeft)}s`;
+          fill.style.width = (msLeft / (questionTimeLimit * 1000)) * 100 + '%';
+          const secs = Math.ceil(msLeft / 1000);
+          if (secs !== questionTimeLeft) {
+              questionTimeLeft = secs;
+              const low = secs <= 10;
+              fill.classList.toggle('is-low', low);
+              document.getElementById('quiz-clock').classList.toggle('is-low', low);
+              document.getElementById('timeLabel').innerText = `${secs} s`;
               updateHintState();
+          }
+          if (msLeft <= 0) {
+              stopTimer();
+              handleNext(true);
+              return true;
+          }
+          return false;
+      }
 
-              if (questionTimeLeft <= 0) {
-                  clearInterval(timerInterval);
-                  handleNext(true);
-              }
-          }, 1000);
+      function timerLoop() {
+          if (tickTimer()) return;
+          timerFrame = requestAnimationFrame(timerLoop);
+      }
+
+      function stopTimer() {
+          timerRunning = false;
+          if (timerFrame) cancelAnimationFrame(timerFrame);
+          timerFrame = null;
+          if (timerInterval) clearInterval(timerInterval);
+      }
+
+      function startTimer(remaining) {
+          stopTimer();
+          const left = remaining === undefined ? questionTimeLimit : Math.max(0, remaining);
+          questionDeadline = Date.now() + left * 1000;
+          questionTimeLeft = null;
+          timerRunning = true;
+          // The first tick waits a frame, so a question resumed with no time
+          // left moves on after this call returns, not inside it.
+          document.getElementById('timer').style.width = (left / questionTimeLimit) * 100 + '%';
+          document.getElementById('timeLabel').innerText = `${Math.ceil(left)} s`;
+          timerFrame = requestAnimationFrame(timerLoop);
+          // A background tab pauses animation frames; this keeps the clock
+          // moving on to the next question there too.
+          timerInterval = setInterval(() => { if (document.hidden) tickTimer(); }, 1000);
       }
 
       function selectOption(element) {
@@ -1357,9 +1430,16 @@
           document.getElementById('insight-source-note').textContent = insights.source === 'model'
               ? 'Written by an AI model from your answers. It can make mistakes: check anything that looks off against the lesson notes.'
               : 'Based on your answers and the time you took on each.';
+          // Timing is context, not the result: a tester pointed out that taking
+          // longer to read or check is not a sign of a gap, and the score and
+          // estimate come only from which answers were right.
           const pace = insights.diagnoses && insights.diagnoses.pace_advice;
           const paceEl = document.getElementById('insight-pace');
-          if (pace) { paceEl.textContent = pace; paceEl.style.display = 'block'; }
+          if (pace) {
+              paceEl.innerHTML = '<b>About your timing.</b> ' + escapeHtml(pace)
+                  + ' Time is only context: your result comes from which answers were right.';
+              paceEl.style.display = 'block';
+          }
           document.getElementById('insight-summary').innerText = insights.summary || 'Review your weak concepts and revise with short, focused iterations.';
 
           const conceptsUl = document.getElementById('insight-concepts');
@@ -1427,7 +1507,7 @@
       async function submitQuiz() {
           if (submitting) return;
           submitting = true;
-          clearInterval(timerInterval);
+          stopTimer();
           document.getElementById('submit-loading-overlay').style.display='flex';
           await saveChain;
 
@@ -1559,19 +1639,94 @@
               if (result.score < 100) pollRefinedInsights(result.attempt_id);
           }
 
-          const breakdownDiv = document.getElementById('question-breakdown');
-          breakdownDiv.innerHTML = '';
-          answered.forEach((q, idx) => {
-              const qData = quizQuestions.find(orig => String(orig.id) === String(q.question_id));
+          renderBreakdown(result.review || [], result.probe === 'pre');
+          renderRevise(result);
+          setupResultTabs(answered.length, (result.revise || []).length);
+      }
+
+      // What was answered and what is correct, per question.
+      function renderBreakdown(rows, held) {
+          const list = document.getElementById('question-breakdown');
+          list.innerHTML = '';
+          document.getElementById('hold-note').style.display = held ? 'block' : 'none';
+          rows.forEach((q, idx) => {
+              const blank = !q.selected_answer;
+              const status = q.is_correct ? 'Correct' : (blank ? 'Not answered' : 'Wrong');
               const item = document.createElement('li');
               item.className = q.is_correct ? 'ok' : 'miss';
+              const key = (!q.is_correct && q.correct_answer)
+                  ? `<div class="res-ans res-ans--key"><span>Correct answer</span><b>${escapeHtml(q.correct_answer)}</b></div>` : '';
+              const why = q.explanation ? `<p class="res-why">${escapeHtml(q.explanation)}</p>` : '';
               item.innerHTML = `
                   <span class="res-mark">${q.is_correct ? '<svg class="ic" aria-hidden="true" focusable="false"><use href="/static/icons/lucide.svg#i-check"></use></svg>' : '<svg class="ic" aria-hidden="true" focusable="false"><use href="/static/icons/lucide.svg#i-x"></use></svg>'}</span>
                   <div>
-                      <div class="res-q">${escapeHtml(qData ? qData.text : 'Question ' + (idx + 1))}</div>
-                      <div class="res-fb"><b>${q.is_correct ? 'Correct' : 'Not quite'}.</b> ${escapeHtml(q.feedback || '')}</div>
+                      <div class="res-qmeta">Q${idx + 1} · ${status}</div>
+                      <div class="res-q">${escapeHtml(q.text || '')}</div>
+                      <div class="res-answers">
+                          <div class="res-ans res-ans--yours"><span>Your answer</span><b>${escapeHtml(blank ? 'None' : q.selected_answer)}</b></div>
+                          ${key}
+                      </div>
+                      ${why}
                   </div>`;
-              breakdownDiv.appendChild(item);
+              list.appendChild(item);
+          });
+      }
+
+      // Which lessons the missed questions come from, each linked to its
+      // notes. Nothing from the notes is repeated here.
+      function renderRevise(result) {
+          const groups = result.revise || [];
+          const lead = document.getElementById('revise-lead');
+          const list = document.getElementById('revise-list');
+          const box = document.getElementById('insights-box');
+          const review = result.review || [];
+          list.innerHTML = '';
+          if (groups.length) {
+              lead.textContent = 'Where your missed questions come from. Each lesson\'s notes explain the idea '
+                  + 'and work through examples step by step; start with the lesson at the top.';
+              groups.forEach((g) => {
+                  const li = document.createElement('li');
+                  const href = `/video/${encodeURIComponent(result.topic_id)}#notes-${g.lesson_index}`;
+                  li.innerHTML = `<div><h4>${escapeHtml(g.lesson)}</h4>`
+                      + `<p>Missed ${g.questions.length}: ${g.questions.map(n => 'Q' + n).join(', ')}`
+                      + ` <span class="res-families">· ${escapeHtml(g.families.join(', '))}</span></p></div>`
+                      + `<a class="btn-quiet" href="${href}">Open the notes</a>`;
+                  list.appendChild(li);
+              });
+              box.style.display = 'none';
+          } else if (review.length && review.every(q => q.is_correct)) {
+              lead.textContent = 'You answered every question correctly. Try explaining each answer '
+                  + 'without the notes, then take your next quiz.';
+              box.style.display = 'none';
+          } else {
+              lead.textContent = '';
+              box.style.display = 'block';
+          }
+      }
+
+      function setupResultTabs(questionCount, reviseCount) {
+          document.getElementById('res-count-q').textContent = questionCount || '';
+          const rc = document.getElementById('res-count-r');
+          rc.textContent = reviseCount || '';
+          rc.hidden = !reviseCount;
+          const tabs = [document.getElementById('res-tab-q'), document.getElementById('res-tab-r')];
+          const show = (tab, focus) => {
+              tabs.forEach((t) => {
+                  const on = t === tab;
+                  t.setAttribute('aria-selected', on ? 'true' : 'false');
+                  t.tabIndex = on ? 0 : -1;
+                  document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+              });
+              if (focus) tab.focus();
+          };
+          tabs.forEach((t, i) => {
+              t.onclick = () => show(t);
+              t.onkeydown = (e) => {
+                  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                      e.preventDefault();
+                      show(tabs[1 - i], true);
+                  }
+              };
           });
       }
 

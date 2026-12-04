@@ -46,9 +46,12 @@
 
     /* Study track */
     .track-wrap { position: relative; }
-    .track { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
-    .track-wrap::before { content: ""; position: absolute; top: 15px; left: 12.5%; right: 12.5%; height: 2px; background: var(--border); }
-    .track-fill { position: absolute; top: 15px; left: 12.5%; height: 2px; background: var(--primary); width: 0;
+    /* One column per step (--steps, set on the wrapper). It was fixed at four
+       columns for five steps, so the last step wrapped onto a second row and
+       the line, drawn for four, stopped between steps. */
+    .track { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--steps, 5), 1fr); }
+    .track-wrap::before { content: ""; position: absolute; top: 15px; left: calc(50% / var(--steps, 5)); right: calc(50% / var(--steps, 5)); height: 2px; background: var(--border); }
+    .track-fill { position: absolute; top: 15px; left: calc(50% / var(--steps, 5)); height: 2px; background: var(--primary); width: 0;
       transition: width 1s cubic-bezier(.2,.7,.2,1) .2s; }
     .step { position: relative; text-align: center; padding: 0 6px; }
     .dot { width: 32px; height: 32px; margin: 0 auto 12px; border-radius: 50%; display: grid; place-items: center;
@@ -206,7 +209,7 @@
       <section class="section" aria-labelledby="track-h">
         <div class="section-head"><h2 id="track-h">Your study track</h2><span>{{ focus.title }}</span></div>
         {% set steps_done = (1 if tr.pre_done else 0) + ([tr.practice, tr.practice_needed]|min) + (1 if tr.post_done else 0) %}
-        <div class="track-wrap">
+        <div class="track-wrap" style="--steps: {{ 2 + tr.practice_needed }}">
         <span class="track-fill" aria-hidden="true"></span>
         <ol class="track" data-done="{{ steps_done }}">
           <li class="step {{ 'done' if tr.pre_done else 'now' }}">
@@ -330,7 +333,8 @@
         var steps = track.querySelectorAll('.step').length;
         var done = Math.min(+track.dataset.done || 0, steps);
         var reach = done >= steps ? steps - 1 : Math.max(done, 0);
-        var pct = steps > 1 ? (reach / (steps - 1)) * 75 : 0;
+        // From the first dot's centre to the reached dot's centre.
+        var pct = steps > 1 ? (reach / (steps - 1)) * (100 - 100 / steps) : 0;
         requestAnimationFrame(function () { track.parentNode.querySelector('.track-fill').style.width = pct + '%'; });
       }
 

@@ -10,6 +10,7 @@ import time
 from datetime import datetime, timedelta, timezone
 import uuid
 from utils.constants import STATIC_CHEAT_SHEETS
+from utils.lesson_notes import LESSON_NOTES
 from backend import config
 from backend.auth.auth_service import hash_password, verify_password
 from backend.quiz.quiz_session import active_quiz_store, public_view
@@ -180,6 +181,7 @@ def build_review_rows(attempts, topic_map):
             "score": attempt.get("score", 0),
             "mastery": attempt.get("mastery", 0),
             "speed_label": attempt.get("adaptation", {}).get("speed_label", "Steady"),
+            "kind": {"pre": "Starting quiz", "post": "Check quiz"}.get(_probe_of(attempt), "Practice"),
             "timestamp": attempt.get("timestamp", ""),
             "insight_summary": attempt.get("ai_insights", {}).get("summary", "No AI insight available yet.")
         })
@@ -245,6 +247,7 @@ def build_topic_submodules(video):
     # Use curated topic-specific submodules if available
     if topic_id in SUBMODULE_DEFINITIONS:
         submodules = []
+        notes = LESSON_NOTES.get(topic_id) or []
         for idx, defn in enumerate(SUBMODULE_DEFINITIONS[topic_id]):
             submodules.append({
                 "id": f"{topic_id}-m{idx+1}",
@@ -254,7 +257,11 @@ def build_topic_submodules(video):
                 "video_id": defn.get("video_id") or video_id,
                 "start_sec": defn["start_sec"],
                 "end_sec": defn["end_sec"],
-                "checkpoints": shuffle_checkpoint_options(defn["checkpoints"])
+                "checkpoints": shuffle_checkpoint_options(defn["checkpoints"]),
+                # The lesson's own explanation and worked examples, where
+                # written (utils/lesson_notes.py); else the page falls back
+                # to the topic's revision sheet.
+                "notes": notes[idx] if idx < len(notes) else None,
             })
         return submodules
 
@@ -1250,10 +1257,22 @@ def export_cheat_sheet(attempt_id):
     cheat_sheet = get_static_cheat_sheet(topic_id, topic_name)
     ai_insights = attempt.get('ai_insights', {})
 
+    # Why each missed answer went wrong and how to get it right, from the
+    # lesson notes (backend/quiz/revision.py). A starting quiz keeps its key
+    # back, as the review page does, until the check quiz is done.
+    attempts = quiz_repo.get_user_attempts(user_id, topic_id=topic_id, include_responses=False)
+    hide_key = _probe_of(attempt) == 'pre' and not any(_probe_of(a) == 'post' for a in attempts)
+    sheet = revision_sheet(topic_id, attempt.get('question_results'), hide_key=hide_key)
+    results = attempt.get('question_results') or []
+
     return render_template('export_cheat_sheet.html',
                          attempt=attempt,
                          cheat_sheet=cheat_sheet,
-                         ai_insights=ai_insights)
+                         ai_insights=ai_insights,
+                         sheet=sheet,
+                         hide_key=hide_key,
+                         right=sum(1 for q in results if isinstance(q, dict) and q.get('is_correct')),
+                         total=len(results))
 
 from backend.adaptation.micro_pattern import mp_manager
 
@@ -1328,6 +1347,7 @@ def refine_insights_in_background(user_id, attempt_id, topic_name, score,
 from backend.adaptation.recommendation import recommender
 from backend.quiz.quiz_generator import quiz_gen
 from backend.quiz.quiz_evaluator import evaluator, normalise_responses
+from backend.quiz.revision import missed_by_lesson, revision_sheet
 from backend.quiz.quiz_insights import insights_engine, safe_link
 from backend.bkt.bkt_engine import bkt_engine
 from backend.adaptation.bandit_policy import bandit_adapter
@@ -1799,6 +1819,9 @@ def quiz_submit():
                 "total_time": eval_result.get('total_time', 0),
                 "adaptation": adaptation,
                 "mastery": new_mastery,
+                # The estimate before this quiz, so the review page can show
+                # the real change rather than an assumed one.
+                "mastery_before": mastery_before,
                 "behavior_cluster": cluster,
                 "recommendation": recommendation,
                 # The arm this attempt was served under. The report reads it
@@ -1873,6 +1896,18 @@ def quiz_submit():
                            if k != 'next_difficulty'},
         'attempt_id': attempt_id,
         'ai_insights': ai_insights,
+        # Which lesson each missed question belongs to; see backend/quiz/revision.py.
+        'revise': missed_by_lesson(topic_id, reviewed_questions),
+        # What was answered and what is correct, per question. A starting
+        # quiz holds back the key and the solutions, as the review page does.
+        'review': [{
+            'text': row.get('text'),
+            'selected_answer': row.get('selected_answer'),
+            'is_correct': row.get('is_correct', False),
+            'correct_answer': None if quiz.get('probe') == 'pre' else row.get('correct_answer'),
+            'explanation': None if quiz.get('probe') == 'pre' else (row.get('feedback') or row.get('explanation')),
+            'time_taken': row.get('time_taken'),
+        } for row in reviewed_questions],
         'probe': probe,
         'check_available': check_available,
         'topic_id': topic_id,
@@ -1913,14 +1948,9 @@ def quiz_review_page(attempt_id):
     if not selected_attempt:
         return redirect(url_for('quiz_review_list'))
 
-    # Each question's label comes from the same function and the same time
-    # limit as the attempt's insights. The template used to apply its own
-    # fixed thresholds (< 5s, > 25s), so the two disagreed on one page and
-    # "genuine concept gap" could never appear on a quiz capped at 15s.
-    limit = (selected_attempt.get('quiz_meta') or {}).get('timer_seconds')
-    for q in selected_attempt.get('question_results') or []:
-        if isinstance(q, dict):
-            q['signal'] = insights_engine.diagnose_question(q, limit) or 'correct'
+    # No per-question pace label: a tester pointed out on 4 Dec 2026 that a
+    # slow answer is not evidence of a gap, so each row shows its time as a
+    # fact and its status from the answer alone.
 
     # A starting quiz's correct answers and solutions wait until the check
     # quiz on that topic is done: the check asks the same ideas with new
@@ -1929,8 +1959,23 @@ def quiz_review_page(attempt_id):
         _probe_of(a) == 'post' for a in user_attempts
         if a.get('topic_id') == selected_attempt.get('topic_id')))
 
+    # The estimate before this quiz: stored with attempts since 5 Dec 2026,
+    # else the estimate after the previous quiz on the topic. A first quiz
+    # with neither shows only where the estimate now stands. The page used
+    # to draw "before" as "after minus 8 points", which was never measured.
+    mastery_before = selected_attempt.get('mastery_before')
+    if mastery_before is None:
+        earlier = [a for a in user_attempts
+                   if a.get('topic_id') == selected_attempt.get('topic_id')
+                   and (a.get('timestamp') or '') < (selected_attempt.get('timestamp') or '')]
+        if earlier:
+            mastery_before = max(earlier, key=lambda a: a.get('timestamp') or '').get('mastery')
+
+    revise = missed_by_lesson(selected_attempt.get('topic_id'),
+                              selected_attempt.get('question_results'))
     return render_template('quiz_review.html', review_rows=review_rows,
-                           selected_attempt=selected_attempt, hold_answers=hold_answers)
+                           selected_attempt=selected_attempt, hold_answers=hold_answers,
+                           mastery_before=mastery_before, revise=revise)
 
 from backend.analytics.metrics import analytics_engine
 

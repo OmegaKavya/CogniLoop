@@ -74,6 +74,20 @@
       .note-warn .note-h { color: var(--rose, #be123c); }
       .note-list { margin: 0; padding-left: 20px; color: var(--text-600); line-height: 1.6; font-size: .92rem; }
       .note-list li { margin-bottom: 6px; }
+      /* A lesson's own notes: the idea, the method, worked examples. */
+      .note-concept { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border); }
+      .note-concept:first-of-type { margin-top: 8px; }
+      .note-concept h4 { margin: 0 0 8px; font-family: var(--font-display); font-size: 1.15rem;
+        color: var(--text-900); text-transform: none; letter-spacing: 0; }
+      .note-idea { margin: 0 0 12px; color: var(--text-900); line-height: 1.65; font-size: .97rem; }
+      .note-steps { margin: 0 0 14px; padding-left: 22px; color: var(--text-600); line-height: 1.6; font-size: .93rem; }
+      .note-steps li { margin-bottom: 6px; }
+      .note-example { margin: 0 0 10px; padding: 12px 14px; border-radius: 10px; background: var(--bg);
+        border: 1px solid var(--border); font-size: .93rem; line-height: 1.6; }
+      .note-example__label { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .06em;
+        text-transform: uppercase; color: var(--text-400); margin-bottom: 4px; }
+      .note-example__q { margin: 0 0 6px; color: var(--text-900); font-weight: 600; }
+      .note-example__w { margin: 0; color: var(--text-600); }
       .note-q { border-bottom: 1px solid var(--border); padding: 10px 0; font-size: .92rem; color: var(--text-900); }
       .note-q:last-child { border-bottom: 0; }
       .note-q summary { cursor: pointer; font-weight: 600; line-height: 1.5; }
@@ -372,7 +386,7 @@
 
     <!-- Submodule Study Notes Modal -->
     <div id="notes-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:10000;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);">
-      <div class="checkpoint-card" style="width:min(680px,96vw);max-height:85vh;overflow-y:auto;background:var(--surface);border-radius:14px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,0.3);">
+      <div class="checkpoint-card" style="width:min(760px,96vw);max-height:88vh;overflow-y:auto;background:var(--surface);border-radius:14px;padding:28px 32px;box-shadow:0 20px 50px rgba(0,0,0,0.3);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:2px solid var(--primary-light);padding-bottom:10px;">
           <h3 id="notes-modal-title" style="margin:0;color:var(--primary-color);">Study notes</h3>
           <button onclick="closeNotesModal()" class="btn btn-outline notes-btn" style="padding:4px 12px;font-size:0.82rem;cursor:pointer;" aria-label="Close notes">{{ icon('x') }} Close</button>
@@ -424,6 +438,26 @@
 
           let html = `<p class="note-lede">${escapeHtml(mod.objective || '')}</p>`;
           if (mod.exam_angle) html += `<p class="note-tip"><svg class="ic" aria-hidden="true" focusable="false"><use href="/static/icons/lucide.svg#i-lightbulb"></use></svg> <span>${escapeHtml(mod.exam_angle)}</span></p>`;
+          const notes = mod.notes;
+          if (notes && (notes.sections || []).length) {
+              // The lesson's own notes. The topic-wide sheet is not added
+              // after them: it repeated the same rules under every lesson.
+              notes.sections.forEach((s) => {
+                  html += `<section class="note-concept"><h4>${escapeHtml(s.title)}</h4>`
+                      + `<p class="note-idea">${escapeHtml(s.idea)}</p>`
+                      + ((s.steps || []).length ? `<ol class="note-steps">${s.steps.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ol>` : '')
+                      + (s.examples || []).map((e, i) => `<div class="note-example"><span class="note-example__label">Worked example${(s.examples.length > 1) ? ' ' + (i + 1) : ''}</span>`
+                          + `<p class="note-example__q">${escapeHtml(e.q)}</p><p class="note-example__w">${escapeHtml(e.working)}</p></div>`).join('')
+                      + `</section>`;
+              });
+              if ((notes.mistakes || []).length) html += section('<svg class="ic" aria-hidden="true" focusable="false"><use href="/static/icons/lucide.svg#i-triangle-alert"></use></svg>', 'Mistakes to avoid', list(notes.mistakes), 'note-warn');
+              if (cps.length) html += section('<svg class="ic" aria-hidden="true" focusable="false"><use href="/static/icons/lucide.svg#i-circle-help"></use></svg>', 'Check yourself', cps.map((c, i) => `
+                  <details class="note-q"><summary>${i + 1}. ${escapeHtml(c.question)}</summary>
+                  <p><b>${escapeHtml((c.options || [])[c.correct_index] || '')}</b>. ${escapeHtml(c.explanation || '')}</p></details>`).join(''));
+              container.innerHTML = html;
+              document.getElementById('notes-modal').style.display = 'flex';
+              return;
+          }
           if (cps.length) {
               html += section('<svg class="ic" aria-hidden="true" focusable="false"><use href="/static/icons/lucide.svg#i-book-open-text"></use></svg>', 'Key ideas from this lesson', list(cps.map(c => c.explanation).filter(Boolean)));
               html += section('<svg class="ic" aria-hidden="true" focusable="false"><use href="/static/icons/lucide.svg#i-circle-help"></use></svg>', 'Check yourself', cps.map((c, i) => `
@@ -445,6 +479,11 @@
       const _vdata = document.getElementById('video-js-data');
       let player;
       const submodules = JSON.parse(_vdata.dataset.submodules);
+      // The results and review pages link to one lesson's notes as #notes-N.
+      window.addEventListener('DOMContentLoaded', () => {
+          const wanted = (location.hash || '').match(/^#notes-(\d+)$/);
+          if (wanted) openNotesModal(Number(wanted[1]));
+      });
       const videoId = _vdata.dataset.videoId;
       let activeSubmoduleIndex = 0;
       let checkpointTriggered = new Set();

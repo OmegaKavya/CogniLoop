@@ -1,0 +1,131 @@
+"""Which lesson each missed question belongs to, for the "What to revise" tab.
+
+Testers on 4 Dec 2026 found the revision advice generic: the same rules and
+drills after every quiz, repeated from the lesson notes, some about ideas the
+quiz never asked. The results and review pages now say only which questions
+were missed in which lesson, and link to that lesson's notes, which hold the
+explanations and worked examples. Nothing from the notes is repeated here.
+
+Questions carry no lesson tag (the model writes some of them), so a question
+is placed by the words in it. The rules are checked in order, and the first
+that matches wins: interest before percentages, because an interest question
+also has a percent sign; mixtures before percentages, because a salt solution
+is given as a percentage. Checked against the easy pool, whose ten families
+are labelled (tests/test_revision.py).
+"""
+import re
+
+# Quantitative Aptitude's lessons, as in utils/constants.SUBMODULE_DEFINITIONS.
+QA_LESSONS = ["Percentages", "Ratio and Proportion", "Speed, Distance and Time",
+              "Time and Work"]
+
+_QA_RULES = [
+    ("Simple interest", 0, r"interest|per annum"),
+    ("Mixtures", 1, r"\bmix|alloy|solution|\bmilk\b|blend|\bsalt|brine|syrup|\bacid|alcohol|"
+                    r"juice|\bwine\b|replaced with water|evaporat"),
+    ("Time and work", 3, r"\bjobs?\b|\bwork(s|ing|ed)?\b|\bpipes?\b|\btaps?\b|\bfills?\b|"
+                         r"\bempt|cistern|food for|efficient|"
+                         r"\b(men|women|boys|workers?|machines|masons|printers|pumps|crews?|painters?|"
+                         r"soldiers)\b[^.]*\b(days?|hours?)\b"),
+    ("Ratios", 1, r"\bmap\b|\bshadow"),
+    ("Speed, distance and time", 2, r"km/h|m/s|\bspeed|\btrains?\b|travel|journey|\bboat|"
+                                    r"stream|distance|\bdrives?\b|cyclist|\brid(es|ing)\b|\bkm\b|"
+                                    r"\brace\b|\blaps?\b|\btrack\b|escalator|walkway"),
+    ("Partnership", 1, r"partner|business|invest|capital|venture|contribut|"
+                       r"\bfor (a full )?\d+[- ]months?\b"),
+    ("Ages", 1, r"\bages?\b|years old|\bolder\b|\byounger\b|\bborn\b|years ago|years from now"),
+    ("Averages", 1, r"\baverage|\bmean\b"),
+    ("Profit and loss", 0, r"profit|\bloss\b|\bgain|cost price|selling price|discount|marked|"
+                           r"\bsold\b|\bsells?\b|shopkeeper"),
+    ("Ratios", 1, r"ratio|\d+\s*:\s*\d+|proportion|\bshared?\b|divided?\b|\bcosts?\b|"
+                  r"at the same (rate|moment|speed|pace)"),
+    ("Percentages", 0, r"%|percent"),
+    ("Numbers and fractions", 1, r"consecutive|\bnumbers?\b|\d+/\d+|\bcoins?\b|"
+                                 r"(one|two)-(third|fifth)s?|half of"),
+]
+_QA_COMPILED = [(name, lesson, re.compile(pattern, re.I)) for name, lesson, pattern in _QA_RULES]
+
+
+def qa_family(text):
+    """(family name, lesson index) for a Quantitative Aptitude question, or None."""
+    for name, lesson, pattern in _QA_COMPILED:
+        if pattern.search(text or ""):
+            return name, lesson
+    return None
+
+
+def missed_by_lesson(topic_id, question_results):
+    """The missed questions of an attempt, grouped by lesson.
+
+    Returns a list of {"lesson", "lesson_index", "questions", "families"},
+    the lesson with most misses first (lesson order on a tie), where
+    "questions" are 1-based positions in the quiz.
+    Empty for a topic without lesson mapping, or when nothing was missed.
+    """
+    if topic_id != "qa":
+        return []
+    groups = {}
+    for position, q in enumerate(question_results or [], start=1):
+        if not isinstance(q, dict) or q.get("is_correct"):
+            continue
+        found = qa_family(q.get("text", ""))
+        if not found:
+            continue
+        family, lesson = found
+        group = groups.setdefault(lesson, {"lesson": QA_LESSONS[lesson], "lesson_index": lesson,
+                                           "questions": [], "families": []})
+        group["questions"].append(position)
+        if family not in group["families"]:
+            group["families"].append(family)
+    return sorted(groups.values(), key=lambda g: (-len(g["questions"]), g["lesson_index"]))
+
+
+# Which sections of a lesson's notes (utils/lesson_notes.py) teach a family.
+_FAMILY_SECTIONS = {
+    "Percentages": [0], "Profit and loss": [1], "Simple interest": [2],
+    "Ratios": [0], "Numbers and fractions": [0], "Partnership": [1], "Mixtures": [2],
+    "Ages": [3], "Averages": [3],
+    "Speed, distance and time": [0, 1],
+    "Time and work": [0, 1],
+}
+
+
+def revision_sheet(topic_id, question_results, hide_key=False):
+    """The printable revision sheet: for each lesson with misses, why the
+    answers went wrong and how to get them right.
+
+    Each entry has the missed questions (with the correct answer and its
+    explanation unless `hide_key`, as on a starting quiz), the lesson's
+    mistakes to avoid, and only the sections of its notes that teach the
+    kinds of question missed. Empty for a topic without lesson notes.
+    """
+    from utils.lesson_notes import LESSON_NOTES
+    notes = LESSON_NOTES.get(topic_id) or []
+    results = question_results or []
+    sheet = []
+    for group in missed_by_lesson(topic_id, results):
+        lesson_notes = notes[group["lesson_index"]] if group["lesson_index"] < len(notes) else None
+        if not lesson_notes:
+            continue
+        wanted = []
+        for family in group["families"]:
+            for i in _FAMILY_SECTIONS.get(family, []):
+                if i not in wanted and i < len(lesson_notes["sections"]):
+                    wanted.append(i)
+        missed = []
+        for n in group["questions"]:
+            q = results[n - 1]
+            missed.append({
+                "number": n,
+                "text": q.get("text"),
+                "selected": q.get("selected_answer"),
+                "correct": None if hide_key else q.get("correct_answer"),
+                "why": None if hide_key else (q.get("explanation") or q.get("feedback")),
+            })
+        sheet.append({
+            "lesson": group["lesson"],
+            "missed": missed,
+            "mistakes": lesson_notes.get("mistakes", []),
+            "sections": [lesson_notes["sections"][i] for i in sorted(wanted)],
+        })
+    return sheet

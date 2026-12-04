@@ -106,20 +106,20 @@
         flex-wrap: wrap;
       }
       .score-ring {
-        width: 80px; height: 80px;
+        width: 88px; height: 88px;
         border-radius: 50%;
         background: conic-gradient(var(--primary) var(--pct, 0%), var(--surface-2) 0);
         display: flex; align-items: center; justify-content: center;
         flex-shrink: 0;
-        box-shadow: var(--shadow);
         position: relative;
       }
       .score-ring-inner {
-        width: 62px; height: 62px;
+        width: 70px; height: 70px;
         border-radius: 50%;
         background: var(--surface);
         display: flex; align-items: center; justify-content: center;
-        font-size: 1.1rem;
+        font-size: 1.15rem; line-height: 1; white-space: nowrap;
+        font-variant-numeric: tabular-nums;
         font-weight: 800;
         color: var(--primary);
       }
@@ -191,57 +191,63 @@
       .resource-link:hover { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
       .resource-icon { width: 30px; height: 30px; border-radius: 8px; background: var(--primary-light); display: flex; align-items: center; justify-content: center; color: var(--primary); flex-shrink: 0; font-size: .85rem; }
 
-      /* Question cards */
-      .q-card {
-        border: 1px solid var(--border);
-        border-radius: var(--radius-sm);
-        padding: 18px 20px;
-        margin-bottom: 12px;
-        transition: var(--transition);
+      /* Review header, tabs and question rows (5 Dec 2026). A tester found the
+         old cards boxed in, with the card louder than its content: rows now
+         read status, question, answers, explanation, divided by thin rules. */
+      .rv-head { padding-bottom: 22px; }
+      .rv-title-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+      .rv-title-row h2 { margin: 0; font-family: var(--font-display); }
+      .rv-pdf { padding: 6px 14px; font-size: .82rem; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; width: auto; }
+      .rv-summary { display: flex; align-items: center; gap: 22px; }
+      .rv-kind { margin: 0; font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-400); }
+      .rv-score-line { margin: 2px 0 6px; font-size: 1.25rem; font-weight: 700; color: var(--text-900); }
+      .rv-estimate { margin: 0; color: var(--text-600); font-size: .92rem; line-height: 1.5; }
+      .rv-estimate span { display: block; font-size: .8rem; color: var(--text-400); }
+      .rv-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin: 6px 0 4px; position: sticky; top: 64px; background: var(--bg); z-index: 5; }
+      .rv-tabs button { appearance: none; border: 0; background: none; padding: 12px 16px; font: inherit; font-weight: 600;
+        color: var(--text-600); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+      .rv-tabs button[aria-selected="true"] { color: var(--primary); border-bottom-color: var(--primary); }
+      [data-theme="dark"] .rv-tabs button[aria-selected="true"] { color: var(--sage, var(--primary)); border-bottom-color: currentColor; }
+      .rv-tabs button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+      .rv-count { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 10px; font-size: .75rem;
+        background: var(--surface-2); color: var(--text-600); text-align: center; }
+      .rv-panel { padding-top: 8px; }
+      .rv-note, .rv-lead { color: var(--text-600); font-size: .93rem; line-height: 1.6; margin: 14px 0 6px; }
+      .rv-q { padding: 22px 0; border-bottom: 1px solid var(--border); }
+      .rv-q:last-child { border-bottom: 0; }
+      .rv-q__meta { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: .82rem; margin-bottom: 8px; }
+      .rv-q__num { font-weight: 700; color: var(--text-400); letter-spacing: .04em; }
+      .rv-status { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
+      .rv-status .ic, .rv-aside .ic { width: 14px; height: 14px; }
+      .is-right .rv-status { color: var(--emerald); }
+      .is-wrong .rv-status { color: var(--rose); }
+      .is-blank .rv-status { color: var(--text-600); }
+      .rv-aside { display: inline-flex; align-items: center; gap: 4px; color: var(--text-400); }
+      .rv-q__text { margin: 0 0 12px; font-size: 1.02rem; font-weight: 600; line-height: 1.55; color: var(--text-900); }
+      .rv-q__answers { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 0; }
+      .rv-ans dt { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-400); }
+      .rv-ans dd { margin: 2px 0 0; font-size: .97rem; color: var(--text-900); }
+      .is-wrong .rv-ans--yours dd { color: var(--rose); }
+      .is-right .rv-ans--yours dd, .rv-ans--key dd { color: var(--emerald); font-weight: 600; }
+      .rv-q__why { margin: 12px 0 0; color: var(--text-600); font-size: .92rem; line-height: 1.6; max-width: 70ch; }
+      .rv-revise { list-style: none; margin: 14px 0 0; padding: 0; }
+      .rv-revise li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--border); }
+      .rv-revise h3 { margin: 0 0 4px; font-size: 1.08rem; font-family: var(--font-display); color: var(--text-900); }
+      .rv-revise p { margin: 0; color: var(--text-600); font-size: .92rem; }
+      .rv-revise .btn { width: auto; white-space: nowrap; }
+      .rv-families { color: var(--text-400); }
+      .rv-pace { margin: 22px 0 0; padding-left: 12px; border-left: 3px solid var(--amber); color: var(--text-600); font-size: .9rem; line-height: 1.6; }
+      .rv-sub { margin: 26px 0 8px; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-400); }
+      .rv-links { margin: 0; padding-left: 18px; color: var(--text-600); line-height: 1.8; }
+      .rv-links a { color: var(--primary); }
+      [data-theme="dark"] .rv-links a { color: var(--sage); }
+      [data-theme="dark"] .score-ring-inner { color: var(--text-900); }
+      [data-theme="dark"] .rv-revise .btn-outline { color: var(--sage); border-color: color-mix(in srgb, var(--sage) 55%, transparent); }
+      @media (max-width: 560px) {
+        .rv-summary { align-items: flex-start; gap: 16px; }
+        .rv-revise li { flex-direction: column; align-items: flex-start; }
+        .rv-tabs { top: 56px; }
       }
-      .q-card.correct   { border-left: 4px solid var(--emerald); }
-      .q-card.incorrect { border-left: 4px solid var(--rose); }
-      .q-card:hover { box-shadow: var(--shadow); }
-      .q-num { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--text-400); margin-bottom: 6px; }
-      .q-text { font-weight: 600; font-size: .98rem; margin-bottom: 12px; color: var(--text-900); }
-      .q-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-      .answer-tag {
-        font-size: .85rem;
-        padding: 6px 12px;
-        border-radius: 6px;
-        font-weight: 500;
-      }
-      .answer-tag.chosen-wrong { background: var(--rose-light); color: var(--rose); }
-      .answer-tag.chosen-right { background: var(--emerald-light); color: var(--emerald); }
-      .answer-tag.correct-ans  { background: var(--emerald-light); color: var(--emerald); }
-      .q-meta {
-        display: flex;
-        gap: 10px;
-        margin: 10px 0 8px;
-        flex-wrap: wrap;
-      }
-      .q-meta span {
-        font-size: 0.75rem;
-        font-weight: 600;
-        padding: 3px 10px;
-        border-radius: 20px;
-        background: var(--surface-2);
-        color: var(--ink-muted);
-        letter-spacing: 0.02em;
-      }
-
-      .time-signal {
-        display: inline-flex; align-items: center; gap: 6px;
-        font-size: .8rem; font-weight: 600;
-        padding: 3px 10px; border-radius: 12px;
-        margin-top: 8px;
-      }
-      .signal-guessed     { background: var(--tint-pink); color: var(--rose); }
-      .signal-confused    { background: var(--tint-violet); color: var(--on-violet); }
-      .signal-misconception { background: var(--amber-light); color: var(--on-amber); }
-      .signal-correct     { background: var(--emerald-light); color: var(--emerald); }
-
-      .q-feedback { font-size: .88rem; color: var(--text-600); margin-top: 8px; line-height: 1.6; border-top: 1px solid var(--border); padding-top: 8px; }
 
       /* Empty state */
       .empty-state { text-align: center; padding: 80px 40px; }
@@ -269,9 +275,6 @@
          than cards nested in cards. */
       .panel { background: transparent; border: 0 !important; border-top: 1px solid var(--border) !important;
         box-shadow: none; border-radius: 0; padding: 28px 0; }
-      .q-card { background: transparent; border: 0 !important; border-bottom: 1px solid var(--border) !important;
-        border-radius: 0; padding: 20px 0; box-shadow: none; }
-      .q-card:last-of-type { border-bottom: 0 !important; }
     </style>
     <script>
     // Applied before first paint so the page never flashes the wrong theme.
@@ -313,7 +316,7 @@
             </div>
             {% set pill_cls = "pill-high" if row.score >= 70 else ("pill-mid" if row.score >= 40 else "pill-low") %}
             <span class="attempt-score-pill {{ pill_cls }}">
-              {{ row.score }}% · {{ row.speed_label }}
+              {{ ((row.score or 0) + 0.5)|int }}% · {{ row.kind }}
             </span>
           </a>
           {% endfor %}
@@ -325,250 +328,126 @@
       <!-- Main review panel -->
       <main class="review-main">
         {% if selected_attempt %}
+        {% set results = selected_attempt.question_results or [] %}
+        {% set right = results|selectattr('is_correct')|list|length %}
+        {% set kind = (selected_attempt.quiz_meta or {}).get('probe') %}
+        {% set pct = (selected_attempt.score or 0)|float %}
 
-        <!-- 1. Score header -->
-        <div class="panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-            <h2 style="margin:0;">{{ selected_attempt.topic_name or selected_attempt.topic_id }}</h2>
-            <a href="{{ url_for('export_cheat_sheet', attempt_id=selected_attempt.attempt_id) }}" target="_blank" class="btn btn-outline print-hide-btn" style="padding:6px 14px;font-size:0.82rem;display:inline-flex;align-items:center;gap:6px;cursor:pointer;text-decoration:none;">
+        <header class="rv-head">
+          <div class="rv-title-row">
+            <h2>{{ selected_attempt.topic_name or selected_attempt.topic_id }}</h2>
+            <a href="{{ url_for('export_cheat_sheet', attempt_id=selected_attempt.attempt_id) }}" target="_blank" class="btn btn-outline print-hide-btn rv-pdf">
               {{ icon('file-text') }} Revision sheet (PDF)
             </a>
           </div>
-
-          <div class="score-header">
-          {% set pct = selected_attempt.score %}
-          {% set pct_deg = (pct * 3.6)|int %}
-            {% set conic_bg = "background:conic-gradient(var(--primary) " ~ pct_deg ~ "deg,var(--surface-2) 0)" %}
-            <div class="score-ring" style="{{ conic_bg }}">
-              <div class="score-ring-inner">{{ pct }}%</div>
+          <div class="rv-summary">
+            {% set conic_bg = "background:conic-gradient(var(--primary) " ~ ((pct * 3.6)|int) ~ "deg,var(--surface-2) 0)" %}
+            <div class="score-ring" style="{{ conic_bg }}" role="img" aria-label="Score {{ (pct + 0.5)|int }} percent">
+              <div class="score-ring-inner">{{ (pct + 0.5)|int }}%</div>
             </div>
             <div>
-              <div style="font-size:1.3rem;font-weight:800;color:var(--text-900);">
-                {% if pct >= 80 %}Strong result{% elif pct >= 60 %}Good work{% elif pct >= 40 %}Getting there{% else %}Worth revising{% endif %}
-              </div>
-              <div class="meta-chips">
-                <span class="meta-chip">Mastery: {{ (selected_attempt.mastery * 100)|round(1) }}%</span>
-                <span class="meta-chip">Avg time: {{ selected_attempt.avg_time }}s/q</span>
-                <span class="meta-chip">{{ selected_attempt.question_results|length }} questions</span>
-                <span class="meta-chip">{{ selected_attempt.adaptation.speed_label if selected_attempt.adaptation and selected_attempt.adaptation.speed_label else 'Steady' }} pace</span>
-              </div>
+              <p class="rv-kind">{% if kind == 'pre' %}Starting quiz{% elif kind == 'post' %}Final check quiz{% else %}Practice quiz{% endif %}</p>
+              <p class="rv-score-line">{{ right }} of {{ results|length }} correct</p>
+              <p class="rv-estimate">
+                {% if mastery_before is not none %}
+                  Your estimate went from {{ (mastery_before * 100)|round|int }}% to <b>{{ (selected_attempt.mastery * 100)|round|int }}%</b>.
+                {% else %}
+                  Your estimate after this quiz: <b>{{ (selected_attempt.mastery * 100)|round|int }}%</b>.
+                {% endif %}
+                <span>Estimated from your answers, not a raw score.</span>
+              </p>
             </div>
           </div>
+        </header>
 
-          <!-- Mastery before/after -->
-          {% set mastery_after = selected_attempt.mastery %}
-          {% set mastery_before = [mastery_after - 0.08, 0.0]|max %}
-          <div class="mastery-compare" style="margin-top:20px;">
-            <div class="mastery-bar-wrap">
-              <div class="mastery-bar-label">Mastery Before</div>
-              <div class="mastery-track">
-                {% set mb_pct = (mastery_before * 100)|round(0)|int %}
-                <div class="mastery-fill fill-before" style="width:{{ mb_pct }}%"></div>
-              </div>
-              <div style="font-size:.78rem;color:var(--text-400);margin-top:4px;">{{ (mastery_before * 100)|round(1) }}%</div>
-            </div>
-            <div class="mastery-bar-wrap">
-              <div class="mastery-bar-label">Mastery After ↑</div>
-              <div class="mastery-track">
-                {% set ma_pct = (mastery_after * 100)|round(0)|int %}
-                <div class="mastery-fill fill-after" style="width:{{ ma_pct }}%"></div>
-              </div>
-              <div style="font-size:.78rem;color:var(--text-400);margin-top:4px;">{{ (mastery_after * 100)|round(1) }}%</div>
-            </div>
-          </div>
+        <div class="rv-tabs" role="tablist" aria-label="Review sections">
+          <button type="button" role="tab" id="tab-btn-questions" aria-controls="tab-questions" aria-selected="true">Questions <span class="rv-count">{{ results|length }}</span></button>
+          <button type="button" role="tab" id="tab-btn-revise" aria-controls="tab-revise" aria-selected="false" tabindex="-1">What to revise{% if revise %} <span class="rv-count">{{ revise|length }}</span>{% endif %}</button>
         </div>
 
-        <!-- 2. Diagnostic AI Insights & Active Learning Plan -->
-        {% if selected_attempt.ai_insights %}
-        <div class="panel" style="border-top: 4px solid var(--amber);">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-            <div class="panel-title" style="margin:0;display:flex;align-items:center;gap:8px;">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2.5"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4zm0 0c2 2.67 4 4 6 4a4 4 0 1 0 0-8c-2 0-4 1.33-6 4z"/></svg>
-              What your answers show
-            </div>
-          </div>
-          <p style="margin:-6px 0 14px;font-size:.82rem;color:var(--text-400);">
-            {% if selected_attempt.ai_insights.get('source') == 'model' %}Written by an AI model from your answers. It can make mistakes: check anything that looks off against the lesson notes.{% else %}Based on your answers and the time you took on each.{% endif %}
-          </p>
-
-          <!-- Pace summary -->
-          {% set diag = selected_attempt.ai_insights.get('diagnoses', {}) if selected_attempt.ai_insights is mapping else {} %}
-          {% if diag and diag.get('pace_advice') %}
-          <div class="diagnosis-banner" style="display:flex;align-items:center;gap:10px;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-            <div>{{ diag.pace_advice }}</div>
-          </div>
-          {% endif %}
-
-          <!-- Diagnosis pills -->
-          {% if diag %}
-          <div class="diagnosis-pills">
-            {% if diag.get('guessed', 0) > 0 %}
-            <span class="diag-pill diag-guessed">{{ icon('timer') }} {{ diag.guessed }} rushed guess{{ 'es' if diag.guessed != 1 else '' }}</span>
-            {% endif %}
-            {% if diag.get('confused', 0) > 0 %}
-            <span class="diag-pill diag-confused">{{ icon('circle-help') }} {{ diag.confused }} took long, still wrong</span>
-            {% endif %}
-            {% if diag.get('misconception', 0) > 0 %}
-            <span class="diag-pill diag-misconception">{{ icon('brain') }} {{ diag.misconception }} wrong after thinking</span>
-            {% endif %}
-            {% if diag.get('lucky_guess', 0) > 0 %}
-            <span class="diag-pill" style="background:var(--tint-amber);color:var(--on-amber);">{{ icon('dices') }} {{ diag.lucky_guess }} lucky guess{{ 'es' if diag.lucky_guess != 1 else '' }}</span>
-            {% endif %}
-          </div>
-          {% endif %}
-
-          <p style="color:var(--text-600);font-size:.95rem;margin-bottom:20px;line-height:1.7;background:var(--bg);padding:14px 18px;border-radius:var(--radius-sm);border:1px solid var(--border);">
-            {{ selected_attempt.ai_insights.summary if selected_attempt.ai_insights else 'No summary available.' }}
-          </p>
-
-          <!-- Focus Concepts & Action Plan -->
-          <div class="insights-grid">
-            <div class="insight-col" style="background:var(--bg);padding:16px 18px;border-radius:var(--radius-sm);border:1px solid var(--border);">
-              <h4 style="color:var(--rose);display:flex;align-items:center;gap:6px;">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                Concepts to revise
-              </h4>
-              <ul style="margin:0;padding-left:18px;">
-                {% for item in (selected_attempt.ai_insights.focus_concepts if selected_attempt.ai_insights else []) %}
-                <li style="margin-bottom:8px;font-weight:500;">{{ item }}</li>
-                {% endfor %}
-              </ul>
-            </div>
-            <div class="insight-col" style="background:var(--bg);padding:16px 18px;border-radius:var(--radius-sm);border:1px solid var(--border);">
-              <h4 style="color:var(--emerald);display:flex;align-items:center;gap:6px;">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-                Rules to remember
-              </h4>
-              <ul style="margin:0;padding-left:18px;">
-                {% for item in (selected_attempt.ai_insights.cheat_sheet if selected_attempt.ai_insights else []) %}
-                <li style="margin-bottom:8px;font-weight:500;">{{ item }}</li>
-                {% endfor %}
-              </ul>
-            </div>
-          </div>
-
-          <!-- Rapid Micro-Drills for Learning from Mistakes -->
-          <div style="margin-top:20px;background:linear-gradient(135deg, rgba(26,107,114,0.06), rgba(217,119,6,0.05));padding:18px 20px;border-radius:var(--radius-sm);border:1px solid rgba(217,119,6,0.2);">
-            <h4 style="font-size:.85rem;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px;display:flex;align-items:center;gap:6px;">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-              Before your next quiz
-            </h4>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-              <div style="background:var(--surface);padding:12px 14px;border-radius:8px;border:1px solid var(--border);font-size:.88rem;color:var(--text-600);">
-                <strong style="color:var(--text-900);display:flex;gap:6px;align-items:center;margin-bottom:4px;">{{ icon('lightbulb') }} Key takeaway</strong>
-                Before locking an answer, rule out each other option for a stated reason. Most misses come from taking the first one that looks right.
-              </div>
-              <div style="background:var(--surface);padding:12px 14px;border-radius:8px;border:1px solid var(--border);font-size:.88rem;color:var(--text-600);">
-                <strong style="color:var(--text-900);display:flex;gap:6px;align-items:center;margin-bottom:4px;">{{ icon('rotate-ccw') }} What to review</strong>
-                Reread the notes for the lesson where you missed the most, then take your next quiz.
-              </div>
-            </div>
-          </div>
-
-          <div style="margin-top:24px;">
-            <h4 style="font-size:.8rem;font-weight:700;color:var(--text-600);text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px;">Read more</h4>
-            <div class="resource-list">
-              <a href="{{ url_for('video_page', topic_id=selected_attempt.topic_id) }}" class="resource-link">{{ selected_attempt.topic_name or selected_attempt.topic_id }}: lessons and notes in CogniLoop</a>
-              {% for res in (selected_attempt.ai_insights.resources if selected_attempt.ai_insights else []) %}
-              {% if res.url|safe_link and not res.url.startswith('/video/') %}
-              <a href="{{ res.url|safe_link }}" target="_blank" rel="noopener noreferrer" class="resource-link">
-                <div class="resource-icon">→</div>
-                {{ res.title }}
-              </a>
-              {% endif %}
-              {% endfor %}
-            </div>
-          </div>
-        </div>
-        {% endif %}
-
-        <!-- 3. Per-question breakdown -->
-        <div class="panel">
-          <div class="panel-title">{{ icon('list-checks') }} Question by question</div>
+        <section id="tab-questions" role="tabpanel" aria-labelledby="tab-btn-questions" class="rv-panel">
           {% if hold_answers %}
-          <p style="margin:-6px 0 14px;font-size:.88rem;color:var(--text-400);">This was your starting
-            quiz. Its correct answers and solutions appear here after your final check quiz on this
-            topic, because that quiz tests the same ideas.</p>
+          <p class="rv-note">This was your starting quiz. Its correct answers and solutions
+            appear here after your final check quiz on this topic, because that quiz tests the same ideas.</p>
           {% endif %}
-          {% for q in selected_attempt.question_results %}
-          {% set t = q.time_taken|float %}
+          {% for q in results %}
           {% set is_ok = q.is_correct %}
-
-          {# The signal is computed by the route, with the attempt's own time
-             limit and the same thresholds as its insights. #}
-          {% set signal = q.signal or ('correct' if is_ok else 'misconception') %}
-          {% if signal == 'guessed' %}
-            {% set sig_label = 'Rushed guess' %}
-            {% set sig_style = 'background:var(--tint-pink);color:var(--on-pink)' %}
-          {% elif signal == 'confused' %}
-            {% set sig_label = 'Took long, still wrong' %}
-            {% set sig_style = 'background:var(--tint-violet);color:var(--on-violet)' %}
-          {% elif signal == 'misconception' %}
-            {% set sig_label = 'Wrong after thinking' %}
-            {% set sig_style = 'background:var(--tint-amber);color:var(--on-amber)' %}
-          {% elif signal == 'lucky_guess' %}
-            {% set sig_label = 'Lucky guess?' %}
-            {% set sig_style = 'background:var(--tint-amber);color:var(--on-amber)' %}
-          {% else %}
-            {% set sig_label = 'Correct' %}
-            {% set sig_style = 'background:var(--tint-green);color:var(--on-green)' %}
-          {% endif %}
-          {% if not is_ok %}
-            {% set card_border = 'border-left:4px solid var(--on-pink)' %}
-          {% elif signal == 'lucky_guess' %}
-            {% set card_border = 'border-left:4px solid #d97706' %}
-          {% else %}
-            {% set card_border = 'border-left:4px solid var(--on-green)' %}
-          {% endif %}
-
-          <div class="q-card" data-result="{{ signal }}" style="{{ card_border }}">
-            <div class="q-num">Q{{ loop.index }} of {{ selected_attempt.question_results|length }}</div>
-            <div class="q-text">{{ q.text }}</div>
-
-            <div class="q-answers">
-              {% if not is_ok %}
-              <div class="answer-tag chosen-wrong">
-                {{ icon('x') }} You chose: {{ q.selected_answer if q.selected_answer else 'No answer' }}
-              </div>
-              {% if not hold_answers %}
-              <div class="answer-tag correct-ans">
-                {{ icon('check') }} Correct: {{ q.correct_answer }}
-              </div>
+          {% set blank = not q.selected_answer %}
+          <article class="rv-q {{ 'is-right' if is_ok else ('is-blank' if blank else 'is-wrong') }}">
+            <div class="rv-q__meta">
+              <span class="rv-q__num">Q{{ loop.index }}</span>
+              <span class="rv-status">{% if is_ok %}{{ icon('check') }} Correct{% elif blank %}{{ icon('clock') }} Not answered{% else %}{{ icon('x') }} Wrong{% endif %}</span>
+              <span class="rv-aside">{{ icon('timer') }} {{ (q.time_taken|float)|round(1) }} s</span>
+              {% if q.used_hint %}<span class="rv-aside">{{ icon('lightbulb') }} Hint used</span>{% endif %}
+            </div>
+            <p class="rv-q__text">{{ q.text }}</p>
+            <dl class="rv-q__answers">
+              <div class="rv-ans rv-ans--yours"><dt>Your answer</dt><dd>{{ q.selected_answer if q.selected_answer else 'None' }}</dd></div>
+              {% if not is_ok and not hold_answers %}
+              <div class="rv-ans rv-ans--key"><dt>Correct answer</dt><dd>{{ q.correct_answer }}</dd></div>
               {% endif %}
-              {% else %}
-              <div class="answer-tag chosen-right">
-                {{ icon('check') }} {{ q.selected_answer }}
-              </div>
-              {% endif %}
-            </div>
-
-            <div class="q-meta">
-              <span>{{ icon('timer') }} {{ t|round(1) }}s</span>
-              {% if q.used_hint %}<span>{{ icon('lightbulb') }} Hint used</span>{% endif %}
-            </div>
-
-            <div>
-              <span class="time-signal" data-signal="{{ signal }}" style="{{ sig_style }}">{{ sig_label }}</span>
-            </div>
-
+            </dl>
             {% if q.feedback %}
-            <div class="q-feedback">{{ q.feedback }}</div>
+            <p class="rv-q__why">{{ q.feedback }}</p>
             {% elif q.explanation and not hold_answers %}
-            <div class="q-feedback">{{ q.explanation }}</div>
+            <p class="rv-q__why">{{ q.explanation }}</p>
             {% endif %}
-          </div>
+          </article>
           {% endfor %}
+        </section>
 
-        </div>
+        <section id="tab-revise" role="tabpanel" aria-labelledby="tab-btn-revise" class="rv-panel" hidden>
+          {% set insights = selected_attempt.ai_insights if selected_attempt.ai_insights is mapping else {} %}
+          {% if revise %}
+            <p class="rv-lead">Where your missed questions come from. Each lesson's notes explain the idea
+              and work through examples step by step; start with the lesson at the top.</p>
+            <ul class="rv-revise">
+              {% for r in revise %}
+              <li>
+                <div>
+                  <h3>{{ r.lesson }}</h3>
+                  <p>Missed {{ r.questions|length }}: {% for n in r.questions %}Q{{ n }}{{ ', ' if not loop.last }}{% endfor %}
+                    <span class="rv-families">· {{ r.families|join(', ') }}</span></p>
+                </div>
+                <a class="btn btn-outline" href="{{ url_for('video_page', topic_id=selected_attempt.topic_id) }}#notes-{{ r.lesson_index }}">Open the notes</a>
+              </li>
+              {% endfor %}
+            </ul>
+          {% elif right == results|length %}
+            <p class="rv-lead">You answered every question correctly. Try explaining each answer without the
+              notes, then take your next quiz.</p>
+          {% else %}
+            <p class="rv-lead">{{ insights.get('summary', '') }}</p>
+            <div class="insights-grid">
+              <div class="insight-col"><h4>Concepts to revise</h4>
+                <ul>{% for item in insights.get('focus_concepts', []) %}<li>{{ item }}</li>{% endfor %}</ul></div>
+              <div class="insight-col"><h4>Rules to remember</h4>
+                <ul>{% for item in insights.get('cheat_sheet', []) %}<li>{{ item }}</li>{% endfor %}</ul></div>
+            </div>
+          {% endif %}
+
+          {% set pace = (insights.get('diagnoses') or {}).get('pace_advice') if insights.get('diagnoses') is mapping else None %}
+          {% if pace %}
+          <p class="rv-pace"><b>About your timing.</b> {{ pace }} Time is only context here: your result
+            and your estimate come from which answers were right.</p>
+          {% endif %}
+
+          {% set links = [] %}
+          {% for res in insights.get('resources', []) %}{% if res.url|safe_link and not res.url.startswith('/video/') %}{% set _ = links.append(res) %}{% endif %}{% endfor %}
+          {% if links %}
+          <h4 class="rv-sub">More practice elsewhere</h4>
+          <ul class="rv-links">
+            {% for res in links %}<li><a href="{{ res.url|safe_link }}" target="_blank" rel="noopener noreferrer">{{ res.title }}</a></li>{% endfor %}
+          </ul>
+          {% endif %}
+        </section>
 
         {% else %}
-        <!-- Empty state -->
         <div class="panel">
           <div class="empty-state">
             <div class="empty-icon">{{ icon('chart-line') }}</div>
             <h2>Select an attempt</h2>
-            <p>Choose any attempt from the left panel to view your<br>score, what your answers show, and a question-by-question review.</p>
+            <p>Choose any attempt from the left panel to view your<br>score, the questions, and what to revise.</p>
           </div>
         </div>
         {% endif %}
@@ -581,6 +460,33 @@
         document.querySelectorAll('.when[data-ts]').forEach(function (el) {
           var t = new Date(el.dataset.ts); if (!isNaN(t)) el.textContent = fmt.format(t);
         });
+      })();
+    </script>
+    <script>
+      // Two sections, one shown at a time, so the page is not one long scroll.
+      // #revise in the address opens the second.
+      (function () {
+        var tabs = Array.prototype.slice.call(document.querySelectorAll('.rv-tabs [role="tab"]'));
+        if (!tabs.length) return;
+        function show(tab, focus) {
+          tabs.forEach(function (t) {
+            var on = t === tab;
+            t.setAttribute('aria-selected', on ? 'true' : 'false');
+            t.tabIndex = on ? 0 : -1;
+            document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+          });
+          if (focus) tab.focus();
+        }
+        tabs.forEach(function (t, i) {
+          t.addEventListener('click', function () { show(t); });
+          t.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+              e.preventDefault();
+              show(tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length], true);
+            }
+          });
+        });
+        if (location.hash === '#revise') show(tabs[1]);
       })();
     </script>
     <script src="{{ url_for('static', filename='js/theme.js') }}"></script>

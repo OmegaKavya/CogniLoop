@@ -127,9 +127,10 @@ Every lesson includes:
 - Three checkpoint questions, shown at 30%, 65% and 85% of the video.
 - An exam tip (GATE for the computer science topics, placement tests for
   aptitude).
-- Study notes built from the lesson's checkpoints (key ideas and "check
-  yourself" questions) and the topic's revision sheet (key ideas, common
-  mistakes, quick drills).
+- Study notes. For Quantitative Aptitude each lesson's notes explain its
+  ideas with step-by-step methods and worked examples, then list common
+  mistakes and "check yourself" questions. The other topics' notes are built
+  from the lesson's checkpoints and the topic's revision sheet.
 
 ---
 
