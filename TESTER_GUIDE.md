@@ -4,8 +4,8 @@ Thanks for doing this.
 
 I know reading instructions for someone else's project is the boring part.
 Please read this one through anyway: it takes about seven minutes, and almost
-everything that can quietly ruin a session (switching topics, rushing,
-skipping the final check quiz) is covered below. Your time is what makes the
+everything that can quietly ruin a session (rushing, skipping the
+final check quiz) is covered below. Your time is what makes the
 study work, and I'm grateful for it.
 
 CogniLoop is an adaptive learning system I built. It changes the difficulty of
@@ -84,13 +84,10 @@ read on.
 password, not a real one.** The sign-up page shows the consent statement in
 short and asks you to tick a box agreeing to it.
 
-**3. Pick Quantitative Aptitude.** Everyone in this pilot takes the same
-topic, so that everyone's results can be compared: percentages, ratios, speed
-and distance, time and work. It needs no background, though the hardest
+**3. Open Quantitative Aptitude.** It is the only topic open in this pilot,
+so that everyone's results can be compared: percentages, ratios, speed and
+distance, time and work. It needs no background, though the hardest
 questions are genuinely hard.
-
-**Do not switch topics, ever, including between sessions.** The system adapts
-to you per topic. Switching restarts it from zero and wastes everything.
 
 ---
 
@@ -168,7 +165,7 @@ other it stays at one level. You won't be told which group you're in. Your
 quizzes for everyone, whatever group you're in. Comparing those two is what
 tells me whether you learned, not just whether you were given easier questions.
 
-→ *This is why one quiz is no use, and why switching topics wastes it.*
+→ *This is why one quiz is no use.*
 
 **3. Whether the generated questions are any good.** Practice questions are
 written by a model, fresh for each quiz, except the easy and hard ones, which

@@ -584,6 +584,13 @@ def _is_admin(user_id):
     return False
 
 
+def topic_open(user_id, topic_id):
+    """Whether this account may use a topic while the pilot runs."""
+    if not config.PILOT_TOPICS or topic_id in config.PILOT_TOPICS:
+        return True
+    return _is_admin(user_id)
+
+
 CSRF_HEADER = 'X-CSRF-Token'
 CSRF_COOKIE = 'csrf_token'
 CSRF_SAFE_METHODS = frozenset({'GET', 'HEAD', 'OPTIONS', 'TRACE'})
@@ -1079,7 +1086,9 @@ def dashboard():
         return redirect(url_for('login'))
 
     user_id = session['user_id']
-    videos = video_repo.get_all_videos()
+    all_videos = video_repo.get_all_videos()
+    videos = [v for v in all_videos if topic_open(user_id, v['id'])]
+    pilot_only = len(videos) < len(all_videos)
     user_progress = progress_repo.get_all().get(user_id, {})
 
     # Without question_results: this page shows scores and progress, never the
@@ -1129,7 +1138,7 @@ def dashboard():
         # estimate started and where it is now, not a chart of one point.
         focus["history"] = [round(float(a.get('mastery', 0)) * 100, 1) for a in on_topic]
 
-    topic_names = {v['id']: v['title'] for v in videos}
+    topic_names = {v['id']: v['title'] for v in all_videos}
     recent = build_review_rows(user_attempts, topic_names)[:5]
 
     first_name = (session.get('user_name') or '').strip().split(' ')[0] or 'there'
@@ -1139,6 +1148,7 @@ def dashboard():
                            focus=focus,
                            recent=recent,
                            total_quizzes=len(user_attempts),
+                           pilot_only=pilot_only,
                            mastery_scale_note=mastery_scale.scale_note())
 
 @app.route('/progress')
@@ -1201,7 +1211,7 @@ def video_page(topic_id):
     
     videos = video_repo.get_all_videos()
     video = next((v for v in videos if v['id'] == topic_id), None)
-    if not video:
+    if not video or not topic_open(session['user_id'], topic_id):
         return redirect(url_for('dashboard'))
 
     submodules = build_topic_submodules(video)
@@ -1443,7 +1453,7 @@ def quiz_page(topic_id):
     
     videos = video_repo.get_all_videos()
     video = next((v for v in videos if v['id'] == topic_id), None)
-    if not video:
+    if not video or not topic_open(session['user_id'], topic_id):
         return redirect(url_for('dashboard'))
 
     cheat_sheet = get_static_cheat_sheet(topic_id, video['title'])
@@ -1467,6 +1477,9 @@ def api_quiz_data(topic_id):
         return jsonify({'success': False, 'message': 'Topic not found'}), 404
 
     user_id = session['user_id']
+    if not topic_open(user_id, topic_id):
+        return jsonify({'success': False,
+                        'message': 'Only Quantitative Aptitude is open while the pilot runs.'}), 403
     want_check = request.args.get('check') == '1'
 
     # A pre-test or check quiz that is issued and not yet submitted is handed

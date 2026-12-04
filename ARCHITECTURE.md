@@ -198,18 +198,22 @@ element as the most recent attempt.
    quizzes; without one, nothing downstream changes.
 
 ### B. Building a quiz (`GET /api/quiz-data/<topic_id>`)
-1. The server decides whether this is the starting quiz (first on the topic),
+1. While the pilot runs, only the topics in `PILOT_TOPICS` (default `qa`) are
+   open to participants: the dashboard lists only those, and the quiz and
+   video pages and this endpoint refuse the rest (403 here). Admin accounts
+   see every topic; setting `PILOT_TOPICS` empty opens all of them.
+2. The server decides whether this is the starting quiz (first on the topic),
    the final check (requested with `?check=1`, allowed once after two
    practice quizzes) or practice.
-2. Starting and check quizzes are the same for both groups and are held
+3. Starting and check quizzes are the same for both groups and are held
    unchanged until submitted. For Quantitative Aptitude they are two matched
    hand-written forms (`backend/quiz/probe_sets.py`), easy to hard, no hints;
    the form given first alternates between participants. Other topics
    generate them with fixed inputs (`app.PROBE_INPUTS`).
-3. Practice quizzes use medium difficulty for the control group and the
+4. Practice quizzes use medium difficulty for the control group and the
    difficulty rule for the experimental group; the bandit's own choice is
    recorded for both.
-4. The generator builds the prompt (with transcript passages when available),
+5. The generator builds the prompt (with transcript passages when available),
    filters repeats, and returns a redacted copy and a token.
 
 ### C. Submitting and reviewing (`POST /api/quiz-submit`)

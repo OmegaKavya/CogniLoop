@@ -88,6 +88,17 @@ FEEDBACK_PATH = _path("FEEDBACK_PATH", "data/feedback.json")
 # any logged-in learner, with a comment noting it ought to be restricted. An
 # empty allowlist fails closed, so forgetting to configure this withholds the
 # data rather than publishing it.
+# Topics open to participants while the pilot runs, as comma-separated topic
+# ids; set it empty to open every topic. The study compares groups on
+# Quantitative Aptitude's matched starting and check quizzes, and on 4 Dec 2026
+# one participant in three took another topic and so could not be compared.
+# Admin accounts see every topic.
+PILOT_TOPICS = frozenset(
+    topic.strip().lower()
+    for topic in os.environ.get("PILOT_TOPICS", "qa").split(",")
+    if topic.strip()
+)
+
 ADMIN_EMAILS = frozenset(
     address.strip().lower()
     for address in os.environ.get("ADMIN_EMAILS", "").split(",")

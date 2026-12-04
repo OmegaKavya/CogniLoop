@@ -158,9 +158,13 @@
   <main class="dash">
     {% if not focus %}
       <h1 class="hello">Hi, {{ first_name }}.</h1>
+      {% if pilot_only %}
+      <p class="hello-sub">The pilot runs on one topic, so everyone's results can be compared. Your first quiz there is the starting quiz: it measures where you begin, so just answer as you normally would.</p>
+      {% else %}
       <p class="hello-sub">Pick one topic below and stay with it. Your first quiz there is the starting quiz: it measures where you begin, so just answer as you normally would.</p>
+      {% endif %}
       <div class="next">
-        <a class="btn-go" href="#topics">Choose your topic {{ arrow }}</a>
+        <a class="btn-go" href="#topics">{{ 'Go to the topic' if pilot_only else 'Choose your topic' }} {{ arrow }}</a>
       </div>
     {% else %}
       {% set tr = focus.track %}
@@ -251,7 +255,11 @@
 
     <section class="section" id="topics" aria-labelledby="topics-h">
       <div class="section-head"><h2 id="topics-h">Topics</h2><span>{{ topics|length }} available</span></div>
+      {% if pilot_only %}
+      <p class="one-topic">While the pilot runs, only this topic is open, so everyone's results can be compared. The others open afterwards.</p>
+      {% else %}
       <p class="one-topic">Stay with one topic. Switching restarts the estimate from zero.</p>
+      {% endif %}
       <ul class="topics">
         {% for t in topics %}
           <li class="topic">

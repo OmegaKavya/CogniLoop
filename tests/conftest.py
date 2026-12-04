@@ -198,6 +198,16 @@ def test_data_dir():
         yield temp_dir
 
 @pytest.fixture(autouse=True)
+def all_topics_open():
+    """Most tests use topics other than the pilot's, so the restriction is off
+    by default here; tests/test_pilot_topics.py switches it on."""
+    from unittest.mock import patch
+    from backend import config
+    with patch.object(config, 'PILOT_TOPICS', frozenset()):
+        yield
+
+
+@pytest.fixture(autouse=True)
 def reset_rate_limiters():
     """Abuse limits are process-wide, so without this each test inherits the
     attempts made by every test before it."""
