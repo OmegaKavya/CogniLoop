@@ -97,7 +97,7 @@ Take the same quiz **4 times in a row**. Each practice run is 8 questions, with
 60 seconds a question; the starting and final check quizzes are 10. Each quiz
 opens with a **Start** button, and the timer starts when you press it. After
 that, leaving or refreshing the page does not pause it: you come back to the
-question you were on, with the time that is left. Press **Save and next** to lock in each answer; with nothing picked, it asks you to press again before skipping. Your
+question you were on, with the time that is left. Press **Save and next** to lock in each answer; you cannot go back to an earlier question. With nothing picked, it asks you to press again before skipping. Your
 first one is labelled **Starting quiz**: it runs from easy to hard and has no
 hints, so don't worry about the hard ones.
 
