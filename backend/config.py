@@ -346,6 +346,10 @@ ANALYTICS_WINDOW_SECONDS = env_int("ANALYTICS_WINDOW_SECONDS", 300)
 # session, low enough that a script cannot fill the document.
 FEEDBACK_MAX = env_int("FEEDBACK_MAX", 10)
 FEEDBACK_WINDOW_SECONDS = env_int("FEEDBACK_WINDOW_SECONDS", 3600)
+# Quiz starts and saved answers per account: one write per question, so a
+# minute of quick answering is well inside it.
+QUIZ_PROGRESS_MAX = env_int("QUIZ_PROGRESS_MAX", 120)
+QUIZ_PROGRESS_WINDOW_SECONDS = env_int("QUIZ_PROGRESS_WINDOW_SECONDS", 60)
 
 # --- Response-time diagnosis -----------------------------------------------
 # Expressed as fractions of the question's own time limit, not as seconds.

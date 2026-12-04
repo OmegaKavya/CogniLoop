@@ -83,6 +83,28 @@
         text-align: center;
       }
 
+      /* Shown before a quiz starts: what it is, and that leaving will not
+         stop the clock once it has. */
+      .quiz-start {
+        padding: 22px 24px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--surface);
+        color: var(--text-900);
+      }
+      .quiz-start h2 { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 8px; }
+      .quiz-start p { margin: 0 0 10px; color: var(--text-600); line-height: 1.55; }
+      .quiz-start .btn { width: auto; margin-top: 8px; }
+      .quiz-start__error { color: var(--amber-dark) !important; }
+      [data-theme="dark"] .quiz-start__error { color: var(--amber) !important; }
+      .quiz-resumed {
+        margin: 0 0 16px;
+        padding-left: 12px;
+        border-left: 3px solid var(--primary);
+        color: var(--text-600);
+        font-size: .9rem;
+      }
+
       .quiz-skipwarn {
         margin: 12px 0 0;
         padding-left: 12px;
@@ -754,9 +776,20 @@
                for every participant, which is why they are labelled: a
                participant should know this one counts and is not adapted. -->
           <p id="probe-banner" class="probe-banner" style="display:none;"></p>
+          <div id="start-card" class="quiz-start" hidden>
+            <h2 id="start-title">Practice quiz</h2>
+            <p id="start-facts"></p>
+            <p>The timer starts when you press Start. From then on the quiz counts:
+              leaving or refreshing the page does not pause it, and you come back to
+              the question you were on.</p>
+            <p id="start-error" class="quiz-start__error" role="alert" hidden></p>
+            <button id="startBtn" class="btn btn-primary" onclick="startQuiz()">Start the quiz</button>
+          </div>
+          <p id="resumed-note" class="quiz-resumed" role="status" hidden></p>
           <div id="question-area"></div>
 
           <div
+            id="quiz-controls"
             style="
               display: flex;
               justify-content: space-between;
@@ -785,7 +818,7 @@
           <p class="quiz-skipwarn" id="skipWarn" role="status" aria-live="polite" hidden>
             You have not picked an answer. Press again to move on without one.
           </p>
-          <p class="quiz-hintbar">
+          <p class="quiz-hintbar" id="quiz-hintbar">
             <kbd>1</kbd> to <kbd>4</kbd> to answer · <kbd>Enter</kbd> to save and continue · <kbd>H</kbd> for a hint
           </p>
         </div>
@@ -970,8 +1003,9 @@
           }
       }
 
-      function startTimer() {
-          questionTimeLeft = questionTimeLimit;
+      function startTimer(remaining) {
+          questionTimeLeft = remaining === undefined
+              ? questionTimeLimit : Math.max(0, Math.ceil(remaining));
           document.getElementById('timeLabel').innerText = `${questionTimeLeft}s`;
           updateHintState();
 
@@ -980,12 +1014,17 @@
           // the old question's nearly empty bar ran into the new one.
           const fill = document.getElementById('timer');
           fill.style.transition = 'none';
-          fill.style.width = '100%';
-          fill.classList.remove('is-low');
+          fill.style.width = (questionTimeLeft / questionTimeLimit) * 100 + '%';
+          fill.classList.toggle('is-low', questionTimeLeft <= 10);
           void fill.offsetWidth;
           fill.style.transition = '';
 
           if (timerInterval) clearInterval(timerInterval);
+          // Time ran out while the page was away: move on at once.
+          if (questionTimeLeft <= 0) {
+              setTimeout(() => handleNext(true), 0);
+              return;
+          }
           timerInterval = setInterval(() => {
               questionTimeLeft--;
               const percent = (questionTimeLeft / questionTimeLimit) * 100;
@@ -1118,13 +1157,107 @@
           document.getElementById('hintBtn').disabled = true;
       }
 
-      function startQuestion() {
+      // `remaining` is set when carrying on a question the server already
+      // started; its time taken then counts from when it was first shown.
+      function startQuestion(remaining) {
           renderQuestion(currentQuestionIdx);
-          questionStartTime = Date.now();
-          startTimer();
+          const left = remaining === undefined ? questionTimeLimit : remaining;
+          questionStartTime = Date.now() - (questionTimeLimit - left) * 1000;
+          startTimer(remaining);
           skipArmed = false;
           document.getElementById('skipWarn').hidden = true;
           setNextLabel();
+      }
+
+      // Started and not yet submitted: leaving would not stop the clock, so
+      // the browser asks first. Browsers show their own wording here; a page
+      // can no longer set the text.
+      let quizRunning = false;
+      window.addEventListener('beforeunload', (event) => {
+          if (!quizRunning) return;
+          event.preventDefault();
+          event.returnValue = '';
+      });
+      // Back or forward can restore this page from the browser's cache with
+      // a stale timer; load it afresh so it matches the server.
+      window.addEventListener('pageshow', (event) => {
+          if (event.persisted) location.reload();
+      });
+
+      // Each answer is kept on the server as it is given, in order, so that
+      // leaving and coming back carries on from the next question. A save that
+      // fails is not fatal: the final submission carries every answer too.
+      let saveChain = Promise.resolve();
+      function saveAnswer(index, response) {
+          saveChain = saveChain.then(() => fetch('/api/quiz-progress', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ quiz_token: quizToken, index: index, response: response })
+          })).catch(() => {});
+      }
+
+      function showStartCard() {
+          const kind = quizData.probe === 'pre' ? 'Starting quiz'
+              : quizData.probe === 'post' ? 'Final check quiz' : 'Practice quiz';
+          const count = quizQuestions.length;
+          document.getElementById('start-title').textContent = kind;
+          document.getElementById('start-facts').textContent =
+              `${count} ${count === 1 ? 'question' : 'questions'}, ${questionTimeLimit} seconds each. `
+              + (hintsAllowed ? 'A hint unlocks halfway through each question.' : 'No hints on this quiz.');
+          document.getElementById('start-card').hidden = false;
+          setQuizVisible(false);
+          document.getElementById('startBtn').focus();
+      }
+
+      function setQuizVisible(visible) {
+          document.getElementById('quiz-controls').style.display = visible ? 'flex' : 'none';
+          document.getElementById('quiz-hintbar').style.display = visible ? '' : 'none';
+          document.getElementById('quiz-timer-bar').style.visibility = visible ? '' : 'hidden';
+          document.getElementById('hint-status').style.visibility = visible ? '' : 'hidden';
+      }
+
+      async function startQuiz() {
+          const button = document.getElementById('startBtn');
+          const error = document.getElementById('start-error');
+          button.disabled = true;
+          error.hidden = true;
+          try {
+              const res = await fetch('/api/quiz-start', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ quiz_token: quizToken })
+              });
+              const data = await res.json();
+              if (!res.ok || !data.success) throw new Error(data.message || 'The quiz could not start.');
+              carryOn(data.progress, false);
+          } catch (e) {
+              error.textContent = (e && e.message) || 'The quiz could not start. Try again.';
+              error.hidden = false;
+              button.disabled = false;
+          }
+      }
+
+      // From the server's record of a started quiz: the answers already
+      // given, the question on screen and the time left on it.
+      function carryOn(progress, cameBack) {
+          document.getElementById('start-card').hidden = true;
+          setQuizVisible(true);
+          quizRunning = true;
+          responses = (progress.responses || []).slice();
+          currentQuestionIdx = Math.min(progress.index || 0, quizQuestions.length);
+          const index = currentQuestionIdx;
+          if (cameBack && index > 0 && index < quizQuestions.length) {
+              const note = document.getElementById('resumed-note');
+              note.textContent = `Carrying on from question ${index + 1} of ${quizQuestions.length}. `
+                  + 'The timer kept running while you were away, and your earlier answers are saved.';
+              note.hidden = false;
+          }
+          if (index >= quizQuestions.length) {
+              submitQuiz();
+              return;
+          }
+          const fresh = progress.remaining === undefined || (index === 0 && !cameBack);
+          startQuestion(fresh ? undefined : progress.remaining);
       }
 
       function handleNext(isAutoAdvance = false) {
@@ -1143,12 +1276,14 @@
 
           const currentQuestion = quizQuestions[currentQuestionIdx];
 
-          responses.push({
+          const response = {
               question_id: currentQuestion.id,
               selected_answer: selectedOpt ? optionText(selectedOpt) : null,
               time_taken: isAutoAdvance ? questionTimeLimit : timeTaken,
               used_hint: Boolean(hintUsedByQuestion[String(currentQuestion.id)])
-          });
+          };
+          responses.push(response);
+          saveAnswer(currentQuestionIdx, response);
 
           if (currentQuestionIdx < quizQuestions.length - 1) {
               currentQuestionIdx++;
@@ -1194,6 +1329,8 @@
           const button = document.createElement('button');
           button.className = 'btn btn-primary';
           button.style.width = 'auto';
+          // Nothing left to protect once the quiz cannot be sent again.
+          if (mode !== 'retry') quizRunning = false;
           if (mode === 'retry') {
               button.textContent = 'Send my answers again';
               button.onclick = () => { box.style.display = 'none'; submitQuiz(); };
@@ -1290,6 +1427,7 @@
           submitting = true;
           clearInterval(timerInterval);
           document.getElementById('submit-loading-overlay').style.display='flex';
+          await saveChain;
 
           let response;
           try {
@@ -1346,6 +1484,7 @@
               return;
           }
 
+          quizRunning = false;
           document.getElementById('submit-loading-overlay').style.display = 'none';
           document.getElementById('quiz-content').style.display = 'none';
           document.getElementById('result-area').style.display = 'block';
@@ -1511,6 +1650,7 @@
                   : 'No hints on this quiz';
               currentQuestionIdx = 0;
               responses = [];
+              const progress = data.progress || { started: false };
 
               if (loadingTipInterval) clearInterval(loadingTipInterval);
 
@@ -1523,7 +1663,8 @@
                 quizContainer.classList.add('quiz-mode');
               }
 
-              startQuestion();
+              if (progress.started) carryOn(progress, true);
+              else showStartCard();
           } catch (error) {
               document.getElementById('ai-loading-overlay').style.display = 'none';
               document.getElementById('loading-state').style.display = 'block';

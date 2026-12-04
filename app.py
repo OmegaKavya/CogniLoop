@@ -71,6 +71,8 @@ insight_poll_limiter = SlidingWindowLimiter(
     config.INSIGHT_POLL_MAX, config.INSIGHT_POLL_WINDOW_SECONDS)
 feedback_limiter = SlidingWindowLimiter(
     config.FEEDBACK_MAX, config.FEEDBACK_WINDOW_SECONDS)
+quiz_progress_limiter = SlidingWindowLimiter(
+    config.QUIZ_PROGRESS_MAX, config.QUIZ_PROGRESS_WINDOW_SECONDS)
 
 ALL_LIMITERS = {
     "login": login_limiter,
@@ -81,6 +83,7 @@ ALL_LIMITERS = {
     "analytics": analytics_limiter,
     "insight polling": insight_poll_limiter,
     "feedback": feedback_limiter,
+    "quiz progress": quiz_progress_limiter,
 }
 
 
@@ -1141,6 +1144,10 @@ def dashboard():
     topic_names = {v['id']: v['title'] for v in all_videos}
     recent = build_review_rows(user_attempts, topic_names)[:5]
 
+    # A quiz started and left: the dashboard offers to carry on with it.
+    running_ids = active_quiz_store.running_topics(user_id)
+    running = next((t["id"] for t in topics if t["id"] in running_ids), None)
+
     first_name = (session.get('user_name') or '').strip().split(' ')[0] or 'there'
     return render_template('dashboard.html',
                            first_name=first_name,
@@ -1149,6 +1156,7 @@ def dashboard():
                            recent=recent,
                            total_quizzes=len(user_attempts),
                            pilot_only=pilot_only,
+                           running=running,
                            mastery_scale_note=mastery_scale.scale_note())
 
 @app.route('/progress')
@@ -1482,20 +1490,23 @@ def api_quiz_data(topic_id):
                         'message': 'Only Quantitative Aptitude is open while the pilot runs.'}), 403
     want_check = request.args.get('check') == '1'
 
-    # A pre-test or check quiz that is issued and not yet submitted is handed
-    # back as it is. Generating a new one on every reload let a learner look
-    # at several check quizzes and submit the best, or redraw a starting quiz
-    # that began badly; each is meant to be one fixed quiz. Before the rate
-    # limit, because handing one back makes no model call.
+    # A quiz already open on this topic is handed back as it is: one that was
+    # started, at the question it reached and with the time left on it; else
+    # an open pre-test or check quiz; else a practice quiz not yet started.
+    # Generating a new one on every reload let a learner look at several check
+    # quizzes and submit the best, or leave a quiz that began badly and draw
+    # another. Before the rate limit, because handing one back makes no model
+    # call. See ActiveQuizStore.find_open.
     probe, _ = probe_for(quiz_repo.get_user_attempts(
         user_id, topic_id=topic_id, include_responses=False), want_check)
-    held = active_quiz_store.find_probe(user_id, topic_id, probe) if probe else None
+    held = active_quiz_store.find_open(user_id, topic_id, probe)
     if held:
-        token, quiz = held
+        token, quiz, progress = held
         return jsonify({
             'success': True,
             'quiz': public_view(quiz),
             'quiz_token': token,
+            'progress': progress,
             'static_cheat_sheet': get_static_cheat_sheet(topic_id, video['title'])
         })
 
@@ -1525,8 +1536,49 @@ def api_quiz_data(topic_id):
         'success': True,
         'quiz': public_view(quiz),
         'quiz_token': quiz_token,
+        'progress': {'started': False},
         'static_cheat_sheet': get_static_cheat_sheet(topic_id, video['title'])
     })
+
+
+@app.route('/api/quiz-start', methods=['POST'])
+def api_quiz_start():
+    """The learner pressed Start: from now on leaving does not stop the clock."""
+    if 'user_id' not in session:
+        return jsonify({'success': False, 'message': 'Not logged in'}), 401
+    user_id = session['user_id']
+    if not quiz_progress_limiter.record(str(user_id)):
+        return jsonify({'success': False, 'message': 'Too many requests. Please wait a moment.'}), 429
+    data = request.get_json(silent=True) or {}
+    view = active_quiz_store.start(data.get('quiz_token'), user_id)
+    if view is None:
+        return jsonify({'success': False,
+                        'message': 'This quiz has expired. Reload the page for a new one.'}), 400
+    return jsonify({'success': True, 'progress': view})
+
+
+@app.route('/api/quiz-progress', methods=['POST'])
+def api_quiz_progress():
+    """Keep one answer as it is given, so leaving the page does not lose it.
+
+    The final submission still carries every answer, so a save that fails is
+    not fatal; but an answer kept here is the one graded (see quiz_submit).
+    """
+    if 'user_id' not in session:
+        return jsonify({'success': False, 'message': 'Not logged in'}), 401
+    user_id = session['user_id']
+    if not quiz_progress_limiter.record(str(user_id)):
+        return jsonify({'success': False, 'message': 'Too many requests. Please wait a moment.'}), 429
+    data = request.get_json(silent=True) or {}
+    token = data.get('quiz_token')
+    quiz = active_quiz_store.get(token, user_id)
+    index = data.get('index')
+    if not quiz or not isinstance(index, int) or isinstance(index, bool):
+        return jsonify({'success': False, 'message': 'Not saved.'}), 400
+    cleaned = normalise_responses(quiz, [data.get('response')])
+    if not cleaned or not active_quiz_store.record_answer(token, user_id, index, cleaned[0]):
+        return jsonify({'success': False, 'message': 'Not saved.'}), 409
+    return jsonify({'success': True})
 
 
 
@@ -1565,8 +1617,13 @@ def quiz_submit():
         return jsonify({'success': False, 'message': 'Quiz session expired. Please refresh the page.'}), 400
 
     # One response per issued question, times clamped to the question's limit.
-    # See normalise_responses for what an unchecked body could do.
-    responses = normalise_responses(quiz, data.get('responses', []))
+    # See normalise_responses for what an unchecked body could do. Answers the
+    # server already kept as they were given come first, so they are the ones
+    # graded: an answer cannot be changed after leaving and coming back.
+    kept = active_quiz_store.progress(quiz_token, user_id, now=received_at)
+    sent = data.get('responses', [])
+    responses = normalise_responses(
+        quiz, list(kept.get('responses') or []) + (sent if isinstance(sent, list) else []))
 
     # From the server's copy, for the same reason the difficulty is, below.
     # `topic_id` keys the BKT state and labels the stored attempt, so reading
@@ -1768,6 +1825,8 @@ def quiz_submit():
                     "policy": quiz.get('policy'),
                     # What the bandit would have served (see build_quiz_payload).
                     "bandit_shadow": quiz.get('bandit_shadow'),
+                    # How many times the page was left and came back mid-quiz.
+                    "resumes": kept.get('resumes', 0),
                 },
                 "question_results": reviewed_questions,
                 "ai_insights": ai_insights

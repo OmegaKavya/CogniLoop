@@ -213,10 +213,10 @@ def reset_rate_limiters():
     attempts made by every test before it."""
     from app import (login_limiter, register_limiter, quiz_generate_limiter,
                      quiz_submit_limiter, video_track_limiter, analytics_limiter,
-                     feedback_limiter)
+                     feedback_limiter, quiz_progress_limiter)
     for limiter in (login_limiter, register_limiter, quiz_generate_limiter,
                     quiz_submit_limiter, video_track_limiter, analytics_limiter,
-                    feedback_limiter):
+                    feedback_limiter, quiz_progress_limiter):
         limiter.clear()
     yield
 

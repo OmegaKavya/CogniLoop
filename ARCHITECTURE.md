@@ -205,15 +205,25 @@ element as the most recent attempt.
 2. The server decides whether this is the starting quiz (first on the topic),
    the final check (requested with `?check=1`, allowed once after two
    practice quizzes) or practice.
-3. Starting and check quizzes are the same for both groups and are held
+3. A quiz already open on the topic is handed back instead of a new one: one
+   the learner started, at the question it reached with the time left on it
+   (`ActiveQuizStore.find_open`); else an open starting or check quiz; else a
+   practice quiz issued but not started. Pressing Start (`POST
+   /api/quiz-start`) starts the clock, and each answer is kept as it is given
+   (`POST /api/quiz-progress`), so leaving the page neither pauses the timer
+   nor lets the learner draw a different quiz. A question whose time ran out
+   while the learner was away is recorded as unanswered. Kept answers are the
+   ones graded, and the attempt records how often the page was left
+   (`quiz_meta.resumes`).
+4. Starting and check quizzes are the same for both groups and are held
    unchanged until submitted. For Quantitative Aptitude they are two matched
    hand-written forms (`backend/quiz/probe_sets.py`), easy to hard, no hints;
    the form given first alternates between participants. Other topics
    generate them with fixed inputs (`app.PROBE_INPUTS`).
-4. Practice quizzes use medium difficulty for the control group and the
+5. Practice quizzes use medium difficulty for the control group and the
    difficulty rule for the experimental group; the bandit's own choice is
    recorded for both.
-5. The generator builds the prompt (with transcript passages when available),
+6. The generator builds the prompt (with transcript passages when available),
    filters repeats, and returns a redacted copy and a token.
 
 ### C. Submitting and reviewing (`POST /api/quiz-submit`)
