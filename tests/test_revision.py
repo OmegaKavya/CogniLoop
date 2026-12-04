@@ -99,12 +99,15 @@ def _attempt(user_id, n, probe, mastery, ts, mastery_before=None):
     return attempt["attempt_id"]
 
 
-def test_review_page_splits_questions_from_revision_and_shows_the_real_change(client):
+def test_review_page_shows_answers_and_where_marks_went_and_the_real_change(client):
     user_id = _register(client)
     _attempt(user_id, 1, "pre", 0.24, "2026-12-05T10:00:00")
     practice = _attempt(user_id, 2, None, 0.31, "2026-12-05T10:10:00")
     html = client.get(f"/quiz-review/{practice}").get_data(as_text=True)
-    assert 'id="tab-questions"' in html and 'id="tab-revise"' in html
+    assert "Where you lost marks" in html and "Your answers" in html
+    # Testers called the pointer cards, model advice and outside links filler.
+    for gone in ("Open the notes", "What to revise", "More practice", "Concepts to revise"):
+        assert gone not in html
     # The estimate before this quiz is the one after the previous quiz, not
     # "after minus 8 points".
     assert "went from 24% to <b>31%</b>" in html
@@ -123,3 +126,35 @@ def test_the_revision_sheet_says_why_and_how(client):
     assert "Add the platform" in html and "Quick drills" not in html
     pre_sheet = client.get(f"/export-cheat-sheet/{user_id}-rev1").get_data(as_text=True)
     assert "stay hidden until your final check" in pre_sheet and "Add the platform" not in pre_sheet
+
+
+def test_results_page_has_no_generic_advice_blocks():
+    """The fixed "Worth revising" line, the model's concepts and rules, and
+    the outside practice links are gone from the results page."""
+    import os
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    html = open(os.path.join(root, "frontend", "templates", "quiz.html")).read()
+    for gone in ("recommendation-box", "insights-box", "Rules to remember", "More practice",
+                 "pollRefinedInsights", "What to revise"):
+        assert gone not in html
+    assert 'id="lost-marks"' in html and 'id="question-breakdown"' in html
+
+
+def test_evaluator_adds_no_stock_sentence_when_it_has_nothing_specific():
+    from backend.quiz.quiz_evaluator import QuizEvaluator
+
+    class Silent:
+        def complete_json(self, *args, **kwargs):
+            return []
+
+    quiz = {"questions": [
+        {"id": 1, "text": "A train covers 120 km in 2 hours. Its speed?", "options": ["50", "60", "70", "80"],
+         "answer": "60"},
+        {"id": 2, "text": "20% of 50?", "options": ["5", "10", "15", "20"], "answer": "10"},
+    ]}
+    result = QuizEvaluator(client=Silent()).evaluate(quiz, [
+        {"question_id": 1, "selected_answer": "50", "time_taken": 9},
+        {"question_id": 2, "selected_answer": "", "time_taken": 60},
+    ])
+    feedback = [q["feedback"] for q in result["question_results"]]
+    assert feedback == ["", "No answer was selected."]

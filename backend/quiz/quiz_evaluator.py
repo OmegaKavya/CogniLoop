@@ -103,10 +103,9 @@ class QuizEvaluator:
     @staticmethod
     def _match_fallback(selected, correct_answer):
         is_correct = str(selected).strip().lower() == str(correct_answer).strip().lower()
-        return {
-            "is_correct": is_correct,
-            "feedback": "Great focus on the core concept!" if is_correct else "Review the key principles of this topic."
-        }
+        # No stock sentence: testers read "Great focus on the core concept!"
+        # and the like as filler. With nothing specific to say, say nothing.
+        return {"is_correct": is_correct, "feedback": ""}
 
     def evaluate(self, quiz, responses):
         try:
@@ -147,7 +146,7 @@ class QuizEvaluator:
                     elif explanation:
                         feedback = f"No answer was selected. {explanation}"
                     else:
-                        feedback = f"No answer was selected. The correct concept focuses on: {correct_ans}"
+                        feedback = "No answer was selected."
                     results_map[q_id] = {
                         "question_id": q_id,
                         "is_correct": False,
@@ -203,10 +202,16 @@ class QuizEvaluator:
                                f"Student's Answer: {req['selected']}\n"
                                f"Verdict (already decided, do not dispute): {verdict}\n\n")
 
+                # Testers called the old "supportive sentence" filler, and it
+                # once invented a learner's reasoning ("slightly over due to
+                # rounding" for an 8-second guess). Ask for the working only.
                 prompt += """
-                For each ID, act as an expert tutor and write a single
-                supportive sentence explaining the concept behind the verdict.
-                The verdict is final and is not yours to change.
+                For each ID, show in one to three short sentences how to reach
+                the correct answer: the method and the key numbers, worked
+                through. Address the learner as "you". Do not guess why they
+                chose their option, do not praise or encourage, and do not
+                restate the verdict. The verdict is final and is not yours to
+                change.
 
                 Return ONLY a JSON array of objects with this structure (no markdown blocks, just raw JSON):
                 [
@@ -216,9 +221,9 @@ class QuizEvaluator:
 
                 batch_results = self.client.complete_json(
                     prompt,
-                    system="You are an expert tutor writing feedback on answers "
-                           "that have already been graded. Return valid JSON "
-                           "only, with no markdown and no explanation.",
+                    system="You write the worked solution for quiz answers that "
+                           "have already been graded. Return valid JSON only, "
+                           "with no markdown.",
                     # Room for the reasoning as well as the sentences, at low
                     # effort: a 1,500 budget could be spent before any
                     # feedback was written (see config.QUIZ_MAX_TOKENS).

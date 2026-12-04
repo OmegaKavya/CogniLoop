@@ -237,11 +237,11 @@ element as the most recent attempt.
 3. The model's rewrite of the feedback arrives in the background; the results
    page polls for it briefly.
 4. `/quiz-review/<attempt_id>` and `/export-cheat-sheet/<attempt_id>` show the
-   full review and a printable revision sheet. The review splits into two
-   tabs: the questions (your answer, the correct one, the explanation) and
-   what to revise, which places each missed question in a lesson by its
-   wording (`backend/quiz/revision.py`) and links to that lesson's notes
-   (`utils/lesson_notes.py`). The sheet is built from the same grouping: for
+   full review and a printable revision sheet. The results and review pages
+   say where marks were lost, placing each missed question in a lesson by
+   its wording (`backend/quiz/revision.py`), then show every answer: yours,
+   the correct one and the worked solution. They repeat nothing from the
+   lesson notes (`utils/lesson_notes.py`). The sheet is built from the same grouping: for
    each lesson, why the answers went wrong, then only the note sections that
    teach the kinds of question missed. A starting quiz's correct answers and
    solutions are held back until the check quiz on that topic is done.

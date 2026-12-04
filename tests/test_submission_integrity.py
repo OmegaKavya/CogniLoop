@@ -276,7 +276,9 @@ class TestModelLinksAreChecked:
         })
         html = client.get(f'/quiz-review/{attempt_id}').data.decode()
         assert "javascript:alert" not in html
-        assert 'href="https://example.org/"' in html
+        # Model-suggested links are no longer shown at all (5 Dec 2026:
+        # testers read them as generic supplementary practice).
+        assert 'href="https://example.org/"' not in html
         # Time is shown as a fact, not a verdict: a tester pointed out on
         # 4 Dec 2026 that taking long to read or check is not a gap, so the
         # "took long, still wrong" label is gone and the status is the answer.

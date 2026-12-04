@@ -169,11 +169,6 @@
       .diag-confused    { background:var(--tint-violet); color:var(--on-violet); }
       .diag-misconception { background:var(--amber-light); color:var(--on-amber); }
 
-      /* AI insights */
-      .insights-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-      .insight-col h4 { font-size: .88rem; font-weight: 700; color: var(--text-600); text-transform: uppercase; letter-spacing:.04em; margin-bottom: 10px; }
-      .insight-col ul { padding-left: 18px; }
-      .insight-col li { font-size: .92rem; color: var(--text-600); line-height: 1.7; margin-bottom: 4px; }
 
       .resource-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
       .resource-link {
@@ -203,15 +198,13 @@
       .rv-score-line { margin: 2px 0 6px; font-size: 1.25rem; font-weight: 700; color: var(--text-900); }
       .rv-estimate { margin: 0; color: var(--text-600); font-size: .92rem; line-height: 1.5; }
       .rv-estimate span { display: block; font-size: .8rem; color: var(--text-400); }
-      .rv-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin: 6px 0 4px; position: sticky; top: 64px; background: var(--bg); z-index: 5; }
-      .rv-tabs button { appearance: none; border: 0; background: none; padding: 12px 16px; font: inherit; font-weight: 600;
-        color: var(--text-600); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
-      .rv-tabs button[aria-selected="true"] { color: var(--primary); border-bottom-color: var(--primary); }
-      [data-theme="dark"] .rv-tabs button[aria-selected="true"] { color: var(--sage, var(--primary)); border-bottom-color: currentColor; }
-      .rv-tabs button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-      .rv-count { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 10px; font-size: .75rem;
-        background: var(--surface-2); color: var(--text-600); text-align: center; }
-      .rv-panel { padding-top: 8px; }
+      .rv-sec { margin-top: 34px; }
+      .rv-sec h3 { font-family: var(--font-display); font-size: 1.2rem; margin: 0 0 6px; color: var(--text-900); }
+      .rv-lost { list-style: none; margin: 0; padding: 0; }
+      .rv-lost li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 8px 0; color: var(--text-600); }
+      .rv-lost a { font-weight: 600; color: var(--primary); }
+      [data-theme="dark"] .rv-lost a { color: var(--sage); }
+      .rv-fam { color: var(--text-400); font-size: .9rem; }
       .rv-note, .rv-lead { color: var(--text-600); font-size: .93rem; line-height: 1.6; margin: 14px 0 6px; }
       .rv-q { padding: 22px 0; border-bottom: 1px solid var(--border); }
       .rv-q:last-child { border-bottom: 0; }
@@ -230,23 +223,9 @@
       .is-wrong .rv-ans--yours dd { color: var(--rose); }
       .is-right .rv-ans--yours dd, .rv-ans--key dd { color: var(--emerald); font-weight: 600; }
       .rv-q__why { margin: 12px 0 0; color: var(--text-600); font-size: .92rem; line-height: 1.6; max-width: 70ch; }
-      .rv-revise { list-style: none; margin: 14px 0 0; padding: 0; }
-      .rv-revise li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--border); }
-      .rv-revise h3 { margin: 0 0 4px; font-size: 1.08rem; font-family: var(--font-display); color: var(--text-900); }
-      .rv-revise p { margin: 0; color: var(--text-600); font-size: .92rem; }
-      .rv-revise .btn { width: auto; white-space: nowrap; }
-      .rv-families { color: var(--text-400); }
-      .rv-pace { margin: 22px 0 0; padding-left: 12px; border-left: 3px solid var(--amber); color: var(--text-600); font-size: .9rem; line-height: 1.6; }
-      .rv-sub { margin: 26px 0 8px; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-400); }
-      .rv-links { margin: 0; padding-left: 18px; color: var(--text-600); line-height: 1.8; }
-      .rv-links a { color: var(--primary); }
-      [data-theme="dark"] .rv-links a { color: var(--sage); }
       [data-theme="dark"] .score-ring-inner { color: var(--text-900); }
-      [data-theme="dark"] .rv-revise .btn-outline { color: var(--sage); border-color: color-mix(in srgb, var(--sage) 55%, transparent); }
       @media (max-width: 560px) {
         .rv-summary { align-items: flex-start; gap: 16px; }
-        .rv-revise li { flex-direction: column; align-items: flex-start; }
-        .rv-tabs { top: 56px; }
       }
 
       /* Empty state */
@@ -257,7 +236,6 @@
 
       @media (max-width: 768px) {
         .review-layout { grid-template-columns: 1fr; }
-        .insights-grid { grid-template-columns: 1fr; }
         .q-answers { grid-template-columns: 1fr; }
       }
 
@@ -269,7 +247,6 @@
       }
           .diag-pill, .answer-tag, .q-meta span, .panel-title { display: inline-flex; align-items: center; gap: 6px; }
       .empty-icon .ic { width: 44px; height: 44px; color: var(--text-400); }
-          .insight-col { background: transparent !important; border: 0 !important; padding: 0 !important; }
       .resource-link { background: transparent !important; border: 0 !important; padding: 4px 0 !important; color: var(--primary) !important; text-decoration: underline; }
       /* Flatter layout: sections divided by rules, questions as rows, rather
          than cards nested in cards. */
@@ -360,12 +337,21 @@
           </div>
         </header>
 
-        <div class="rv-tabs" role="tablist" aria-label="Review sections">
-          <button type="button" role="tab" id="tab-btn-questions" aria-controls="tab-questions" aria-selected="true">Questions <span class="rv-count">{{ results|length }}</span></button>
-          <button type="button" role="tab" id="tab-btn-revise" aria-controls="tab-revise" aria-selected="false" tabindex="-1">What to revise{% if revise %} <span class="rv-count">{{ revise|length }}</span>{% endif %}</button>
-        </div>
+        {% if revise %}
+        <section class="rv-sec">
+          <h3>Where you lost marks</h3>
+          <ul class="rv-lost">
+            {% for r in revise %}
+            <li><a href="{{ url_for('video_page', topic_id=selected_attempt.topic_id) }}#notes-{{ r.lesson_index }}">{{ r.lesson }}</a>
+              <span>{% for n in r.questions %}Q{{ n }}{{ ', ' if not loop.last }}{% endfor %}</span>
+              {% if r.kinds %}<span class="rv-fam">{{ r.kinds|join(', ') }}</span>{% endif %}</li>
+            {% endfor %}
+          </ul>
+        </section>
+        {% endif %}
 
-        <section id="tab-questions" role="tabpanel" aria-labelledby="tab-btn-questions" class="rv-panel">
+        <section class="rv-sec">
+          <h3>Your answers</h3>
           {% if hold_answers %}
           <p class="rv-note">This was your starting quiz. Its correct answers and solutions
             appear here after your final check quiz on this topic, because that quiz tests the same ideas.</p>
@@ -396,58 +382,12 @@
           {% endfor %}
         </section>
 
-        <section id="tab-revise" role="tabpanel" aria-labelledby="tab-btn-revise" class="rv-panel" hidden>
-          {% set insights = selected_attempt.ai_insights if selected_attempt.ai_insights is mapping else {} %}
-          {% if revise %}
-            <p class="rv-lead">Where your missed questions come from. Each lesson's notes explain the idea
-              and work through examples step by step; start with the lesson at the top.</p>
-            <ul class="rv-revise">
-              {% for r in revise %}
-              <li>
-                <div>
-                  <h3>{{ r.lesson }}</h3>
-                  <p>Missed {{ r.questions|length }}: {% for n in r.questions %}Q{{ n }}{{ ', ' if not loop.last }}{% endfor %}
-                    <span class="rv-families">· {{ r.families|join(', ') }}</span></p>
-                </div>
-                <a class="btn btn-outline" href="{{ url_for('video_page', topic_id=selected_attempt.topic_id) }}#notes-{{ r.lesson_index }}">Open the notes</a>
-              </li>
-              {% endfor %}
-            </ul>
-          {% elif right == results|length %}
-            <p class="rv-lead">You answered every question correctly. Try explaining each answer without the
-              notes, then take your next quiz.</p>
-          {% else %}
-            <p class="rv-lead">{{ insights.get('summary', '') }}</p>
-            <div class="insights-grid">
-              <div class="insight-col"><h4>Concepts to revise</h4>
-                <ul>{% for item in insights.get('focus_concepts', []) %}<li>{{ item }}</li>{% endfor %}</ul></div>
-              <div class="insight-col"><h4>Rules to remember</h4>
-                <ul>{% for item in insights.get('cheat_sheet', []) %}<li>{{ item }}</li>{% endfor %}</ul></div>
-            </div>
-          {% endif %}
-
-          {% set pace = (insights.get('diagnoses') or {}).get('pace_advice') if insights.get('diagnoses') is mapping else None %}
-          {% if pace %}
-          <p class="rv-pace"><b>About your timing.</b> {{ pace }} Time is only context here: your result
-            and your estimate come from which answers were right.</p>
-          {% endif %}
-
-          {% set links = [] %}
-          {% for res in insights.get('resources', []) %}{% if res.url|safe_link and not res.url.startswith('/video/') %}{% set _ = links.append(res) %}{% endif %}{% endfor %}
-          {% if links %}
-          <h4 class="rv-sub">More practice elsewhere</h4>
-          <ul class="rv-links">
-            {% for res in links %}<li><a href="{{ res.url|safe_link }}" target="_blank" rel="noopener noreferrer">{{ res.title }}</a></li>{% endfor %}
-          </ul>
-          {% endif %}
-        </section>
-
         {% else %}
         <div class="panel">
           <div class="empty-state">
             <div class="empty-icon">{{ icon('chart-line') }}</div>
             <h2>Select an attempt</h2>
-            <p>Choose any attempt from the left panel to view your<br>score, the questions, and what to revise.</p>
+            <p>Choose any attempt from the left panel to see<br>your score and your answers.</p>
           </div>
         </div>
         {% endif %}
@@ -460,33 +400,6 @@
         document.querySelectorAll('.when[data-ts]').forEach(function (el) {
           var t = new Date(el.dataset.ts); if (!isNaN(t)) el.textContent = fmt.format(t);
         });
-      })();
-    </script>
-    <script>
-      // Two sections, one shown at a time, so the page is not one long scroll.
-      // #revise in the address opens the second.
-      (function () {
-        var tabs = Array.prototype.slice.call(document.querySelectorAll('.rv-tabs [role="tab"]'));
-        if (!tabs.length) return;
-        function show(tab, focus) {
-          tabs.forEach(function (t) {
-            var on = t === tab;
-            t.setAttribute('aria-selected', on ? 'true' : 'false');
-            t.tabIndex = on ? 0 : -1;
-            document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
-          });
-          if (focus) tab.focus();
-        }
-        tabs.forEach(function (t, i) {
-          t.addEventListener('click', function () { show(t); });
-          t.addEventListener('keydown', function (e) {
-            if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-              e.preventDefault();
-              show(tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length], true);
-            }
-          });
-        });
-        if (location.hash === '#revise') show(tabs[1]);
       })();
     </script>
     <script src="{{ url_for('static', filename='js/theme.js') }}"></script>

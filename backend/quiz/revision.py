@@ -57,7 +57,8 @@ def qa_family(text):
 def missed_by_lesson(topic_id, question_results):
     """The missed questions of an attempt, grouped by lesson.
 
-    Returns a list of {"lesson", "lesson_index", "questions", "families"},
+    Returns a list of {"lesson", "lesson_index", "questions", "families",
+    "kinds"} (kinds: the families other than the lesson's own name),
     the lesson with most misses first (lesson order on a tie), where
     "questions" are 1-based positions in the quiz.
     Empty for a topic without lesson mapping, or when nothing was missed.
@@ -77,6 +78,10 @@ def missed_by_lesson(topic_id, question_results):
         group["questions"].append(position)
         if family not in group["families"]:
             group["families"].append(family)
+    for group in groups.values():
+        # The kinds worth naming beside the lesson: "Percentages" beside the
+        # Percentages lesson says nothing, "Profit and loss" does.
+        group["kinds"] = [f for f in group["families"] if f.lower() != group["lesson"].lower()]
     return sorted(groups.values(), key=lambda g: (-len(g["questions"]), g["lesson_index"]))
 
 

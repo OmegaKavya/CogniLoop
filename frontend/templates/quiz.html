@@ -533,9 +533,6 @@
       .res-sec h4 { font-size: .9rem; margin: 18px 0 6px; color: var(--text-900); }
       .res-sec p, .res-sec li { color: var(--text-600); line-height: 1.6; }
       .res-sec ul { margin: 0; padding-left: 18px; }
-      .res-ai-note { font-size: .82rem; color: var(--text-400) !important; margin: 0 0 10px; }
-      .res-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-      .res-links a { color: var(--primary); }
       .res-qs { list-style: none; padding: 0; margin: 0; }
       .res-qs li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border); }
       .res-qs li:last-child { border-bottom: 0; }
@@ -545,16 +542,6 @@
       .res-qs li.miss .res-mark { background: var(--coral); }
       .res-q { font-weight: 600; color: var(--text-900); }
       .res-fb { margin-top: 4px; font-size: .92rem; color: var(--text-600); }
-      .res-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin: 36px 0 4px; }
-      .res-tabs button { appearance: none; border: 0; background: none; padding: 12px 16px; font: inherit; font-weight: 600;
-        color: var(--text-600); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
-      .res-tabs button[aria-selected="true"] { color: var(--primary); border-bottom-color: var(--primary); }
-      [data-theme="dark"] .res-tabs button[aria-selected="true"] { color: var(--sage); border-bottom-color: currentColor; }
-      .res-tabs button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-      .res-count { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 10px;
-        font-size: .75rem; background: var(--surface-2); color: var(--text-600); text-align: center; }
-      .res-count:empty { display: none; }
-      .res-panel { padding-top: 6px; }
       .res-lead { color: var(--text-600); font-size: .93rem; line-height: 1.6; margin: 14px 0 4px; }
       .res-lead:empty { display: none; }
       .res-qmeta { font-size: .78rem; font-weight: 700; letter-spacing: .04em; color: var(--text-400); margin-bottom: 4px; }
@@ -564,23 +551,18 @@
       .res-qs li.miss .res-ans--yours b { color: var(--rose); }
       .res-qs li.ok .res-ans--yours b, .res-ans--key b { color: var(--emerald); font-weight: 600; }
       .res-why { margin: 8px 0 0; font-size: .92rem; color: var(--text-600); line-height: 1.6; max-width: 70ch; }
-      .res-revise { list-style: none; margin: 10px 0 0; padding: 0; }
-      .res-revise li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--border); }
-      .res-revise h4 { margin: 0 0 4px; font-family: var(--font-display); font-size: 1.05rem; color: var(--text-900); }
-      .res-revise p { margin: 0; color: var(--text-600); font-size: .92rem; }
-      .res-families { color: var(--text-400); }
-      [data-theme="dark"] .res-revise .btn-quiet { color: var(--sage); }
-      .res-pace-note { margin: 20px 0 0; padding-left: 12px; border-left: 3px solid var(--amber); color: var(--text-600); font-size: .9rem; line-height: 1.6; }
-      .res-sub { margin: 24px 0 6px; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-400); }
-      @media (max-width: 560px) { .res-revise li { flex-direction: column; align-items: flex-start; } }
       .res-more { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; color: var(--primary); font-weight: 600; text-decoration: none; }
       [data-theme="dark"] .res .btn-check, [data-theme="dark"] .res-sec h3 .ic { color: var(--amber); }
-      [data-theme="dark"] .res-links a, [data-theme="dark"] .res-more { color: var(--sage); }
+      [data-theme="dark"] .res-more, [data-theme="dark"] .res-lost a { color: var(--sage); }
+      .res-sec .res-lost { list-style: none; margin: 0; padding: 0; }
+      .res-lost li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 8px 0; }
+      .res-lost a { font-weight: 600; color: var(--primary); }
+      .res-lost .res-fam { color: var(--text-400); font-size: .9rem; }
       .load-ic { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 16px; margin-bottom: 14px;
         color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, transparent); }
       .load-ic .ic { width: 30px; height: 30px; }
       .hint-box .ic, .dyk-label .ic { color: var(--amber-dark); }
-      @media (max-width: 600px) { .res-cols { grid-template-columns: 1fr; } .res-score { font-size: 4rem; } .res .btn-go, .res .btn-check, .res .btn-quiet { flex: 1 1 100%; justify-content: center; } }
+      @media (max-width: 600px) { .res-score { font-size: 4rem; } .res .btn-go, .res .btn-check, .res .btn-quiet { flex: 1 1 100%; justify-content: center; } }
     </style>
     <script>
     // Applied before first paint so the page never flashes the wrong theme.
@@ -884,39 +866,15 @@
           <a href="{{ url_for('feedback_page') }}" class="btn-quiet">Tell me how it went</a>
         </div>
 
-        <section class="res-sec" id="recommendation-box">
-          <h3 id="rec-action">--</h3>
-          <p id="rec-message"></p>
+        <!-- What went wrong and what is correct, in one place. The lesson
+             notes teach the ideas; this page does not repeat them. -->
+        <section class="res-sec" id="lost-marks" hidden>
+          <h3>Where you lost marks</h3>
+          <ul class="res-lost" id="lost-list"></ul>
         </section>
 
-        <!-- Two sections, one at a time: what went wrong and what is correct,
-             and which lessons to revise. It was one long page. -->
-        <div class="res-tabs" role="tablist" aria-label="Results sections">
-          <button type="button" role="tab" id="res-tab-q" aria-controls="res-panel-q" aria-selected="true">Questions <span class="res-count" id="res-count-q"></span></button>
-          <button type="button" role="tab" id="res-tab-r" aria-controls="res-panel-r" aria-selected="false" tabindex="-1">What to revise <span class="res-count" id="res-count-r" hidden></span></button>
-        </div>
-
-        <section id="res-panel-r" role="tabpanel" aria-labelledby="res-tab-r" class="res-panel" hidden>
-          <p class="res-lead" id="revise-lead"></p>
-          <ul class="res-revise" id="revise-list"></ul>
-          <!-- Topics without lesson notes keep the general advice. -->
-          <div id="insights-box" style="display:none">
-            <p class="res-ai-note" id="insight-source-note">Based on your answers.</p>
-            <p id="insight-refined-note" class="res-ai-note" style="display: none">Updated with a model-written breakdown of your answers.</p>
-            <p id="insight-summary"></p>
-            <div class="res-cols">
-              <div><h4>Concepts to revise</h4><ul id="insight-concepts"></ul></div>
-              <div><h4>Rules to remember</h4><ul id="insight-cheats"></ul></div>
-            </div>
-          </div>
-          <p id="insight-pace" class="res-pace-note" style="display:none"></p>
-          <h4 class="res-sub">More practice</h4>
-          <ul id="insight-resources" class="res-links">
-            <li><a href="{{ url_for('video_page', topic_id=topic_id) }}">{{ topic_name }}: lessons and notes in CogniLoop</a></li>
-          </ul>
-        </section>
-
-        <section id="res-panel-q" role="tabpanel" aria-labelledby="res-tab-q" class="res-panel">
+        <section class="res-sec">
+          <h3>Your answers</h3>
           <p class="res-lead" id="hold-note" style="display:none">This was your starting quiz, so the correct
             answers stay hidden until your final check quiz on this topic: that quiz tests the same ideas.</p>
           <ol id="question-breakdown" class="res-qs"></ol>
@@ -1201,15 +1159,6 @@
               .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
       }
 
-      // Same rule as safe_link on the server: https, or a path on this site.
-      function safeLink(url) {
-          if (typeof url !== 'string') return null;
-          const u = url.trim();
-          if (/^https:\/\/./i.test(u)) return u;
-          if (u.startsWith('/') && !u.startsWith('//') && !u.includes('\\')) return u;
-          return null;
-      }
-
       function renderQuestion(index) {
           const question = quizQuestions[index];
           const questionArea = document.getElementById('question-area');
@@ -1421,84 +1370,6 @@
           box.scrollIntoView({behavior: 'smooth', block: 'center'});
       }
 
-      // Fills the feedback panel. Called once with the immediate feedback and
-      // again if the model-written version arrives while the results are open.
-      function renderInsights(insights) {
-          insights = insights || {};
-          // Say where the feedback came from: the AI model, or CogniLoop's own
-          // rules when the model was not used.
-          document.getElementById('insight-source-note').textContent = insights.source === 'model'
-              ? 'Written by an AI model from your answers. It can make mistakes: check anything that looks off against the lesson notes.'
-              : 'Based on your answers and the time you took on each.';
-          // Timing is context, not the result: a tester pointed out that taking
-          // longer to read or check is not a sign of a gap, and the score and
-          // estimate come only from which answers were right.
-          const pace = insights.diagnoses && insights.diagnoses.pace_advice;
-          const paceEl = document.getElementById('insight-pace');
-          if (pace) {
-              paceEl.innerHTML = '<b>About your timing.</b> ' + escapeHtml(pace)
-                  + ' Time is only context: your result comes from which answers were right.';
-              paceEl.style.display = 'block';
-          }
-          document.getElementById('insight-summary').innerText = insights.summary || 'Review your weak concepts and revise with short, focused iterations.';
-
-          const conceptsUl = document.getElementById('insight-concepts');
-          const cheatsUl = document.getElementById('insight-cheats');
-          const resourcesUl = document.getElementById('insight-resources');
-          conceptsUl.innerHTML = '';
-          cheatsUl.innerHTML = '';
-          // The CogniLoop notes link stays; checked external links follow it.
-          resourcesUl.querySelectorAll('li:not(:first-child)').forEach(li => li.remove());
-
-          (insights.focus_concepts || []).forEach((item) => {
-              const li = document.createElement('li');
-              li.innerText = item;
-              conceptsUl.appendChild(li);
-          });
-          (insights.cheat_sheet || []).forEach((item) => {
-              const li = document.createElement('li');
-              li.innerText = item;
-              cheatsUl.appendChild(li);
-          });
-          (insights.resources || []).forEach((item) => {
-              const href = safeLink(item && item.url);
-              // The CogniLoop notes are already the first link.
-              if (!href || href.startsWith('/video/')) return;
-              const li = document.createElement('li');
-              const a = document.createElement('a');
-              a.href = href;
-              a.innerText = item.title;
-              a.target = '_blank';
-              a.rel = 'noopener noreferrer';
-              li.appendChild(a);
-              resourcesUl.appendChild(li);
-          });
-      }
-
-      // The model rewrites the feedback a few seconds after the response, in
-      // the background. Ask a few times while the participant is reading their
-      // score, swap it in if it lands, and stop. If the model is unavailable
-      // nothing changes: the feedback already shown is complete on its own.
-      async function pollRefinedInsights(attemptId) {
-          for (const delay of [3000, 4000, 6000, 8000]) {
-              await new Promise((resolve) => setTimeout(resolve, delay));
-              let data;
-              try {
-                  const res = await fetch(`/api/attempt-insights/${encodeURIComponent(attemptId)}`);
-                  if (!res.ok) return;
-                  data = await res.json();
-              } catch (e) {
-                  return;
-              }
-              if (data && data.refined) {
-                  renderInsights(data.ai_insights);
-                  const note = document.getElementById('insight-refined-note');
-                  if (note) note.style.display = 'block';
-                  return;
-              }
-          }
-      }
-
       // A second tap on Submit while the first is in flight would send the
       // same token twice. The server refuses the second, but the participant
       // would then be shown an error for a submission that worked.
@@ -1584,8 +1455,8 @@
           const probeNote = document.getElementById('result-probe');
           const nextLink = document.getElementById('nextQuizLink');
           if (result.probe === 'pre') {
-              probeNote.textContent = 'This was your starting quiz. It measures where you begin, so the score itself does not matter. '
-                  + 'Its answers are shown after your final check quiz, because that quiz tests the same ideas.';
+              // Why its answers are hidden is said once, above the answers.
+              probeNote.textContent = 'This was your starting quiz. It measures where you begin, so the score itself does not matter.';
               probeNote.style.display = 'block';
           } else if (result.probe === 'post') {
               probeNote.textContent = 'That was your final check quiz. Thank you: your part of the study on this topic is done.';
@@ -1616,13 +1487,6 @@
               document.getElementById('result-change').style.display = 'block';
           }
 
-          if (result.recommendation && result.recommendation.action) {
-              document.getElementById('rec-action').innerText = result.recommendation.action;
-              document.getElementById('rec-message').innerText = result.recommendation.message;
-          }
-
-          renderInsights(result.ai_insights);
-
           if (result.attempt_id) {
               document.getElementById('reviewLink').href = `/quiz-review/${result.attempt_id}`;
               // Offered once the pre-test and three practice quizzes are done.
@@ -1635,13 +1499,10 @@
                       + 'Take it now? (Track B: only at the end of session 3.)');
                   check.style.display = 'inline-flex';
               }
-              // Nothing to rewrite after a perfect score: no model call is made.
-              if (result.score < 100) pollRefinedInsights(result.attempt_id);
           }
 
           renderBreakdown(result.review || [], result.probe === 'pre');
-          renderRevise(result);
-          setupResultTabs(answered.length, (result.revise || []).length);
+          renderLostMarks(result);
       }
 
       // What was answered and what is correct, per question.
@@ -1672,62 +1533,21 @@
           });
       }
 
-      // Which lessons the missed questions come from, each linked to its
-      // notes. Nothing from the notes is repeated here.
-      function renderRevise(result) {
+      // One line per lesson: which questions were missed there, and of what
+      // kind. The lesson name opens that lesson's notes.
+      function renderLostMarks(result) {
           const groups = result.revise || [];
-          const lead = document.getElementById('revise-lead');
-          const list = document.getElementById('revise-list');
-          const box = document.getElementById('insights-box');
-          const review = result.review || [];
+          const list = document.getElementById('lost-list');
           list.innerHTML = '';
-          if (groups.length) {
-              lead.textContent = 'Where your missed questions come from. Each lesson\'s notes explain the idea '
-                  + 'and work through examples step by step; start with the lesson at the top.';
-              groups.forEach((g) => {
-                  const li = document.createElement('li');
-                  const href = `/video/${encodeURIComponent(result.topic_id)}#notes-${g.lesson_index}`;
-                  li.innerHTML = `<div><h4>${escapeHtml(g.lesson)}</h4>`
-                      + `<p>Missed ${g.questions.length}: ${g.questions.map(n => 'Q' + n).join(', ')}`
-                      + ` <span class="res-families">· ${escapeHtml(g.families.join(', '))}</span></p></div>`
-                      + `<a class="btn-quiet" href="${href}">Open the notes</a>`;
-                  list.appendChild(li);
-              });
-              box.style.display = 'none';
-          } else if (review.length && review.every(q => q.is_correct)) {
-              lead.textContent = 'You answered every question correctly. Try explaining each answer '
-                  + 'without the notes, then take your next quiz.';
-              box.style.display = 'none';
-          } else {
-              lead.textContent = '';
-              box.style.display = 'block';
-          }
-      }
-
-      function setupResultTabs(questionCount, reviseCount) {
-          document.getElementById('res-count-q').textContent = questionCount || '';
-          const rc = document.getElementById('res-count-r');
-          rc.textContent = reviseCount || '';
-          rc.hidden = !reviseCount;
-          const tabs = [document.getElementById('res-tab-q'), document.getElementById('res-tab-r')];
-          const show = (tab, focus) => {
-              tabs.forEach((t) => {
-                  const on = t === tab;
-                  t.setAttribute('aria-selected', on ? 'true' : 'false');
-                  t.tabIndex = on ? 0 : -1;
-                  document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
-              });
-              if (focus) tab.focus();
-          };
-          tabs.forEach((t, i) => {
-              t.onclick = () => show(t);
-              t.onkeydown = (e) => {
-                  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-                      e.preventDefault();
-                      show(tabs[1 - i], true);
-                  }
-              };
+          groups.forEach((g) => {
+              const li = document.createElement('li');
+              const href = `/video/${encodeURIComponent(result.topic_id)}#notes-${g.lesson_index}`;
+              li.innerHTML = `<a href="${href}">${escapeHtml(g.lesson)}</a>`
+                  + `<span>${g.questions.map(n => 'Q' + n).join(', ')}</span>`
+                  + (g.kinds.length ? `<span class="res-fam">${escapeHtml(g.kinds.join(', '))}</span>` : '');
+              list.appendChild(li);
           });
+          document.getElementById('lost-marks').hidden = !groups.length;
       }
 
       function countUp(el, to) {
