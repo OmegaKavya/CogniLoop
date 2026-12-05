@@ -152,12 +152,11 @@ flowchart LR
   These are stored with the attempt for the study but no longer shown to
   learners, who see their answers, the worked solutions and where they lost
   marks instead.
-  - **The model call runs after the response, not inside it.** Submission
-    stores the deterministic analysis and returns; a background thread then
-    asks the model to rewrite the advice, addressed to the learner, and writes
-    it over the stored attempt under the document lock. The page labels the
-    feedback by its source. Nothing else the learner is shown depends on it:
-    the score, the mastery update and the next difficulty are computed
+  - **No model rewrite of the advice.** A background thread used to ask the
+    model to rewrite it after the response; since no page shows the advice
+    any more, it is no longer called (`refine_insights_in_background` is kept
+    for the version 2 review summary, which reuses its thread and in-flight
+    cap). The score, the mastery update and the next difficulty are computed
     locally.
 - `backend/analytics/metrics.py`: Computes each arm's normalised change from pre to post (Marx and Cummings, 2007): a gain divided by the room to gain, $\frac{\text{Post} - \text{Pre}}{100 - \text{Pre}}$, a loss by the room to lose, $\frac{\text{Post} - \text{Pre}}{\text{Pre}}$, so every participant lies in $[-1, 1]$ and one bad check quiz cannot outweigh several gains. No change at 0 or 100 is undefined and counted as `gain_undefined`. Arms are compared with Welch's t-test, which does not assume equal variances.
   - **Pre and Post are probe quizzes, not practice quizzes.** The first quiz on a topic (pre) and a final check quiz the learner starts (post) are the same for both arms: for Quantitative Aptitude, two matched hand-written forms, each given first equally often; for other topics, generated with identical inputs (`app.PROBE_INPUTS`: medium difficulty, fixed mastery and profile). Practice quizzes differ by arm by design, so comparing first and last practice scores would measure which tier was served as much as what was learned, the difficulty confound in raw scores. Participants who never take the check quiz are reported per arm as `without_check_quiz`, so differential drop-out is visible. The server records one check quiz per topic, after the pre-test and three practice quizzes; a pre-test or check quiz not yet submitted is handed back unchanged on reload (and never evicted by the cap on open quizzes, and issued once even under simultaneous requests), so neither can be redrawn while it is open; one abandoned for over three hours expires. Practice quizzes avoid the questions of an open probe. The check quiz avoids every question the learner has seen, the pre-test's first; a model quiz left short by that filter is topped up from the topic's authored bank, and a quiz drawn wholly or partly from the bank may repeat some seen questions. Each attempt records its `source` (form, model, mixed, fallback, or pool for a hard practice quiz from the written pool) and, on a probe, its `form`, and the report counts, per arm, the participants with a probe drawn from the bank (`participants_with_bank_probe`). A duplicate probe from a second tab is recorded as practice. Each attempt records the arm it was served under. Gains are reported pooled and split by the time between the two probes (same day, or across sessions), since the tester guide's one-sitting and two-week tracks measure different things. Each arm's mean score on each level of question (`by_level`: easy, medium, hard) on the written starting and check quizzes is reported too, with its change.
@@ -239,9 +238,7 @@ element as the most recent attempt.
 2. The response carries the score, the estimate before and after, the
    deterministic feedback and whether the check quiz is now open. Nothing in
    it differs by group, whether the page displays it or not.
-3. The model's rewrite of the feedback arrives in the background; the results
-   page polls for it briefly.
-4. `/quiz-review/<attempt_id>` and `/export-cheat-sheet/<attempt_id>` show the
+3. `/quiz-review/<attempt_id>` and `/export-cheat-sheet/<attempt_id>` show the
    full review and a printable revision sheet. The results and review pages
    say where marks were lost, placing each missed question in a lesson by
    its wording (`backend/quiz/revision.py`), then show every answer: yours,

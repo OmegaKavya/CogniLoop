@@ -68,8 +68,6 @@ video_track_limiter = SlidingWindowLimiter(
     config.VIDEO_TRACK_MAX, config.VIDEO_TRACK_WINDOW_SECONDS)
 analytics_limiter = SlidingWindowLimiter(
     config.ANALYTICS_MAX, config.ANALYTICS_WINDOW_SECONDS)
-insight_poll_limiter = SlidingWindowLimiter(
-    config.INSIGHT_POLL_MAX, config.INSIGHT_POLL_WINDOW_SECONDS)
 feedback_limiter = SlidingWindowLimiter(
     config.FEEDBACK_MAX, config.FEEDBACK_WINDOW_SECONDS)
 quiz_progress_limiter = SlidingWindowLimiter(
@@ -82,7 +80,6 @@ ALL_LIMITERS = {
     "quiz submission": quiz_submit_limiter,
     "video tracking": video_track_limiter,
     "analytics": analytics_limiter,
-    "insight polling": insight_poll_limiter,
     "feedback": feedback_limiter,
     "quiz progress": quiz_progress_limiter,
 }
@@ -1282,6 +1279,11 @@ def refine_insights_in_background(user_id, attempt_id, topic_name, score,
                                   mastery, question_results, time_limit=None):
     """Ask the model to rewrite an attempt's advice, after the response.
 
+    Not called since 6 Dec 2026: no page shows the rewritten advice any more,
+    so the call only spent quota and sent answers out for nothing. Kept for
+    the version 2 review summary, which reuses this background-thread and
+    in-flight cap (see Workspace/cogniloop_v2/PLAN.md).
+
     Why this is not in the request: three providers are tried in turn, each
     with its own timeout, so an unreachable service could hold a submission for
     minutes. Nothing the learner is shown depends on it - the score, the
@@ -1375,37 +1377,6 @@ app.jinja_env.filters['utc_iso'] = utc_iso
 class QuizAlreadySubmitted(Exception):
     """Raised inside the submit transaction to roll it back when the token
     was spent by a concurrent submission between the check and the write."""
-
-
-@app.route('/api/attempt-insights/<attempt_id>')
-def attempt_insights(attempt_id):
-    """The stored feedback for one of this learner's attempts.
-
-    The results screen shows the deterministic feedback at once, and the
-    model-written version replaces it in the background a few seconds later.
-    Without this the learner only ever saw the better version if they went
-    to the review page afterwards. The screen asks a handful of times and
-    stops; `refined` says whether the model version has landed.
-
-    Owner-scoped: an attempt id belonging to someone else is a 404, the same
-    as one that does not exist.
-    """
-    if 'user_id' not in session:
-        return jsonify({'success': False, 'message': 'Unauthorized'}), 401
-    user_id = str(session['user_id'])
-    if not insight_poll_limiter.record(user_id):
-        return jsonify({'success': False, 'message': 'Too many requests.'}), 429, \
-            {'Retry-After': str(insight_poll_limiter.retry_after(user_id))}
-
-    attempt = quiz_repo.get_attempt(session['user_id'], attempt_id)
-    if not attempt:
-        return jsonify({'success': False, 'message': 'Not found'}), 404
-    insights = attempt.get('ai_insights') or {}
-    return jsonify({
-        'success': True,
-        'refined': insights.get('source') == 'model',
-        'ai_insights': insights,
-    })
 
 
 @app.route('/api/video-track', methods=['POST'])
@@ -1748,7 +1719,7 @@ def quiz_submit():
             video = next((v for v in videos if v['id'] == topic_id), {'title': topic_id})
 
             # Deterministic insights now; the model version is produced after the
-            # response has gone out. See refine_insights_in_background.
+            # response would have gone out; no page shows that any more.
             ai_insights = insights_engine.generate_insights(
                 video.get('title', topic_id),
                 score,
@@ -1854,14 +1825,6 @@ def quiz_submit():
                         'message': 'This quiz was already submitted, or replaced by '
                                    'a newer one opened in another tab.'}), 409
 
-    # Not after a starting quiz: the rewrite explains the questions answered
-    # wrongly, and the check quiz asks the same ideas with new numbers, so it
-    # would teach the outcome measure. The fixed advice stays.
-    if probe != 'pre':
-        refine_insights_in_background(
-            user_id, attempt_id, video.get('title', topic_id),
-            score, round(new_mastery, 2), reviewed_questions,
-            time_limit=question_time_limit)
     
     # No "next difficulty" or reason is returned. The reason text differed by
     # arm (the control arm's named the fixed curriculum), and even when no page

@@ -346,10 +346,6 @@ CONSENT_VERSION = "2026-12-01"
 # Who participants are told to write to, on the sign-up page and /privacy.
 RESEARCH_CONTACT_EMAIL = os.environ.get("RESEARCH_CONTACT_EMAIL", "aggarwalkaavya23@gmail.com")
 
-# The results screen asks a few times whether the model-written feedback has
-# arrived (four checks per submission). Generous for that, small for a script.
-INSIGHT_POLL_MAX = env_int("INSIGHT_POLL_MAX", 60)
-INSIGHT_POLL_WINDOW_SECONDS = env_int("INSIGHT_POLL_WINDOW_SECONDS", 300)
 
 # The cohort report reads every user and every attempt. Admin-only, but an
 # admin with a reload loop is still the most expensive request in the app.

@@ -195,15 +195,15 @@ def test_a_starting_quizs_answers_wait_for_the_check_quiz(qa_client):
     assert all(q.get('level') and q.get('explanation') for q in stored['question_results'])
 
 
-def test_no_model_rewrite_of_the_advice_after_a_starting_quiz(client):
+def test_no_model_rewrite_of_the_advice_after_any_quiz(client):
+    """No page shows a rewritten advice any more, so nothing is sent for one."""
     _register(client)
     with patch.object(app_module.quiz_gen, 'generate_quiz', _generator()), \
          patch.object(app_module.video_repo, 'get_all_videos', return_value=VIDEOS), \
          patch('app.refine_insights_in_background') as refine:
         _answer(client, _issue(client), lambda n: False)
-        assert refine.call_count == 0
         _answer(client, _issue(client), lambda n: False)
-        assert refine.call_count == 1
+        assert refine.call_count == 0
 
 
 # --- A group after the starting quiz, balanced on its score ------------------
