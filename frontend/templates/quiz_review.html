@@ -342,7 +342,7 @@
           <h3>Where you lost marks</h3>
           <ul class="rv-lost">
             {% for r in revise %}
-            <li><a href="{{ url_for('video_page', topic_id=selected_attempt.topic_id) }}#notes-{{ r.lesson_index }}">{{ r.lesson }}</a>
+            <li>{% if r.lesson_index is not none %}<a href="{{ url_for('video_page', topic_id=selected_attempt.topic_id) }}#notes-{{ r.lesson_index }}">{{ r.lesson }}</a>{% else %}<b>{{ r.lesson }}</b>{% endif %}
               <span>{% for n in r.questions %}Q{{ n }}{{ ', ' if not loop.last }}{% endfor %}</span>
               {% if r.kinds %}<span class="rv-fam">{{ r.kinds|join(', ') }}</span>{% endif %}</li>
             {% endfor %}
@@ -373,10 +373,12 @@
               <div class="rv-ans rv-ans--key"><dt>Correct answer</dt><dd>{{ q.correct_answer }}</dd></div>
               {% endif %}
             </dl>
-            {% if q.feedback %}
-            <p class="rv-q__why">{{ q.feedback }}</p>
-            {% elif q.explanation and not hold_answers %}
+            {# The written solution first: on a blank measured question the
+               feedback is only "No answer was selected." #}
+            {% if q.explanation and not hold_answers %}
             <p class="rv-q__why">{{ q.explanation }}</p>
+            {% elif q.feedback %}
+            <p class="rv-q__why">{{ q.feedback }}</p>
             {% endif %}
           </article>
           {% endfor %}

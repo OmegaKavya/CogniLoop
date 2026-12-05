@@ -120,6 +120,7 @@ class QuizEvaluator:
             
             # 1. Prepare evaluation requests
             eval_requests = []
+            blank_requests = []  # unanswered practice questions with no written solution
             results_map = {}
             
             for resp in responses:
@@ -147,6 +148,11 @@ class QuizEvaluator:
                         feedback = f"No answer was selected. {explanation}"
                     else:
                         feedback = "No answer was selected."
+                        blank_requests.append({
+                            "id": q_id, "question": question_data.get('text', ''),
+                            "correct_answer": correct_ans, "selected": "(no answer)",
+                            "time_taken": time_taken, "explanation": "", "is_correct": False,
+                        })
                     results_map[q_id] = {
                         "question_id": q_id,
                         "is_correct": False,
@@ -192,7 +198,9 @@ class QuizEvaluator:
             #    explanation always agrees with the grade the learner is shown.
             #    Not on a measured quiz, and not where a checked explanation
             #    was written by hand: the model's sentence can be wrong.
-            to_explain = [] if measured else [r for r in eval_requests if not r['explanation']]
+            to_explain = [] if measured else (
+                [r for r in eval_requests if not r['explanation']] + blank_requests)
+            blank_ids = {r['id'] for r in blank_requests}
             if to_explain:
                 prompt = "Write feedback for each graded answer below.\n\n"
                 for req in to_explain:
@@ -249,7 +257,8 @@ class QuizEvaluator:
                         # Only the prose is taken. `is_correct` is ignored even
                         # when the model volunteers one.
                         if entry and isinstance(feedback, str) and feedback.strip():
-                            entry["feedback"] = feedback.strip()
+                            prefix = "No answer was selected. " if res_id in blank_ids else ""
+                            entry["feedback"] = prefix + feedback.strip()
 
             # 4. Construct final results in order
             for resp in responses:

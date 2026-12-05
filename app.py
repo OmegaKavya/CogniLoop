@@ -1905,7 +1905,7 @@ def quiz_submit():
             'selected_answer': row.get('selected_answer'),
             'is_correct': row.get('is_correct', False),
             'correct_answer': None if quiz.get('probe') == 'pre' else row.get('correct_answer'),
-            'explanation': None if quiz.get('probe') == 'pre' else (row.get('feedback') or row.get('explanation')),
+            'explanation': None if quiz.get('probe') == 'pre' else (row.get('explanation') or row.get('feedback')),
             'time_taken': row.get('time_taken'),
         } for row in reviewed_questions],
         'probe': probe,

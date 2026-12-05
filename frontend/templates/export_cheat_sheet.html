@@ -269,10 +269,12 @@
           </li>
           {% endfor %}
         </ol>
+        {% if block.mistakes %}
         <p class="sheet-mistakes-h">Mistakes that cause this</p>
         <ul class="sheet-mistakes">{% for x in block.mistakes %}<li>{{ x }}</li>{% endfor %}</ul>
+        {% endif %}
 
-        <h3 class="sheet-h sheet-h--how">How to get it right</h3>
+        {% if block.sections %}<h3 class="sheet-h sheet-h--how">How to get it right</h3>{% endif %}
         {% for sec in block.sections %}
         <div class="sheet-concept">
           <h4>{{ sec.title }}</h4>

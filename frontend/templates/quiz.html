@@ -1546,8 +1546,10 @@
           list.innerHTML = '';
           groups.forEach((g) => {
               const li = document.createElement('li');
-              const href = `/video/${encodeURIComponent(result.topic_id)}#notes-${g.lesson_index}`;
-              li.innerHTML = `<a href="${href}">${escapeHtml(g.lesson)}</a>`
+              const name = g.lesson_index === null || g.lesson_index === undefined
+                  ? `<b>${escapeHtml(g.lesson)}</b>`
+                  : `<a href="/video/${encodeURIComponent(result.topic_id)}#notes-${g.lesson_index}">${escapeHtml(g.lesson)}</a>`;
+              li.innerHTML = name
                   + `<span>${g.questions.map(n => 'Q' + n).join(', ')}</span>`
                   + (g.kinds.length ? `<span class="res-fam">${escapeHtml(g.kinds.join(', '))}</span>` : '');
               list.appendChild(li);

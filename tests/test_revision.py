@@ -158,3 +158,53 @@ def test_evaluator_adds_no_stock_sentence_when_it_has_nothing_specific():
     ])
     feedback = [q["feedback"] for q in result["question_results"]]
     assert feedback == ["", "No answer was selected."]
+
+
+def test_a_miss_no_rule_recognises_is_listed_last_not_dropped():
+    results = [
+        {"text": "Find the next term in 2, 6, 12, 20.", "is_correct": False},
+        {"text": "A train at 72 km/h passes a pole.", "is_correct": False},
+    ]
+    groups = missed_by_lesson("qa", results)
+    assert [g["lesson"] for g in groups] == ["Speed, Distance and Time", "Other questions"]
+    assert groups[-1]["questions"] == [1] and groups[-1]["lesson_index"] is None
+    sheet = revision_sheet("qa", results)
+    assert sheet[-1]["lesson"] == "Other questions"
+    assert sheet[-1]["sections"] == [] and sheet[-1]["missed"][0]["number"] == 1
+
+
+def test_the_review_shows_the_written_solution_for_a_blank_check_question(client):
+    user_id = _register(client)
+    attempt_id = f"{user_id}-blank1"
+    quiz_repo.add_attempt({
+        "attempt_id": attempt_id, "user_id": user_id, "topic_id": "qa",
+        "topic_name": "Quantitative Aptitude", "timestamp": "2026-12-06T10:00:00", "score": 0,
+        "mastery": 0.3, "quiz_meta": {"probe": "post", "difficulty": "medium"},
+        "question_results": [{"id": "1", "text": "A train at 72 km/h passes a pole.", "is_correct": False,
+                              "time_taken": 90, "selected_answer": "", "correct_answer": "5 s",
+                              "feedback": "No answer was selected.",
+                              "explanation": "72 km/h is 20 m/s, so 100 m takes 5 s."}],
+    })
+    html = client.get(f"/quiz-review/{attempt_id}").get_data(as_text=True)
+    assert "72 km/h is 20 m/s" in html
+
+
+def test_a_blank_practice_question_without_a_solution_gets_the_working():
+    from backend.quiz.quiz_evaluator import QuizEvaluator
+
+    class Working:
+        def __init__(self):
+            self.prompts = []
+
+        def complete_json(self, prompt, **kwargs):
+            self.prompts.append(prompt)
+            return [{"id": "1", "feedback": "Speed is 120 / 2 = 60 km/h."}]
+
+    model = Working()
+    quiz = {"questions": [{"id": 1, "text": "A train covers 120 km in 2 hours. Its speed?",
+                           "options": ["50", "60", "70", "80"], "answer": "60"}]}
+    result = QuizEvaluator(client=model).evaluate(
+        quiz, [{"question_id": 1, "selected_answer": "", "time_taken": 60}])
+    assert result["question_results"][0]["feedback"] == (
+        "No answer was selected. Speed is 120 / 2 = 60 km/h.")
+    assert "(no answer)" in model.prompts[0]

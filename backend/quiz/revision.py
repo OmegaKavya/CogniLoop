@@ -71,6 +71,10 @@ def missed_by_lesson(topic_id, question_results):
             continue
         found = qa_family(q.get("text", ""))
         if not found:
+            # Listed, not dropped: a miss the rules cannot place still counts.
+            group = groups.setdefault(None, {"lesson": "Other questions", "lesson_index": None,
+                                             "questions": [], "families": []})
+            group["questions"].append(position)
             continue
         family, lesson = found
         group = groups.setdefault(lesson, {"lesson": QA_LESSONS[lesson], "lesson_index": lesson,
@@ -82,7 +86,9 @@ def missed_by_lesson(topic_id, question_results):
         # The kinds worth naming beside the lesson: "Percentages" beside the
         # Percentages lesson says nothing, "Profit and loss" does.
         group["kinds"] = [f for f in group["families"] if f.lower() != group["lesson"].lower()]
-    return sorted(groups.values(), key=lambda g: (-len(g["questions"]), g["lesson_index"]))
+    # Lessons by most misses, then lesson order; the unplaced group last.
+    return sorted(groups.values(), key=lambda g: (g["lesson_index"] is None, -len(g["questions"]),
+                                                  g["lesson_index"] if g["lesson_index"] is not None else 0))
 
 
 # Which sections of a lesson's notes (utils/lesson_notes.py) teach a family.
@@ -109,9 +115,11 @@ def revision_sheet(topic_id, question_results, hide_key=False):
     results = question_results or []
     sheet = []
     for group in missed_by_lesson(topic_id, results):
-        lesson_notes = notes[group["lesson_index"]] if group["lesson_index"] < len(notes) else None
-        if not lesson_notes:
+        index = group["lesson_index"]
+        lesson_notes = notes[index] if index is not None and index < len(notes) else None
+        if index is not None and not lesson_notes:
             continue
+        lesson_notes = lesson_notes or {"sections": [], "mistakes": []}
         wanted = []
         for family in group["families"]:
             for i in _FAMILY_SECTIONS.get(family, []):
