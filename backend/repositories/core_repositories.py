@@ -467,6 +467,34 @@ class QuestionReportRepository(FeedbackRepository):
         BaseJsonRepository.__init__(self, file_path or config.QUESTION_REPORTS_PATH)
 
 
+class SummaryFeedbackRepository(FeedbackRepository):
+    """Whether the review page's summary made sense to the learner, one answer
+    per attempt, keyed to the account so deletion finds it."""
+
+    def __init__(self, file_path=None):
+        BaseJsonRepository.__init__(self, file_path or config.SUMMARY_FEEDBACK_PATH)
+
+    def add_once(self, entry):
+        """Store the entry unless this attempt already has an answer; return
+        whether it was stored."""
+        stored = {"ok": False}
+
+        def mutate(rows):
+            rows = rows if isinstance(rows, list) else []
+            if not any(r.get("user_id") == entry["user_id"] and r.get("attempt_id") == entry["attempt_id"]
+                       for r in rows if isinstance(r, dict)):
+                rows.append(entry)
+                stored["ok"] = True
+            return rows
+
+        self._store.update_replacing(mutate, default=list)
+        return stored["ok"]
+
+    def answered(self, user_id, attempt_id):
+        return any(r.get("user_id") == str(user_id) and r.get("attempt_id") == attempt_id
+                   for r in self.all() if isinstance(r, dict))
+
+
 class VideoRepository(BaseJsonRepository):
     def __init__(self, file_path=None):
         super().__init__(file_path or config.VIDEOS_PATH)
@@ -489,3 +517,4 @@ quiz_repo = QuizAttemptRepository()
 video_repo = VideoRepository()
 feedback_repo = FeedbackRepository()
 question_report_repo = QuestionReportRepository()
+summary_feedback_repo = SummaryFeedbackRepository()

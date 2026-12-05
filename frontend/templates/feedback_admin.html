@@ -70,6 +70,26 @@
     <p class="empty">No question has been reported yet.</p>
     {% endif %}
 
+    <h2>Did the summary make sense?</h2>
+    <p class="lede">Answers under the review page's summary, split by whether the plain version or the
+      model's rewording was shown.</p>
+    {% if summary_votes %}
+    <table class="t">
+      <thead><tr><th>Summary shown</th><th class="num">Yes</th><th class="num">Partly</th><th class="num">No</th></tr></thead>
+      <tbody>
+        {% for source, cell in summary_votes.items() %}
+        <tr>
+          <td>{{ source }}
+            {% for n in cell.notes %}<br><em>{{ n.answer }}: "{{ n.note }}"</em>{% endfor %}</td>
+          <td class="num">{{ cell.yes }}</td><td class="num">{{ cell.partly }}</td><td class="num">{{ cell.no }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty">No answers yet.</p>
+    {% endif %}
+
     <h2>Questions people still miss</h2>
     <p class="lede">From review-page retries and wrong picks, admin accounts left out. A question
       shows here when at least half of its retries were wrong again, or most wrong picks were one

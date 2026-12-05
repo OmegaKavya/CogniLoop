@@ -19,6 +19,9 @@ What it removes, by document:
                   submitted                      inside the value
   feedback        what they sent through the     matched on user_id
                   Feedback page
+  question_reports  their reports on questions   matched on user_id
+  summary_feedback  their answers on whether a   matched on user_id
+                  review summary made sense
 
 What it cannot remove, and why that is disclosed rather than hidden.
 
@@ -71,6 +74,7 @@ DOCUMENTS = {
     "active_quizzes": "data/active_quizzes.json",
     "feedback": "data/feedback.json",
     "question_reports": "data/question_reports.json",
+    "summary_feedback": "data/summary_feedback.json",
 }
 
 
@@ -99,7 +103,7 @@ def count_matches(uid):
     patterns = open_store(DOCUMENTS["micro_patterns"], default=list).read()
     found["micro_patterns"] = sum(
         1 for p in patterns if isinstance(p, dict) and str(p.get("user_id")) == uid)
-    for name in ("feedback", "question_reports"):
+    for name in ("feedback", "question_reports", "summary_feedback"):
         rows = open_store(DOCUMENTS[name], default=list).read()
         found[name] = sum(
             1 for f in rows if isinstance(f, dict) and str(f.get("user_id")) == uid
@@ -163,6 +167,7 @@ def _delete(uid):
     removed["screenshots"] = shots
     removed["feedback"] = drop_from_list(DOCUMENTS["feedback"], "user_id")
     removed["question_reports"] = drop_from_list(DOCUMENTS["question_reports"], "user_id")
+    removed["summary_feedback"] = drop_from_list(DOCUMENTS["summary_feedback"], "user_id")
 
     for name in ("user_progress", "bkt_states"):
         store = open_store(DOCUMENTS[name], default=dict)

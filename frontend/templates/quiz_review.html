@@ -202,6 +202,18 @@
       [data-theme="dark"] .rv-lost a { color: var(--sage); }
       .rv-fam { color: var(--text-400); font-size: .9rem; }
       .rv-summary-text p { margin: 0; color: var(--text-900); font-size: 1.02rem; line-height: 1.65; max-width: 62ch; }
+      .rv-sense { margin-top: 14px; font-size: .9rem; }
+      .rv-sense__q { margin: 0 0 8px; color: var(--text-400); }
+      .rv-sense__choices { display: flex; gap: 8px; flex-wrap: wrap; }
+      .rv-sense .btn { width: auto; padding: 6px 14px; font-size: .85rem; }
+      .rv-sense .btn[aria-pressed="true"] { border-color: var(--primary); background: var(--primary-light); color: var(--on-primary-light); }
+      .rv-sense__more { margin-top: 10px; display: grid; gap: 8px; max-width: 460px; animation: app-fade 160ms var(--ease-out) both; }
+      .rv-sense__more label { display: grid; gap: 6px; color: var(--text-600); }
+      .rv-sense__more textarea { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+        background: var(--surface); color: var(--text-900); }
+      .rv-sense__more .btn { justify-self: start; }
+      [data-theme="dark"] .rv-sense .btn-outline:not([aria-pressed="true"]) { color: var(--text-900); border-color: var(--border-strong); }
+      .rv-sense__done { margin: 8px 0 0; color: var(--text-600); }
       .rv-report { margin-top: 10px; font-size: .88rem; }
       .rv-report summary { cursor: pointer; color: var(--text-400); width: fit-content; }
       .rv-report summary:hover { color: var(--text-600); }
@@ -410,6 +422,22 @@
         <section class="rv-sec rv-summary-text" aria-labelledby="summary-h">
           <h3 id="summary-h">How you are doing</h3>
           <p>{{ summary_text }}</p>
+          {% if not summary_answered %}
+          <div class="rv-sense print-hide-btn" data-attempt="{{ selected_attempt.attempt_id }}">
+            <p class="rv-sense__q" id="sense-q">Did this summary make sense to you?</p>
+            <div class="rv-sense__choices" role="group" aria-labelledby="sense-q">
+              <button type="button" class="btn btn-outline" data-answer="yes">Yes</button>
+              <button type="button" class="btn btn-outline" data-answer="partly" aria-expanded="false">Partly</button>
+              <button type="button" class="btn btn-outline" data-answer="no" aria-expanded="false">No</button>
+            </div>
+            <form class="rv-sense__more" hidden>
+              <label>What was off? (optional)
+                <textarea maxlength="500" rows="2"></textarea></label>
+              <button type="submit" class="btn btn-outline">Send</button>
+            </form>
+            <p class="rv-sense__done" role="status" hidden></p>
+          </div>
+          {% endif %}
         </section>
         {% endif %}
 
@@ -509,6 +537,45 @@
         {% endif %}
       </main>
     </div>
+    <script>
+      // "Did this summary make sense?": Yes sends at once; Partly and No ask
+      // what was off first. One answer per summary.
+      (function () {
+        var box = document.querySelector('.rv-sense');
+        if (!box) return;
+        var buttons = box.querySelectorAll('[data-answer]');
+        var more = box.querySelector('.rv-sense__more');
+        var done = box.querySelector('.rv-sense__done');
+        var picked = null;
+        function send(answer, note) {
+          buttons.forEach(function (b) { b.disabled = true; });
+          more.hidden = true;
+          fetch('/api/summary-feedback', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ attempt_id: box.dataset.attempt, answer: answer, note: note || '' })
+          }).then(function (res) { return res.json(); }).then(function (body) {
+            done.hidden = false;
+            done.textContent = body.success ? 'Thank you. It helps me make these summaries clearer.'
+                                            : (body.message || 'That did not send. Please try again.');
+            if (!body.success) buttons.forEach(function (b) { b.disabled = false; });
+          }).catch(function () { buttons.forEach(function (b) { b.disabled = false; }); });
+        }
+        buttons.forEach(function (b) {
+          b.addEventListener('click', function () {
+            picked = b.dataset.answer;
+            buttons.forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+            if (picked === 'yes') { send('yes'); return; }
+            buttons.forEach(function (o) { if (o.hasAttribute('aria-expanded')) o.setAttribute('aria-expanded', String(o === b)); });
+            more.hidden = false;
+            more.querySelector('textarea').focus();
+          });
+        });
+        more.addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (picked) send(picked, more.querySelector('textarea').value);
+        });
+      })();
+    </script>
     <script>
       // "Report this question": one choice, an optional note, sent once.
       document.querySelectorAll('.rv-report__form').forEach(function (form) {

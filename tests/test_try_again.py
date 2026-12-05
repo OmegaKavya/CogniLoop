@@ -86,5 +86,6 @@ def test_the_page_sends_retries_only_to_their_own_endpoint(client):
     user_id = register(client)
     practice = _attempt(user_id, 2, None, 0.3, "2026-12-05T10:10:00")
     html = client.get(f"/quiz-review/{practice}").get_data(as_text=True)
-    assert sorted(re.findall(r"fetch\('([^']+)'", html)) == ['/api/question-report', '/api/review-retry']
+    assert sorted(re.findall(r"fetch\('([^']+)'", html)) == ['/api/question-report', '/api/review-retry',
+                                                           '/api/summary-feedback']
     assert "XMLHttpRequest" not in html and "sendBeacon" not in html

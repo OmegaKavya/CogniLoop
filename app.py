@@ -55,7 +55,7 @@ app.config.update(
 from backend.ratelimit import SlidingWindowLimiter
 from backend.repositories.core_repositories import (
     user_repo, progress_repo, quiz_repo, video_repo, feedback_repo, QuizAttemptRepository,
-    group_for, groups_label, groups_of, question_report_repo)
+    group_for, groups_label, groups_of, question_report_repo, summary_feedback_repo)
 from backend.storage import StorageCorrupted, transaction, open_store
 
 login_limiter = SlidingWindowLimiter(
@@ -1056,7 +1056,23 @@ def feedback_admin():
     return render_template('feedback_admin.html', entries=entries, questions=shown,
                            arms=arms, summary=summary, choice_labels=choice_labels,
                            people=len({e.get('user_id') for e in entries}), reports=reports,
-                           retry_flags=retry_flags)
+                           retry_flags=retry_flags, summary_votes=_summary_votes())
+
+
+def _summary_votes():
+    """Answers to "Did this summary make sense?", counted by who wrote the
+    summary (the plain version or the model's rewording), with the notes."""
+    rows = [r for r in summary_feedback_repo.all() if isinstance(r, dict)]
+    table = {}
+    for r in rows:
+        source = 'Reworded by the model' if r.get('summary_source') == 'model' else 'Plain, built from the facts'
+        cell = table.setdefault(source, {"yes": 0, "partly": 0, "no": 0, "notes": []})
+        if r.get('answer') in cell:
+            cell[r['answer']] += 1
+        if r.get('note'):
+            cell["notes"].append({"answer": SUMMARY_ANSWERS.get(r.get('answer'), r.get('answer')),
+                                  "note": r['note'], "summary": r.get('summary_text') or ''})
+    return table
 
 
 @app.route('/admin/feedback/screenshot/<entry_id>')
@@ -1121,6 +1137,41 @@ def question_report():
         'note': str(data.get('note') or '').strip()[:FEEDBACK_MAX_CHARS // 4],
     })
     return jsonify({'success': True})
+
+
+SUMMARY_ANSWERS = {"yes": "Yes", "partly": "Partly", "no": "No"}
+
+
+@app.route('/api/summary-feedback', methods=['POST'])
+def summary_feedback():
+    """Whether the review summary made sense, from the learner whose attempt
+    it is. The summary and whether a model wrote it come from the stored
+    attempt, so the admin page can compare the plain and the reworded
+    versions."""
+    if 'user_id' not in session:
+        return jsonify({'success': False, 'message': 'Not logged in'}), 401
+    user_id = str(session['user_id'])
+    if not feedback_limiter.record(user_id):
+        return jsonify({'success': False, 'message': 'Too many requests. Please wait a moment.'}), 429
+    data = request.get_json(silent=True) or {}
+    answer = data.get('answer')
+    if answer not in SUMMARY_ANSWERS:
+        return jsonify({'success': False, 'message': 'Choose Yes, Partly or No.'}), 400
+    attempt = quiz_repo.get_attempt(session['user_id'], str(data.get('attempt_id') or ''))
+    if not attempt:
+        return jsonify({'success': False, 'message': 'Quiz not found.'}), 404
+    stored = attempt.get('summary') or {}
+    stored_now = summary_feedback_repo.add_once({
+        'created_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
+        'user_id': user_id,
+        'attempt_id': attempt.get('attempt_id'),
+        'topic_id': attempt.get('topic_id'),
+        'answer': answer,
+        'note': str(data.get('note') or '').strip()[:FEEDBACK_MAX_CHARS // 4],
+        'summary_source': stored.get('source') or 'facts',
+        'summary_text': stored.get('text'),
+    })
+    return jsonify({'success': True, 'stored': stored_now})
 
 
 def answers_held(attempt, user_attempts):
@@ -2228,7 +2279,8 @@ def quiz_review_page(attempt_id):
     return render_template('quiz_review.html', review_rows=review_rows,
                            selected_attempt=selected_attempt, hold_answers=hold_answers,
                            mastery_before=mastery_before, revise=revise,
-                           report_reasons=REPORT_REASONS, summary_text=summary_text)
+                           report_reasons=REPORT_REASONS, summary_text=summary_text,
+                           summary_answered=summary_feedback_repo.answered(user_id, attempt_id))
 
 from backend.analytics.metrics import analytics_engine
 
