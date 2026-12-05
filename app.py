@@ -1186,6 +1186,12 @@ def dashboard():
         # Mastery after each quiz on this topic, oldest first: where the
         # estimate started and where it is now, not a chart of one point.
         focus["history"] = [round(float(a.get('mastery', 0)) * 100, 1) for a in on_topic]
+        # The real quiz scores beside the estimate: the first participant read
+        # his 31% estimate as his score after a 60% check quiz.
+        focus["scores"] = [int(float(a.get('score', 0) or 0) + 0.5) for a in on_topic]
+        # Each kind of question, session by session (backend/quiz/progress_by_type.py).
+        focus["types"] = progress_by_type(
+            focus["id"], quiz_repo.get_user_attempts(user_id, topic_id=focus["id"]))
 
     topic_names = {v['id']: v['title'] for v in all_videos}
     recent = build_review_rows(user_attempts, topic_names)[:5]
@@ -1248,10 +1254,19 @@ def progress_page():
         })
     topics.sort(key=lambda x: -x['quizzes'])
 
+    # Each kind of question, session by session, for topics that have a
+    # question-type mapping. The question texts are read for this topic only.
+    type_tables = []
+    for tid, t_ in by_topic.items():
+        table = progress_by_type(tid, quiz_repo.get_user_attempts(user_id, topic_id=tid))
+        if table["types"]:
+            type_tables.append({"topic": t_['name'], **table})
+
     total = len(user_attempts)
     return render_template('progress.html',
                            rows=list(reversed(rows)),
                            topics=topics,
+                           type_tables=type_tables,
                            series=series,
                            total_quizzes=total,
                            avg_score=round(sum(r['score'] for r in rows) / total) if total else 0,
@@ -1392,6 +1407,7 @@ from backend.quiz.quiz_generator import quiz_gen
 from backend.quiz.quiz_evaluator import evaluator, normalise_responses
 from backend.quiz.revision import missed_by_lesson, revision_sheet
 from backend.quiz import time_cutoffs
+from backend.quiz.progress_by_type import progress_by_type
 from backend.quiz.quiz_insights import insights_engine, safe_link
 from backend.bkt.bkt_engine import bkt_engine
 from backend.adaptation.bandit_policy import bandit_adapter

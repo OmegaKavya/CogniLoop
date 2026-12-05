@@ -36,6 +36,11 @@
     .note { margin-top: 10px; font-size: .82rem; color: var(--text-400); }
 
     table.t { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    .types-topic { font-family: var(--font-display); font-size: 1.05rem; margin: 18px 0 6px; }
+    .types-note { margin: 10px 0 0; font-size: .85rem; color: var(--text-400); }
+    .trend.up { color: var(--emerald); font-weight: 600; }
+    .trend.down { color: var(--amber-dark); font-weight: 600; }
+    [data-theme="dark"] .trend.down { color: var(--amber); }
     .t th { text-align: left; font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--text-400);
       padding: 0 12px 10px 0; border-bottom: 1px solid var(--border); }
     .t td { padding: 13px 12px 13px 0; border-bottom: 1px solid var(--border); }
@@ -116,6 +121,33 @@
           </table>
         </div>
       </section>
+
+      {% if type_tables %}
+      <section class="section" id="types" aria-labelledby="types-h">
+        <div class="section-head"><h2 id="types-h">Every kind of question</h2><span>Right out of answered, per session</span></div>
+        {% for tb in type_tables %}
+        {% if type_tables|length > 1 %}<h3 class="types-topic">{{ tb.topic }}</h3>{% endif %}
+        <div class="scroll">
+          <table class="t">
+            <thead><tr><th>Kind of question</th>
+              {% for s in tb.sessions %}<th class="num hide-sm">Session {{ s.index }}</th>{% endfor %}
+              <th class="num">All</th><th class="num">Trend</th></tr></thead>
+            <tbody>
+              {% for t in tb.types %}
+                <tr>
+                  <td>{{ t.name }}</td>
+                  {% for cell in t.by_session %}<td class="num hide-sm">{% if cell %}{{ cell.right }} of {{ cell.total }}{% else %}<span class="muted">none</span>{% endif %}</td>{% endfor %}
+                  <td class="num"><b>{{ t.right }} of {{ t.total }}</b></td>
+                  <td class="num">{% if t.trend == 'up' %}<span class="trend up">rising</span>{% elif t.trend == 'down' %}<span class="trend down">falling</span>{% elif t.trend == 'same' %}<span class="muted">steady</span>{% else %}<span class="muted">one session</span>{% endif %}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% endfor %}
+        <p class="types-note">Weakest first. A new session starts after a break of six hours or more.</p>
+      </section>
+      {% endif %}
 
       <section class="section" aria-labelledby="all-h">
         <div class="section-head"><h2 id="all-h">Every quiz</h2><span>Newest first</span></div>

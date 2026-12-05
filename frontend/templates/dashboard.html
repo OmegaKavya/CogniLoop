@@ -81,6 +81,23 @@
     .spark .pt { fill: var(--bg); stroke: var(--primary); stroke-width: 2; }
     .spark .lbl { fill: var(--text-400); font-size: 11px; font-family: var(--font-body); }
     .scale-note { margin-top: 10px; font-size: .82rem; color: var(--text-400); }
+    .est-note { margin: 12px 0 0; font-size: .9rem; color: var(--text-600); line-height: 1.55; max-width: 34ch; }
+    .est-note b { color: var(--text-900); }
+    .types { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+    .type-pick { display: grid; gap: 4px; align-content: start; }
+    .type-label { font-size: .85rem; color: var(--text-400); }
+    .type-name { font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; color: var(--text-900); }
+    .type-count { color: var(--text-600); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+    .type-link, .types-all { color: var(--primary); font-weight: 600; text-decoration: none; }
+    .types-all { display: inline-flex; align-items: center; gap: 6px; margin-top: 22px; }
+    .types-all .ic { width: 16px; height: 16px; }
+    [data-theme="dark"] .type-link, [data-theme="dark"] .types-all { color: var(--sage); }
+    .trend { display: inline-flex; align-items: center; gap: 4px; font-size: .85rem; color: var(--text-400); }
+    .trend .ic { width: 15px; height: 15px; }
+    .trend.up { color: var(--emerald); }
+    .trend.down { color: var(--amber-dark); }
+    .trend.down .ic { transform: scaleY(-1); }
+    [data-theme="dark"] .trend.down { color: var(--amber); }
 
     /* Topics */
     .topics { list-style: none; margin: 0; padding: 0; }
@@ -125,6 +142,7 @@
     @media (max-width: 760px) {
       .dash { padding-top: 32px; }
       .mastery { grid-template-columns: 1fr; gap: 24px; }
+      .types { grid-template-columns: 1fr; gap: 22px; }
       .topic { grid-template-columns: 1fr; }
       .topic-side { align-items: flex-start; text-align: left; }
       .step-name { font-size: .85rem; }
@@ -252,6 +270,11 @@
                 {% if steps == 0 %}Over {{ focus.history|length }} quizzes it has held steady.
                 {% else %}Over {{ focus.history|length }} quizzes it has {{ 'risen' if steps > 0 else 'fallen' }} <b>{{ steps|abs }} {{ 'point' if steps|abs == 1 else 'points' }}</b>.{% endif %}</p>
             {% endif %}
+            {% if focus.scores %}
+            <p class="est-note">This is an estimate of what you know, worked out from every answer, not a quiz
+              score. Your quiz {{ 'score is' if focus.scores|length == 1 else 'scores so far are' }}
+              {% for s in focus.scores %}<b>{{ s }}%</b>{{ ', ' if not loop.last }}{% endfor %}.</p>
+            {% endif %}
           </div>
           <div>
             {% if focus.history|length > 1 %}
@@ -264,6 +287,34 @@
             <p class="scale-note">{{ mastery_scale_note }}</p>
           </div>
         </div>
+      </section>
+    {% endif %}
+
+    {% if focus and focus.types and focus.types.types %}
+      {% set tt = focus.types %}
+      <section class="section" aria-labelledby="types-h">
+        <div class="section-head"><h2 id="types-h">Your question types</h2><span>From your answers so far</span></div>
+        {% macro trend(t) %}{% if t.trend == 'up' %}<span class="trend up">{{ icon('trending-up') }} rising</span>{% elif t.trend == 'down' %}<span class="trend down">{{ icon('trending-up') }} falling</span>{% elif t.trend == 'same' %}<span class="trend">steady</span>{% endif %}{% endmacro %}
+        {% if tt.weakest %}
+        <div class="types">
+          <div class="type-pick">
+            <span class="type-label">Costing you the most marks</span>
+            <b class="type-name">{{ tt.weakest.name }}</b>
+            <span class="type-count">{{ tt.weakest.right }} of {{ tt.weakest.total }} right {{ trend(tt.weakest) }}</span>
+            <a class="type-link" href="{{ url_for('video_page', topic_id=focus.id) }}#notes-{{ tt.weakest.lesson }}">Read how to solve these</a>
+          </div>
+          {% if tt.strongest %}
+          <div class="type-pick">
+            <span class="type-label">Your strongest</span>
+            <b class="type-name">{{ tt.strongest.name }}</b>
+            <span class="type-count">{{ tt.strongest.right }} of {{ tt.strongest.total }} right {{ trend(tt.strongest) }}</span>
+          </div>
+          {% endif %}
+        </div>
+        {% else %}
+        <p class="empty">Your strongest and weakest kinds of question appear here after a few more answers.</p>
+        {% endif %}
+        <a class="types-all" href="{{ url_for('progress_page') }}#types">Every kind of question, session by session {{ arrow }}</a>
       </section>
     {% endif %}
 
