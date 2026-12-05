@@ -377,6 +377,28 @@ class QuizAttemptRepository(BaseJsonRepository):
         """Replace one attempt's review summary, under the document lock."""
         return _set_attempt_field(self, user_id, attempt_id, "summary", summary)
 
+    def record_retry(self, user_id, attempt_id, index, entry):
+        """Store a review-page retry of question `index` unless one is stored
+        already: the first retry counts. Returns "stored", "exists" or None
+        when the attempt is not found."""
+        outcome = {"value": None}
+
+        def mutate(attempts):
+            for attempt in attempts:
+                if (str(attempt.get("user_id")) == str(user_id)
+                        and attempt.get("attempt_id") == attempt_id):
+                    retries = attempt.setdefault("retries", {})
+                    if str(index) in retries:
+                        outcome["value"] = "exists"
+                    else:
+                        retries[str(index)] = entry
+                        outcome["value"] = "stored"
+                    break
+            return attempts
+
+        self._store.update_replacing(mutate, default=list)
+        return outcome["value"]
+
     def set_insights(self, user_id, attempt_id, insights):
         """Replace one attempt's ai_insights, under the document lock.
 

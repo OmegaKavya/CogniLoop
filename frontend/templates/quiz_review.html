@@ -429,6 +429,7 @@
         {# Every row is rendered in full, for printing and for readers without
            JavaScript. The script below turns this into one question at a time. #}
         <section class="rv-sec rv-answers" data-try-again="{{ 'off' if hold_answers else 'on' }}"
+                 data-attempt="{{ selected_attempt.attempt_id }}"
                  data-icons="{{ url_for('static', filename='icons/lucide.svg') }}">
           <h3>Your answers</h3>
           {% if hold_answers %}
@@ -537,8 +538,8 @@
     </script>
     <script>
       // Try again: one question at a time, misses first. A miss is answered
-      // again before its solution opens. Retries stay in the browser and are
-      // never sent, so they cannot affect the score or the estimate.
+      // again before its solution opens. Each retry is saved apart from the
+      // quiz's answers and never changes the score or the estimate.
       (function () {
         var section = document.querySelector('.rv-answers[data-try-again="on"]');
         if (!section) return;
@@ -556,6 +557,12 @@
         }
         function icon(name) {
           return '<svg class="ic" aria-hidden="true" focusable="false"><use href="' + sprite + '#i-' + name + '"></use></svg>';
+        }
+        function save(i, choice) {
+          fetch('/api/review-retry', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+            body: JSON.stringify({ attempt_id: section.dataset.attempt, index: i, choice: choice })
+          }).catch(function () {});
         }
         function json(row, key) { try { return JSON.parse(row.dataset[key] || 'null'); } catch (e) { return null; } }
 
@@ -632,6 +639,7 @@
           var block = row.querySelector('.ta-retry');
           var solution = row.querySelector('.rv-solution');
           tried[i] = choice;
+          save(i, choice);
           block.querySelectorAll('.ta-opt').forEach(function (b) {
             var o = b.dataset.try, tag = b.querySelector('.tag');
             b.disabled = true;
@@ -656,6 +664,7 @@
         }
 
         function skip(row) {
+          save(rows.indexOf(row), null);
           row.querySelector('.ta-retry').remove();
           row.querySelector('.rv-q__answers').classList.remove('ta-hide');
           var solution = row.querySelector('.rv-solution');

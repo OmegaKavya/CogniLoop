@@ -80,11 +80,10 @@ def test_a_held_starting_quiz_offers_no_retry_and_no_solutions(client):
     assert "<dt>Why 10 s is wrong</dt>" not in html and "<dt>Correct answer</dt>" not in html
 
 
-def test_the_retry_is_never_sent_to_the_server(client):
-    """The page's only request is the question report."""
+def test_the_page_sends_retries_only_to_their_own_endpoint(client):
     from test_revision import _register as register
     user_id = register(client)
     practice = _attempt(user_id, 2, None, 0.3, "2026-12-05T10:10:00")
     html = client.get(f"/quiz-review/{practice}").get_data(as_text=True)
-    assert re.findall(r"fetch\('([^']+)'", html) == ['/api/question-report']
+    assert sorted(re.findall(r"fetch\('([^']+)'", html)) == ['/api/question-report', '/api/review-retry']
     assert "XMLHttpRequest" not in html and "sendBeacon" not in html

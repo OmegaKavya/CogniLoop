@@ -70,6 +70,28 @@
     <p class="empty">No question has been reported yet.</p>
     {% endif %}
 
+    <h2>Questions people still miss</h2>
+    <p class="lede">From review-page retries and wrong picks, admin accounts left out. A question
+      shows here when at least half of its retries were wrong again, or most wrong picks were one
+      option: worth checking its wording, options and explanation.</p>
+    {% if retry_flags %}
+    <table class="t">
+      <thead><tr><th>Question</th><th>Why it is here</th><th class="num">Misses</th><th class="num">Retries</th></tr></thead>
+      <tbody>
+        {% for f in retry_flags %}
+        <tr>
+          <td>{{ f.text }}<br><span class="empty">{{ f.topic_id }}, answer {{ f.answer }}</span></td>
+          <td>{{ f.reasons|join('; ') }}</td>
+          <td class="num">{{ f.misses }}</td>
+          <td class="num">{{ f.retries }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty">No question stands out yet.</p>
+    {% endif %}
+
     {% if entries %}
     <h2>Answers so far</h2>
     {% for block in summary %}

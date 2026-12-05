@@ -350,11 +350,13 @@ def check_quiz_open(attempts):
 
 def missed_kinds(topic_id, attempts):
     """The kinds of question the learner has missed on a topic, most missed
-    first, from every quiz so far (backend/quiz/progress_by_type.py)."""
+    first, from every quiz so far (backend/quiz/progress_by_type.py), then
+    reordered by review-page retries: still wrong on the retry first, put
+    right on the retry last."""
     types = progress_by_type(topic_id, attempts)["types"]
     missed = [t for t in types if t["right"] < t["total"]]
     missed.sort(key=lambda t: (-(t["total"] - t["right"]), t["pct"]))
-    return [t["name"] for t in missed]
+    return retry_rules.prioritise_kinds([t["name"] for t in missed], attempts)
 
 
 def track_b_locked_until(user, topic_id, attempts, now=None):
@@ -1049,9 +1051,13 @@ def feedback_admin():
             g['notes'].append(r['note'])
         g['last'] = max(g['last'], str(r.get('created_at', '')))
     reports = sorted(grouped.values(), key=lambda g: (-g['count'], g['last']), reverse=False)
+    admins = _admin_ids()
+    retry_flags = retry_rules.question_flags(
+        [a for a in quiz_repo.all_attempts() if str(a.get('user_id')) not in admins])
     return render_template('feedback_admin.html', entries=entries, questions=shown,
                            arms=arms, summary=summary, choice_labels=choice_labels,
-                           people=len({e.get('user_id') for e in entries}), reports=reports)
+                           people=len({e.get('user_id') for e in entries}), reports=reports,
+                           retry_flags=retry_flags)
 
 
 @app.route('/admin/feedback/screenshot/<entry_id>')
@@ -1116,6 +1122,41 @@ def question_report():
         'note': str(data.get('note') or '').strip()[:FEEDBACK_MAX_CHARS // 4],
     })
     return jsonify({'success': True})
+
+
+def answers_held(attempt, user_attempts):
+    """A starting quiz's correct answers and solutions wait until the check
+    quiz on that topic is done: the check asks the same ideas with new
+    numbers, so showing them first would teach the outcome measure."""
+    return _probe_of(attempt) == 'pre' and not any(
+        _probe_of(a) == 'post' for a in user_attempts
+        if a.get('topic_id') == attempt.get('topic_id'))
+
+
+@app.route('/api/review-retry', methods=['POST'])
+def review_retry():
+    """A retry of a missed question on the review page, or a skip to its
+    solution (choice null). Stored in the attempt's "retries" field only, which
+    the score, mastery, progress and time cutoffs never read."""
+    if 'user_id' not in session:
+        return jsonify({'success': False, 'message': 'Not logged in'}), 401
+    user_id = session['user_id']
+    if not quiz_progress_limiter.record(str(user_id)):
+        return jsonify({'success': False, 'message': 'Too many requests. Please wait a moment.'}), 429
+    data = request.get_json(silent=True) or {}
+    attempt = quiz_repo.get_attempt(user_id, str(data.get('attempt_id') or ''))
+    if not attempt:
+        return jsonify({'success': False, 'message': 'Question not found.'}), 404
+    held = answers_held(attempt, quiz_repo.get_user_attempts(
+        user_id, topic_id=attempt.get('topic_id'), include_responses=False))
+    entry, problem = retry_rules.clean_retry(attempt, data.get('index'), data.get('choice'), held)
+    if problem:
+        return jsonify({'success': False, 'message': problem}), 400
+    entry['at'] = datetime.now(timezone.utc).isoformat(timespec='seconds')
+    outcome = quiz_repo.record_retry(user_id, attempt['attempt_id'], data['index'], entry)
+    if outcome is None:
+        return jsonify({'success': False, 'message': 'Question not found.'}), 404
+    return jsonify({'success': True, 'stored': outcome == 'stored'})
 
 
 @app.route('/privacy')
@@ -1545,6 +1586,7 @@ from backend.quiz import time_cutoffs
 from backend.quiz.progress_by_type import progress_by_type
 from backend.quiz.lesson_card import lesson_card
 from backend.quiz import summary as summary_writer
+from backend.quiz import retries as retry_rules
 from backend.llm import llm_client
 from backend.quiz.quiz_insights import insights_engine, safe_link
 from backend.bkt.bkt_engine import bkt_engine
@@ -2158,12 +2200,7 @@ def quiz_review_page(attempt_id):
     # No per-question pace label: a slow answer is not evidence of a gap, so
     # each row shows its time as a fact and its status from the answer alone.
 
-    # A starting quiz's correct answers and solutions wait until the check
-    # quiz on that topic is done: the check asks the same ideas with new
-    # numbers, so showing them first would teach the outcome measure.
-    hold_answers = (_probe_of(selected_attempt) == 'pre' and not any(
-        _probe_of(a) == 'post' for a in user_attempts
-        if a.get('topic_id') == selected_attempt.get('topic_id')))
+    hold_answers = answers_held(selected_attempt, user_attempts)
 
     # The estimate before this quiz: stored on newer attempts, else the
     # estimate after the previous quiz on the topic. A first quiz with neither
@@ -2220,10 +2257,22 @@ def research_analytics():
     if version not in (None, 'v1', 'v2'):
         return jsonify({'success': False, 'message': 'version must be v1 or v2'}), 400
     report = analytics_engine.generate_experiment_report(study_version=version)
+    admins = _admin_ids()
+    users = {str(u.get('id')): u for u in (user_repo.get_all() or []) if isinstance(u, dict)}
+    attempts = [a for a in quiz_repo.all_attempts()
+                if str(a.get('user_id')) not in admins
+                and (not version or (a.get('study_version') or 'v1') == version)]
     return jsonify({
         'success': True,
         'version': version or 'all',
-        'report': report
+        'report': report,
+        # Not part of the analysis plan: report only as exploratory.
+        'exploratory': {
+            'retry_recovery': retry_rules.retry_recovery(
+                attempts, lambda uid, topic: group_for(users.get(str(uid)), topic)),
+            'note': 'Exploratory, not in the analysis plan: share of review-page retries '
+                    'answered right, by topic and group.',
+        },
     })
 
 if __name__ == '__main__':
