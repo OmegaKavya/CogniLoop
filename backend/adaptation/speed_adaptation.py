@@ -4,19 +4,16 @@ Scope
 -----
 This module owns one thing: turning an average response time into a label.
 
-It used to also adjust difficulty - raising the tier for a fast high scorer and
-lowering it for a slow low scorer. That has been removed rather than wired in,
-because difficulty has a single owner: the contextual bandit. Two policies
-adjusting the same variable is how the adaptation loop broke before, with the
-tier the bandit selected, the tier actually served and the tier credited with
-the outcome all able to differ.
+It does not adjust difficulty, because difficulty has a single owner: the
+contextual bandit. With two policies adjusting the same variable, the tier the
+bandit selected, the tier actually served and the tier credited with the
+outcome could all differ.
 
 Speed still adapts what the learner sees, through quiz length rather than
 difficulty, which is a decision it does not contend for.
 
-The thresholds were previously written out three times - here, inline in the
-submit handler, and again as question timings - so a change in one place left
-the others disagreeing. This class is now the only definition.
+This class is the only definition of the thresholds, so the submit handler
+and the question timings cannot disagree with it.
 """
 
 from backend import config

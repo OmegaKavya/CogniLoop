@@ -185,10 +185,8 @@ def _client_address():
         # The RIGHTMOST entry, not the leftmost. Each proxy appends the address
         # it received from, so everything to the left is whatever the client
         # chose to send and the last entry is the one the trusted proxy added.
-        # Taking the leftmost let a caller rotate the header and get a fresh
-        # rate-limit bucket per request, which is exactly the caller the
-        # address limiter exists to slow down. MelodAI already did this
-        # correctly; this was the inconsistent copy.
+        # Taking the leftmost would let a caller rotate the header and get a
+        # fresh rate-limit bucket per request.
         return forwarded[-1]
     return request.remote_addr or 'unknown'
 
@@ -342,8 +340,8 @@ def check_quiz_open(attempts):
     After the pre-test and at least three practice quizzes, and only once. The
     server decides: the quiz page shows the button only when this holds, but
     the request is a query parameter anyone can add, and a reload of a check
-    quiz's results page used to issue a second check, which the report then
-    scored in place of the first.
+    quiz's results page must not issue a second check, which the report would
+    score in place of the first.
     """
     return (any(_probe_of(a) == 'pre' for a in attempts)
             and not any(_probe_of(a) == 'post' for a in attempts)
@@ -363,9 +361,9 @@ def track_b_locked_until(user, topic_id, attempts, now=None):
     """When practice 3 opens for a Track B participant who has done the
     starting quiz and two practice quizzes, or None if nothing is locked.
 
-    The tester guide asked Track B to wait between sessions, but only the
-    guide and a confirm box held them back, and the "mistakes come back"
-    practice needs the gap to be spaced practice rather than repetition.
+    Track B waits between sessions, enforced here rather than left to the
+    page, because the "mistakes come back" practice needs the gap to be
+    spaced practice rather than repetition.
     """
     if ((user or {}).get('tracks') or {}).get(topic_id) != 'B':
         return None
@@ -694,10 +692,9 @@ def resolve_session_user():
     """Tie the signed cookie back to a stored account on every request.
 
     Two things depend on it. The cohort: it is read from the stored user, not
-    trusted from whatever the session happened to be given, because
-    registration used to log a participant in without recording one, and
-    every route then defaulted them to `experimental` - so half the control
-    arm of the pilot would have been adapted while being analysed as control.
+    trusted from whatever the session happened to be given, because a
+    session without one would default every route to `experimental`, adapting
+    control participants while they are analysed as control.
     And deletion: a cookie stays valid for seven days, so a participant
     removed with scripts/delete_participant.py could keep writing attempts
     under a user id that no longer exists. A session whose account is gone is
@@ -718,14 +715,13 @@ def resolve_session_user():
     # The arm is read from the stored account on every request and kept off
     # the cookie. A Flask session is signed, not encrypted: anything put in it
     # can be read by base64-decoding the cookie, and a participant who could
-    # read their own arm would no longer be blind to it. Cookies issued before
-    # this change still carry the key, so it is removed on sight.
+    # read their own arm would no longer be blind to it. Older cookies may
+    # still carry the key, so it is removed on sight.
     session.pop('study_group', None)
     # The stored account, for the group on whichever topic this request is
     # about (group_for). None on a topic until the participant's starting quiz
-    # there assigns one (UserRepository.assign_group_once). It used to
-    # default to 'experimental', which would adapt the practice of someone not
-    # yet in any group.
+    # there assigns one (UserRepository.assign_group_once). No default:
+    # 'experimental' would adapt the practice of someone not yet in a group.
     g.user_record = user
     return None
 
@@ -888,7 +884,7 @@ def robots_txt():
 # fixed so answers can be counted; the text boxes catch what they cannot.
 # Identical for both arms.
 FEEDBACK_QUESTIONS = [
-    # Version 2 (agreed 5 Dec 2026): one question per screen, each skippable.
+    # One question per screen, each skippable.
     {"field": "difficulty", "legend": "Did the difficulty change as you went?",
      "choices": [("changed", "It changed"), ("flat", "It felt the same"), ("not_sure", "Not sure")]},
     {"field": "review_useful", "legend": "Was your review after each quiz useful?",
@@ -1345,8 +1341,8 @@ def dashboard():
         # Mastery after each quiz on this topic, oldest first: where the
         # estimate started and where it is now, not a chart of one point.
         focus["history"] = [round(float(a.get('mastery', 0)) * 100, 1) for a in on_topic]
-        # The real quiz scores beside the estimate: the first participant read
-        # his 31% estimate as his score after a 60% check quiz.
+        # The real quiz scores beside the estimate, so the estimate is not
+        # mistaken for a score.
         focus["scores"] = [int(float(a.get('score', 0) or 0) + 0.5) for a in on_topic]
         # Each kind of question, session by session (backend/quiz/progress_by_type.py).
         focus["types"] = progress_by_type(
@@ -1727,9 +1723,9 @@ def api_quiz_data(topic_id):
                               want_check=want_check)
 
     # The quiz, answer key included, stays on the server. The client gets an
-    # opaque token and a redacted copy. It previously received the whole object
-    # twice over - once in this response body and once in the session cookie,
-    # which is signed but not encrypted and so is readable by its holder.
+    # opaque token and a redacted copy. Neither the response nor the session
+    # cookie carries the key: the cookie is signed, not encrypted, so its
+    # holder can read it.
     # A probe that another request issued meanwhile is returned in its place.
     quiz_token, quiz = active_quiz_store.issue_returning(user_id, quiz)
 
@@ -1817,13 +1813,11 @@ def quiz_submit():
         card_seconds = 0.0
 
     # Checked here, consumed only inside the transaction below. Consuming first
-    # meant any failure in grading or in the writes destroyed the token, so a
-    # participant who pressed Submit again was told their session had expired
-    # and the quiz they had just finished was lost.
+    # would let a failure in grading or in the writes destroy the token, and a
+    # second press of Submit would then lose the finished quiz.
     # Expiry is judged at this moment, when the answers arrived, and the same
     # instant is passed to consume below. Grading can call a model and take a
-    # while; a quiz that was live when it was submitted used to expire during
-    # grading and be reported as already submitted, losing the answers.
+    # while, and a quiz live when submitted must not expire during grading.
     received_at = time.time()
     quiz = active_quiz_store.get(quiz_token, user_id, now=received_at)
     if not quiz:
@@ -1882,10 +1876,9 @@ def quiz_submit():
     is_correct_overall = score >= 70
     # One transaction for the four documents a submission writes: the
     # mastery estimate, the bandit posterior, the attempt itself, and the
-    # progress these derive from. Each used to commit on its own, so a
-    # failure between them left a mastery estimate that had moved with no
-    # attempt recorded to explain why. For a study whose output IS the
-    # attempt history, that is unusable data rather than untidy data.
+    # progress these derive from. Committed separately, a failure between
+    # them would leave a moved mastery estimate with no attempt to explain it,
+    # and the attempt history is the study's output.
     #
     # Grading happens before this block, deliberately: it may call a model,
     # and holding a transaction open across a network call would tie up one
@@ -2076,7 +2069,7 @@ def quiz_submit():
                         'message': 'This quiz was already submitted, or replaced by '
                                    'a newer one opened in another tab.'}), 409
 
-    # Not after a starting quiz, as with the old advice rewrite: the summary
+    # Not after a starting quiz: the summary
     # is kept to the plain facts there, so nothing written about the measured
     # questions can teach the check quiz.
     if probe != 'pre' and (facts.get('main_cost') or facts.get('strength')):
@@ -2152,9 +2145,8 @@ def quiz_review_page(attempt_id):
     if not selected_attempt:
         return redirect(url_for('quiz_review_list'))
 
-    # No per-question pace label: a tester pointed out on 4 Dec 2026 that a
-    # slow answer is not evidence of a gap, so each row shows its time as a
-    # fact and its status from the answer alone.
+    # No per-question pace label: a slow answer is not evidence of a gap, so
+    # each row shows its time as a fact and its status from the answer alone.
 
     # A starting quiz's correct answers and solutions wait until the check
     # quiz on that topic is done: the check asks the same ideas with new
@@ -2163,10 +2155,9 @@ def quiz_review_page(attempt_id):
         _probe_of(a) == 'post' for a in user_attempts
         if a.get('topic_id') == selected_attempt.get('topic_id')))
 
-    # The estimate before this quiz: stored with attempts since 5 Dec 2026,
-    # else the estimate after the previous quiz on the topic. A first quiz
-    # with neither shows only where the estimate now stands. The page used
-    # to draw "before" as "after minus 8 points", which was never measured.
+    # The estimate before this quiz: stored on newer attempts, else the
+    # estimate after the previous quiz on the topic. A first quiz with neither
+    # shows only where the estimate now stands.
     mastery_before = selected_attempt.get('mastery_before')
     if mastery_before is None:
         earlier = [a for a in user_attempts

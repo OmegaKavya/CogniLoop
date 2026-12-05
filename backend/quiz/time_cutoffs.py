@@ -16,7 +16,7 @@ and quiz level:
 
 Until a topic and level has MIN_ANSWERS correct answers, the fallbacks apply:
 8 s for "too fast", from the first round's own data (its quickest correct
-answers took 6 to 8 s), and the earlier fractions of the limit for the rest.
+answers took 6 to 8 s), and fixed fractions of the limit for the rest.
 Answers that hit the limit are left out, since the timer cut them off.
 Nothing here is shown to learners, and no difficulty decision reads it.
 """

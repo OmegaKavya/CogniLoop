@@ -1,4 +1,4 @@
-"""The pilot design adopted on 3 Dec 2026, after the first participant.
+"""The pilot design.
 
 - The starting and check quizzes are written by hand (two matched forms), have
   no hints, and their answers wait until the check quiz is done.

@@ -47,7 +47,8 @@ def test_a_wrong_answer_is_labelled_by_the_learned_cutoffs():
     cut = {"guess": 8.0, "fast": 12.0, "slow": 40.0}
     label = lambda t: insights.diagnose_question({"is_correct": False, "time_taken": t}, 90, cut)
     assert label(5) == "guessed" and label(20) == "misconception" and label(45) == "confused"
-    # Under the old fraction, 40% of 90 s, the 20-second answer was a guess.
+    # Without learned cutoffs, the fallback fraction (40% of 90 s) makes the
+    # 20-second answer a guess.
     assert insights.diagnose_question({"is_correct": False, "time_taken": 20}, 90) == "guessed"
 
 

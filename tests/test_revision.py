@@ -1,9 +1,8 @@
 """"What to revise" names the lesson behind each missed question.
 
-Testers on 4 Dec 2026 found the advice after a quiz generic and repeated from
-the lesson notes. The results and review pages now list the missed questions
-by lesson and link to that lesson's notes; the revision sheet adds why each
-went wrong and how to get it right, from the same notes.
+The results and review pages list the missed questions by lesson and link to
+that lesson's notes; the revision sheet adds why each went wrong and how to
+get it right, from the same notes.
 """
 from backend.quiz.easy_pool import EASY_POOL
 from backend.quiz.probe_sets import PROBE_FORMS
@@ -105,7 +104,7 @@ def test_review_page_shows_answers_and_where_marks_went_and_the_real_change(clie
     practice = _attempt(user_id, 2, None, 0.31, "2026-12-05T10:10:00")
     html = client.get(f"/quiz-review/{practice}").get_data(as_text=True)
     assert "Where you lost marks" in html and "Your answers" in html
-    # Testers called the pointer cards, model advice and outside links filler.
+    # No pointer cards, model advice or outside links: generic filler.
     for gone in ("Open the notes", "What to revise", "More practice", "Concepts to revise"):
         assert gone not in html
     # The estimate before this quiz is the one after the previous quiz, not

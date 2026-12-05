@@ -1,14 +1,12 @@
-"""Regressions for the round 9 audit's confirmed findings on the submit path.
-
-Each test fails on the code as it was before the fix:
-- H-01 registration left the cohort out of the session, so a control
-  participant was adapted as experimental until they next signed in;
-- H-02 `consume` checked and removed a token under separate locks;
-- H-03 duplicate responses inflated a score past 100%, and `time_taken` was
-  taken as sent;
-- M-01 the token was spent before grading, so a failed submission lost it;
-- M-03 model-written links reached an href unchecked;
-- M-04 a deleted participant's cookie kept working.
+"""Regression tests for the submit path. They guard against:
+- a cohort missing from the session, adapting a control participant as
+  experimental;
+- `consume` checking and removing a token under separate locks;
+- duplicate responses inflating a score past 100%, and `time_taken` taken
+  as sent;
+- the token being spent before grading, so a failed submission loses it;
+- model-written links reaching an href unchecked;
+- a deleted participant's cookie still working.
 """
 import json
 import threading
@@ -55,7 +53,7 @@ class TestCohortComesFromTheStoredUser:
         body = json.loads(_submit(client, token, [
             {"question_id": 1, "selected_answer": "B", "time_taken": 5}]).data)
         assert body['success']
-        # Recorded under the control arm. The response no longer says which
+        # Recorded under the control arm. The response does not say which
         # arm or difficulty it was (that is the blinding fix), so the stored
         # attempt is where the arm is checked.
         attempt = quiz_repo.latest_attempt(user_id)
@@ -85,7 +83,7 @@ class TestCohortComesFromTheStoredUser:
 class TestLogoutRevokesTheCookie:
     def test_a_cookie_copied_before_logout_stops_working(self, client):
         """Clearing the cookie on logout only empties that browser's copy; a
-        copy taken earlier stayed valid for seven days (audit F-07)."""
+        copy taken earlier must not stay valid for seven days."""
         _register(client)
         with client.session_transaction() as sess:
             stolen = dict(sess)
@@ -276,12 +274,12 @@ class TestModelLinksAreChecked:
         })
         html = client.get(f'/quiz-review/{attempt_id}').data.decode()
         assert "javascript:alert" not in html
-        # Model-suggested links are no longer shown at all (5 Dec 2026:
-        # testers read them as generic supplementary practice).
+        # Model-suggested links are not shown at all: they read as generic
+        # supplementary practice.
         assert 'href="https://example.org/"' not in html
-        # Time is shown as a fact, not a verdict: a tester pointed out on
-        # 4 Dec 2026 that taking long to read or check is not a gap, so the
-        # "took long, still wrong" label is gone and the status is the answer.
+        # Time is shown as a fact, not a verdict: taking long to read or check
+        # is not a gap, so there is no "took long, still wrong" label and the
+        # status is the answer.
         assert '9.5 s' in html and 'Took long' not in html
         assert 'Wrong' in html
 

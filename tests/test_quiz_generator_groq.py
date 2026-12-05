@@ -193,10 +193,8 @@ class TestPromptBuilder:
         assert "What is a process?" in prompt
 
     def test_the_level_alone_sets_how_hard_the_questions_are(self):
-        """Mastery used to add its own sentence ("focus on foundational
-        concepts") and every quiz opened with 30% foundational questions, so
-        a hard quiz started easy and two quizzes at one level differed by
-        learner."""
+        """Mastery adds no sentence of its own ("focus on foundational
+        concepts"), so two quizzes at one level do not differ by learner."""
         gen = QuizGenerator()
         low = gen._build_prompt("os", "OS", 8, "hard", "General Learner", "Slow", 0.2, "", [])
         high = gen._build_prompt("os", "OS", 8, "hard", "Visual Learner", "Fast", 0.9, "", [])

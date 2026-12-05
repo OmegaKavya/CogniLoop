@@ -1,8 +1,8 @@
 """Stock advice and time verdicts must not come back into learner-facing text.
 
-Participants called the old advice generic filler: the same sentences, rules
-and drills after every quiz, whatever the answers were. Advice is built from
-the learner's own answers instead. Time is shown as a plain fact ("12.4 s"),
+Stock advice is the same sentences, rules and drills after every quiz,
+whatever the answers were. Advice is built from the learner's own answers
+instead. Time is shown as a plain fact ("12.4 s"),
 never as a verdict: taking longer to read or check is not a gap.
 
 The scan covers everything that renders or returns text to a learner, and

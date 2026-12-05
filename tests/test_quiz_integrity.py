@@ -1,9 +1,8 @@
 """Tests for the integrity of the quiz loop.
 
-These pin properties that were all violated at once before this module existed:
-the answer key was served to the client in two places, the client chose the
-difficulty its own mastery update was computed with, and a language model had
-the final say on whether an answer was right.
+These pin three properties: the answer key is never served to the client, the
+client does not choose the difficulty its own mastery update is computed with,
+and a language model never has the final say on whether an answer is right.
 
 Each of those corrupts more than a single score. Quiz results feed the mastery
 estimate, which feeds the difficulty policy, which decides what the learner is
@@ -176,8 +175,8 @@ class TestDifficultyIsServerAuthoritative:
 
 class TestBanditCreditAssignment:
     def test_served_tier_matches_the_requested_tier(self):
-        """The generator used to override its caller with random.choice, so the
-        arm the bandit selected was not the arm that got served or credited."""
+        """The generator must not override its caller, or the arm the bandit
+        selected is not the arm that gets served or credited."""
         from backend.llm import LLMClient
         from backend.quiz.quiz_generator import QuizGenerator
 
@@ -329,11 +328,10 @@ class TestCsrfProtection:
 class TestResultsDoNotRevealTheArm:
     """A participant must not be able to tell which arm they are in.
 
-    The quiz result once carried the next difficulty and a sentence explaining
-    it, and the control arm's sentence named the fixed curriculum. No page
-    displayed it, but a JSON response is readable in the browser's developer
-    tools, so it was a blinding leak (audit F-01, 2 Dec 2026). The result now
-    carries neither, for either arm.
+    A next difficulty and a sentence explaining it would reveal the arm (the
+    control arm's sentence names the fixed curriculum). Even if no page
+    displays them, a JSON response is readable in the browser's developer
+    tools, so the result carries neither, for either arm.
     """
 
     ARM_FIELDS = ('served_difficulty', 'next_difficulty', 'next_difficulty_reason')

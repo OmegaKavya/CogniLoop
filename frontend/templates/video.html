@@ -431,7 +431,7 @@
 
           // Built from what exists: the lesson's objective, exam tip and
           // checkpoints, then the topic's revision sheet. No lesson has notes of
-          // its own, so this used to show one placeholder line per section.
+          // its own, so nothing is shown as a per-section placeholder.
           const sheet = JSON.parse(_vdata.dataset.topicSheet || '{}');
           const cps = (mod.checkpoints || []).filter(c => c && c.question);
           const list = (items) => `<ul class="note-list">${items.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>`;

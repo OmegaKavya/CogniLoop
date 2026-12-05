@@ -116,11 +116,10 @@ class TestNonListDocuments:
 class TestMatchSemantics:
     """The two backends must agree on what a match value means.
 
-    Found by the round 6 audit, confirmed against a real database, and the
-    reason these exist: `match={"flag": True}` returned rows on the file
-    backend and nothing on Postgres, because `->>` renders a JSON boolean as
-    "true" while `str(True)` is "True". `match={"x": None}` was worse - the
-    file backend matched EVERY row whose field was missing.
+    Compared naively, `match={"flag": True}` returns rows on the file backend
+    and nothing on Postgres, because `->>` renders a JSON boolean as "true"
+    while `str(True)` is "True". `match={"x": None}` is worse - the file
+    backend would match EVERY row whose field was missing.
 
     `tests/test_storage_postgres.py` asserts the same cases against Postgres.
     Only together do they mean anything: either alone passes while the two
@@ -158,9 +157,8 @@ class TestMatchSemantics:
 
 class TestUnsupportedMatchTypes:
     """Types the two backends do not render identically are refused, not
-    compared. Found by the round 7 audit, which verified that nested objects,
-    arrays and scientific-notation floats each matched on the file backend and
-    returned nothing on Postgres.
+    compared: nested objects, arrays and scientific-notation floats each match
+    on the file backend and return nothing on Postgres.
 
     Refusing rather than normalising because `match` is for scalar field
     equality: comparing a whole JSON structure by its text is fragile even

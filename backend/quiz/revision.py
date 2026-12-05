@@ -1,10 +1,9 @@
 """Which lesson each missed question belongs to, for the "What to revise" tab.
 
-Testers on 4 Dec 2026 found the revision advice generic: the same rules and
-drills after every quiz, repeated from the lesson notes, some about ideas the
-quiz never asked. The results and review pages now say only which questions
-were missed in which lesson, and link to that lesson's notes, which hold the
-explanations and worked examples. Nothing from the notes is repeated here.
+The results and review pages say only which questions were missed in which
+lesson, and link to that lesson's notes, which hold the explanations and
+worked examples. Nothing from the notes is repeated here, so the advice stays
+specific to the quiz.
 
 Questions carry no lesson tag (the model writes some of them), so a question
 is placed by the words in it. The rules are checked in order, and the first

@@ -1,8 +1,7 @@
 """Links shown after a quiz come only from a fixed, checked list.
 
-On 2 Dec 2026 four of the addresses guessed from topic names were 404s
-(including the Computer Networks page itself), and the model's own links were
-shown whenever they were well-formed, whether or not they led anywhere.
+Addresses guessed from topic names can be 404s, and a well-formed model link
+need not lead anywhere.
 """
 from backend.quiz.quiz_insights import _clean_model_insights, _practice_links
 

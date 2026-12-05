@@ -1,8 +1,8 @@
 """Research consent at sign-up: required, exact, recorded, and readable first.
 
-Before this, the consent statement lived only in TESTER_GUIDE.md. Anyone who
-reached the app without the guide signed up without agreeing to anything, and
-data from a participant who never consented cannot be used.
+The statement is in the app, not only in TESTER_GUIDE.md, so nobody can sign
+up without agreeing to it: data from a participant who never consented cannot
+be used.
 """
 from datetime import datetime
 from unittest.mock import patch

@@ -88,8 +88,7 @@ def test_first_quiz_is_the_pre_test_with_fixed_inputs_in_both_arms(client):
         assert gen.calls[0] == _expected_probe_call(), group
         assert body["probe"] == "pre"
         # Time per question is the same in both arms and at every tier: 30 s,
-        # or 60 s for a topic worked out on paper. It was 15, 12 and 10 s by
-        # tier, and the first participant ran out on 36 of 45 questions.
+        # or longer for a topic worked out on paper.
         assert quiz["question_time_seconds"] == 30, group
         assert quiz["hint_unlock_seconds"] == 15, group
     assert config.question_seconds("qa") == 90
@@ -283,7 +282,7 @@ def test_the_check_avoids_everything_seen_with_the_pre_test_first(client):
             _take(client)
         _take(client, check=True)
     avoided = gen.avoided[-1]
-    # Past the old five-attempt window, the pre-test's question is still there.
+    # Past a five-attempt window, the pre-test's question is still there.
     assert avoided[0] == "Q1?"
     assert sorted(avoided) == sorted(f"Q{n}?" for n in range(1, 8))
 
@@ -421,8 +420,8 @@ def test_a_lone_surrogate_token_is_a_400(client):
 
 
 def test_the_fallback_bank_serves_unseen_questions_before_seen_ones():
-    # A topic's authored bank is small, so a check quiz drawn from it used to
-    # come back as the first questions of the bank, seen or not.
+    # A topic's authored bank is small, so a check quiz drawn from it must not
+    # simply take the first questions of the bank, seen or not.
     bank = [{"id": i, "text": f"B{i}?"} for i in range(1, 13)]
     seen = [f"B{i}?" for i in range(1, 10)]
     picked = app_module.quiz_gen._unseen_first(bank, 7, seen)
@@ -432,9 +431,8 @@ def test_the_fallback_bank_serves_unseen_questions_before_seen_ones():
 
 
 def test_fallback_quizzes_leave_the_question_bank_unchanged():
-    # Shuffling a fallback quiz's options used to shuffle the bank itself,
-    # under its stored correct_index: from the second fallback quiz on, the
-    # answer keys were wrong.
+    # Shuffling a fallback quiz's options must not shuffle the bank itself
+    # under its stored correct_index, or later answer keys are wrong.
     import copy
     from utils.constants import SUBMODULE_DEFINITIONS
     before = copy.deepcopy(SUBMODULE_DEFINITIONS["qa"])

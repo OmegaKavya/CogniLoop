@@ -1,8 +1,8 @@
 """
 Tests for abuse limiting and session cookie hardening.
 
-Login previously had no throttle, so passwords could be guessed as fast as the
-server would answer.
+Without a login throttle, passwords could be guessed as fast as the server
+would answer.
 """
 import threading
 

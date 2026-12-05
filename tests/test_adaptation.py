@@ -27,9 +27,8 @@ def test_speed_label_boundaries():
 def test_speed_adaptation_does_not_touch_difficulty():
     """Difficulty has one owner, the bandit.
 
-    This class used to adjust the tier as well, which would have put a second
-    policy on the same variable - the defect that let the arm selected, the arm
-    served and the arm credited all differ.
+    Adjusting the tier here would put a second policy on the same variable,
+    letting the arm selected, the arm served and the arm credited all differ.
     """
     adapter = SpeedAdaptation()
     assert not hasattr(adapter, "adapt")

@@ -28,9 +28,8 @@ def safe_link(url):
 def _practice_links(topic_id, topic_name, advanced=False):
     """Outside practice for a topic.
 
-    Aptitude gets aptitude practice. It used to get the same GATE computer
-    science links as every other topic, so a participant who chose it because
-    they have no computer science background was sent to GATE CS notes.
+    Aptitude gets aptitude practice, not the GATE computer science links the
+    other topics get: a learner on it may have no computer science background.
     """
     if topic_id == "qa":
         return [
@@ -39,9 +38,8 @@ def _practice_links(topic_id, topic_name, advanced=False):
             {"title": "Aptitude practice by topic - IndiaBix",
              "url": "https://www.indiabix.com/aptitude/questions-and-answers/"},
         ]
-    # Fixed and checked addresses, not slugs guessed from the topic name: on
-    # 2 Dec 2026 four of the guessed ones were 404s, including the Computer
-    # Networks page itself. Checked again by tests/test_quiz_insights_links.py.
+    # Fixed and checked addresses, not slugs guessed from the topic name, which
+    # can be 404s. Checked by tests/test_quiz_insights_links.py.
     gate = f"https://www.geeksforgeeks.org/gate-cs-notes-gq/?q={topic_name.replace(' ', '+')}"
     pages = {
         "ds": ("Data Structures - GeeksforGeeks", "https://www.geeksforgeeks.org/data-structures/", None),
@@ -93,8 +91,7 @@ class QuizInsightsEngine:
     """Produces post-quiz diagnostics, with a cheat-sheet fallback.
 
     Uses the shared LLM client so that insights, generation and grading agree on
-    which providers exist; this module previously supported only Groq while
-    grading supported only Ollama.
+    which providers exist.
     """
 
     def __init__(self, ollama_url=None, model=None, client=None):
@@ -144,11 +141,8 @@ class QuizInsightsEngine:
 
         is_correct = q.get("is_correct", False)
         if is_correct:
-            # A fast right answer is not flagged. It used to be labelled a
-            # lucky guess below a fifth of the limit, which on a 60-second
-            # question meant anything under 12 seconds: the first participant
-            # answered "3x + 7 = 22" correctly in 11 seconds and was told it was
-            # a lucky guess, as were four more of his correct answers.
+            # A fast right answer is not flagged: speed alone does not show a
+            # lucky guess, and a quick correct answer is often just knowledge.
             return None
         # Learned from how long correct answers take (backend/quiz/time_cutoffs.py)
         # when the caller has them; the fractions of the limit otherwise.
@@ -264,8 +258,8 @@ class QuizInsightsEngine:
 
         if not incorrect_diagnoses:
             # Nothing was wrong, so there is no pace problem to describe. The
-            # final branch below used to run here too, telling a learner who
-            # had answered everything correctly that "some answers went wrong".
+            # final branch below must not run here: it says "some answers went
+            # wrong".
             pace_advice = None
         elif guessed / n > 0.5:
             pace_advice = "Many wrong answers were selected very quickly: slow down and read each option carefully."

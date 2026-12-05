@@ -293,7 +293,7 @@ class TestQuizSubmit:
         with client.session_transaction() as sess:
             user_id = sess['user_id']
         # A real attempt: graded against a quiz the server issued. Posting
-        # results without a token is refused, so this used to create nothing.
+        # results without a token is refused, so it would create nothing.
         token = active_quiz_store.issue(user_id, {
             "topic_id": "os", "difficulty": "medium", "question_time_seconds": 30,
             "questions": [{"id": 1, "text": "Q?", "options": ["A", "B", "C", "D"],
@@ -314,10 +314,8 @@ class TestQuizSubmit:
 # ── Video tracking API ────────────────────────────────────────────────────────
 
 class TestVideoTracking:
-    # `test_topic` is the only video the test_data_dir fixture seeds. These
-    # used to post 'os', which exists in production but not in the fixture,
-    # and passed only because the route accepted any string as a topic id.
-    # It now checks the topic exists, because that id becomes a key in the
+    # `test_topic` is the only video the test_data_dir fixture seeds. The
+    # route checks the topic exists, because that id becomes a key in the
     # progress document and a label in the clustering input.
 
     def test_video_track_returns_200(self, client):
@@ -348,9 +346,8 @@ class TestVideoTracking:
 class TestResearchAnalytics:
     """The endpoint exposes every learner's study group and performance.
 
-    It previously admitted any logged-in learner, with a source comment noting
-    that it ought to be restricted. It is now behind an allowlist that is
-    empty by default, so an unconfigured deployment withholds the data rather
+    It is behind an allowlist that is empty by default, so an unconfigured
+    deployment withholds the data rather
     than publishing it.
     """
 

@@ -26,18 +26,16 @@ import pytest
 # of the suite cannot reach a real database by accident. This module is the
 # opt-in and puts the URL back - but ONLY while its own tests are running.
 #
-# The obvious version of this, assigning os.environ at module level, is wrong
-# and was briefly shipped. Module bodies execute during COLLECTION, before any
-# test runs, so it restored the variable for the entire session and every
-# later test went back to writing into the real database. It repolluted the
-# production database with 51 documents on 23 Nov 2026, which is the same
-# defect the conftest change exists to prevent. A fixture is what confines it
-# to this module, because fixtures run at test time, not collection time.
+# Assigning os.environ at module level would be wrong: module bodies execute
+# during COLLECTION, before any test runs, so it would restore the variable
+# for the entire session and every later test would write into the real
+# database. A fixture confines it to this module, because fixtures run at
+# test time, not collection time.
 _PG_URL = os.environ.get("_PG_TEST_URL", "").strip()
 
 # Opt-in by an explicit flag, not merely by a URL being findable. The URL in
-# .env is the live database, so a plain `pytest` ran these against it on every
-# run, and an interrupted run on 3 Dec 2026 left two test documents behind.
+# .env is the live database, so a plain `pytest` must not run these against
+# it: an interrupted run can leave test documents behind.
 # Run them deliberately: RUN_PG_TESTS=1 pytest tests/test_storage_postgres.py
 pytestmark = pytest.mark.skipif(
     not _PG_URL or os.environ.get("RUN_PG_TESTS") != "1",
@@ -281,7 +279,7 @@ class TestQueryList:
 class TestMatchSemanticsAgainstPostgres:
     """The Postgres half of the contract in tests/test_attempt_queries.py.
 
-    These are the cases the round 6 audit found disagreeing. `->>` renders a
+    These are the cases where the backends can disagree. `->>` renders a
     JSON boolean as lowercase "true", and compares against SQL NULL for an
     absent field, so neither `str(True)` nor `= 'None'` worked. Asserting the
     same expectations here and on JsonStore is the only way a disagreement

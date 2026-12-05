@@ -233,8 +233,8 @@ class LLMClient:
         providers = self.openai_compatible_providers()
         for index, provider in enumerate(providers):
             # Wait out a short rate limit on the first provider only. It is
-            # the preferred model: measured on 3 Dec 2026, every free fallback
-            # tried wrote more wrong answer keys than it did, so a brief wait
+            # the preferred model: the free fallbacks write more wrong answer
+            # keys than it does, so a brief wait
             # for it beats an immediate switch. A longer limit, or any other
             # failure, moves straight on to the next provider.
             try:

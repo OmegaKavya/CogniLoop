@@ -124,7 +124,7 @@ class TestRepositoryConcurrency:
 
 
 class TestDomainRepositoryConcurrency:
-    """These subclasses previously re-introduced the race by reading with
+    """These subclasses must not re-introduce the race by reading with
     get_all() and writing with _write_data() under separate locks."""
 
     def test_concurrent_registrations_all_persist(self, tmp_path):
@@ -181,7 +181,7 @@ class TestMicroPatternConcurrency:
         json.loads((tmp_path / "mp.json").read_text())
 
     def test_logging_still_works_after_concurrent_load(self, tmp_path):
-        """Corruption used to be permanent; it must not be."""
+        """Corruption must not be permanent."""
         mp = self._manager(tmp_path)
         run_concurrently(lambda i: mp.log_interaction(f"u{i}", "v1", self._event(i)), 120)
         assert mp.log_interaction("later", "v1", self._event(1)) is True
@@ -277,9 +277,9 @@ class TestPoolConfiguration:
     """The pool must not hand a request a connection Neon has already closed.
 
     Neon closes idle connections when its free compute suspends. Without a
-    check on checkout, the first request after a quiet spell ran its query on a
-    dead connection and the landing page answered 500 ("SSL connection has been
-    closed unexpectedly"), three times on 2 Dec 2026. The live behaviour is
+    check on checkout, the first request after a quiet spell runs its query on
+    a dead connection and answers 500 ("SSL connection has been closed
+    unexpectedly"). The live behaviour is
     exercised in tests/test_storage_postgres.py; this asserts the settings
     without needing a database, so CI catches anyone removing them.
     """

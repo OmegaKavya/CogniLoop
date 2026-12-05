@@ -136,9 +136,8 @@ def pool():
                 #
                 # check: Neon closes idle connections when its compute
                 # suspends, and the pool does not notice until a query fails
-                # on one. In production that was the first page after a quiet
-                # spell answering 500 ("SSL connection has been closed
-                # unexpectedly"), three times on 2 Dec 2026. check_connection
+                # on one: the first page after a quiet spell would answer 500
+                # ("SSL connection has been closed unexpectedly"). check_connection
                 # runs an empty statement as each connection is handed out and
                 # replaces a dead one with a fresh connection, so the request
                 # never sees it. It costs one round trip per checkout.
@@ -208,30 +207,19 @@ class PgStore:
         # Nothing durable belongs in /tmp - that is the ephemeral-disk problem
         # this class exists to solve - so such a path means something that
         # believed it was writing to a scratch file has been handed a real
-        # database instead.
-        #
-        # This is not hypothetical. Twice in one day the test suite reached the
-        # production database and created documents keyed by paths like
-        # `/private/var/folders/.../pytest-of-kaavya/pytest-28/test_x0/users.json`,
-        # 90 of them in total. Both times the silent absolute-path fallback
-        # below is what made it possible, and both times it was noticed by
-        # accident. Refusing is how a mistake this shape becomes a stack trace
-        # on the first write instead of litter discovered later.
+        # database instead, typically a test run with DATABASE_URL set writing
+        # pytest temp paths into production. Refusing turns that into a stack
+        # trace on the first write instead of litter discovered later.
         # gettempdir() alone returns only the per-user $TMPDIR on macOS, so
-        # /tmp, /private/tmp and /var/tmp all walked straight past this guard.
-        # Found by the round 6 audit and confirmed.
+        # /tmp, /private/tmp and /var/tmp are listed explicitly below.
         resolved = os.path.realpath(absolute)
         temp_roots = {os.path.realpath(tempfile.gettempdir())}
         # /dev/shm is a world-writable tmpfs on Linux, which is what this
         # deploys to; gettempdir() does not return it unless TMPDIR says so.
-        # Added after the round 7 audit.
         #
-        # These are NOT gated on the directory existing locally. Gating them
-        # meant /dev/shm was refused on the Linux host that has it and allowed
-        # on the macOS laptop that does not, so the guard behaved differently
-        # in the place it was written from the place it runs - which is the
-        # one property a guard like this must not have. Nothing legitimate
-        # lives under these prefixes on either platform.
+        # These are NOT gated on the directory existing locally, so the guard
+        # behaves the same on the macOS laptop and the Linux host. Nothing
+        # legitimate lives under these prefixes on either platform.
         for candidate in ("/tmp", "/private/tmp", "/var/tmp", "/private/var/tmp",
                           "/dev/shm", "/run/shm"):
             temp_roots.add(os.path.realpath(candidate))
@@ -356,10 +344,10 @@ class PgStore:
     def query_list(self, match=None, drop_keys=()):
         """Filter and project inside the database.
 
-        This is the method the whole class exists to make worthwhile. Reading
-        the attempts document to show one learner their dashboard previously
-        transferred every attempt by every learner, each carrying the full text
-        of every question they were asked. Here the WHERE clause and the key
+        This is the method the whole class exists to make worthwhile. Without
+        it, showing one learner their dashboard would transfer every attempt by
+        every learner, each carrying the full text of every question they were
+        asked. Here the WHERE clause and the key
         removal both run server side, so what crosses the network is the rows
         that were asked for, without the field that is not being displayed.
 

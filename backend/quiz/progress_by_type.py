@@ -1,6 +1,6 @@
 """How a learner is doing on each kind of question, session by session.
 
-Version 2 gives learners a reason to come back: they can see that, say,
+This gives learners a reason to come back: they can see that, say,
 profit and loss went from 2 of 7 right to 5 of 7. Every answer on a topic is
 placed in its kind of question by its wording (backend/quiz/revision.py) and
 counted per session. A new session starts when the gap since the previous

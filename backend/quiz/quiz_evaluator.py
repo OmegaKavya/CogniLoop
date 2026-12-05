@@ -68,8 +68,8 @@ def normalise_responses(quiz, responses):
             # arbitrarily large text into the attempt record.
             selected = selected[:MAX_ANSWER_CHARS]
 
-        # Only the four fields the grader and the record use. Copying the
-        # whole client object used to store any extra keys a request added.
+        # Only the four fields the grader and the record use, so extra keys a
+        # request adds are never stored.
         cleaned.append({
             "question_id": q_id,
             "time_taken": time_taken,
@@ -103,8 +103,8 @@ class QuizEvaluator:
     @staticmethod
     def _match_fallback(selected, correct_answer):
         is_correct = str(selected).strip().lower() == str(correct_answer).strip().lower()
-        # No stock sentence: testers read "Great focus on the core concept!"
-        # and the like as filler. With nothing specific to say, say nothing.
+        # No stock sentence: generic praise reads as filler. With nothing
+        # specific to say, say nothing.
         return {"is_correct": is_correct, "feedback": ""}
 
     def evaluate(self, quiz, responses):
@@ -210,9 +210,8 @@ class QuizEvaluator:
                                f"Student's Answer: {req['selected']}\n"
                                f"Verdict (already decided, do not dispute): {verdict}\n\n")
 
-                # Testers called the old "supportive sentence" filler, and it
-                # once invented a learner's reasoning ("slightly over due to
-                # rounding" for an 8-second guess). Ask for the working only.
+                # Ask for the working only: a supportive sentence reads as
+                # filler and can invent the learner's reasoning.
                 prompt += """
                 For each ID, show in one to three short sentences how to reach
                 the correct answer: the method and the key numbers, worked

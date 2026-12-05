@@ -430,8 +430,6 @@ SUBMODULE_DEFINITIONS = {
             "exam_angle": "GATE tip: Time complexity questions often compare array vs linked list for insert/delete at arbitrary positions.",
             # 0:00-58:26 of the full course: abstract data types, Big-O,
             # static and dynamic arrays, singly and doubly linked lists.
-            # Previously ran to 7:00, which ended inside the Big-O section and
-            # never reached arrays or linked lists at all.
             "video_id": "RBSGKlAvoiM",
             "start_sec": 0,
             "end_sec": 3506,
@@ -532,8 +530,7 @@ SUBMODULE_DEFINITIONS = {
             "objective": "Understand hash functions, separate chaining, open addressing and linear probing, and how load factor drives performance.",
             "exam_angle": "GATE tip: Collision-resolution questions ask you to simulate probing sequences and count comparisons.",
             # 239:26-286:36: hash functions, separate chaining and its code,
-            # open addressing, linear probing. Hashing was previously named in
-            # the graphs submodule's title but appeared in no video.
+            # open addressing, linear probing.
             "video_id": "RBSGKlAvoiM",
             "start_sec": 14366,
             "end_sec": 17196,
@@ -599,9 +596,7 @@ SUBMODULE_DEFINITIONS = {
             "objective": "Understand adjacency lists and matrices, depth-first and breadth-first traversal, and how to answer reachability questions on a graph.",
             "exam_angle": "GATE tip: Questions ask which traversal to use, and compare adjacency list vs matrix space for sparse and dense graphs.",
             # 2:23-60:44: graph basics, depth-first and breadth-first traversal,
-            # has-path, undirected path, connected components. Previously ran
-            # 0:00-8:00, which was the course introduction and stopped as
-            # traversal began at 7:10.
+            # has-path, undirected path, connected components.
             "video_id": "tWVWeAqZ0WU",
             "start_sec": 143,
             "end_sec": 3644,
@@ -635,8 +630,7 @@ SUBMODULE_DEFINITIONS = {
             "exam_angle": "GATE tip: Kruskal vs Prim trade-offs, and the near-constant amortised cost of union-find with path compression, are both commonly examined.",
             # 148:26-183:54 of the full course: union-find introduction,
             # Kruskal's algorithm, union and find operations, path compression
-            # and code. Added because minimum spanning trees are core GATE
-            # material that no submodule previously covered.
+            # and code. Minimum spanning trees are core GATE material.
             "video_id": "RBSGKlAvoiM",
             "start_sec": 8906,
             "end_sec": 11034,
@@ -805,9 +799,8 @@ SUBMODULE_DEFINITIONS = {
             "title": "Indexing with B-Trees and B+ Trees",
             "objective": "Master multi-level indexing, m-way search trees, and B-tree and B+ tree structure, insertion and node capacity.",
             "exam_angle": "GATE tip: Understanding the minimum and maximum node capacity of a B+ Tree of order 'p' is a core GATE calculation.",
-            # Retitled: this covers index structures thoroughly but does not
-            # cover algebraic query plan optimisation, which the old title
-            # promised.
+            # The title names index structures only: this video does not cover
+            # algebraic query plan optimisation.
             "video_id": "aZjYr87r1b8",
             "start_sec": 0,
             "end_sec": 2381,

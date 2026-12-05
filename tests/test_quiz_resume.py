@@ -1,8 +1,7 @@
 """A started quiz keeps going when the learner leaves the page.
 
-Leaving used to cost nothing: a practice quiz left half done was dropped and
-the next visit drew a fresh one. Now the server records when Start was pressed
-and each answer as it is given; coming back hands back the same quiz at the
+Leaving must not reset a quiz to a fresh one. The server records when Start
+was pressed and each answer as it is given; coming back hands back the same quiz at the
 same question with the time that is left, and a question whose time ran out
 meanwhile counts as unanswered.
 """

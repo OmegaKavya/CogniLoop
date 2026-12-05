@@ -168,7 +168,7 @@ class TestSemaphoreIsNotLeaked:
     """The slot is taken before the thread exists, so a failure to start one
     must give it back. Four leaks would disable refinement for the whole
     process until restart, and thread creation fails on exactly the small
-    container this cap exists for. Found by the round 7 audit."""
+    container this cap exists for."""
 
     def test_a_thread_that_cannot_start_releases_its_slot(self, monkeypatch):
         import app as app_module

@@ -10,11 +10,8 @@ import os
 # database, and every test that redirects a repository to a tmp_path writes a
 # document there keyed by that temporary path.
 #
-# That already happened. 39 documents keyed by paths like
-# `/private/var/folders/.../pytest-of-kaavya/pytest-7/...` were found in the
-# production database, written on 21 Nov 2026 between 12:33 and 13:02 UTC.
-# Nothing reported it: the guard below watches the `data/` DIRECTORY on disk
-# and is structurally blind to writes that go to Postgres instead.
+# Nothing would report it: the guard below watches the `data/` DIRECTORY on
+# disk and is structurally blind to writes that go to Postgres instead.
 #
 # Setting the variable to empty rather than deleting it matters, because
 # load_dotenv does not overwrite a key already present in os.environ. Deleting
@@ -285,7 +282,7 @@ def client(test_data_dir):
 def issued_quiz(client):
     """Issue a quiz server-side and hand back the token the client must present.
 
-    The answer key is no longer reachable from the session cookie, so a test
+    The answer key is not reachable from the session cookie, so a test
     cannot stage one by writing to `session`; it has to go through the same
     issuing path the application uses.
     """

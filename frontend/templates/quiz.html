@@ -30,9 +30,8 @@
         display: none;
       }
 
-      /* A short fade as each question appears. It used to name a fadeIn
-         animation that was never defined, so nothing moved; 140ms is enough
-         to mark the change without slowing a timed question. */
+      /* A short fade as each question appears. 140ms is enough to mark the
+         change without slowing a timed question. */
       .question-card.active {
         display: block;
         animation: q-fade 140ms cubic-bezier(0.23, 1, 0.32, 1) both;
@@ -169,8 +168,8 @@
         font-size: 0.92rem;
       }
 
-      /* Calm by design: participants found an orange bar distracting. Grey,
-         and amber only for the last ten seconds. */
+      /* Calm by design: an orange bar distracts. Grey, and amber only for the
+         last ten seconds. */
       .timer-fill {
         height: 100%;
         background: var(--text-400);
@@ -178,8 +177,8 @@
         transition: background-color 0.3s;
       }
       .timer-fill.is-low { background: var(--amber); }
-      /* The seconds left, in figures. A tester on a phone could not track the
-         time from the thin bar alone. */
+      /* The seconds left, in figures: the thin bar alone is hard to track on
+         a phone. */
       .quiz-clock { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: .95rem;
         color: var(--text-900); font-variant-numeric: tabular-nums; }
       .quiz-clock .ic { width: 16px; height: 16px; color: var(--text-400); }
@@ -877,9 +876,8 @@
         </div>
       </div>
 
-      <!-- The results page, "Coach" (picked from three rounds of prototypes on
-           6 Dec 2026): the score, then where most marks went and the one step
-           to practise, then the next quiz. Every answer and the full summary
+      <!-- The results page: the score, then where most marks went and the
+           one step to practise, then the next quiz. Every answer and the full summary
            are on the review page. -->
       <div id="result-area" class="res" style="display: none">
         <p class="res-eyebrow" id="result-kicker">Practice quiz · {{ topic_name }}</p>
@@ -1032,9 +1030,8 @@
           return `${mins}:${secs}`;
       }
 
-      // The countdown is on the button itself. It used to be small grey text
-      // at the top of the card while the button looked clickable, and the
-      // first participant reported the locked button as broken.
+      // The countdown is on the button itself, so a locked hint button is
+      // visibly locked rather than looking clickable and broken.
       function updateHintState() {
           const hintBtn = document.getElementById('hintBtn');
           if (!hintBtn) return;
@@ -1124,9 +1121,9 @@
           disarmSkip();
       }
 
-      // Moving on with no answer takes a second press. The first participant
-      // of 3 Dec pressed "Save and next" by mistake and lost the question; on
-      // a starting or check quiz that is a point lost from the measurement.
+      // Moving on with no answer takes a second press, so a mistaken "Save and
+      // next" does not lose the question; on a starting or check quiz that
+      // would be a point lost from the measurement.
       // Shown on the page rather than in a confirm() dialog, which would
       // freeze the countdown while the clock behind it kept running. The
       // timer running out still moves on at once.
@@ -1399,17 +1396,13 @@
           }
       }
 
-      // Shown when a submission does not come back with a result. Before this
-      // existed, any non-200 still fell through to the results screen, which
-      // rendered "Score: undefined%" and "NaN%" while discarding the message
-      // the server had sent. A participant whose quiz token expired, or who hit
-      // the submission rate limit, was told nothing - and the rate limit is new,
-      // so that path was added before anything could display it.
+      // Shown when a submission does not come back with a result, instead of
+      // falling through to the results screen with "undefined%" and losing the
+      // server's message (an expired token or the submission rate limit).
       // How a failed submission can be recovered, which decides what the box
       // offers. The answers are still in `responses`, and the server keeps the
       // quiz token when a submission fails, so most failures can simply be
-      // sent again. Reloading used to be the only option, and it threw the
-      // participant's answers away.
+      // sent again rather than lost to a reload.
       //   retry  - nothing was saved; send the same answers again
       //   saved  - this quiz can no longer be submitted (409): it went
       //            through already, or a newer quiz replaced it

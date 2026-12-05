@@ -1,5 +1,5 @@
 """The short lesson shown before a practice quiz, on the learner's weakest kind
-of question (version 2 of the pilot, both groups alike).
+of question (both groups alike).
 
 The card is one section of that lesson's written notes (utils/lesson_notes.py):
 the idea, the steps, and one worked example. The kind is the weakest one in

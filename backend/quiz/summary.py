@@ -1,7 +1,7 @@
-"""The short personal summary at the top of the review page (version 2).
+"""The short personal summary at the top of the review page.
 
-Participants called the old advice generic. This summary is built from facts
-computed out of the learner's own answers: one real strength, the kind of
+Built from facts computed out of the learner's own answers, so it is never
+generic: one real strength, the kind of
 question that cost the most marks (with the question numbers), and one next
 step taken from the written notes. A plain version is written from the facts
 at once. The model may then rewrite it into easier prose, but only from those
@@ -116,8 +116,8 @@ def model_summary(facts, client):
     """The model's version if it passes validate_summary, else None."""
     if not (facts.get("main_cost") or facts.get("strength")):
         return None
-    # Room for the reasoning as well as the text, at low effort (as the
-    # evaluator found: a small budget can be spent before anything is written).
+    # Room for the reasoning as well as the text, at low effort: a small
+    # budget can be spent on reasoning before anything is written.
     reply = client.complete_json(model_prompt(facts), max_tokens=1500, temperature=0.2,
                                  reasoning_effort="low")
     text = (reply or {}).get("summary") if isinstance(reply, dict) else None

@@ -1,13 +1,11 @@
 """Hand-written easy practice questions for Quantitative Aptitude.
 
 An easy practice quiz on this topic is drawn from here instead of being
-written by the model. In the first pilot run on the new level definitions
-(3 Dec 2026) the model ignored the list of things too easy to write: of the
-16 questions in two easy quizzes, five were one-step items the prompt names
-as never to write (a unit conversion, the average of three numbers, 15% of a
-sum, distance from speed and time), and the second quiz rewrote four of the
-first's questions with new numbers, one of them word for word, so the
-learner's 100% was partly recall of the feedback just read.
+written by the model. The model ignores the list of things too easy to
+write, producing one-step items the prompt forbids (a unit conversion, the
+average of three numbers, 15% of a sum, distance from speed and time), and
+rewrites earlier questions with new numbers, so a high score can be recall of
+the feedback just read.
 
 Easy here means two steps by the standard method, no trick: a learner who has
 studied the topic gets it after a little thought. There are 200 questions,
@@ -24,13 +22,6 @@ original value recovered from a value after a percentage change, no rigged
 scale, no stops, no worker joining on set days, no train passing a moving
 person or another train. Nothing outside the topic's areas either: geometry
 questions (areas, tiling) were taken out.
-
-History: written as 60 questions on 4 Dec 2026, expanded to 200 the same day,
-then reviewed by solving all 200 again from the text alone. Every key was
-right. The review replaced ten questions (two measured kinds, a third close
-to one, four geometry, one too easy, one two-leg journey, one whose answer
-was a number given in the question) and corrected about twenty explanations
-that named a slip which does not give that option.
 
 Every answer is recomputed in tests/test_easy_pool.py, every hint names a
 method and never the answer or working digits, and no option is a decimal or

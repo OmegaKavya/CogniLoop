@@ -71,11 +71,9 @@
 
     /* Surface and status tokens.
        These names are what the stylesheet and templates actually reference
-       (--border alone is used 37 times). They were previously declared only
-       inside the dark theme block, so in the default light theme every one of
-       those references was invalid at computed-value time and the property
-       silently dropped -- which is why card borders and page backgrounds did
-       not render as designed. */
+       (--border alone is used 37 times). Declared here, not only inside the
+       dark theme block, or in the light theme every reference is invalid at
+       computed-value time and the property is silently dropped. */
     --bg:            #f8fafc;
     --surface:       #ffffff;
     --surface-2:     #f1f5f9;
@@ -318,9 +316,8 @@ h1 { font-weight: 700; }
 }
 .btn-secondary:hover { background: var(--border); }
 
-/* A locked button has to look locked. Without this the hint button looked the
-   same before and after it unlocked, and lifted on hover while doing nothing,
-   which the first participant reported as a bug. */
+/* A locked button has to look locked: no lift on hover, and visibly
+   different from its unlocked state, or it reads as broken. */
 .btn:disabled,
 .btn:disabled:hover {
     opacity: .45;
@@ -1296,8 +1293,8 @@ h1 { font-weight: 700; }
     background: linear-gradient(145deg, #0a1628 0%, #111827 50%, #0a1628 100%);
 }
 /* ── Accessibility ──────────────────────────────────────────
-   Keyboard focus was previously almost entirely unstyled, which leaves anyone
-   navigating without a mouse unable to see where they are. :focus-visible is
+   Keyboard focus is styled so anyone navigating without a mouse can see
+   where they are. :focus-visible is
    used rather than :focus so the ring appears for keyboard and assistive
    navigation without adding an outline to ordinary mouse clicks. */
 
@@ -1534,8 +1531,8 @@ button, input, select, textarea, .btn {
 }
 
 /* Signed-in pages carry four links (Dashboard, Progress, Feedback, Log out)
-   and the theme toggle, which no longer fit one row beside the full wordmark
-   on a phone: the toggle was pushed off the right edge. The mark stays and
+   and the theme toggle, which do not fit one row beside the full wordmark
+   on a phone: the toggle is pushed off the right edge. The mark stays and
    the word goes; screen readers still read it. The landing page, which has
    fewer links, keeps its word. */
 @media (max-width: 440px) {
@@ -1575,9 +1572,9 @@ html, body {
 
 /* ---------------------------------------------------------------------------
    Empty states
-   A panel with no data used to render its chrome and nothing else - axes with
-   no line, headers with no rows - which reads as a broken page rather than a
-   new account. These say what will fill the space and how to get there.
+   A panel with only its chrome (axes with no line, headers with no rows)
+   reads as a broken page rather than a new account. These say what will fill
+   the space and how to get there.
    --------------------------------------------------------------------------- */
 
 .panel-empty {
@@ -1614,8 +1611,7 @@ html, body {
 /* ---------------------------------------------------------------------------
    Adaptation note
    Shown after a quiz: the tier just served, the tier chosen next, and the
-   reason. The policy was previously invisible, so a learner had no way to
-   tell that difficulty was being chosen for them at all.
+   reason, so a learner can tell that difficulty is being chosen for them.
    --------------------------------------------------------------------------- */
 
 .adaptation-note {
@@ -1674,7 +1670,7 @@ html, body {
 
 /* ---------------------------------------------------------------------------
    Icons: Lucide line icons from static/icons/lucide.svg, drawn in the
-   current text colour. Replaces the emoji that used to stand in for icons.
+   current text colour.
    --------------------------------------------------------------------------- */
 .ic {
     width: 1.1em;

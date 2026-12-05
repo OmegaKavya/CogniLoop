@@ -12,28 +12,14 @@
  * the application makes is covered, including ones added later.
  *
  * ---------------------------------------------------------------------------
- * What this file used to do, and why it no longer does it
+ * No key or right-click blocking, and no anti-debugging trap
  * ---------------------------------------------------------------------------
- * It previously blocked right-click, F12, Ctrl+Shift+I/J/C, Ctrl+U and
- * Ctrl+S, and ran an anti-debugging trap. That was removed for three reasons.
- *
- * It did not work. Any of it can be bypassed by disabling JavaScript, using
- * the browser's menu, or viewing the page source over the network. Anything
- * the browser has received is already in the user's hands; the only way to
- * keep a secret from a client is not to send it. While this file was blocking
- * F12, the quiz answer key was being served in the response body and in the
- * session cookie - so it guarded the window while the door stood open.
- *
- * The anti-debugging trap was an outright bug. It measured how long a
- * `debugger` statement took and set `document.body.style.display = 'none'`
- * when that exceeded 100ms. A slow frame on a modest laptop exceeds 100ms, so
- * it could blank the page for an ordinary learner who had done nothing. It
- * also ran a timer every second for the whole session.
- *
- * It was hostile to legitimate use. Ctrl+S saves a page, Ctrl+U views source,
- * and the context menu is how people copy text, open links in new tabs and
- * reach their browser's accessibility tools. Screen-reader and keyboard users
- * were the ones paying for it.
+ * Blocking does not work: anything the browser has received is already in the
+ * user's hands, so the only way to keep a secret from a client is not to send
+ * it (the answer key stays on the server). A timing-based debugger trap can
+ * blank the page for an ordinary learner on a slow frame. And blocking Ctrl+S,
+ * Ctrl+U or the context menu gets in the way of copying text, opening links
+ * and reaching accessibility tools.
  */
 
 (function () {

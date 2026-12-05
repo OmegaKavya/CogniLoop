@@ -136,8 +136,8 @@ class AnalyticsEngine:
             eng_list = report[group]["engagement"]
             gaps = report[group]["gap_hours"]
 
-            # The tester guide offers two tracks: one sitting, or three
-            # sessions over about two weeks. Gains across a two-week gap and
+            # Participants take one of two tracks: one sitting, or sessions
+            # spread over days. Gains across a long gap and
             # within one sitting are different quantities, so the report
             # splits them by the time actually elapsed between the two probes
             # rather than pooling them. An unknown gap counts as same day.

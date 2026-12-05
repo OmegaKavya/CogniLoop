@@ -2,22 +2,14 @@
 
 Why this module exists
 ----------------------
-The answer key used to travel to the learner twice over.
+Every generated question carries an `answer` field, so the quiz object cannot
+go to the client: not in a response body (readable in the network tab) and not
+in the session, because Flask's default session is a signed cookie, not an
+encrypted one, and its holder can decode it.
 
-It was in the response body: `/api/quiz-data/<topic_id>` returned the generated
-quiz object wholesale, and every question in it carries an `answer` field. Any
-learner could read the correct answers out of the browser's network tab.
-
-It was also in the session. Flask's default session is a *signed* cookie, not
-an *encrypted* one - the signature stops a learner from forging a session, but
-it does nothing to stop them reading one. Putting the quiz in `session` handed
-them the same key a second time, in a form they could decode offline with no
-secret at all.
-
-That mattered beyond cheating. Quiz scores drive the mastery update, which
-drives the difficulty policy, so a learner reading answers does not merely
-inflate their own score - they corrupt the signal the system adapts on, and
-with it the data any analysis of that system would rest on.
+That matters beyond cheating. Quiz scores drive the mastery update, which
+drives the difficulty policy, so a learner reading answers corrupts the signal
+the system adapts on and the data any analysis rests on.
 
 The rule this module enforces is that the answer key never leaves the server.
 The client is handed an opaque token and a `public_view` of the quiz with the
@@ -30,18 +22,16 @@ are compared with `secrets.compare_digest`, because a token that can be guessed
 or recovered by timing is the same leak wearing a different hat.
 
 Entries are keyed by token rather than by user, so two browser tabs each hold a
-valid quiz. Keying by user made the second tab silently invalidate the first,
-and submitting the first then graded its answers against the other tab's
-questions.
+valid quiz. Keying by user would let the second tab invalidate the first and
+grade the first tab's answers against the other tab's questions.
 
 Issuing is capped per learner and entries expire, so an abandoned or scripted
 quiz cannot grow the store without bound.
 
 A started quiz keeps going when the learner leaves
 ---------------------------------------------------
-Leaving a quiz used to cost nothing: a practice quiz left half done was simply
-dropped, and the next visit drew a fresh one, so a learner could look at the
-questions, leave, and start again. An entry now records when the learner
+Leaving must not reset a quiz, or a learner could look at the questions,
+leave, and start again with a fresh one. An entry records when the learner
 pressed Start (`progress`), each answer as it is given, and when the current
 question was shown. Coming back hands back the same quiz at the same question
 with only the time that is left; a question whose time ran out while the
@@ -373,9 +363,9 @@ class ActiveQuizStore:
 
         A probe (pre-test or check quiz) is one fixed quiz per topic. If this
         learner already holds a live one for the same topic, that one is
-        returned instead of `quiz`, under the same lock: two requests that
-        both generated a check quiz in the same moment used to leave the
-        learner holding two different ones.
+        returned instead of `quiz`, under the same lock, so two requests that
+        both generate a check quiz at once cannot leave the learner holding two
+        different ones.
         """
         now = time.time() if now is None else now
         token = secrets.token_urlsafe(32)

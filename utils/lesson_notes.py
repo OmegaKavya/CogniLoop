@@ -1,10 +1,8 @@
 """Study notes for each Quantitative Aptitude lesson: the idea, the method, and
 worked examples.
 
-Testers on 4 Dec 2026 found the notes template-driven: every lesson showed the
-same topic-wide rules, mistakes and drills, one of them about compound
-interest, which no lesson taught. Each lesson now teaches its own concepts,
-including the related kinds of question the quizzes ask (profit and interest
+Each lesson teaches its own concepts rather than topic-wide rules, including
+the related kinds of question the quizzes ask (profit and interest
 are percentage questions; mixtures, partnership, ages and averages are
 questions about parts of a total). The results and review pages point here
 instead of repeating any of it.

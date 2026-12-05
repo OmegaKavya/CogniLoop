@@ -1,9 +1,8 @@
 """The Feedback page: what participants send, and who can read it.
 
-Feedback used to arrive by email or chat, if at all, and could not be counted.
-The page asks the tester guide's questions plus two for bugs and for
-improvements, stores the answers against the account, and shows them only to
-admin accounts.
+The page asks fixed questions so answers can be counted, plus two for bugs
+and for improvements, stores the answers against the account, and shows them
+only to admin accounts.
 """
 import uuid
 from unittest.mock import patch

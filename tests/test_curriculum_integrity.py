@@ -127,8 +127,8 @@ class TestTopicWiring:
         assert "qa" in STATIC_CHEAT_SHEETS
 
     def test_every_catalogue_topic_appears_on_the_dashboard(self, client):
-        """The old dashboard tree was a hardcoded list, so a topic missing from
-        it was invisible there. Topics now come from the catalogue itself."""
+        """Topics come from the catalogue itself, not a hardcoded list, so
+        none can be missing from the dashboard."""
         from unittest.mock import patch
         from backend import config
         from backend.repositories.core_repositories import video_repo

@@ -1,10 +1,9 @@
 """
 Central configuration for the adaptive models.
 
-Every value here was previously a literal embedded in an engine. Collecting
-them in one place makes the model's assumptions visible, lets deployments
-override them without editing code, and lets the research scripts evaluate the
-same parameters the product runs.
+Collecting the models' constants in one place makes their assumptions
+visible, lets deployments override them without editing code, and lets the
+research scripts evaluate the same parameters the product runs.
 
 Resolution order, strongest first:
 
@@ -82,24 +81,20 @@ QUESTION_REPORTS_PATH = _path("QUESTION_REPORTS_PATH", "data/question_reports.js
 
 # --- Access control --------------------------------------------------------
 
-# Addresses permitted to read the cohort-wide research analytics, which expose
-# every learner's study group and aggregate performance.
-#
-# Empty by default, which denies everyone: the endpoint previously admitted
-# any logged-in learner, with a comment noting it ought to be restricted. An
-# empty allowlist fails closed, so forgetting to configure this withholds the
-# data rather than publishing it.
 # Topics open to participants while the pilot runs, as comma-separated topic
 # ids; set it empty to open every topic. The study compares groups on
-# Quantitative Aptitude's matched starting and check quizzes, and on 4 Dec 2026
-# one participant in three took another topic and so could not be compared.
-# Admin accounts see every topic.
+# Quantitative Aptitude's matched starting and check quizzes, so a participant
+# on another topic cannot be compared. Admin accounts see every topic.
 PILOT_TOPICS = frozenset(
     topic.strip().lower()
     for topic in os.environ.get("PILOT_TOPICS", "qa").split(",")
     if topic.strip()
 )
 
+# Addresses permitted to read the cohort-wide research analytics, which expose
+# every learner's study group and aggregate performance. Empty by default,
+# which denies everyone: forgetting to configure this withholds the data
+# rather than publishing it.
 ADMIN_EMAILS = frozenset(
     address.strip().lower()
     for address in os.environ.get("ADMIN_EMAILS", "").split(",")
@@ -109,8 +104,7 @@ ADMIN_EMAILS = frozenset(
 # --- Response speed --------------------------------------------------------
 
 # Average seconds per question below which a learner is "Fast" and above which
-# they are "Slow". Single definition: these thresholds were previously written
-# out three separate times and could drift apart silently.
+# they are "Slow". Defined once here so the copies cannot drift apart.
 SPEED_FAST_SECONDS = env_float("SPEED_FAST_SECONDS", 10.0)
 SPEED_SLOW_SECONDS = env_float("SPEED_SLOW_SECONDS", 25.0)
 
@@ -121,19 +115,18 @@ SPEED_SLOW_SECONDS = env_float("SPEED_SLOW_SECONDS", 25.0)
 SPEED_FAST_FRACTION = env_float("SPEED_FAST_FRACTION", 10 / 30)
 SPEED_SLOW_FRACTION = env_float("SPEED_SLOW_FRACTION", 25 / 30)
 
-# Seconds a learner gets per question, set on 3 Dec 2026 from the first
-# participant. At the old 15, 12 and 10 seconds by tier (harder tiers got
-# less), the timer ended 36 of their 45 questions, and an answer the timer
-# submits is recorded as taking the whole limit, so their real time was lost.
-# The same at every tier, so a question's time never depends on what the
-# bandit served, and double for topics worked out on paper rather than
-# recalled. Every attempt stores its own limit (quiz_meta.timer_seconds), so
-# data gathered under the old limits stays separable.
+# Seconds a learner gets per question. A short limit ends most questions on
+# the timer, and an answer the timer submits is recorded as taking the whole
+# limit, so the real time is lost. The same at every tier, so a question's
+# time never depends on what the bandit served, and longer for topics worked
+# out on paper rather than recalled. Every attempt stores its own limit
+# (quiz_meta.timer_seconds), so data gathered under other limits stays
+# separable.
 #
-# Version 2 of the pilot (planned 5 Dec 2026): Quantitative Aptitude goes to
-# 90 s, because on the starting quiz one answer in five ran out of time at 60 s
-# and correct answers took up to 51 s; Logical Reasoning gets 60 s, about what
-# placement reasoning sections allow (AMCAT about 60, TCS NQT about 75).
+# Quantitative Aptitude gets 90 s: at 60 s one starting-quiz answer in five
+# ran out of time and correct answers took up to 51 s. Logical Reasoning gets
+# 60 s, about what placement reasoning sections allow (AMCAT about 60, TCS NQT
+# about 75).
 QUESTION_SECONDS = env_int("QUESTION_SECONDS", 30)
 TOPIC_QUESTION_SECONDS = {
     "qa": env_int("QA_QUESTION_SECONDS", 90),
@@ -150,9 +143,9 @@ def question_seconds(topic_id):
 # app._client_address). Off only if the site is ever served without Cloudflare.
 TRUST_CF_CONNECTING_IP = os.environ.get("TRUST_CF_CONNECTING_IP", "1").strip() != "0"
 
-# Practice after the final check quiz on a topic has no time limit (version 2,
-# a participant's idea: "a module with no time so people can genuinely solve
-# questions"). The study is over on that topic by then. The limit is set
+# Practice after the final check quiz on a topic has no time limit, so
+# questions can be worked through properly. The study is over on that topic
+# by then. The limit is set
 # longer than an open quiz lives, so the server never times a question out.
 UNTIMED_QUESTION_SECONDS = env_int("UNTIMED_QUESTION_SECONDS", 3 * 3600)
 
@@ -162,8 +155,8 @@ UNTIMED_QUESTION_SECONDS = env_int("UNTIMED_QUESTION_SECONDS", 3 * 3600)
 TRACK_B_GAP_HOURS = env_float("TRACK_B_GAP_HOURS", 48)
 
 # Which round of the pilot a user or attempt belongs to. Round 1 records carry
-# no tag; everything from the version 2 launch is tagged, so the analysis
-# splits the rounds without relying on dates.
+# no tag; later records are tagged, so the analysis splits the rounds without
+# relying on dates.
 STUDY_VERSION = os.environ.get("STUDY_VERSION", "v2").strip() or "v2"
 
 # --- Quiz integrity --------------------------------------------------------
@@ -274,11 +267,11 @@ RULE_MOVE_DOWN_BELOW = env_float("RULE_MOVE_DOWN_BELOW", 40.0)
 # few in the same group and decide the comparison by itself.
 GROUP_BALANCE_CUT = env_float("GROUP_BALANCE_CUT", 50.0)
 
-# Questions in every practice quiz, the same in both groups. The count used to
-# follow mastery and pace, but control is generated from fixed inputs, so it
-# always got 8 to 10 while experimental could get 6 or 7: a cue a participant
-# could notice, and less practice for the group being tested. 0 restores the
-# old rule. The starting and check quizzes have their own 10.
+# Questions in every practice quiz, the same in both groups. A count that
+# follows mastery and pace would differ between the groups, since control is
+# generated from fixed inputs: a cue a participant could notice, and less
+# practice for one group. 0 makes the count follow mastery and pace. The
+# starting and check quizzes have their own 10.
 PRACTICE_QUESTIONS = env_int("PRACTICE_QUESTIONS", 8)
 
 # Prior pseudo-counts for an arm in a state no learner has reached yet.
@@ -348,8 +341,8 @@ VIDEO_TRACK_WINDOW_SECONDS = env_int("VIDEO_TRACK_WINDOW_SECONDS", 300)
 
 # The final check quiz (the post-test) is offered once a learner has taken the
 # pre-test and at least three practice quizzes on a topic, the four runs the
-# tester guide asks for. It was two, which left the difficulty rule one step
-# to move a learner to their level before the outcome was measured.
+# tester guide asks for. Fewer would leave the difficulty rule too few steps
+# to move a learner to their level before the outcome is measured.
 CHECK_QUIZ_AFTER_ATTEMPTS = env_int("CHECK_QUIZ_AFTER_ATTEMPTS", 4)
 
 # Which wording of the consent statement a participant agreed to at sign-up.
@@ -378,13 +371,8 @@ QUIZ_PROGRESS_WINDOW_SECONDS = env_int("QUIZ_PROGRESS_WINDOW_SECONDS", 60)
 
 # --- Response-time diagnosis -----------------------------------------------
 # Expressed as fractions of the question's own time limit, not as seconds.
-#
-# They were absolute before: a wrong answer counted as "confused" above 25
-# seconds. The per-question limit is 10 to 15 seconds and the client reports
-# the limit itself when a question times out, so `time_taken` can never exceed
-# about 15 and that branch never fired. Every wrong answer slower than five
-# seconds was labelled a misconception, and one of the three diagnoses was
-# dead code in production for the whole life of the feature.
+# A fixed cutoff above the limit can never fire, because a timed-out question
+# reports the limit itself as its time.
 #
 # Fractions also make the diagnosis mean the same thing at every difficulty,
 # which seconds did not: five seconds is half of an easy question's budget and
@@ -404,11 +392,11 @@ GROQ_MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-20b")
 GROQ_TIMEOUT = env_float("GROQ_TIMEOUT", 20.0)
 
 # Output budget for writing a quiz. The model reasons before it answers and
-# the reasoning counts against this budget: measured on 3 Dec 2026, an easy
-# eight-question quiz used 1,848 reasoning tokens of 2,305, and at medium and
-# hard the old budget of 2,500 ran out before any question was written, so
-# the provider returned nothing and the quiz came from the authored bank. One
-# medium eight-question quiz used 7,493, so ten questions need more than 8,000.
+# the reasoning counts against this budget: an easy eight-question quiz can
+# use 1,848 reasoning tokens of 2,305, and a budget of 2,500 runs out at medium
+# and hard before any question is written, so the quiz comes from the authored
+# bank. A medium eight-question quiz can use 7,493, so ten questions need more
+# than 8,000.
 QUIZ_MAX_TOKENS = env_int("QUIZ_MAX_TOKENS", 12000)
 
 # The free Groq allowance is 8,000 tokens a minute, and writing one quiz can

@@ -87,8 +87,8 @@ class TestOptionShuffling:
 
 
 class TestSubmoduleScopeMatchesItsVideo:
-    """Two submodules previously promised topics their replacement video does
-    not teach, which meant checkpoints tested untaught material."""
+    """A submodule must not promise topics its video does not teach, or its
+    checkpoints test untaught material."""
 
     def test_os_synchronisation_module_does_not_claim_deadlock(self):
         module = SUBMODULE_DEFINITIONS["os"][2]

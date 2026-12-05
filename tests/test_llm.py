@@ -3,13 +3,13 @@ Tests for the shared language-model client and model-backed grading.
 
 Two properties matter most and are regression tests for real defects:
 
-  * A provider that is not configured must not be contacted. Evaluation used to
-    call a local Ollama unconditionally; on a host without one, a refused
-    connection still cost about eight seconds on every quiz submission.
+  * A provider that is not configured must not be contacted. On a host without
+    a local Ollama, a refused connection costs about eight seconds on every
+    quiz submission.
 
-  * Grading must never depend on the model. Generation had a Groq path and
-    evaluation did not, so in production the only provider was unreachable and
-    every learner silently received canned fallback feedback.
+  * Grading must never depend on the model, and evaluation must reach the same
+    providers as generation, or every learner silently receives canned
+    fallback feedback.
 """
 import json
 from unittest.mock import MagicMock, patch
@@ -176,8 +176,8 @@ def limited_response(headers):
 
 class TestRateLimitAndEffort:
     """The free Groq allowance is 8,000 tokens a minute and writing one quiz
-    can use most of it (measured 3 Dec 2026), so a quiz requested just after
-    the last one's feedback was refused and served from the bank."""
+    can use most of it, so a quiz requested just after the last one's
+    feedback can be refused and served from the bank."""
 
     def test_a_quiz_waits_out_a_short_rate_limit_once(self):
         client = LLMClient(groq_api_key="k", ollama_enabled=False)

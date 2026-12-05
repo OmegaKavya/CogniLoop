@@ -8,10 +8,9 @@ from backend.llm import LLMClient, llm_client
 from backend.quiz.easy_pool import EASY_POOL
 from backend.quiz.hard_pool import HARD_POOL
 
-# What each level means, written out for the model. The prompt used to say
-# only "Difficulty: hard", and the model's idea of hard for Quantitative
-# Aptitude was the textbook average-speed question: the first participant
-# answered every "medium" quiz almost perfectly and never met a hard one.
+# What each level means, written out for the model. Given only "Difficulty:
+# hard", the model's idea of hard for Quantitative Aptitude is the textbook
+# average-speed question, so the levels barely differ.
 LEVEL_DEFINITIONS = {
     "easy": (
         "Easy: two steps of reasoning with the standard method and no trick, such as "
@@ -125,14 +124,12 @@ class QuizGenerator:
     def _get_adaptive_difficulty(self, difficulty, speed_label):
         """The difficulty tier to serve. This is the caller's tier, unchanged.
 
-        This method used to override the caller with `random.choice` based on a
-        speed label, which broke the adaptation loop in three places at once:
-        the bandit selected one arm, a coin flip served a different tier, and
-        the arm that was selected got credited with the outcome of the tier that
-        was served. A policy cannot learn from an action log that does not record
-        what it actually did.
+        It must not override the caller (for example by speed label): the
+        selected arm would then be credited with the outcome of a different
+        served tier, and a policy cannot learn from an action log that does not
+        record what it actually did.
 
-        Difficulty now has exactly one owner - the bandit (or the fixed tier,
+        Difficulty has exactly one owner - the bandit (or the fixed tier,
         for the control group). Response speed still adapts the quiz, but
         through `_get_question_count`, where it does not contend for the same
         decision.
@@ -170,12 +167,9 @@ class QuizGenerator:
         """The generation prompt. The level is the only thing that sets how
         hard the questions are.
 
-        It used to add a sentence chosen by mastery ("focus on foundational
-        concepts", "include challenging analytical questions") and ask for the
-        first 30% of every quiz to be foundational, so a hard quiz opened with
-        easy questions and two quizzes at one level could differ by learner.
-        `cluster`, `speed_label` and `mastery` are kept in the signature for
-        callers but no longer reach the prompt.
+        Nothing chosen by mastery is added, so two quizzes at one level do not
+        differ by learner. `cluster`, `speed_label` and `mastery` are kept in
+        the signature for callers but do not reach the prompt.
         """
         level = adaptive_difficulty if adaptive_difficulty in LEVEL_DEFINITIONS else "medium"
         examples = (LEVEL_EXAMPLES.get(topic_id) or {}).get(level) or []
@@ -207,12 +201,10 @@ Return ONLY valid JSON:
         """The well-formed questions, each with `answer` set to its option's
         exact text.
 
-        Validation used to reject the whole quiz for one bad question, so a
-        single answer that did not match its options sent all ten to the
-        authored bank; harder questions make such slips likelier. Now only
-        the bad question is dropped, and the generator makes up a short quiz
-        from the bank as it already did when questions were filtered out as
-        seen.
+        Only a bad question is dropped, not the whole quiz, so one answer that
+        does not match its options does not send all ten to the authored bank.
+        The generator makes up a short quiz from the bank, as it does when
+        questions are filtered out as seen.
         """
         valid = []
         for idx, q in enumerate(questions if isinstance(questions, list) else []):
@@ -229,10 +221,8 @@ Return ONLY valid JSON:
         """Write all of a question's numeric options to the same number of
         decimal places.
 
-        The first participant noticed that when the answer was a decimal it
-        was the only decimal among whole numbers (8.75 next to 9, 10 and 11),
-        which gave it away; all three such model questions in his run were
-        like that. Formatting every option alike removes the cue. Options
+        A decimal answer among whole numbers (8.75 next to 9, 10 and 11) gives
+        itself away. Formatting every option alike removes the cue. Options
         that are not all numbers with the same surrounding text are left
         alone.
         """
@@ -349,11 +339,9 @@ Return ONLY valid JSON:
             max_tokens=config.QUIZ_MAX_TOKENS,
             temperature=0.7,
             wait_on_limit=config.QUIZ_RATE_LIMIT_WAIT,
-            # Default reasoning effort, on purpose. At "low" the same request
-            # used about a tenth of the tokens, but 5 of 8 medium and 2 of 8
-            # easy answer keys came back wrong (3 Dec 2026); at the default,
-            # all 48 checked that day were right. The reasoning is what makes
-            # the keys right.
+            # Default reasoning effort, on purpose. "low" uses about a tenth of
+            # the tokens but writes many wrong answer keys; the reasoning is
+            # what makes the keys right.
         )
         if not quiz_data:
             print(f"[QuizGen] No model output from {self.client.providers() or 'any provider'}")
@@ -413,7 +401,7 @@ Return ONLY valid JSON:
                    focus_kinds=None):
         """A quiz drawn from a written pool, questions not yet seen first.
 
-        Your mistakes come back (version 2): when the learner has missed some
+        Your mistakes come back: when the learner has missed some
         kinds of question, up to half the quiz is unseen questions of those
         kinds, the most-missed kind first, and the rest is the usual mix. The
         same rule for both groups. Each such question is marked "comeback".
@@ -500,16 +488,14 @@ Return ONLY valid JSON:
                             "id": cp["id"],
                             "text": cp["question"],
                             # A copy: the quiz's options are shuffled in place
-                            # below, and shuffling the bank's own list reordered
-                            # it under its correct_index, so every later quiz
-                            # and in-video checkpoint drawn from it was graded
-                            # against the wrong answer.
+                            # below, and shuffling the bank's own list would
+                            # reorder it under its correct_index, grading later
+                            # quizzes and checkpoints against the wrong answer.
                             "options": list(cp["options"]),
                             "answer": correct_text,
-                            # The hint used to be the worked explanation, so
-                            # "Take a hint" handed over the answer; on the first
-                            # participant's check quiz 7 of 10 hints stated it.
-                            # The explanation is now shown only after answering.
+                            # The hint is not the worked explanation, which
+                            # would hand over the answer. The explanation is
+                            # shown only after answering.
                             "hint": cp.get("hint", ""),
                             "explanation": cp["explanation"]
                         })

@@ -1,9 +1,8 @@
 """The model call is off the request path.
 
-A submission used to run `generate_insights` inline, which tries three
-providers in turn at their own timeouts. Nothing shown to the learner depends
-on it, so an unreachable provider was adding its full timeout to a submission
-for prose the learner had not scrolled to yet. These assert the two halves of
+`generate_insights` tries three providers in turn at their own timeouts, and
+nothing shown at submission depends on it, so running it inline would add an
+unreachable provider's full timeout to a submission. These assert the two halves of
 the split: the request produces deterministic advice without touching the
 network, and the model version is written over it afterwards.
 """

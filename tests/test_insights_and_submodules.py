@@ -35,11 +35,8 @@ def _qr(is_correct, time_taken, text="What is a process?", selected="B", correct
 class TestDiagnosis:
     """Thresholds are fractions of the question's own time limit.
 
-    They used to be fixed seconds, and "confused" required more than 25 of
-    them on a question the client cuts off at 10 to 15. It could not fire. The
-    old test asserted it did, using time_taken=30.0 - a value the system is
-    incapable of producing - so the test passed while the feature was dead.
-    Every case below uses a time the client could actually report.
+    A fixed number of seconds above the client's cutoff could never fire, so
+    every case below uses a time the client could actually report.
     """
 
     LIMIT = 12  # a medium question's budget
@@ -74,8 +71,8 @@ class TestDiagnosis:
 
     def test_every_diagnosis_is_reachable_within_the_real_time_budget(self):
         """The regression test for the actual bug: with times the client can
-        produce, all four outcomes must occur. The old absolute thresholds
-        could only ever yield three."""
+        produce, all four outcomes must occur. Absolute thresholds could only
+        ever yield three."""
         e = _engine()
         seen = {e._diagnose_question(_qr(is_correct=c, time_taken=t), self.LIMIT)
                 for c, t in [(True, 1.0), (True, 8.0), (False, 2.0),
@@ -170,8 +167,8 @@ class TestSmartFallback:
         assert diag["misconception"] == 0
 
     def test_a_perfect_quiz_gets_no_pace_advice(self):
-        """It used to fall through to "Some answers went wrong after some
-        thought", which the first participant was shown after 9 of 9."""
+        """It must not fall through to "Some answers went wrong after some
+        thought" after 9 of 9."""
         e = _engine()
         diag = e._compute_diagnoses([_qr(True, 20.0)] * 9, 60)
         assert diag["pace_advice"] is None
@@ -250,7 +247,7 @@ class TestSubmoduleDefinitions:
         Pinning this at exactly four made the curriculum's shape a test
         requirement: Data Structures legitimately needs six, because stacks and
         queues, hashing, and graph traversal are each a submodule's worth of
-        material and were previously crammed into titles that no video covered.
+        material.
         """
         from utils.constants import SUBMODULE_DEFINITIONS
         for topic, mods in SUBMODULE_DEFINITIONS.items():
@@ -308,13 +305,9 @@ class TestSubmoduleDefinitions:
     def test_exam_angles_name_an_exam_context(self):
         """Every exam angle must tie the module to a real exam setting.
 
-        This asserted "GATE" or "Tip", case-sensitively. GATE is a computer
-        science exam, and Quantitative Aptitude - added so people without a CS
-        background can take part - is a placement-test subject, not a GATE one.
-        Its angles say "Placement tip", which is the same kind of guidance in
-        the right exam context, and the old assertion rejected it on the case
-        of one letter. Matching case-insensitively against either context is
-        what the check was always trying to express.
+        GATE is a computer science exam, and Quantitative Aptitude is a
+        placement-test subject, so its angles say "Placement tip". Either
+        context is accepted, case-insensitively.
         """
         from utils.constants import SUBMODULE_DEFINITIONS
         for topic, mods in SUBMODULE_DEFINITIONS.items():
@@ -434,8 +427,8 @@ class TestReviewSpeedLabelConsistency:
         assert "speed_label" not in attempt
 
     def test_detail_template_reads_no_missing_field(self):
-        """The detail view no longer shows a pace label at all (5 Dec 2026:
-        time is context, not a verdict). It must still never read the
+        """The detail view shows no pace label at all (time is context, not a
+        verdict). It must still never read the
         top-level field the stored attempt does not have."""
         import os
         here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

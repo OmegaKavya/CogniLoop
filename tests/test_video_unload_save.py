@@ -1,9 +1,8 @@
 """The last watch-progress save as a video page is left must reach the server.
 
-It used navigator.sendBeacon, which cannot send headers, so the CSRF check
-refused every one with 403 and the final stretch of watching was never
-recorded (audit F-03, 2 Dec 2026). The page now uses fetch with keepalive,
-which security_guard.js gives the token header.
+navigator.sendBeacon cannot send headers, so the CSRF check would refuse it
+with 403 and the final stretch of watching would never be recorded. The page
+uses fetch with keepalive, which security_guard.js gives the token header.
 """
 import os
 

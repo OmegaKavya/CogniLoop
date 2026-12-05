@@ -8,11 +8,9 @@ item pool. They must be estimated from response data; choosing them by hand
 makes the mastery estimate systematically wrong, and every downstream decision
 inherits that error.
 
-The project previously depended on pyBKT for this. pyBKT 1.4.3 raises on import
-against scikit-learn >= 1.8 (its metric-probing code calls `.dtype` on a plain
-list), and the caller swallowed the exception, so parameter fitting was skipped
-silently and the hardcoded defaults were used in production. This module
-removes that dependency.
+This module avoids a dependency on pyBKT: pyBKT 1.4.3 raises on import against
+scikit-learn >= 1.8 (its metric-probing code calls `.dtype` on a plain list),
+which silently skips parameter fitting and leaves hardcoded defaults in use.
 
 Model
 -----

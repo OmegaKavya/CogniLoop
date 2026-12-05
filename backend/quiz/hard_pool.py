@@ -1,16 +1,13 @@
 """Hand-written hard practice questions for Quantitative Aptitude.
 
 A hard practice quiz on this topic is drawn from here instead of being written
-by the model. Tried on 3 Dec 2026 with the new level definitions: the model in
-use (openai/gpt-oss-20b) wrote eight "hard" questions with correct answers
-that were not hard (a ratio with its difference given, a sequence to
-continue), and the larger openai/gpt-oss-120b wrote hard-looking ones of which
-six of eight were wrong or unanswerable (contradictory givens, a key of 891
-where the answer is 693, two with more than one answer). Only hard questions
-reach the learners the difficulty rule has moved up, so they are the ones that
-must be right. The model still writes medium quizzes, whose keys were
-correct in all 40 easy and medium ones checked that day; easy quizzes moved to
-a written pool too (backend/quiz/easy_pool.py), for being too easy.
+by the model. The model in use (openai/gpt-oss-20b) writes "hard" questions
+that are correct but not hard, and the larger openai/gpt-oss-120b writes
+hard-looking ones that are often wrong or unanswerable (contradictory givens,
+wrong keys, more than one answer). Only hard questions reach the learners the
+difficulty rule has moved up, so they are the ones that must be right. The
+model still writes medium quizzes, whose keys are reliable; easy quizzes come
+from a written pool too (backend/quiz/easy_pool.py).
 
 A hundred questions, in 24 kinds of twist, all within the topic's areas:
 percentages, ratios, speed and distance, and time and work, with interest,

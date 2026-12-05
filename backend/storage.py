@@ -66,14 +66,13 @@ def match_text(value):
     """The text a value compares as, matching Postgres `->>` exactly.
 
     `->>` renders a JSON boolean as lowercase "true"/"false", while Python's
-    str(True) is "True". Comparing with str() therefore made `match={"x": True}`
+    str(True) is "True". Comparing with str() would make `match={"x": True}`
     find rows on the file backend and nothing at all on Postgres - a difference
-    a caller could observe, which the two classes exist to prevent. Found by
-    the round 6 audit and confirmed against a real database.
+    a caller could observe, which the two classes exist to prevent.
 
     None is not a text value: it means "absent or JSON null" and is handled
-    separately by each backend, because `str(None)` as a comparison made the
-    file backend match EVERY row whose field was missing.
+    separately by each backend, because `str(None)` as a comparison would make
+    the file backend match EVERY row whose field was missing.
     """
     if isinstance(value, bool):
         return "true" if value else "false"
@@ -91,7 +90,7 @@ def match_text(value):
     #          Simple values like 0.5 do agree, which is worse rather than
     #          better - it means the failure only appears at the extremes.
     #
-    # Found by the round 7 audit. `match` is for scalar field equality; a
+    # `match` is for scalar field equality; a
     # caller needing to match a structure should compare a field inside it,
     # and one needing a float should pass the text it was stored as.
     raise TypeError(

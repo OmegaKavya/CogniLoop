@@ -1,8 +1,7 @@
 """Every worked example in the lesson notes is recomputed here.
 
-The notes replaced a topic-wide list of rules and drills after testers asked
-for real explanations and worked examples (4 Dec 2026). A wrong number in a
-worked example teaches the wrong method, so each answer the text states is
+A wrong number in a worked example teaches the wrong method, so each answer
+the text states is
 checked against the arithmetic it describes.
 """
 from fractions import Fraction as F

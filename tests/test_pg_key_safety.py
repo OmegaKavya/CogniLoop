@@ -1,10 +1,8 @@
 """A temporary path must never become a database key.
 
-This is the last line of defence against the failure that happened twice on
-23 Nov 2026: a test or script running with DATABASE_URL set, writing what it
-believed was a scratch file, and creating a document in the production
-database keyed by a path under /tmp. Ninety such documents were created in
-total, and both times it was noticed by accident rather than reported.
+This is the last line of defence against a test or script running with
+DATABASE_URL set, writing what it believes is a scratch file, and creating a
+document in the production database keyed by a path under /tmp.
 
 These do not need a database: `_key_for` is a pure function of the path.
 """
@@ -37,15 +35,14 @@ class TestTemporaryPathsAreRefused:
 
 class TestEveryTempRootIsCovered:
     """`gettempdir()` alone returns only the per-user $TMPDIR on macOS, so
-    /tmp, /private/tmp and /var/tmp walked straight past the guard. Found by
-    the round 6 audit."""
+    /tmp, /private/tmp and /var/tmp are listed explicitly."""
 
     @pytest.mark.parametrize("path", [
         "/tmp/users.json",
         "/private/tmp/users.json",
         "/var/tmp/users.json",
         # tmpfs on Linux, which is what this deploys to. gettempdir() does not
-        # return it. Added after the round 7 audit.
+        # return it.
         "/dev/shm/users.json",
         "/run/shm/users.json",
     ])

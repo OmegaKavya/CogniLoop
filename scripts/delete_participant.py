@@ -3,14 +3,10 @@
 
 Why this exists
 ---------------
-TESTER_GUIDE.md tells participants: "Say the word and I delete all of it."
-That promise was made before any mechanism existed to keep it. The repository
-layer's `delete()` operates on dict-shaped documents while `users` is a list,
-and nothing at all touched attempts, progress, BKT state or behaviour logs. A
-request would have meant hand-editing JSON in production.
-
-A consent promise the system cannot honour is worse than one not made, and it
-is the first thing an ethics reviewer asks about.
+TESTER_GUIDE.md promises participants that all their data is deleted on
+request. The repository layer's `delete()` operates on dict-shaped documents
+while `users` is a list, and it does not touch attempts, progress, BKT state
+or behaviour logs, so this script removes everything in one pass.
 
 What it removes, by document:
 

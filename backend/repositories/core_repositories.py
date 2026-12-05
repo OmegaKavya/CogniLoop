@@ -174,10 +174,9 @@ class UserRepository(BaseJsonRepository):
         """Atomically allocate an id and append a new user.
 
         The duplicate-email check, the id allocation and the append all happen
-        under one lock. Doing any of them outside it loses accounts: the id was
-        previously derived from len(users) read before the write, so two
-        simultaneous registrations computed the same id and the second silently
-        replaced the first.
+        under one lock. Doing any of them outside it loses accounts: two
+        simultaneous registrations could compute the same id and the second
+        would silently replace the first.
 
         `build_user(new_id, existing_users)` returns the record to store. The
         existing list is handed over so a caller can make an assignment that
@@ -361,9 +360,8 @@ class QuizAttemptRepository(BaseJsonRepository):
     def all_attempts(self, include_responses=True):
         """Every attempt, for the research analytics endpoint.
 
-        That endpoint used to call get_user_attempts once per registered user,
-        which read the whole document once per user. It reads it once instead
-        and groups in memory.
+        Reads the document once and groups in memory, rather than calling
+        get_user_attempts (a full read) once per registered user.
         """
         drop = () if include_responses else self.RESPONSE_KEYS
         return self._store.query_list(drop_keys=drop)

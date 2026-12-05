@@ -117,9 +117,8 @@ class MicroPatternManager:
         """Fit the clustering model on the behaviour log and save it.
 
         Reads through the store, so against Postgres it trains on production
-        data. It used to require the log to exist as a local file first, which
-        it never does when the data lives in Postgres, so it silently trained
-        nothing there.
+        data. It does not require a local log file, which never exists when the
+        data lives in Postgres.
         """
         if not KMeans:
             return False

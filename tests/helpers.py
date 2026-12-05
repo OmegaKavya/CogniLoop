@@ -10,7 +10,7 @@ def set_study_group(user_id, group):
     """Put a registered test user in a specific cohort.
 
     The cohort is read from the stored user on every request, so writing it
-    into the session does nothing - which is the fix for H-01. A test that
+    into the session does nothing. A test that
     exercises one arm has to set it where the application reads it from.
     """
     user = user_repo.find_by_id(user_id)
