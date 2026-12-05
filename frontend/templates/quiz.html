@@ -552,27 +552,15 @@
       .res-sec h4 { font-size: .9rem; margin: 18px 0 6px; color: var(--text-900); }
       .res-sec p, .res-sec li { color: var(--text-600); line-height: 1.6; }
       .res-sec ul { margin: 0; padding-left: 18px; }
-      .res-qs { list-style: none; padding: 0; margin: 0; }
-      .res-qs li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border); }
-      .res-qs li:last-child { border-bottom: 0; }
-      .res-mark { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
-      .res-mark .ic { width: 15px; height: 15px; stroke-width: 3; }
-      .res-qs li.ok .res-mark { background: var(--sage); }
-      .res-qs li.miss .res-mark { background: var(--coral); }
-      .res-q { font-weight: 600; color: var(--text-900); }
-      .res-fb { margin-top: 4px; font-size: .92rem; color: var(--text-600); }
       .res-lead { color: var(--text-600); font-size: .93rem; line-height: 1.6; margin: 14px 0 4px; }
       .res-lead:empty { display: none; }
-      .res-qmeta { font-size: .78rem; font-weight: 700; letter-spacing: .04em; color: var(--text-400); margin-bottom: 4px; }
-      .res-answers { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 8px; }
-      .res-ans span { display: block; font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-400); }
-      .res-ans b { font-weight: 500; color: var(--text-900); }
-      .res-qs li.miss .res-ans--yours b { color: var(--rose); }
-      .res-qs li.ok .res-ans--yours b, .res-ans--key b { color: var(--emerald); font-weight: 600; }
-      .res-why { margin: 8px 0 0; font-size: .92rem; color: var(--text-600); line-height: 1.6; max-width: 70ch; }
-      .res-more { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; color: var(--primary); font-weight: 600; text-decoration: none; }
+      .btn-review { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 12px 20px;
+        border-radius: 12px; border: 1.5px solid var(--primary); color: var(--primary); font-weight: 600;
+        text-decoration: none; }
+      .btn-review .ic { width: 16px; height: 16px; }
+      [data-theme="dark"] .btn-review { color: var(--sage); border-color: var(--sage); }
       [data-theme="dark"] .res .btn-check, [data-theme="dark"] .res-sec h3 .ic { color: var(--amber); }
-      [data-theme="dark"] .res-more, [data-theme="dark"] .res-lost a { color: var(--sage); }
+      [data-theme="dark"] .res-lost a { color: var(--sage); }
       .res-sec .res-lost { list-style: none; margin: 0; padding: 0; }
       .res-lost li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 8px 0; }
       .res-lost a { font-weight: 600; color: var(--primary); }
@@ -887,12 +875,12 @@
           <ul class="res-lost" id="lost-list"></ul>
         </section>
 
-        <section class="res-sec">
-          <h3>Your answers</h3>
-          <p class="res-lead" id="hold-note" style="display:none">This was your starting quiz, so the correct
-            answers stay hidden until your final check quiz on this topic: that quiz tests the same ideas.</p>
-          <ol id="question-breakdown" class="res-qs"></ol>
-          <a id="reviewLink" href="{{ url_for('quiz_review_list') }}" class="res-more">Open the full review {{ icon('arrow-right') }}</a>
+        <!-- The results page is short: every answer, its worked solution and
+             your summary are on the review page, in one place. -->
+        <section class="res-sec res-to-review">
+          <p class="res-lead" id="review-lead">Every answer, with the worked solution, the formula and the
+            catch, is on your review page, with a short summary of how you are doing.</p>
+          <a id="reviewLink" href="{{ url_for('quiz_review_list') }}" class="btn-review">See your full review {{ icon('arrow-right') }}</a>
         </section>
       </div>
     </div>
@@ -1560,36 +1548,12 @@
               }
           }
 
-          renderBreakdown(result.review || [], result.probe === 'pre');
+          if (result.probe === 'pre') {
+              document.getElementById('review-lead').textContent = 'Your answers are on your review page. '
+                  + 'Since this was your starting quiz, the correct ones appear there after your final '
+                  + 'check quiz on this topic, which tests the same ideas.';
+          }
           renderLostMarks(result);
-      }
-
-      // What was answered and what is correct, per question.
-      function renderBreakdown(rows, held) {
-          const list = document.getElementById('question-breakdown');
-          list.innerHTML = '';
-          document.getElementById('hold-note').style.display = held ? 'block' : 'none';
-          rows.forEach((q, idx) => {
-              const blank = !q.selected_answer;
-              const status = q.is_correct ? 'Correct' : (blank ? 'Not answered' : 'Wrong');
-              const item = document.createElement('li');
-              item.className = q.is_correct ? 'ok' : 'miss';
-              const key = (!q.is_correct && q.correct_answer)
-                  ? `<div class="res-ans res-ans--key"><span>Correct answer</span><b>${escapeHtml(q.correct_answer)}</b></div>` : '';
-              const why = q.explanation ? `<p class="res-why">${escapeHtml(q.explanation)}</p>` : '';
-              item.innerHTML = `
-                  <span class="res-mark">${q.is_correct ? '<svg class="ic" aria-hidden="true" focusable="false"><use href="/static/icons/lucide.svg#i-check"></use></svg>' : '<svg class="ic" aria-hidden="true" focusable="false"><use href="/static/icons/lucide.svg#i-x"></use></svg>'}</span>
-                  <div>
-                      <div class="res-qmeta">Q${idx + 1} · ${status}</div>
-                      <div class="res-q">${escapeHtml(q.text || '')}</div>
-                      <div class="res-answers">
-                          <div class="res-ans res-ans--yours"><span>Your answer</span><b>${escapeHtml(blank ? 'None' : q.selected_answer)}</b></div>
-                          ${key}
-                      </div>
-                      ${why}
-                  </div>`;
-              list.appendChild(item);
-          });
       }
 
       // One line per lesson: which questions were missed there, and of what

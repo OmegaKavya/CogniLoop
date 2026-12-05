@@ -137,7 +137,9 @@ def test_results_page_has_no_generic_advice_blocks():
     for gone in ("recommendation-box", "insights-box", "Rules to remember", "More practice",
                  "pollRefinedInsights", "What to revise"):
         assert gone not in html
-    assert 'id="lost-marks"' in html and 'id="question-breakdown"' in html
+    # Short: the answers live on the review page only.
+    assert 'id="lost-marks"' in html and "See your full review" in html
+    assert 'id="question-breakdown"' not in html
 
 
 def test_evaluator_adds_no_stock_sentence_when_it_has_nothing_specific():

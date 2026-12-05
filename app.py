@@ -1969,16 +1969,6 @@ def quiz_submit():
         'ai_insights': ai_insights,
         # Which lesson each missed question belongs to; see backend/quiz/revision.py.
         'revise': missed_by_lesson(topic_id, reviewed_questions),
-        # What was answered and what is correct, per question. A starting
-        # quiz holds back the key and the solutions, as the review page does.
-        'review': [{
-            'text': row.get('text'),
-            'selected_answer': row.get('selected_answer'),
-            'is_correct': row.get('is_correct', False),
-            'correct_answer': None if quiz.get('probe') == 'pre' else row.get('correct_answer'),
-            'explanation': None if quiz.get('probe') == 'pre' else (row.get('explanation') or row.get('feedback')),
-            'time_taken': row.get('time_taken'),
-        } for row in reviewed_questions],
         'probe': probe,
         'check_available': check_available,
         'topic_id': topic_id,
