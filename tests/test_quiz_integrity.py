@@ -89,6 +89,13 @@ class TestAnswerKeyNeverReachesTheClient:
             assert needed in question
         assert len(question['options']) == 4
 
+    def test_public_view_sends_only_the_fields_the_page_shows(self):
+        hidden = ("working", "method", "catch", "wrong_options", "python_check",
+                  "seconds_to_solve", "family", "comeback", "level", "explanation", "answer")
+        quiz = {"questions": [{"id": 1, "text": "T", "options": ["a", "b"], "hint": "h",
+                               **{f: "x" for f in hidden}}]}
+        assert set(public_view(quiz)["questions"][0]) == {"id", "text", "options", "hint"}
+
 
 class TestTokenOwnershipAndReplay:
     def test_token_is_required(self, client):

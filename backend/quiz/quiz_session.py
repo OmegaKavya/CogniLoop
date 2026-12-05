@@ -111,6 +111,9 @@ def _b(value):
 # token that arrived just in time while it was being graded.
 PRUNE_GRACE_SECONDS = 15 * 60
 
+# The fields of a question the browser receives while the quiz is running.
+PUBLIC_QUESTION_FIELDS = ("id", "text", "options", "hint")
+
 
 def public_view(quiz):
     """The quiz as the client may see it: every answer key removed.
@@ -134,14 +137,10 @@ def public_view(quiz):
     questions = []
     for question in quiz.get("questions") or []:
         if isinstance(question, dict):
-            # Drop every spelling of the key the generator or a model might
-            # use, and what would give it away before answering: a worked
-            # explanation, a written question's solution note, and its level.
-            questions.append({
-                key: value for key, value in question.items()
-                if key not in ("answer", "correct_answer", "correct", "correct_index",
-                               "explanation", "note", "level")
-            })
+            # An allowlist: question records also hold solutions and traps
+            # that give the answer away, and new fields stay server-side.
+            questions.append({key: question[key] for key in PUBLIC_QUESTION_FIELDS
+                              if key in question})
         else:
             questions.append(question)
     redacted["questions"] = questions
