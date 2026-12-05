@@ -11,7 +11,7 @@ that field. Three things do:
 """
 from collections import Counter
 
-from backend.quiz.revision import qa_family
+from backend.quiz.revision import family_of
 
 # Question flags need this many retries, or misses, before they mean anything.
 MIN_RETRIES_TO_FLAG = 3
@@ -53,7 +53,7 @@ def retry_outcomes(attempts):
                 continue
             if not isinstance(row, dict) or not isinstance(entry, dict):
                 continue
-            family = qa_family(row.get("text", "")) if attempt.get("topic_id") == "qa" else None
+            family = family_of(row) if attempt.get("topic_id") == "qa" else None
             out.append({
                 "topic_id": attempt.get("topic_id"), "user_id": attempt.get("user_id"),
                 "kind": family[0] if family else None, "text": row.get("text", ""),

@@ -385,7 +385,7 @@ def test_excluded_questions_are_filtered_but_never_shown_to_the_model():
     gen = QuizGenerator(client=Model())
     with patch.object(gen, '_get_transcript_text', return_value=""), \
          patch.object(gen, '_get_question_count', return_value=6):
-        quiz = gen.generate_quiz("qa", "QA", "vid", avoid_questions=["Seen?"],
+        quiz = gen.generate_quiz("os", "OS", "vid", avoid_questions=["Seen?"],
                                  exclude_questions=["Secret measured question?"])
     assert "Secret measured question?" not in Model.prompts[0]
     assert "Seen?" in Model.prompts[0]

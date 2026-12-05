@@ -44,6 +44,7 @@ def test_v2_fields_are_stored_with_the_answer_and_never_sent_before_it(qa_client
     assert row['method'] == "x% of y = y x x / 100"
     assert row['catch'].startswith("25 divides")
     assert row['wrong_options']['25'] == "halved 50 instead of taking a fifth"
+    assert row['family'] == "Percentages"
     assert 'python_check' not in row and 'working' not in row
 
 

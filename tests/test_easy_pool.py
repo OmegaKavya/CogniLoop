@@ -252,9 +252,15 @@ def _expected():
 
 def test_every_answer_matches_a_recomputation():
     expected = _expected()
-    assert len(POOL) == len(expected) == 200
+    assert len(POOL) == len(expected) + 7 == 207
     for i, (question, want) in enumerate(zip(POOL, expected), start=1):
         assert question["answer"] == want, f"question {i}: {question['text'][:60]}"
+
+
+def test_the_questions_moved_from_the_medium_drafts_recompute():
+    from test_medium_pool import recompute
+    for question in POOL[200:]:
+        assert recompute(question["check"]) == question["answer"], question["text"][:60]
 
 
 def test_the_named_slips_give_the_wrong_options_listed():
@@ -295,8 +301,9 @@ def test_the_named_slips_give_the_wrong_options_listed():
     has(192, rs(35 * F(2, 5) * 1 + 35 * F(3, 5) * 2))  # swaps coin counts
     has(194, rs(140 / (1 - F(1 + 2, 4 + 5))))    # wrong fraction sum
 
-    # Every question in the pool names at least 2 concrete wrong options in its explanation.
-    for idx, question in enumerate(POOL, start=1):
+    # Every question written for this pool names at least 2 concrete wrong
+    # options in its explanation (the moved ones explain them in wrong_options).
+    for idx, question in enumerate(POOL[:200], start=1):
         assert question["answer"] in question["options"]
         wrongs = [o for o in question["options"] if o != question["answer"]]
         expl = question["explanation"]
@@ -392,7 +399,7 @@ def test_seven_easy_quizzes_never_repeat_a_question():
 
 
 def test_twenty_five_easy_quizzes_never_repeat_a_question():
-    """200 questions allow 25 full 8-question easy quizzes without repeats."""
+    """The pool allows 25 full 8-question easy quizzes without repeats."""
     gen = QuizGenerator(client=None)
     seen = []
     for _ in range(25):

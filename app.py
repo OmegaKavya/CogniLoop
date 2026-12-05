@@ -2026,6 +2026,8 @@ def quiz_submit():
                     row['level'] = q_data['level']
                 if q_data.get('comeback'):
                     row['comeback'] = True
+                if q_data.get('family'):
+                    row['family'] = q_data['family']
                 explanation = q_data.get('note') or q_data.get('explanation')
                 if explanation:
                     row['explanation'] = explanation

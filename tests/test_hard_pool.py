@@ -301,8 +301,9 @@ def test_other_levels_and_topics_still_go_to_the_model():
     gen = QuizGenerator(client=Model())
     with patch.object(gen, '_get_transcript_text', return_value=""), \
          patch.object(gen, '_get_question_count', return_value=6):
-        assert gen.generate_quiz("qa", "QA", "vid", difficulty="medium")["source"] == "model"
+        assert gen.generate_quiz("os", "OS", "vid", difficulty="medium")["source"] == "model"
         assert gen.generate_quiz("os", "OS", "vid", difficulty="hard")["source"] == "model"
+        assert gen.generate_quiz("qa", "QA", "vid", difficulty="medium")["source"] == "pool"
     assert len(calls) == 2
 
 

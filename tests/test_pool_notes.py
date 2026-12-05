@@ -6,7 +6,9 @@ from backend.quiz.easy_pool import EASY_POOL
 from backend.quiz.hard_pool import HARD_POOL
 from backend.quiz.pool_notes import NOTES
 
-QUESTIONS = EASY_POOL["qa"] + HARD_POOL["qa"]
+# The 200 written easy questions and the 100 hard ones; the easy questions
+# moved from the medium drafts carry their own notes.
+QUESTIONS = EASY_POOL["qa"][:200] + HARD_POOL["qa"]
 
 
 def test_every_note_belongs_to_a_question_and_every_question_has_notes():

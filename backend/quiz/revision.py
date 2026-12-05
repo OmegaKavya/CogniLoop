@@ -5,12 +5,11 @@ lesson, and link to that lesson's notes, which hold the explanations and
 worked examples. Nothing from the notes is repeated here, so the advice stays
 specific to the quiz.
 
-Questions carry no lesson tag (the model writes some of them), so a question
-is placed by the words in it. The rules are checked in order, and the first
-that matches wins: interest before percentages, because an interest question
-also has a percent sign; mixtures before percentages, because a salt solution
-is given as a percentage. Checked against the easy pool, whose ten families
-are labelled (tests/test_revision.py).
+Written questions carry a family label, which decides (family_of). Questions
+the model writes have none, so they are placed by the words in them. The rules
+are checked in order, and the first that matches wins: interest before
+percentages, because an interest question also has a percent sign; mixtures
+before percentages, because a salt solution is given as a percentage.
 """
 import re
 
@@ -53,6 +52,29 @@ def qa_family(text):
     return None
 
 
+# Written questions carry a family label; two labels are named differently
+# from the lessons' families.
+_LABEL_NAMES = {"Ratio and proportion": "Ratios", "Ages and number shares": "Ages"}
+_LESSON_OF = {name: lesson for name, lesson, _ in _QA_RULES}
+
+
+def family_of(question):
+    """(family name, lesson index) for a Quantitative Aptitude question: its
+    written family label when it has one, else the wording rules, which are
+    only a guess and are kept for model-written questions."""
+    if not isinstance(question, dict):
+        return None
+    found = qa_family(question.get("text", ""))
+    name = _LABEL_NAMES.get(question.get("family"), question.get("family"))
+    if name in _LESSON_OF:
+        # "Ages and number shares" also holds number puzzles, which the
+        # lessons teach under numbers and fractions.
+        if name == "Ages" and found and found[0] == "Numbers and fractions":
+            return found
+        return name, _LESSON_OF[name]
+    return found
+
+
 def missed_by_lesson(topic_id, question_results):
     """The missed questions of an attempt, grouped by lesson.
 
@@ -68,7 +90,7 @@ def missed_by_lesson(topic_id, question_results):
     for position, q in enumerate(question_results or [], start=1):
         if not isinstance(q, dict) or q.get("is_correct"):
             continue
-        found = qa_family(q.get("text", ""))
+        found = family_of(q)
         if not found:
             # Listed, not dropped: a miss the rules cannot place still counts.
             group = groups.setdefault(None, {"lesson": "Other questions", "lesson_index": None,

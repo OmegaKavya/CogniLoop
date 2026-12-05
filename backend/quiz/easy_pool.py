@@ -1390,6 +1390,18 @@ EASY_POOL = {
     ],
 }
 
+# The pool is written in blocks of 20, one family each, in this order.
+FAMILIES = ["Simple interest", "Percentages", "Profit and loss", "Ratio and proportion", "Averages",
+            "Speed, distance and time", "Time and work", "Mixtures", "Partnership",
+            "Ages and number shares"]
+for _i, _question in enumerate(EASY_POOL["qa"]):
+    _question["family"] = FAMILIES[_i // 20]
+
 from backend.quiz.pool_notes import attach_notes  # noqa: E402
 
 attach_notes(EASY_POOL["qa"])
+
+# Questions drafted for the medium pool but rated easy against the rubric.
+from backend.quiz.medium_pool import MOVED_TO_EASY  # noqa: E402
+
+EASY_POOL["qa"].extend(dict(q) for q in MOVED_TO_EASY)

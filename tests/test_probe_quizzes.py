@@ -527,7 +527,7 @@ def test_a_model_quiz_left_short_is_topped_up_from_the_bank():
     gen = app_module.quiz_gen
     with patch.object(gen.client, 'complete_json', return_value=model), \
          patch.object(gen, '_get_transcript_text', return_value=""):
-        quiz = gen.generate_quiz("qa", "QA", "vid", difficulty="medium", mastery=0.5,
+        quiz = gen.generate_quiz("os", "OS", "vid", difficulty="medium", mastery=0.5,
                                  avoid_questions=seen)
     texts = [q["text"] for q in quiz["questions"]]
     assert quiz["source"] == "mixed"

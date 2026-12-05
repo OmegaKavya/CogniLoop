@@ -11,7 +11,7 @@ Built from the learner's own answers and nothing else; no model is involved.
 """
 from datetime import datetime
 
-from backend.quiz.revision import qa_family
+from backend.quiz.revision import family_of
 
 SESSION_GAP_HOURS = 6
 MIN_ANSWERS = 3  # answers on a kind before it can be called weakest or strongest
@@ -51,7 +51,7 @@ def progress_by_type(topic_id, attempts):
         previous = when or previous
         session = len(sessions) - 1
         for q in attempt.get("question_results") or []:
-            found = qa_family(q.get("text", "")) if isinstance(q, dict) else None
+            found = family_of(q)
             if not found:
                 continue
             lessons[found[0]] = found[1]

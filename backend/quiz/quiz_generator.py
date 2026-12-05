@@ -7,6 +7,7 @@ from backend import config
 from backend.llm import LLMClient, llm_client
 from backend.quiz.easy_pool import EASY_POOL
 from backend.quiz.hard_pool import HARD_POOL
+from backend.quiz.medium_pool import MEDIUM_POOL
 
 # What each level means, written out for the model. Given only "Difficulty:
 # hard", the model's idea of hard for Quantitative Aptitude is the textbook
@@ -311,11 +312,9 @@ Return ONLY valid JSON:
         adaptive_difficulty = self._get_adaptive_difficulty(difficulty, speed_label)
         print(f"[QuizGen] difficulty={adaptive_difficulty}, questions={num_questions}, mastery={mastery:.2f}, cluster={cluster}, speed={speed_label}")
 
-        # Easy and hard questions on a topic with a written pool never come
-        # from the model: see backend/quiz/easy_pool.py and hard_pool.py for
-        # what it wrote when asked. Only medium, which both groups practise
-        # at, is still written by the model.
-        pools = {"easy": EASY_POOL, "hard": HARD_POOL}
+        # A topic with a written pool never gets model-written questions at
+        # that level: see easy_pool.py, medium_pool.py and hard_pool.py.
+        pools = {"easy": EASY_POOL, "medium": MEDIUM_POOL, "hard": HARD_POOL}
         pool = pools.get(adaptive_difficulty, {}).get(topic_id)
         if pool:
             quiz = self._from_pool(topic_id, pool, adaptive_difficulty, num_questions,
@@ -416,15 +415,15 @@ Return ONLY valid JSON:
         random.shuffle(questions)
         comeback = []
         if focus_kinds:
-            from backend.quiz.revision import qa_family
+            from backend.quiz.revision import family_of
             rank = {kind: i for i, kind in enumerate(focus_kinds)}
             unseen = self._ensure_unique_questions(questions, len(questions), avoid_questions=avoid_questions)
-            matching = [q for q in unseen if (qa_family(q.get("text", "")) or (None,))[0] in rank]
-            matching.sort(key=lambda q: rank[qa_family(q["text"])[0]])
+            matching = [q for q in unseen if (family_of(q) or (None,))[0] in rank]
+            matching.sort(key=lambda q: rank[family_of(q)[0]])
             # Spread over the missed kinds rather than filling up on the first.
             by_kind = {}
             for q in matching:
-                by_kind.setdefault(qa_family(q["text"])[0], []).append(q)
+                by_kind.setdefault(family_of(q)[0], []).append(q)
             while len(comeback) < num_questions // 2 and any(by_kind.values()):
                 for kind in sorted(by_kind, key=rank.get):
                     if by_kind[kind] and len(comeback) < num_questions // 2:
@@ -435,12 +434,25 @@ Return ONLY valid JSON:
                                   list(avoid_questions or []) + [q["text"] for q in comeback])
         chosen = comeback + rest
         random.shuffle(chosen)
+        self._open_with_a_quicker_question(chosen, pool)
         chosen = [self._match_decimal_places(q) for q in chosen]
         for idx, question in enumerate(chosen, start=1):
             question["id"] = idx
         quiz = {"topic_id": topic_id, "difficulty": difficulty,
                 "num_questions": len(chosen), "questions": chosen, "source": "pool"}
         return self._shuffle_question_options(quiz)
+
+    @staticmethod
+    def _open_with_a_quicker_question(chosen, pool):
+        """Move a question from the quicker half of the pool to the front, where
+        the pool says how long its questions take, so no quiz opens on a wall."""
+        times = sorted(q["seconds_to_solve"] for q in pool if q.get("seconds_to_solve"))
+        if not times:
+            return
+        median = times[len(times) // 2]
+        quick = next((i for i, q in enumerate(chosen) if q.get("seconds_to_solve", median + 1) <= median), None)
+        if quick:
+            chosen[0], chosen[quick] = chosen[quick], chosen[0]
 
     def _fallback(self, topic_id, topic_name, difficulty, num_questions, avoid_questions):
         # Marked, because a topic's authored bank is small (twelve questions

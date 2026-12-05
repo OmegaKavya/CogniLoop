@@ -13,13 +13,20 @@ _EASY_FAMILY_LESSONS = [0, 0, 0, 1, 1, 2, 3, 1, 1, 1]
 
 
 def test_easy_pool_questions_land_in_their_lesson():
-    questions = EASY_POOL["qa"]
-    assert len(questions) == 200
+    """The wording rules, still used for model-written questions, checked on
+    the 200 easy questions written in blocks of 20."""
+    questions = EASY_POOL["qa"][:200]
     misses = [q["text"] for i, q in enumerate(questions)
               if (qa_family(q["text"]) or (None, None))[1] != _EASY_FAMILY_LESSONS[i // 20]]
     # Five borderline unit-rate questions (fuel per km, pages per minute) sit
     # in another lesson; anything more means a rule has started to misfire.
     assert len(misses) <= 5, misses
+
+
+def test_written_questions_are_filed_by_their_family_label():
+    from backend.quiz.revision import family_of
+    for i, q in enumerate(EASY_POOL["qa"][:200]):
+        assert family_of(q)[1] == _EASY_FAMILY_LESSONS[i // 20], q["text"][:60]
 
 
 def test_every_starting_and_check_question_has_the_right_lesson():
