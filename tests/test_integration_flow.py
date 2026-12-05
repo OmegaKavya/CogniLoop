@@ -3,6 +3,11 @@ Integration Tests: Full User Learning Flow
 Covers: Registration -> Video Tracking -> Quiz Generation -> Submission -> Review
 """
 import pytest
+
+
+def data_user_id(client):
+    with client.session_transaction() as sess:
+        return sess['user_id']
 from unittest.mock import patch
 from backend import config
 
@@ -52,6 +57,12 @@ class TestFullLearningFlow:
         assert data["score"] == 100
         assert "mastery" in data
         assert "recommendation" not in data  # the fixed advice line is gone
+        # The attempt records its round and the time cutoffs that labelled it.
+        from backend.repositories.core_repositories import quiz_repo
+        attempt = quiz_repo.get_attempt(data_user_id(client), data["attempt_id"])
+        assert attempt["study_version"] == config.STUDY_VERSION
+        assert attempt["time_cutoffs"]["source"] in ("data", "fallback")
+        assert attempt["time_cutoffs"]["guess"] > 0
 
     def test_video_tracking_persists(self, client):
         self._register_and_login(client, email="video_test@test.com")

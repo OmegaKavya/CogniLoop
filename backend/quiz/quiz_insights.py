@@ -116,12 +116,12 @@ class QuizInsightsEngine:
             limit = float(config.DEFAULT_QUESTION_SECONDS)
         return limit
 
-    def diagnose_question(self, q, time_limit=None):
+    def diagnose_question(self, q, time_limit=None, cutoffs=None):
         """Public alias, used by the review page so it labels each question
         with the same thresholds the insights were computed with."""
-        return self._diagnose_question(q, time_limit)
+        return self._diagnose_question(q, time_limit, cutoffs)
 
-    def _diagnose_question(self, q, time_limit=None):
+    def _diagnose_question(self, q, time_limit=None, cutoffs=None):
         """Return a time-based learning signal for one answer.
 
         Thresholds are fractions of the question's own time limit, not fixed
@@ -150,9 +150,16 @@ class QuizInsightsEngine:
             # answered "3x + 7 = 22" correctly in 11 seconds and was told it was
             # a lucky guess, as were four more of his correct answers.
             return None
-        if time_taken < config.DIAGNOSIS_GUESSED_FRACTION * limit:
+        # Learned from how long correct answers take (backend/quiz/time_cutoffs.py)
+        # when the caller has them; the fractions of the limit otherwise.
+        if cutoffs:
+            guess, slow = cutoffs["guess"], cutoffs["slow"]
+        else:
+            guess = config.DIAGNOSIS_GUESSED_FRACTION * limit
+            slow = config.DIAGNOSIS_CONFUSED_FRACTION * limit
+        if time_taken < guess:
             return "guessed"       # answered too fast - likely random
-        elif time_taken >= config.DIAGNOSIS_CONFUSED_FRACTION * limit:
+        elif time_taken >= slow:
             return "confused"      # used the time and still wrong - genuine gap
         else:
             return "misconception" # moderate time - likely a specific misconception
@@ -245,9 +252,9 @@ class QuizInsightsEngine:
             "diagnoses": diagnoses
         }
 
-    def _compute_diagnoses(self, question_results, time_limit=None):
+    def _compute_diagnoses(self, question_results, time_limit=None, cutoffs=None):
         """Compute time-based diagnoses across ALL questions (correct and incorrect)."""
-        all_diagnoses = [self._diagnose_question(q, time_limit) for q in question_results]
+        all_diagnoses = [self._diagnose_question(q, time_limit, cutoffs) for q in question_results]
         incorrect_diagnoses = [d for d, q in zip(all_diagnoses, question_results) if not q.get("is_correct") and d]
         lucky_guesses = all_diagnoses.count("lucky_guess")
         guessed = incorrect_diagnoses.count("guessed")
@@ -281,7 +288,7 @@ class QuizInsightsEngine:
         }
 
     def generate_insights(self, topic_name, score, mastery, question_results,
-                          topic_id="", use_model=True, time_limit=None):
+                          topic_id="", use_model=True, time_limit=None, cutoffs=None):
         """Insights for an attempt.
 
         `use_model=False` returns the deterministic version without touching
@@ -296,7 +303,7 @@ class QuizInsightsEngine:
         `model_insights`, and written over this one.
         """
         incorrect = [q for q in question_results if not q.get("is_correct")]
-        diagnoses = self._compute_diagnoses(question_results, time_limit)
+        diagnoses = self._compute_diagnoses(question_results, time_limit, cutoffs)
 
         if not incorrect:
             return {

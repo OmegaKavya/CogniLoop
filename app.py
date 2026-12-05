@@ -572,6 +572,15 @@ def _is_admin(user_id):
     return False
 
 
+def _admin_ids():
+    """Ids of admin accounts, whose answers stay out of the learned time cutoffs."""
+    users = user_repo.get_all()
+    if not config.ADMIN_EMAILS or not isinstance(users, list):
+        return set()
+    return {str(u.get('id')) for u in users
+            if str(u.get('email', '')).strip().lower() in config.ADMIN_EMAILS}
+
+
 def topic_open(user_id, topic_id):
     """Whether this account may use a topic while the pilot runs."""
     if not config.PILOT_TOPICS or topic_id in config.PILOT_TOPICS:
@@ -1332,6 +1341,7 @@ def refine_insights_in_background(user_id, attempt_id, topic_name, score,
 from backend.quiz.quiz_generator import quiz_gen
 from backend.quiz.quiz_evaluator import evaluator, normalise_responses
 from backend.quiz.revision import missed_by_lesson, revision_sheet
+from backend.quiz import time_cutoffs
 from backend.quiz.quiz_insights import insights_engine, safe_link
 from backend.bkt.bkt_engine import bkt_engine
 from backend.adaptation.bandit_policy import bandit_adapter
@@ -1655,9 +1665,14 @@ def quiz_submit():
     score = eval_result['score']
     avg_time = eval_result['avg_time']
     
-    # Still keep a speed label for UI purposes, but use bandit for actual difficulty
-    speed_label = speed_adapter.speed_label(
-        avg_time, limit=quiz.get('question_time_seconds') or config.DEFAULT_QUESTION_SECONDS)
+    # Time cutoffs learned from correct answers on this topic and level, read
+    # outside the transaction below (backend/quiz/time_cutoffs.py). They label
+    # answers for the study; no difficulty decision reads them.
+    question_time_limit = quiz.get('question_time_seconds') or config.DEFAULT_QUESTION_SECONDS
+    cutoffs = time_cutoffs.cutoffs(
+        topic_id, time_cutoffs.level_of(quiz), question_time_limit,
+        time_cutoffs.current_table(lambda: quiz_repo.all_attempts(), _admin_ids))
+    speed_label = speed_adapter.speed_label(avg_time, limit=question_time_limit, cutoffs=cutoffs)
     adaptation = {
         "speed_label": speed_label,
         "new_difficulty": current_difficulty # Recorded for historical purposes
@@ -1734,10 +1749,6 @@ def quiz_submit():
 
             # Deterministic insights now; the model version is produced after the
             # response has gone out. See refine_insights_in_background.
-            # The quiz's own per-question limit, so the diagnosis thresholds scale with
-            # the difficulty that was actually served rather than with a default.
-            question_time_limit = quiz.get('question_time_seconds') or config.DEFAULT_QUESTION_SECONDS
-
             ai_insights = insights_engine.generate_insights(
                 video.get('title', topic_id),
                 score,
@@ -1745,7 +1756,8 @@ def quiz_submit():
                 eval_result.get('question_results', []),
                 topic_id=topic_id,
                 use_model=False,
-                time_limit=question_time_limit
+                time_limit=question_time_limit,
+                cutoffs=cutoffs,
             )
 
             answer_map = {
@@ -1802,6 +1814,9 @@ def quiz_submit():
                 "mastery_before": mastery_before,
                 "behavior_cluster": cluster,
                 "study_version": config.STUDY_VERSION,
+                # The time cutoffs that labelled this attempt, and whether they
+                # were learned from data or were the fallbacks.
+                "time_cutoffs": cutoffs,
                 # The arm this attempt was served under. The report reads it
                 # from here rather than from the user's current record.
                 "study_group": study_group,

@@ -34,14 +34,17 @@ class SpeedAdaptation:
         self.slow_fraction = (config.SPEED_SLOW_FRACTION
                               if slow_fraction is None else slow_fraction)
 
-    def speed_label(self, avg_time, limit=None):
+    def speed_label(self, avg_time, limit=None, cutoffs=None):
         """"Fast", "Slow" or "Steady" for an average seconds-per-question.
 
         Given the questions' time limit, the thresholds are fractions of it, so
         the label means the same at 30 and at 60 seconds a question. Without a
         limit the fixed seconds apply.
         """
-        if limit:
+        if cutoffs:
+            # Learned from how long correct answers take (time_cutoffs.py).
+            fast, slow = cutoffs["fast"], cutoffs["slow"]
+        elif limit:
             fast, slow = self.fast_fraction * limit, self.slow_fraction * limit
         else:
             fast, slow = self.fast_threshold, self.slow_threshold

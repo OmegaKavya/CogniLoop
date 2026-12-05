@@ -208,6 +208,16 @@ def all_topics_open():
 
 
 @pytest.fixture(autouse=True)
+def fresh_time_cutoffs():
+    """The learned time cutoffs are cached for ten minutes per process, so
+    without this one test's attempts would set the next test's cutoffs."""
+    from backend.quiz import time_cutoffs
+    time_cutoffs._cache.update(at=0.0, table=None)
+    yield
+    time_cutoffs._cache.update(at=0.0, table=None)
+
+
+@pytest.fixture(autouse=True)
 def reset_rate_limiters():
     """Abuse limits are process-wide, so without this each test inherits the
     attempts made by every test before it."""

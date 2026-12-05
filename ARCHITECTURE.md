@@ -140,10 +140,14 @@ flowchart LR
   starting and check quizzes get no feedback, since the starting quiz's
   explanations would teach the check quiz.
 - `backend/quiz/quiz_insights.py`: a deterministic diagnosis from answer times
-  (rushed guess under 40% of the question's time limit; "took long, still
-  wrong" at 85% or more, which timing cannot split into a gap in the idea or a
-  slip in the working; a correct answer is never flagged, set in
-  `config.DIAGNOSIS_*_FRACTION`), with focus concepts, rules to remember and
+  (a rushed guess is faster than the quickest 10% of correct answers on that
+  topic and level; "took long, still wrong" is slower than 90% of them, which
+  timing cannot split into a gap in the idea or a slip in the working; a
+  correct answer is never flagged). The cutoffs are learned from participants'
+  correct answers in `backend/quiz/time_cutoffs.py`, with fallbacks (8 s, and
+  `config.DIAGNOSIS_CONFUSED_FRACTION` of the limit) until a topic and level
+  has 30 correct answers, and each attempt stores the cutoffs that labelled
+  it. With focus concepts, rules to remember and
   links from a fixed list of checked pages. The model never supplies links.
   These are stored with the attempt for the study but no longer shown to
   learners, who see their answers, the worked solutions and where they lost
