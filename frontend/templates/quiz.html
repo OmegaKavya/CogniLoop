@@ -96,6 +96,7 @@
       .quiz-start p { margin: 0 0 10px; color: var(--text-600); line-height: 1.55; }
       .quiz-start .btn { width: auto; margin-top: 8px; }
       .quiz-track { border: 0; padding: 0; margin: 4px 0 16px; display: grid; gap: 8px; }
+      .quiz-track[hidden] { display: none; }  /* display: grid would override the attribute */
       .quiz-track legend { font-weight: 600; margin-bottom: 6px; }
       .quiz-track label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; line-height: 1.5; }
       .quiz-track input { margin-top: 4px; accent-color: var(--primary); }
@@ -798,7 +799,7 @@
           <div id="start-card" class="quiz-start" hidden>
             <h2 id="start-title">Practice quiz</h2>
             <p id="start-facts"></p>
-            <p>The timer starts when you press Start. From then on the quiz counts:
+            <p id="start-timing">The timer starts when you press Start. From then on the quiz counts:
               leaving or refreshing the page does not pause it, and you come back to
               the question you were on.</p>
             <p>Each answer is final. Once you move to the next question, you cannot go
@@ -901,6 +902,7 @@
       let responses = [];
       let questionStartTime = Date.now();
       let questionTimeLimit = 12;
+      let untimed = false;
       let questionTimeLeft = questionTimeLimit;
       let timerInterval;
       let loadingTipInterval;
@@ -1190,7 +1192,15 @@
           renderQuestion(currentQuestionIdx);
           const left = remaining === undefined ? questionTimeLimit : remaining;
           questionStartTime = Date.now() - (questionTimeLimit - left) * 1000;
-          startTimer(remaining);
+          if (untimed) {
+              // Free practice after the check quiz: no clock, hints straight away.
+              hintsUnlocked = hintsAllowed;
+              const hintBtn = document.getElementById('hintBtn');
+              hintBtn.disabled = !hintsAllowed;
+              hintBtn.textContent = 'Take a hint';
+          } else {
+              startTimer(remaining);
+          }
           skipArmed = false;
           document.getElementById('skipWarn').hidden = true;
           setNextLabel();
@@ -1228,9 +1238,14 @@
               : quizData.probe === 'post' ? 'Final check quiz' : 'Practice quiz';
           const count = quizQuestions.length;
           document.getElementById('start-title').textContent = kind;
-          document.getElementById('start-facts').textContent =
-              `${count} ${count === 1 ? 'question' : 'questions'}, ${questionTimeLimit} seconds each. `
-              + (hintsAllowed ? 'A hint unlocks halfway through each question.' : 'No hints on this quiz.');
+          document.getElementById('start-facts').textContent = untimed
+              ? `${count} ${count === 1 ? 'question' : 'questions'}, no time limit. A hint is there whenever you want it.`
+              : `${count} ${count === 1 ? 'question' : 'questions'}, ${questionTimeLimit} seconds each. `
+                + (hintsAllowed ? 'A hint unlocks halfway through each question.' : 'No hints on this quiz.');
+          if (untimed) {
+              document.getElementById('start-timing').textContent = 'There is no timer. Your answers are '
+                  + 'kept as you go: leaving or refreshing the page brings you back to the question you were on.';
+          }
           // The track is asked once per topic, on the starting quiz.
           const trackBox = document.getElementById('track-choice');
           const startBtn = document.getElementById('startBtn');
@@ -1249,7 +1264,8 @@
       function setQuizVisible(visible) {
           document.getElementById('quiz-controls').style.display = visible ? 'flex' : 'none';
           document.getElementById('quiz-hintbar').style.display = visible ? '' : 'none';
-          document.getElementById('quiz-timer-bar').style.visibility = visible ? '' : 'hidden';
+          document.getElementById('quiz-timer-bar').style.visibility = (visible && !untimed) ? '' : 'hidden';
+          document.getElementById('quiz-clock').style.visibility = (visible && !untimed) ? '' : 'hidden';
           document.getElementById('hint-status').style.visibility = visible ? '' : 'hidden';
       }
 
@@ -1635,9 +1651,9 @@
                   probeBanner.textContent = 'Final check quiz. The same kind of quiz as your first one, '
                       + 'for everyone, with no hints, so it measures how far you have come.';
                   probeBanner.style.display = 'block';
-              } else if (quizData.check_declined === 'done') {
-                  probeBanner.textContent = 'You have already taken the final check quiz on this topic, '
-                      + 'so this is a practice quiz.';
+              } else if (quizData.check_declined === 'done' || quizData.untimed) {
+                  probeBanner.textContent = 'You have finished the final check quiz on this topic, so this is '
+                      + 'free practice: no time limit, and a hint on every question whenever you want it.';
                   probeBanner.style.display = 'block';
               } else if (quizData.check_declined === 'unavailable') {
                   probeBanner.textContent = 'This account started on this topic before the final check '
@@ -1650,11 +1666,11 @@
               }
               quizQuestions = quizData.questions || [];
               questionTimeLimit = Number(quizData.question_time_seconds || 12);
+              untimed = quizData.untimed === true;
               hintsAllowed = quizData.hints !== false;
               document.getElementById('hintBtn').style.display = hintsAllowed ? '' : 'none';
-              document.getElementById('hint-status').textContent = hintsAllowed
-                  ? 'Hint unlocks halfway through each question'
-                  : 'No hints on this quiz';
+              document.getElementById('hint-status').textContent = !hintsAllowed ? 'No hints on this quiz'
+                  : untimed ? 'Hints available on every question' : 'Hint unlocks halfway through each question';
               currentQuestionIdx = 0;
               responses = [];
               const progress = data.progress || { started: false };

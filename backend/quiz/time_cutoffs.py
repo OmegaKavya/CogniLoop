@@ -52,6 +52,8 @@ def build_table(attempts, excluded_users=()):
         if str(attempt.get("user_id")) in excluded:
             continue
         meta = attempt.get("quiz_meta") or {}
+        if meta.get("untimed"):
+            continue  # no clock, so its times say nothing about a timed quiz
         limit = float(meta.get("timer_seconds") or 0)
         key = (attempt.get("topic_id"), level_of(attempt))
         for q in attempt.get("question_results") or []:

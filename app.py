@@ -589,8 +589,13 @@ def build_quiz_payload(user_id, topic_id, video, watch_time, study_group='experi
     question_count = len(quiz.get('questions', []))
     # By topic, the same at every tier (config.question_seconds says why).
     question_time_seconds = config.question_seconds(topic_id)
+    # Practice after the final check quiz on this topic: no time limit, hints
+    # from the start. Nothing the study measures happens after that quiz.
+    if not probe and any(_probe_of(a) == 'post' for a in user_topic_attempts):
+        quiz['untimed'] = True
+        question_time_seconds = config.UNTIMED_QUESTION_SECONDS
     quiz['question_time_seconds'] = question_time_seconds
-    quiz['hint_unlock_seconds'] = max(5, question_time_seconds // 2)
+    quiz['hint_unlock_seconds'] = 0 if quiz.get('untimed') else max(5, question_time_seconds // 2)
     quiz['topic_name'] = video['title']
     quiz['topic_id'] = topic_id
     quiz['question_count'] = question_count
@@ -1877,6 +1882,9 @@ def quiz_submit():
                     # Reading 'timer_seconds' meant this logged 0 on every attempt.
                     "timer_seconds": quiz.get('question_time_seconds', 0),
                     "hint_unlock_seconds": quiz.get('hint_unlock_seconds', 0),
+                    # Practice after the final check quiz, with no time limit;
+                    # left out of the learned time cutoffs.
+                    "untimed": bool(quiz.get('untimed')),
                     # "pre", "post" or None. The research outcome is computed
                     # from the probe attempts only; see PROBE_INPUTS.
                     "probe": probe,

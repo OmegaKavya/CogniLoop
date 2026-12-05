@@ -1555,6 +1555,11 @@ button, input, select, textarea, .btn {
     .stat-big { font-size: 2.1rem; }
 }
 
+/* The hidden attribute always hides. A class that sets display (grid, flex)
+   otherwise overrides it: the track question on the quiz Start card showed on
+   every practice quiz that way. */
+[hidden] { display: none !important; }
+
 /* A page should never scroll sideways. The rules above remove the causes; this
    is the backstop for anything added later that forgets. */
 html, body {

@@ -72,3 +72,12 @@ def test_the_start_card_asks_for_the_track(client):
     _register(client)
     html = client.get('/quiz/test_topic').get_data(as_text=True)
     assert 'name="track"' in html and "Track B" in html
+
+
+def test_the_hidden_attribute_always_hides():
+    """A class that sets display overrode `hidden`, so the track question
+    showed on every practice quiz. The shared stylesheet forbids that."""
+    import os
+    css = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                            "static", "css", "style.css")).read()
+    assert "[hidden] { display: none !important; }" in css

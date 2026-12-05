@@ -149,6 +149,12 @@ def question_seconds(topic_id):
 # app._client_address). Off only if the site is ever served without Cloudflare.
 TRUST_CF_CONNECTING_IP = os.environ.get("TRUST_CF_CONNECTING_IP", "1").strip() != "0"
 
+# Practice after the final check quiz on a topic has no time limit (version 2,
+# a participant's idea: "a module with no time so people can genuinely solve
+# questions"). The study is over on that topic by then. The limit is set
+# longer than an open quiz lives, so the server never times a question out.
+UNTIMED_QUESTION_SECONDS = env_int("UNTIMED_QUESTION_SECONDS", 3 * 3600)
+
 # Track B is two sessions: the starting quiz and practice 1 and 2, then
 # practice 3 and the check quiz at least this long after the starting quiz, so
 # the questions a learner missed come back after a real gap.
