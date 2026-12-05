@@ -25,6 +25,11 @@
       .consent-box { padding: 12px; }
       .form-card { padding-left: 18px !important; padding-right: 18px !important; }
     }
+    .before-q { border: 0; padding: 0; margin: 0 0 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+    .before-q legend { width: 100%; padding: 0; margin-bottom: 6px; font-weight: 600; font-size: 0.92rem; }
+    .before-q legend span { font-weight: 400; color: var(--text-light); }
+    .before-q label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .before-q input { accent-color: var(--primary); }
     .consent-check { display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; font-weight: 600; cursor: pointer; }
     .consent-check input { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; accent-color: var(--primary); }
   </style>
@@ -84,6 +89,11 @@
                             <span>I am 18 or older, I have read this, and I agree to take part.</span>
                         </label>
                     </div>
+                    <fieldset class="before-q">
+                        <legend>Have you used CogniLoop before? <span>(optional)</span></legend>
+                        <label><input type="radio" name="used_before" value="yes"> Yes</label>
+                        <label><input type="radio" name="used_before" value="no"> No</label>
+                    </fieldset>
                     <button type="submit" class="btn btn-primary">Sign up</button>
                 </form>
                 <div id="message" style="margin-top: 15px; text-align: center; font-size: 0.9rem;"></div>
@@ -102,13 +112,15 @@
             const password = document.getElementById('password').value;
             const consent = document.getElementById('consent').checked;
             const consent_version = document.querySelector('.consent-box').dataset.consentVersion;
+            const picked = document.querySelector('input[name="used_before"]:checked');
+            const used_before = picked ? picked.value : null;
             const messageDiv = document.getElementById('message');
 
             try {
                 const response = await fetch('/register', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ name, email, password, consent, consent_version })
+                    body: JSON.stringify({ name, email, password, consent, consent_version, used_before })
                 });
                 const result = await response.json();
 

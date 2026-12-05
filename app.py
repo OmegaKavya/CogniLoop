@@ -1022,6 +1022,8 @@ def register():
                            'Please reload the page and read it again.'
             }), 409
 
+        used_before = {'yes': True, 'no': False}.get(data.get('used_before'))
+
         address_key = f"address:{_client_address()}"
         if not register_limiter.record(address_key):
             return jsonify({
@@ -1041,6 +1043,11 @@ def register():
                 # quiz is the same in both groups, so nothing is lost by
                 # waiting.
                 'study_group': None,
+                'study_version': config.STUDY_VERSION,
+                # Optional: a participant from an earlier round signing up
+                # again has seen the check-quiz forms, so the analysis can
+                # report results with and without them.
+                'used_before': used_before,
                 'created_at': datetime.now().isoformat(),
                 'consented_at': datetime.now(timezone.utc).isoformat(),
                 'consent_version': config.consent_version(),
@@ -1794,6 +1801,7 @@ def quiz_submit():
                 # the real change rather than an assumed one.
                 "mastery_before": mastery_before,
                 "behavior_cluster": cluster,
+                "study_version": config.STUDY_VERSION,
                 # The arm this attempt was served under. The report reads it
                 # from here rather than from the user's current record.
                 "study_group": study_group,

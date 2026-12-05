@@ -92,7 +92,8 @@ def test_first_quiz_is_the_pre_test_with_fixed_inputs_in_both_arms(client):
         # tier, and the first participant ran out on 36 of 45 questions.
         assert quiz["question_time_seconds"] == 30, group
         assert quiz["hint_unlock_seconds"] == 15, group
-    assert config.question_seconds("qa") == 60
+    assert config.question_seconds("qa") == 90
+    assert config.question_seconds("lr") == 60
     assert config.question_seconds("ds") == config.question_seconds("os") == 30
 
 

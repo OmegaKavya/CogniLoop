@@ -119,7 +119,7 @@ across five topics, totalling 14.9 hours of lecture video:
 
 Quantitative Aptitude requires no computer science background. It was added so
 that the system could be evaluated by people outside the discipline, and its
-content is shaped by its 60 second question timer (30 seconds for the other
+content is shaped by its 90 second question timer (30 seconds for the other
 topics), which rules out the multi-minute problems the subject usually implies.
 
 Every lesson includes:

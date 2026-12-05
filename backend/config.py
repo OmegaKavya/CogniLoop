@@ -128,14 +128,27 @@ SPEED_SLOW_FRACTION = env_float("SPEED_SLOW_FRACTION", 25 / 30)
 # bandit served, and double for topics worked out on paper rather than
 # recalled. Every attempt stores its own limit (quiz_meta.timer_seconds), so
 # data gathered under the old limits stays separable.
+#
+# Version 2 of the pilot (planned 5 Dec 2026): Quantitative Aptitude goes to
+# 90 s, because on the starting quiz one answer in five ran out of time at 60 s
+# and correct answers took up to 51 s; Logical Reasoning gets 60 s, about what
+# placement reasoning sections allow (AMCAT about 60, TCS NQT about 75).
 QUESTION_SECONDS = env_int("QUESTION_SECONDS", 30)
-CALCULATION_QUESTION_SECONDS = env_int("CALCULATION_QUESTION_SECONDS", 60)
-CALCULATION_TOPICS = frozenset({"qa"})
+TOPIC_QUESTION_SECONDS = {
+    "qa": env_int("QA_QUESTION_SECONDS", 90),
+    "lr": env_int("LR_QUESTION_SECONDS", 60),
+}
 
 
 def question_seconds(topic_id):
     """Seconds per question for a topic."""
-    return CALCULATION_QUESTION_SECONDS if topic_id in CALCULATION_TOPICS else QUESTION_SECONDS
+    return TOPIC_QUESTION_SECONDS.get(topic_id, QUESTION_SECONDS)
+
+
+# Which round of the pilot a user or attempt belongs to. Round 1 records carry
+# no tag; everything from the version 2 launch is tagged, so the analysis
+# splits the rounds without relying on dates.
+STUDY_VERSION = os.environ.get("STUDY_VERSION", "v2").strip() or "v2"
 
 # --- Quiz integrity --------------------------------------------------------
 

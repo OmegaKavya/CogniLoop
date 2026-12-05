@@ -88,7 +88,7 @@ def test_sign_up_page_shows_the_statement_and_a_required_box(client):
     assert "I am 18 or older" in page
     assert "Groq" in page and "/privacy" in page and config.RESEARCH_CONTACT_EMAIL in page
     assert f'data-consent-version="{config.consent_version()}"' in page
-    assert "consent, consent_version })" in page  # what the page sends
+    assert "consent, consent_version, used_before })" in page  # what the page sends
 
 
 def test_accounts_without_consent_are_left_out_of_the_research_report():
