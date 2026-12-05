@@ -82,7 +82,7 @@ def test_first_quiz_is_the_pre_test_with_fixed_inputs_in_both_arms(client):
         _register(client, group)
         gen = _Generator()
         with patch.object(app_module.quiz_gen, 'generate_quiz', gen), \
-             patch('app.refine_insights_in_background'):
+             patch('app.write_summary_in_background'):
             quiz, body = _take(client)
         assert quiz["probe"] == "pre", group
         assert gen.calls[0] == _expected_probe_call(), group
@@ -110,7 +110,7 @@ def test_practice_follows_the_rule_and_the_bandit_learns_where_it_would_have_cho
         return app_module.bkt_engine.get_mastery(user_id, "test_topic")
 
     with patch.object(app_module.quiz_gen, 'generate_quiz', gen), \
-         patch('app.refine_insights_in_background'), \
+         patch('app.write_summary_in_background'), \
          patch.object(app_module.bandit_adapter, 'get_action', return_value='easy'), \
          patch.object(app_module.bandit_adapter, 'record_answers') as credit:
         at_issue = [mastery()]
@@ -135,7 +135,7 @@ def test_the_bandit_learns_from_control_only_while_it_decides_nothing(client):
     for no one; if it is made the policy, only its own group may teach it."""
     _register(client, "control")
     with patch.object(app_module.quiz_gen, 'generate_quiz', _Generator()), \
-         patch('app.refine_insights_in_background'), \
+         patch('app.write_summary_in_background'), \
          patch.object(app_module.bandit_adapter, 'record_answers') as credit:
         _take(client)
     assert credit.call_count == 1
@@ -143,7 +143,7 @@ def test_the_bandit_learns_from_control_only_while_it_decides_nothing(client):
     client.get('/logout')
     _register(client, "control")
     with patch.object(app_module.quiz_gen, 'generate_quiz', _Generator()), \
-         patch('app.refine_insights_in_background'), \
+         patch('app.write_summary_in_background'), \
          patch.object(config, 'DIFFICULTY_POLICY', 'bandit'), \
          patch.object(app_module.bandit_adapter, 'record_answers') as credit:
         _take(client)
@@ -154,7 +154,7 @@ def test_with_the_bandit_as_policy_it_picks_the_experimental_level(client):
     _register(client, "experimental")
     gen = _Generator()
     with patch.object(app_module.quiz_gen, 'generate_quiz', gen), \
-         patch('app.refine_insights_in_background'), \
+         patch('app.write_summary_in_background'), \
          patch.object(config, 'DIFFICULTY_POLICY', 'bandit'), \
          patch.object(app_module.bandit_adapter, 'get_action', return_value='easy'):
         _take(client)
@@ -169,7 +169,7 @@ def test_the_check_quiz_is_the_post_test_and_identical_in_both_arms(client):
         _register(client, group)
         gen = _Generator()
         with patch.object(app_module.quiz_gen, 'generate_quiz', gen), \
-             patch('app.refine_insights_in_background'), \
+             patch('app.write_summary_in_background'), \
              patch.object(app_module.bandit_adapter, 'get_action', return_value='easy'):
             _take(client)                  # pre
             _take(client)                  # practice
@@ -187,7 +187,7 @@ def test_a_check_request_before_any_quiz_is_the_pre_test(client):
     _register(client, "experimental")
     gen = _Generator()
     with patch.object(app_module.quiz_gen, 'generate_quiz', gen), \
-         patch('app.refine_insights_in_background'):
+         patch('app.write_summary_in_background'):
         quiz, _ = _take(client, check=True)
     assert quiz["probe"] == "pre"
 
@@ -196,7 +196,7 @@ def test_the_check_is_offered_after_the_pre_test_and_three_practice_quizzes(clie
     _register(client, "control")
     gen = _Generator()
     with patch.object(app_module.quiz_gen, 'generate_quiz', gen), \
-         patch('app.refine_insights_in_background'):
+         patch('app.write_summary_in_background'):
         offered = [_take(client)[1]["check_available"] for _ in range(4)]
     assert offered == [False, False, False, True]
 
@@ -205,7 +205,7 @@ def test_the_probe_is_stored_on_the_attempt(client):
     user_id = _register(client, "control")
     gen = _Generator()
     with patch.object(app_module.quiz_gen, 'generate_quiz', gen), \
-         patch('app.refine_insights_in_background'):
+         patch('app.write_summary_in_background'):
         _take(client)
     stored = app_module.quiz_repo.get_user_attempts(user_id)[-1]
     assert stored["quiz_meta"]["probe"] == "pre"
@@ -221,7 +221,7 @@ def test_the_check_is_refused_before_it_unlocks(client):
     _register(client, "control")
     gen = _Generator()
     with patch.object(app_module.quiz_gen, 'generate_quiz', gen), \
-         patch('app.refine_insights_in_background'):
+         patch('app.write_summary_in_background'):
         _take(client)                              # pre
         quiz, _ = _take(client, check=True)
     assert quiz["probe"] is None
@@ -232,7 +232,7 @@ def test_the_check_is_issued_once_so_a_reload_cannot_replace_it(client):
     user_id = _register(client, "control")
     gen = _Generator()
     with patch.object(app_module.quiz_gen, 'generate_quiz', gen), \
-         patch('app.refine_insights_in_background'):
+         patch('app.write_summary_in_background'):
         for _ in range(4):
             _take(client)
         _take(client, check=True)
@@ -249,7 +249,7 @@ def test_two_tabs_share_one_pre_test(client):
     user_id = _register(client, "experimental")
     gen = _Generator()
     with patch.object(app_module.quiz_gen, 'generate_quiz', gen), \
-         patch('app.refine_insights_in_background'):
+         patch('app.write_summary_in_background'):
         first, second = _issue(client), _issue(client)
         assert second["quiz_token"] == first["quiz_token"]
         assert _submit(client, first["quiz_token"]).status_code == 200
@@ -263,7 +263,7 @@ def test_a_second_pre_test_that_slips_through_is_recorded_as_practice(client):
     user_id = _register(client, "experimental")
     gen = _Generator()
     with patch.object(app_module.quiz_gen, 'generate_quiz', gen), \
-         patch('app.refine_insights_in_background'), \
+         patch('app.write_summary_in_background'), \
          patch.object(app_module.active_quiz_store, 'find_probe', return_value=None), \
          patch.object(app_module.active_quiz_store, '_live_probe', return_value=None):
         first, second = _issue(client), _issue(client)
@@ -278,7 +278,7 @@ def test_the_check_avoids_everything_seen_with_the_pre_test_first(client):
     _register(client, "control")
     gen = _Generator()
     with patch.object(app_module.quiz_gen, 'generate_quiz', gen), \
-         patch('app.refine_insights_in_background'):
+         patch('app.write_summary_in_background'):
         for _ in range(7):                         # pre and six practice
             _take(client)
         _take(client, check=True)
@@ -292,7 +292,7 @@ def test_a_second_submission_of_one_token_is_refused(client):
     user_id = _register(client, "control")
     gen = _Generator()
     with patch.object(app_module.quiz_gen, 'generate_quiz', gen), \
-         patch('app.refine_insights_in_background'):
+         patch('app.write_summary_in_background'):
         issued = _issue(client)
         assert _submit(client, issued["quiz_token"]).status_code == 200
         assert _submit(client, issued["quiz_token"]).status_code in (400, 409)
@@ -307,7 +307,7 @@ def test_a_concurrent_second_submission_gets_409_and_writes_nothing(client):
     store = app_module.active_quiz_store
     real_get = store.get
     with patch.object(app_module.quiz_gen, 'generate_quiz', gen), \
-         patch('app.refine_insights_in_background'):
+         patch('app.write_summary_in_background'):
         issued = _issue(client)
         held = real_get(issued["quiz_token"], user_id)
         assert _submit(client, issued["quiz_token"]).status_code == 200
@@ -330,7 +330,7 @@ def test_a_quiz_that_expires_during_grading_is_still_recorded(client):
 
     try:
         with patch.object(app_module.quiz_gen, 'generate_quiz', gen), \
-             patch('app.refine_insights_in_background'), \
+             patch('app.write_summary_in_background'), \
              patch.object(app_module.evaluator, 'evaluate', side_effect=slow_evaluate):
             issued = _issue(client)
             response = _submit(client, issued["quiz_token"])
@@ -355,7 +355,7 @@ def test_reloading_a_check_quiz_hands_back_the_same_one(client):
     _register(client, "control")
     gen = _Generator()
     with patch.object(app_module.quiz_gen, 'generate_quiz', gen), \
-         patch('app.refine_insights_in_background'):
+         patch('app.write_summary_in_background'):
         for _ in range(4):
             _take(client)
         first, again = _issue(client, check=True), _issue(client, check=True)
@@ -380,7 +380,7 @@ def test_the_attempt_records_its_arm_and_the_quiz_source(client):
     gen = _Generator()
     with patch.object(app_module.quiz_gen, 'generate_quiz',
                       lambda *a, **k: {**gen(*a, **k), "source": "fallback"}), \
-         patch('app.refine_insights_in_background'):
+         patch('app.write_summary_in_background'):
         _take(client)
     stored = app_module.quiz_repo.get_user_attempts(user_id)[-1]
     assert stored["study_group"] == "control"
@@ -391,7 +391,7 @@ def test_the_check_avoid_list_is_not_capped(client):
     _register(client, "control")
     gen = _Generator(per_quiz=6)
     with patch.object(app_module.quiz_gen, 'generate_quiz', gen), \
-         patch('app.refine_insights_in_background'):
+         patch('app.write_summary_in_background'):
         for _ in range(8):                         # 48 questions seen
             _take(client)
         _take(client, check=True)
@@ -491,7 +491,7 @@ def test_practice_avoids_the_questions_of_an_open_check_quiz(client):
     _register(client, "control")
     gen = _Generator()
     with patch.object(app_module.quiz_gen, 'generate_quiz', gen), \
-         patch('app.refine_insights_in_background'):
+         patch('app.write_summary_in_background'):
         for _ in range(4):
             _take(client)
         held = _issue(client, check=True)["quiz"]["questions"][0]["text"]

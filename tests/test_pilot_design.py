@@ -30,7 +30,7 @@ VIDEOS = [{'id': 'test_topic', 'title': 'Test Topic', 'video_id': 'xyz123'},
 @pytest.fixture
 def qa_client(client):
     with patch.object(app_module.video_repo, 'get_all_videos', return_value=VIDEOS), \
-         patch('app.refine_insights_in_background'):
+         patch('app.write_summary_in_background'):
         yield client
 
 
@@ -200,7 +200,7 @@ def test_no_model_rewrite_of_the_advice_after_any_quiz(client):
     _register(client)
     with patch.object(app_module.quiz_gen, 'generate_quiz', _generator()), \
          patch.object(app_module.video_repo, 'get_all_videos', return_value=VIDEOS), \
-         patch('app.refine_insights_in_background') as refine:
+         patch('app.write_summary_in_background') as refine:
         _answer(client, _issue(client), lambda n: False)
         _answer(client, _issue(client), lambda n: False)
         assert refine.call_count == 0

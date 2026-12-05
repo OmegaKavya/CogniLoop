@@ -60,7 +60,7 @@ def test_practice_quizzes_carry_the_card_and_the_time_on_it_is_kept(client):
     videos = [{"id": "qa", "title": "Quantitative Aptitude", "video_id": "x"}]
     with patch.object(app_module.quiz_gen, 'generate_quiz', side_effect=_generated), \
          patch.object(app_module.video_repo, 'get_all_videos', return_value=videos), \
-         patch('app.refine_insights_in_background'):
+         patch('app.write_summary_in_background'):
         body = client.get('/api/quiz-data/qa').get_json()
         assert body["quiz"]["lesson_card"]["family"] == "Profit and loss"
         token = body["quiz_token"]

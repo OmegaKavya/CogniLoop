@@ -112,7 +112,7 @@ def test_leaving_mid_quiz_hands_back_the_same_quiz_and_grades_the_kept_answers(c
     user_id = _register(client)
     gen = _Generator()
     with patch.object(app_module.quiz_gen, 'generate_quiz', gen), \
-         patch('app.refine_insights_in_background'):
+         patch('app.write_summary_in_background'):
         first = json.loads(client.get('/api/quiz-data/test_topic').data)
         token = first["quiz_token"]
         assert first["progress"] == {"started": False}
@@ -150,7 +150,7 @@ def test_reloading_before_start_keeps_the_same_practice_quiz(client):
     _register(client)
     gen = _Generator()
     with patch.object(app_module.quiz_gen, 'generate_quiz', gen), \
-         patch('app.refine_insights_in_background'):
+         patch('app.write_summary_in_background'):
         pre = json.loads(client.get('/api/quiz-data/test_topic').data)
         client.post('/api/quiz-submit', json={"quiz_token": pre["quiz_token"], "responses": []})
         practice = json.loads(client.get('/api/quiz-data/test_topic').data)

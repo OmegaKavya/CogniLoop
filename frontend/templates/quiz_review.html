@@ -205,6 +205,7 @@
       .rv-lost a { font-weight: 600; color: var(--primary); }
       [data-theme="dark"] .rv-lost a { color: var(--sage); }
       .rv-fam { color: var(--text-400); font-size: .9rem; }
+      .rv-summary-text p { margin: 0; color: var(--text-900); font-size: 1.02rem; line-height: 1.65; max-width: 62ch; }
       .rv-report { margin-top: 10px; font-size: .88rem; }
       .rv-report summary { cursor: pointer; color: var(--text-400); width: fit-content; }
       .rv-report summary:hover { color: var(--text-600); }
@@ -348,6 +349,13 @@
             </div>
           </div>
         </header>
+
+        {% if summary_text %}
+        <section class="rv-sec rv-summary-text" aria-labelledby="summary-h">
+          <h3 id="summary-h">How you are doing</h3>
+          <p>{{ summary_text }}</p>
+        </section>
+        {% endif %}
 
         {% if revise %}
         <section class="rv-sec">

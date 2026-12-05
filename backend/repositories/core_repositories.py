@@ -375,6 +375,10 @@ class QuizAttemptRepository(BaseJsonRepository):
 
         self._store.update_replacing(mutate, default=list)
 
+    def set_summary(self, user_id, attempt_id, summary):
+        """Replace one attempt's review summary, under the document lock."""
+        return _set_attempt_field(self, user_id, attempt_id, "summary", summary)
+
     def set_insights(self, user_id, attempt_id, insights):
         """Replace one attempt's ai_insights, under the document lock.
 
@@ -398,6 +402,22 @@ class QuizAttemptRepository(BaseJsonRepository):
 
         self._store.update_replacing(mutate, default=list)
         return found["ok"]
+
+
+def _set_attempt_field(repo, user_id, attempt_id, field, value):
+    found = {"ok": False}
+
+    def mutate(attempts):
+        for attempt in attempts:
+            if (str(attempt.get("user_id")) == str(user_id)
+                    and attempt.get("attempt_id") == attempt_id):
+                attempt[field] = value
+                found["ok"] = True
+                break
+        return attempts
+
+    repo._store.update_replacing(mutate, default=list)
+    return found["ok"]
 
 
 class FeedbackRepository(BaseJsonRepository):

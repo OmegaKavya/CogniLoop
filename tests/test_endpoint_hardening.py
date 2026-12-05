@@ -179,8 +179,7 @@ class TestSemaphoreIsNotLeaked:
 
         monkeypatch.setattr(app_module.threading, 'Thread', refuse)
         for _ in range(config.INSIGHT_REFINE_MAX_INFLIGHT + 2):
-            app_module.refine_insights_in_background(
-                '1', 'a1', 'OS', 40, 0.4, [{'is_correct': False}])
+            app_module.write_summary_in_background('1', 'a1', {})
 
         # Every permit must still be available.
         taken = []

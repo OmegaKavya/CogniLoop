@@ -1428,69 +1428,49 @@ from backend.adaptation.micro_pattern import mp_manager
 _insight_slots = threading.Semaphore(config.INSIGHT_REFINE_MAX_INFLIGHT)
 
 
-def refine_insights_in_background(user_id, attempt_id, topic_name, score,
-                                  mastery, question_results, time_limit=None):
-    """Ask the model to rewrite an attempt's advice, after the response.
+def write_summary_in_background(user_id, attempt_id, facts):
+    """Ask the model to rewrite an attempt's review summary, after the response.
 
-    Not called since 6 Dec 2026: no page shows the rewritten advice any more,
-    so the call only spent quota and sent answers out for nothing. Kept for
-    the version 2 review summary, which reuses this background-thread and
-    in-flight cap (see Workspace/cogniloop_v2/PLAN.md).
+    The attempt already holds the plain summary written from the same facts
+    (backend/quiz/summary.py), so nothing the learner sees waits on this: the
+    model's version replaces it only if it passes the summary check. Three
+    providers are tried in turn, each with its own timeout, which is why this
+    is never inside the request.
 
-    Why this is not in the request: three providers are tried in turn, each
-    with its own timeout, so an unreachable service could hold a submission for
-    minutes. Nothing the learner is shown depends on it - the score, the
-    mastery estimate, the behaviour cluster and the next difficulty are all
-    computed locally, and the deterministic advice stored with the attempt is
-    real content rather than a placeholder. The model only ever replaces that
-    text with a better-written version, which appears on the review page the
-    next time it is opened.
-
-    A daemon thread, so a worker shutting down does not wait on it. If the
-    process dies first the attempt simply keeps the deterministic advice, which
-    is why this writes nothing until it has a result worth writing.
-
-    The destination is bound here, before the thread starts, rather than read
-    off the singleton when the write happens. The repository resolves its store
-    from `file_path` on every access, so a thread that outlives the request
-    would otherwise write wherever that attribute points by then, which is not
-    necessarily where the attempt it is updating was stored.
+    A daemon thread, so a worker shutting down does not wait on it, and the
+    destination is bound before the thread starts: the repository resolves its
+    store from `file_path` on every access, so a thread that outlives the
+    request would otherwise write wherever that attribute points by then.
     """
     destination = QuizAttemptRepository(quiz_repo.file_path)
 
-    # Bounded, and it degrades by skipping rather than queueing. A queue would
-    # still grow a thread's worth of state per submission under load; dropping
-    # the refinement costs only a better-written paragraph, because the attempt
-    # already holds the deterministic version.
+    # Bounded, and it degrades by skipping rather than queueing: dropping the
+    # rewrite costs only easier prose, because the plain summary is stored.
     if not _insight_slots.acquire(blocking=False):
-        print(f"[Insights] refinement skipped for {attempt_id}: "
+        print(f"[Summary] rewrite skipped for {attempt_id}: "
               f"{config.INSIGHT_REFINE_MAX_INFLIGHT} already in flight")
         return
 
     def run():
         try:
-            insights = insights_engine.model_insights(
-                topic_name, score, mastery, question_results, time_limit)
-            if insights:
-                destination.set_insights(user_id, attempt_id, insights)
+            text = summary_writer.model_summary(facts, llm_client)
+            if text:
+                destination.set_summary(user_id, attempt_id,
+                                        {"text": text, "source": "model", "facts": facts})
         except Exception as exc:
-            # Never surfaced to the learner: the attempt already has usable
-            # advice, so a failure here is a missed improvement, not an error.
-            print(f"[Insights] background refinement failed for {attempt_id}: {exc}")
+            # Never surfaced to the learner: the plain summary stays.
+            print(f"[Summary] background rewrite failed for {attempt_id}: {exc}")
         finally:
             _insight_slots.release()
 
     try:
-        threading.Thread(target=run, daemon=True,
-                         name=f"insights-{attempt_id}").start()
+        threading.Thread(target=run, daemon=True, name=f"summary-{attempt_id}").start()
     except (RuntimeError, OSError) as exc:
-        # The slot is acquired before the thread exists, so a failure to start
-        # one leaks a permit: `run` never executes and its finally never fires.
-        # Four such failures would disable refinement for the whole process
-        # until restart. Thread creation does fail on a small container, which
-        # is the condition this cap exists for in the first place.
+        # The slot is taken before the thread exists, so a thread that cannot
+        # start must give it back, or a few failures would disable the rewrite
+        # for the whole process.
         _insight_slots.release()
-        print(f"[Insights] could not start refinement thread for {attempt_id}: {exc}")
+        print(f"[Summary] could not start rewrite thread for {attempt_id}: {exc}")
 
 
 from backend.quiz.quiz_generator import quiz_gen
@@ -1499,6 +1479,8 @@ from backend.quiz.revision import missed_by_lesson, revision_sheet
 from backend.quiz import time_cutoffs
 from backend.quiz.progress_by_type import progress_by_type
 from backend.quiz.lesson_card import lesson_card
+from backend.quiz import summary as summary_writer
+from backend.llm import llm_client
 from backend.quiz.quiz_insights import insights_engine, safe_link
 from backend.bkt.bkt_engine import bkt_engine
 from backend.adaptation.bandit_policy import bandit_adapter
@@ -1947,6 +1929,15 @@ def quiz_submit():
 
             attempt_id = f"{user_id}-{uuid.uuid4().hex[:10]}"
 
+            # The review page's summary: facts from this quiz and the earlier
+            # ones on the topic, written up plainly now; the model may rewrite
+            # it afterwards, from the same facts only (backend/quiz/summary.py).
+            earlier = quiz_repo.get_user_attempts(user_id, topic_id=topic_id)
+            facts = summary_writer.summary_facts(
+                topic_id, reviewed_questions,
+                earlier + [{"topic_id": topic_id, "timestamp": datetime.now().isoformat(),
+                            "question_results": reviewed_questions}])
+
 
             attempt_log = {
                 "attempt_id": attempt_id,
@@ -1963,6 +1954,8 @@ def quiz_submit():
                 # the real change rather than an assumed one.
                 "mastery_before": mastery_before,
                 "behavior_cluster": cluster,
+                "summary": {"text": summary_writer.plain_summary(facts), "source": "facts",
+                            "facts": facts},
                 "study_version": config.STUDY_VERSION,
                 # The time cutoffs that labelled this attempt, and whether they
                 # were learned from data or were the fallbacks.
@@ -2013,6 +2006,12 @@ def quiz_submit():
         return jsonify({'success': False,
                         'message': 'This quiz was already submitted, or replaced by '
                                    'a newer one opened in another tab.'}), 409
+
+    # Not after a starting quiz, as with the old advice rewrite: the summary
+    # is kept to the plain facts there, so nothing written about the measured
+    # questions can teach the check quiz.
+    if probe != 'pre' and (facts.get('main_cost') or facts.get('strength')):
+        write_summary_in_background(user_id, attempt_id, facts)
 
     
     # No "next difficulty" or reason is returned. The reason text differed by
@@ -2104,10 +2103,19 @@ def quiz_review_page(attempt_id):
 
     revise = missed_by_lesson(selected_attempt.get('topic_id'),
                               selected_attempt.get('question_results'))
+    # The summary at the top: as stored, or for an attempt saved before
+    # summaries existed, the plain version from its answers and the ones before.
+    summary_text = (selected_attempt.get('summary') or {}).get('text')
+    if summary_text is None:
+        tid = selected_attempt.get('topic_id')
+        before = [a for a in quiz_repo.get_user_attempts(user_id, topic_id=tid)
+                  if (a.get('timestamp') or '') <= (selected_attempt.get('timestamp') or '')]
+        summary_text = summary_writer.plain_summary(summary_writer.summary_facts(
+            tid, selected_attempt.get('question_results') or [], before))
     return render_template('quiz_review.html', review_rows=review_rows,
                            selected_attempt=selected_attempt, hold_answers=hold_answers,
                            mastery_before=mastery_before, revise=revise,
-                           report_reasons=REPORT_REASONS)
+                           report_reasons=REPORT_REASONS, summary_text=summary_text)
 
 from backend.analytics.metrics import analytics_engine
 

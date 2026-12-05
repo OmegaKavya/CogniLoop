@@ -121,70 +121,52 @@ class TestSetInsights:
         assert len(repo.get_user_attempts("u1")) == 2
 
 
-class TestBackgroundRefinement:
-    def test_writes_where_the_attempt_was_stored(self, tmp_path):
-        """The helper binds its destination before the thread starts. The
-        repository resolves its store from file_path on every access, so a
-        thread that outlives the request would otherwise write wherever that
-        attribute pointed by then."""
-        import app as app_module
+class TestBackgroundSummary:
+    """The review summary's model rewrite runs after the response, writes
+    where the attempt was stored, and leaves the plain summary otherwise."""
 
+    FACTS = {"right": 1, "total": 2, "strength": None, "method": "Divide by the cost.",
+             "notes": "Percentages", "main_cost": {"kind": "Profit and loss", "questions": [2],
+                                                     "lesson": "Percentages"}}
+
+    def _repo(self, tmp_path):
         path = str(tmp_path / "attempts.json")
         repo = QuizAttemptRepository(path)
         repo.add_attempt({"attempt_id": "a1", "user_id": "u1",
-                          "ai_insights": {"summary": "deterministic"}})
+                          "summary": {"text": "plain", "source": "facts"}})
+        return path, repo
 
-        done = threading.Event()
-        original = app_module.QuizAttemptRepository
-
-        def spy(file_path):
-            done.set()
-            return original(file_path)
-
-        with patch.object(app_module.quiz_repo, "file_path", path), \
-             patch.object(app_module, "QuizAttemptRepository", spy), \
-             patch.object(app_module.insights_engine, "model_insights",
-                          return_value={"summary": "model"}):
-            app_module.refine_insights_in_background(
-                "u1", "a1", "OS", 40, 0.4, _results())
-            assert done.wait(timeout=5)
-
+    def _wait_for(self, repo, text):
         for _ in range(100):
-            if repo.get_attempt("u1", "a1")["ai_insights"]["summary"] == "model":
-                break
+            if repo.get_attempt("u1", "a1")["summary"]["text"] == text:
+                return True
             threading.Event().wait(0.05)
-        assert repo.get_attempt("u1", "a1")["ai_insights"]["summary"] == "model"
+        return False
 
-    def test_a_failure_leaves_the_stored_advice_intact(self, tmp_path):
+    def test_writes_where_the_attempt_was_stored(self, tmp_path):
         import app as app_module
-
-        path = str(tmp_path / "attempts.json")
-        repo = QuizAttemptRepository(path)
-        repo.add_attempt({"attempt_id": "a1", "user_id": "u1",
-                          "ai_insights": {"summary": "deterministic"}})
-
+        path, repo = self._repo(tmp_path)
         with patch.object(app_module.quiz_repo, "file_path", path), \
-             patch.object(app_module.insights_engine, "model_insights",
+             patch.object(app_module.summary_writer, "model_summary", return_value="model text"):
+            app_module.write_summary_in_background("u1", "a1", self.FACTS)
+            assert self._wait_for(repo, "model text")
+        assert repo.get_attempt("u1", "a1")["summary"]["source"] == "model"
+
+    def test_a_failure_leaves_the_plain_summary(self, tmp_path):
+        import app as app_module
+        path, repo = self._repo(tmp_path)
+        with patch.object(app_module.quiz_repo, "file_path", path), \
+             patch.object(app_module.summary_writer, "model_summary",
                           side_effect=RuntimeError("provider down")):
-            app_module.refine_insights_in_background(
-                "u1", "a1", "OS", 40, 0.4, _results())
+            app_module.write_summary_in_background("u1", "a1", self.FACTS)
             threading.Event().wait(0.5)
+        assert repo.get_attempt("u1", "a1")["summary"]["text"] == "plain"
 
-        assert repo.get_attempt("u1", "a1")["ai_insights"]["summary"] == "deterministic"
-
-    def test_nothing_is_written_when_the_model_declines(self, tmp_path):
+    def test_nothing_is_written_when_the_model_text_fails_the_check(self, tmp_path):
         import app as app_module
-
-        path = str(tmp_path / "attempts.json")
-        repo = QuizAttemptRepository(path)
-        repo.add_attempt({"attempt_id": "a1", "user_id": "u1",
-                          "ai_insights": {"summary": "deterministic"}})
-
+        path, repo = self._repo(tmp_path)
         with patch.object(app_module.quiz_repo, "file_path", path), \
-             patch.object(app_module.insights_engine, "model_insights",
-                          return_value=None):
-            app_module.refine_insights_in_background(
-                "u1", "a1", "OS", 40, 0.4, _results())
+             patch.object(app_module.summary_writer, "model_summary", return_value=None):
+            app_module.write_summary_in_background("u1", "a1", self.FACTS)
             threading.Event().wait(0.5)
-
-        assert repo.get_attempt("u1", "a1")["ai_insights"]["summary"] == "deterministic"
+        assert repo.get_attempt("u1", "a1")["summary"]["text"] == "plain"

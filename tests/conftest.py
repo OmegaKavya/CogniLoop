@@ -122,7 +122,9 @@ def guard_production_data():
         os.environ["DATABASE_URL"] = url
         try:
             from backend.storage_pg import pool, TABLE
-            with pool().connection() as conn:
+            # A limit, so a sleeping or slow database skips this check (as an
+            # unreachable one already does) instead of hanging the whole run.
+            with pool().connection(timeout=15) as conn:
                 with conn.cursor() as cur:
                     # Anything the application did not write. The app only
                     # ever addresses `data/...`, so this catches an absolute
