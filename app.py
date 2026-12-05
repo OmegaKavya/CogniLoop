@@ -1987,6 +1987,16 @@ def quiz_submit():
                 explanation = q_data.get('note') or q_data.get('explanation')
                 if explanation:
                     row['explanation'] = explanation
+                # Used by the review page to explain the learner's own pick.
+                for key in ('method', 'catch'):
+                    if isinstance(q_data.get(key), str) and q_data[key].strip():
+                        row[key] = q_data[key].strip()
+                traps = q_data.get('wrong_options')
+                if isinstance(traps, dict):
+                    traps = {str(k): v.strip() for k, v in traps.items()
+                             if isinstance(v, str) and v.strip()}
+                    if traps:
+                        row['wrong_options'] = traps
                 reviewed_questions.append(row)
 
             attempt_id = f"{user_id}-{uuid.uuid4().hex[:10]}"

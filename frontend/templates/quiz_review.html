@@ -232,6 +232,65 @@
       .is-wrong .rv-ans--yours dd { color: var(--rose); }
       .is-right .rv-ans--yours dd, .rv-ans--key dd { color: var(--emerald); font-weight: 600; }
       .rv-q__why { margin: 12px 0 0; color: var(--text-600); font-size: .92rem; line-height: 1.6; max-width: 70ch; }
+      .rv-solution { display: grid; gap: 12px; margin: 16px 0 0; max-width: 70ch; }
+      .rv-solution dt { font-size: .82rem; font-weight: 600; color: var(--text-400); margin-bottom: 3px; }
+      .rv-solution dd { margin: 0; color: var(--text-600); font-size: .93rem; line-height: 1.6; }
+      .rv-solution .rv-method dd, .rv-solution .rv-trap dd { color: var(--text-900); }
+      .rv-solution .rv-method dd { font-weight: 500; }
+
+      /* Try again. Hiding applies on screen only, so print lists every question. */
+      .ta-strip { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 6px; }
+      .ta-chip { min-width: 44px; height: 40px; padding: 0 10px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+        background: var(--surface); color: var(--text-600); font: inherit; font-weight: 700; font-size: .88rem; cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+        transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out), transform 160ms var(--ease-out); }
+      .ta-chip .ic { width: 13px; height: 13px; }
+      .ta-chip.c-right .ic, .ta-chip.c-fixed { color: var(--emerald); }
+      .ta-chip.c-wrong { color: var(--rose); }
+      .ta-chip.c-blank .ic { color: var(--text-400); }
+      .ta-chip[aria-current="true"] { border-color: var(--primary); background: var(--primary-light); color: var(--on-primary-light); }
+      .ta-chip:active { transform: scale(0.96); }
+      .ta-intro { margin: 0 0 18px; font-size: .82rem; color: var(--text-400); }
+      .ta-prompt { margin: 0 0 12px; color: var(--text-600); font-size: .95rem; }
+      .ta-prompt b { color: var(--rose); }
+      .ta-prompt span { display: block; font-size: .82rem; color: var(--text-400); margin-top: 2px; }
+      .ta-opts { display: grid; gap: 8px; max-width: 520px; margin: 4px 0 0; }
+      .ta-opt { text-align: left; padding: 12px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface);
+        color: var(--text-900); font: inherit; font-size: .97rem; cursor: pointer; display: flex; justify-content: space-between; gap: 12px;
+        transition: border-color 120ms var(--ease-out), background-color 120ms var(--ease-out), transform 120ms var(--ease-out); }
+      @media (hover: hover) and (pointer: fine) { .ta-opt:not(:disabled):hover { border-color: var(--primary); } }
+      .ta-opt:active:not(:disabled) { transform: scale(0.99); }
+      .ta-opt:disabled { cursor: default; }
+      .ta-opt .tag { font-size: .8rem; font-weight: 600; color: var(--text-400); white-space: nowrap; }
+      .ta-opt.o-right { border-color: var(--emerald); background: var(--emerald-light); }
+      .ta-opt.o-right .tag { color: var(--emerald); }
+      .ta-opt.o-wrong { border-color: var(--rose); background: var(--rose-light); }
+      .ta-opt.o-wrong .tag { color: var(--rose); }
+      [data-theme="dark"] .ta-opt.o-right .tag, [data-theme="dark"] .ta-opt.o-wrong .tag { color: var(--text-900); }
+      .ta-skip { margin-top: 12px; background: none; border: 0; padding: 0; font: inherit; font-size: .88rem; font-weight: 600;
+        color: var(--primary); cursor: pointer; }
+      [data-theme="dark"] .ta-skip { color: var(--sage); }
+      .ta-verdict { margin: 18px 0 0; font-weight: 700; font-size: 1.02rem; max-width: 70ch; }
+      .ta-verdict.v-right { color: var(--emerald); }
+      .ta-verdict.v-wrong { color: var(--rose); }
+      .ta-verdict span { display: block; font-weight: 400; color: var(--text-900); margin-top: 4px; font-size: .97rem; }
+      .ta-nav { display: flex; gap: 12px; align-items: center; margin-top: 22px; flex-wrap: wrap; }
+      .ta-nav .btn { width: auto; padding: 10px 18px; }
+      @keyframes ta-in { from { opacity: 0; } }
+      @keyframes ta-up { from { opacity: 0; transform: translateY(4px); } }
+      @media screen {
+        .ta-on .rv-q:not(.ta-current) { display: none; }
+        .ta-on .rv-q { border-bottom: 0; border-top: 1px solid var(--border); }
+        .ta-on .rv-q:focus { outline: none; }
+        .ta-on .rv-q.ta-enter { animation: ta-in 140ms var(--ease-out) both; }
+        .ta-on .rv-q .ta-reveal { animation: ta-up 200ms var(--ease-out) both; }
+        .ta-hide { display: none !important; }
+      }
+      @media print { .ta-strip, .ta-intro, .ta-retry, .ta-nav, .ta-verdict { display: none !important; } }
+      @media (prefers-reduced-motion: reduce) {
+        .ta-on .rv-q.ta-enter { animation-duration: 100ms; }
+        .ta-on .rv-q .ta-reveal { animation: ta-in 120ms linear both; }
+      }
       [data-theme="dark"] .score-ring-inner { color: var(--text-900); }
       @media (max-width: 560px) {
         .rv-summary { align-items: flex-start; gap: 16px; }
@@ -367,7 +426,10 @@
         </section>
         {% endif %}
 
-        <section class="rv-sec">
+        {# Every row is rendered in full, for printing and for readers without
+           JavaScript. The script below turns this into one question at a time. #}
+        <section class="rv-sec rv-answers" data-try-again="{{ 'off' if hold_answers else 'on' }}"
+                 data-icons="{{ url_for('static', filename='icons/lucide.svg') }}">
           <h3>Your answers</h3>
           {% if hold_answers %}
           <p class="rv-note">This was your starting quiz. Its correct answers and solutions
@@ -376,7 +438,12 @@
           {% for q in results %}
           {% set is_ok = q.is_correct %}
           {% set blank = not q.selected_answer %}
-          <article class="rv-q {{ 'is-right' if is_ok else ('is-blank' if blank else 'is-wrong') }}">
+          {% set traps = q.wrong_options or {} %}
+          {% set can_retry = not hold_answers and q.options and q.options|length > 1 and q.correct_answer in q.options %}
+          <article class="rv-q {{ 'is-right' if is_ok else ('is-blank' if blank else 'is-wrong') }}" tabindex="-1"
+                   data-status="{{ 'right' if is_ok else ('blank' if blank else 'wrong') }}"
+                   {% if can_retry %}data-picked="{{ q.selected_answer or '' }}" data-answer="{{ q.correct_answer }}"
+                   data-options='{{ q.options|tojson }}' data-traps='{{ traps|tojson }}'{% endif %}>
             <div class="rv-q__meta">
               <span class="rv-q__num">Q{{ loop.index }}</span>
               <span class="rv-status">{% if is_ok %}{{ icon('check') }} Correct{% elif blank %}{{ icon('clock') }} Not answered{% else %}{{ icon('x') }} Wrong{% endif %}</span>
@@ -390,11 +457,25 @@
               <div class="rv-ans rv-ans--key"><dt>Correct answer</dt><dd>{{ q.correct_answer }}</dd></div>
               {% endif %}
             </dl>
-            {# The written solution first: on a blank measured question the
-               feedback is only "No answer was selected." #}
-            {% if q.explanation and not hold_answers %}
-            <p class="rv-q__why">{{ q.explanation }}</p>
+            {% if not hold_answers %}
+            {# Older questions have only the worked solution. #}
+            <dl class="rv-solution">
+              {% if not is_ok and not blank and traps.get(q.selected_answer) %}
+              <div class="rv-trap"><dt>Why {{ q.selected_answer }} is wrong</dt>{% set t = traps[q.selected_answer] %}<dd>{{ t[:1]|upper }}{{ t[1:] }}{{ '' if t[-1:] in '.!?' else '.' }}</dd></div>
+              {% elif not is_ok and q.catch %}
+              <div class="rv-trap"><dt>The trap</dt><dd>{{ q.catch }}</dd></div>
+              {% endif %}
+              {% if q.method %}
+              <div class="rv-method"><dt>The method</dt><dd>{{ q.method }}</dd></div>
+              {% endif %}
+              {% if q.explanation %}
+              <div><dt>Worked solution</dt><dd>{{ q.explanation }}</dd></div>
+              {% elif q.feedback %}
+              <div><dd>{{ q.feedback }}</dd></div>
+              {% endif %}
+            </dl>
             {% elif q.feedback %}
+            {# On a blank measured question the feedback is only "No answer was selected." #}
             <p class="rv-q__why">{{ q.feedback }}</p>
             {% endif %}
             <details class="rv-report print-hide-btn">
@@ -453,6 +534,161 @@
           }).catch(function () { button.disabled = false; });
         });
       });
+    </script>
+    <script>
+      // Try again: one question at a time, misses first. A miss is answered
+      // again before its solution opens. Retries stay in the browser and are
+      // never sent, so they cannot affect the score or the estimate.
+      (function () {
+        var section = document.querySelector('.rv-answers[data-try-again="on"]');
+        if (!section) return;
+        var rows = Array.prototype.slice.call(section.querySelectorAll('.rv-q'));
+        var misses = rows.filter(function (r) { return r.dataset.status !== 'right'; });
+        if (!misses.length || rows.length < 2) return;
+        var sprite = section.dataset.icons;
+        var tried = {};
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        function esc(s) {
+          return String(s).replace(/[&<>"']/g, function (c) {
+            return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c];
+          });
+        }
+        function icon(name) {
+          return '<svg class="ic" aria-hidden="true" focusable="false"><use href="' + sprite + '#i-' + name + '"></use></svg>';
+        }
+        function json(row, key) { try { return JSON.parse(row.dataset[key] || 'null'); } catch (e) { return null; } }
+
+        var strip = document.createElement('nav');
+        strip.className = 'ta-strip';
+        strip.setAttribute('aria-label', 'Questions');
+        var intro = document.createElement('p');
+        intro.className = 'ta-intro';
+        intro.textContent = misses.length === 1
+          ? 'Your miss comes first. It asks you to try again before it shows the solution.'
+          : 'Your ' + misses.length + ' misses come first. Each one asks you to try again before it shows the solution.';
+        rows[0].parentNode.insertBefore(strip, rows[0]);
+        rows[0].parentNode.insertBefore(intro, rows[0]);
+        section.classList.add('ta-on');
+
+        var current = rows.indexOf(misses[0]);
+
+        function drawStrip() {
+          strip.innerHTML = rows.map(function (row, i) {
+            var status = row.dataset.status;
+            var fixed = tried[i] !== undefined && tried[i] === row.dataset.answer;
+            var cls = status === 'right' ? 'c-right' : (fixed ? 'c-fixed' : 'c-' + status);
+            var ic = status === 'right' || fixed ? 'check' : (status === 'wrong' ? 'x' : 'clock');
+            var label = 'Question ' + (i + 1) + ', ' + (status === 'right' ? 'correct' : status === 'wrong' ? 'wrong' : 'not answered')
+              + (fixed ? ', right on the retry' : '');
+            return '<button type="button" class="ta-chip ' + cls + '" data-go="' + i + '" aria-label="' + label + '"'
+              + (i === current ? ' aria-current="true"' : '') + '>' + (i + 1) + icon(ic) + '</button>';
+          }).join('');
+        }
+
+        function nextTarget(i) {
+          for (var j = i + 1; j < rows.length; j++) if (rows[j].dataset.status !== 'right') return {i: j, miss: true};
+          return i < rows.length - 1 ? {i: i + 1, miss: false} : null;
+        }
+
+        // Builds the retry block and the next button for a row, once.
+        function prepare(row, i) {
+          if (row.dataset.prepared) return;
+          row.dataset.prepared = '1';
+          var options = json(row, 'options');
+          var solution = row.querySelector('.rv-solution');
+          var answers = row.querySelector('.rv-q__answers');
+          if (row.dataset.status !== 'right' && options && solution) {
+            answers.classList.add('ta-hide');
+            solution.classList.add('ta-hide');
+            var picked = row.dataset.picked;
+            var block = document.createElement('div');
+            block.className = 'ta-retry';
+            block.innerHTML = '<p class="ta-prompt">' + (picked
+                ? 'You picked <b>' + esc(picked) + '</b>. Try it once more before you see the solution.'
+                : 'You did not answer this one. Have a go now.')
+              + '<span>This try is practice. It does not change your score.</span></p>'
+              + '<div class="ta-opts">' + options.map(function (o) {
+                  return '<button type="button" class="ta-opt" data-try="' + esc(o) + '"><span>' + esc(o) + '</span><span class="tag">'
+                    + (o === picked ? 'First try' : '') + '</span></button>';
+                }).join('') + '</div>'
+              + '<button type="button" class="ta-skip" data-skip>Show the solution instead</button>';
+            row.querySelector('.rv-q__text').after(block);
+          }
+          var target = nextTarget(i);
+          if (target) {
+            var nav = document.createElement('div');
+            nav.className = 'ta-nav';
+            nav.innerHTML = '<button type="button" class="btn ' + (target.miss ? 'btn-primary' : 'btn-outline') + '" data-go="' + target.i + '">'
+              + (target.miss ? 'Next mistake: Q' + (target.i + 1) : 'Next question') + '</button>';
+            var report = row.querySelector('.rv-report');
+            row.insertBefore(nav, report);
+          }
+        }
+
+        function answer(row, i, choice) {
+          var picked = row.dataset.picked, key = row.dataset.answer;
+          var traps = json(row, 'traps') || {};
+          var block = row.querySelector('.ta-retry');
+          var solution = row.querySelector('.rv-solution');
+          tried[i] = choice;
+          block.querySelectorAll('.ta-opt').forEach(function (b) {
+            var o = b.dataset.try, tag = b.querySelector('.tag');
+            b.disabled = true;
+            if (o === key) { b.classList.add('o-right'); tag.textContent = 'Correct answer'; }
+            else if (o === choice) { b.classList.add('o-wrong'); tag.textContent = 'Your retry'; }
+          });
+          block.querySelector('[data-skip]').remove();
+          var verdict = document.createElement('p');
+          if (choice === key) {
+            verdict.className = 'ta-verdict v-right ta-reveal';
+            verdict.innerHTML = 'Right this time.';
+          } else {
+            verdict.className = 'ta-verdict v-wrong ta-reveal';
+            // The first pick's trap is already shown in the solution.
+            var why = choice !== picked && traps[choice] ? '<span>Why ' + esc(choice) + ' is wrong: ' + esc(traps[choice].replace(/[.!?]?$/, '.')) + '</span>' : '';
+            verdict.innerHTML = 'Not yet. The answer is ' + esc(key) + '.' + why;
+          }
+          block.after(verdict);
+          solution.classList.remove('ta-hide');
+          solution.classList.add('ta-reveal');
+          drawStrip();
+        }
+
+        function skip(row) {
+          row.querySelector('.ta-retry').remove();
+          row.querySelector('.rv-q__answers').classList.remove('ta-hide');
+          var solution = row.querySelector('.rv-solution');
+          solution.classList.remove('ta-hide');
+          solution.classList.add('ta-reveal');
+        }
+
+        function show(i, moved) {
+          rows[current].classList.remove('ta-current', 'ta-enter');
+          current = i;
+          prepare(rows[i], i);
+          rows[i].classList.add('ta-current');
+          if (moved) {
+            rows[i].classList.add('ta-enter');
+            rows[i].focus({preventScroll: true});
+            if (strip.getBoundingClientRect().top < 64) {
+              strip.scrollIntoView({block: 'start', behavior: reduce ? 'auto' : 'smooth'});
+            }
+          }
+          drawStrip();
+        }
+
+        section.addEventListener('click', function (e) {
+          var go = e.target.closest('[data-go]');
+          if (go) { show(Number(go.dataset.go), true); return; }
+          var row = e.target.closest('.rv-q');
+          if (!row) return;
+          var t = e.target.closest('[data-try]');
+          if (t && !t.disabled) { answer(row, rows.indexOf(row), t.dataset.try); return; }
+          if (e.target.closest('[data-skip]')) skip(row);
+        });
+        show(current, false);
+      })();
     </script>
     <script>
       // Attempt times in the reader's own time zone. data-ts is UTC with a Z.
