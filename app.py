@@ -596,6 +596,10 @@ def build_quiz_payload(user_id, topic_id, video, watch_time, study_group='experi
         question_time_seconds = config.UNTIMED_QUESTION_SECONDS
     quiz['question_time_seconds'] = question_time_seconds
     quiz['hint_unlock_seconds'] = 0 if quiz.get('untimed') else max(5, question_time_seconds // 2)
+    # A short lesson on the learner's weakest kind of question, shown on the
+    # Start card of each practice quiz in the study (backend/quiz/lesson_card.py).
+    if not probe and not quiz.get('untimed'):
+        quiz['lesson_card'] = lesson_card(topic_id, user_topic_attempts)
     quiz['topic_name'] = video['title']
     quiz['topic_id'] = topic_id
     quiz['question_count'] = question_count
@@ -1413,6 +1417,7 @@ from backend.quiz.quiz_evaluator import evaluator, normalise_responses
 from backend.quiz.revision import missed_by_lesson, revision_sheet
 from backend.quiz import time_cutoffs
 from backend.quiz.progress_by_type import progress_by_type
+from backend.quiz.lesson_card import lesson_card
 from backend.quiz.quiz_insights import insights_engine, safe_link
 from backend.bkt.bkt_engine import bkt_engine
 from backend.adaptation.bandit_policy import bandit_adapter
@@ -1671,6 +1676,13 @@ def quiz_submit():
     if not isinstance(data, dict):
         return jsonify({'success': False, 'message': 'Invalid submission.'}), 400
     quiz_token = data.get('quiz_token')
+    # Seconds the Start card's lesson was on screen before Start: whether the
+    # card is read is something the study wants to know. Client-reported,
+    # so clamped; it decides nothing.
+    try:
+        card_seconds = max(0.0, min(3600.0, float(data.get('lesson_card_seconds') or 0)))
+    except (TypeError, ValueError):
+        card_seconds = 0.0
 
     # Checked here, consumed only inside the transaction below. Consuming first
     # meant any failure in grading or in the writes destroyed the token, so a
@@ -1885,6 +1897,10 @@ def quiz_submit():
                     # Practice after the final check quiz, with no time limit;
                     # left out of the learned time cutoffs.
                     "untimed": bool(quiz.get('untimed')),
+                    # The lesson shown before Start, and how long it was up.
+                    "lesson_card": ({"family": quiz['lesson_card'].get('family'),
+                                     "seconds": round(card_seconds, 1)}
+                                    if quiz.get('lesson_card') else None),
                     # "pre", "post" or None. The research outcome is computed
                     # from the probe attempts only; see PROBE_INPUTS.
                     "probe": probe,

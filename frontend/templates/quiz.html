@@ -95,6 +95,15 @@
       .quiz-start h2 { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 8px; }
       .quiz-start p { margin: 0 0 10px; color: var(--text-600); line-height: 1.55; }
       .quiz-start .btn { width: auto; margin-top: 8px; }
+      .lesson-card { margin: 4px 0 18px; padding: 16px 18px; border-radius: 12px; background: var(--surface-2, rgba(0,0,0,.03)); }
+      .lesson-card h3 { font-family: var(--font-display); font-size: 1.1rem; margin: 6px 0 6px; color: var(--text-900); }
+      .lesson-card p, .lesson-card li { color: var(--text-600); line-height: 1.6; margin: 0 0 6px; }
+      .lesson-card ol { margin: 0 0 8px; padding-left: 20px; }
+      .lesson-card__why { font-size: .9rem; }
+      .lesson-card__why b { color: var(--text-900); }
+      .lesson-card__ex { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--border); }
+      .lesson-card__ex span { font-size: .78rem; font-weight: 700; color: var(--text-400); }
+      .lesson-card__ex .q { color: var(--text-900); font-weight: 600; margin: 2px 0 4px; }
       .quiz-track { border: 0; padding: 0; margin: 4px 0 16px; display: grid; gap: 8px; }
       .quiz-track[hidden] { display: none; }  /* display: grid would override the attribute */
       .quiz-track legend { font-weight: 600; margin-bottom: 6px; }
@@ -799,6 +808,7 @@
           <div id="start-card" class="quiz-start" hidden>
             <h2 id="start-title">Practice quiz</h2>
             <p id="start-facts"></p>
+            <section id="lesson-card" class="lesson-card" aria-labelledby="lesson-card-h" hidden></section>
             <p id="start-timing">The timer starts when you press Start. From then on the quiz counts:
               leaving or refreshing the page does not pause it, and you come back to
               the question you were on.</p>
@@ -903,6 +913,7 @@
       let questionStartTime = Date.now();
       let questionTimeLimit = 12;
       let untimed = false;
+      let lessonCardShownAt = 0, lessonCardSeconds = 0;
       let questionTimeLeft = questionTimeLimit;
       let timerInterval;
       let loadingTipInterval;
@@ -1246,6 +1257,22 @@
               document.getElementById('start-timing').textContent = 'There is no timer. Your answers are '
                   + 'kept as you go: leaving or refreshing the page brings you back to the question you were on.';
           }
+          // A short lesson on the weakest kind of question so far, from the
+          // written notes. Starting the quiz skips it; the time it was on
+          // screen is sent with the answers.
+          const card = document.getElementById('lesson-card');
+          const lc = (!quizData.probe && !untimed) ? quizData.lesson_card : null;
+          card.hidden = !lc;
+          if (lc) {
+              const ex = lc.example;
+              card.innerHTML = `
+                  <p class="lesson-card__why">Your weakest kind of question so far: <b>${escapeHtml(lc.family)}</b>. A minute on this first:</p>
+                  <h3 id="lesson-card-h">${escapeHtml(lc.title || '')}</h3>
+                  <p>${escapeHtml(lc.idea || '')}</p>
+                  ${(lc.steps || []).length ? `<ol>${lc.steps.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ol>` : ''}
+                  ${ex ? `<div class="lesson-card__ex"><span>Worked example</span><p class="q">${escapeHtml(ex.q)}</p><p>${escapeHtml(ex.working)}</p></div>` : ''}`;
+              lessonCardShownAt = Date.now();
+          }
           // The track is asked once per topic, on the starting quiz.
           const trackBox = document.getElementById('track-choice');
           const startBtn = document.getElementById('startBtn');
@@ -1283,6 +1310,7 @@
               });
               const data = await res.json();
               if (!res.ok || !data.success) throw new Error(data.message || 'The quiz could not start.');
+              if (lessonCardShownAt) lessonCardSeconds = (Date.now() - lessonCardShownAt) / 1000;
               carryOn(data.progress, false);
           } catch (e) {
               error.textContent = (e && e.message) || 'The quiz could not start. Try again.';
@@ -1423,7 +1451,8 @@
               body: JSON.stringify({
                   topic_id: quizData.topic_id,
                   quiz_token: quizToken,
-                  responses: responses
+                  responses: responses,
+                  lesson_card_seconds: lessonCardSeconds
               })
               });
           } catch (networkError) {
