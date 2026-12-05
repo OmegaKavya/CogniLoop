@@ -30,6 +30,8 @@ data/bkt_states.json
 data/bandit_q_table.json
 data/active_quizzes.json
 data/feedback.json
+data/question_reports.json
+data/feedback_images/
 data/chroma_db/
 
 # --- Trained ML Models ---
