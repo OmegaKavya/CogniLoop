@@ -41,7 +41,7 @@
     .trend.up { color: var(--emerald); font-weight: 600; }
     .trend.down { color: var(--amber-dark); font-weight: 600; }
     [data-theme="dark"] .trend.down { color: var(--amber); }
-    .t th { text-align: left; font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--text-400);
+    .t th { text-align: left; font-size: .78rem; font-weight: 600; color: var(--text-400);
       padding: 0 12px 10px 0; border-bottom: 1px solid var(--border); }
     .t td { padding: 13px 12px 13px 0; border-bottom: 1px solid var(--border); }
     .t tr:last-child td { border-bottom: 0; }
@@ -60,6 +60,7 @@
     .scroll { overflow-x: auto; }
     @media (max-width: 640px) { .hide-sm { display: none; } .section-head span { display: none; } }
   </style>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}" />
 </head>
 
 <body>

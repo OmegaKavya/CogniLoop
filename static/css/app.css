@@ -1,0 +1,46 @@
+/* Learner pages only: quiz, review, dashboard, progress, video, feedback,
+   sign-up and log-in. Loaded after each page's own styles. The landing page
+   never loads this file: it is Kavya's chosen design and keeps style.css as is.
+
+   From the version 2 design review (6 Dec 2026): named transitions with one
+   strong curve, a press state on everything pressable, no hover lift or glow,
+   hover effects only where there is a mouse, sentence-case labels, and short
+   opacity-only entrances. */
+
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Name what moves, instead of `transition: all`. */
+.btn, .option {
+  transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out),
+              color 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+.option { transition-duration: 120ms; }
+
+/* No lift and no coloured glow: a template tell, and muddy in dark mode. */
+.btn-primary, .btn-primary:hover { box-shadow: none; }
+.btn-primary:hover, .btn-outline:hover, .btn-amber:hover, .btn-secondary:hover { transform: none; }
+
+/* A press registers at once. */
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.option:active { transform: scale(0.99); }
+
+/* On a touchscreen, hover "sticks" after a tap: keep the resting look. */
+@media (hover: none) {
+  .btn-primary:hover { background: var(--primary); }
+  .btn-outline:hover { background: transparent; }
+  .option:hover:not(.selected) { border-color: var(--border-soft); background: transparent; }
+}
+
+/* Page entrances: a short fade, no rise. */
+@keyframes app-fade { from { opacity: 0; } }
+.animate-fade { animation: app-fade 180ms var(--ease-out) both; }
+
+/* Labels in sentence case: hierarchy from weight and colour, not capitals. */
+.input-group label { text-transform: none; letter-spacing: 0; font-size: .85rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:active:not(:disabled), .option:active { transform: none; }
+  .animate-fade { animation-duration: 120ms; }
+}

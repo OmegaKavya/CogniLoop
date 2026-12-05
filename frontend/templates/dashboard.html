@@ -25,13 +25,12 @@
     .next { margin-top: 36px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
     .next .btn-go { display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 12px;
       background: var(--primary); color: #fff; font-weight: 600; text-decoration: none; font-size: 1rem;
-      transition: transform .15s ease, box-shadow .15s ease; box-shadow: 0 6px 18px -8px var(--primary); }
-    .next .btn-go:hover { transform: translateY(-1px); box-shadow: 0 10px 22px -10px var(--primary); }
-    .next .btn-go svg { width: 18px; height: 18px; transition: transform .15s ease; }
-    .next .btn-go:hover svg { transform: translateX(3px); }
+      transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+    .next .btn-go:active, .next .btn-quiet:active, .next .btn-check:active { transform: scale(0.97); }
+    .next .btn-go svg { width: 18px; height: 18px; }
     .next .btn-quiet { padding: 13px 18px; border-radius: 12px; border: 1px solid var(--border); text-decoration: none;
       color: var(--text-900); font-weight: 500; }
-    .next .btn-quiet:hover { border-color: var(--primary); }
+    @media (hover: hover) and (pointer: fine) { .next .btn-quiet:hover { border-color: var(--primary); } }
     .next .btn-check { padding: 13px 18px; border-radius: 12px; border: 1.5px solid var(--amber); color: var(--amber-dark);
       text-decoration: none; font-weight: 600; }
     [data-theme="dark"] .next .btn-check { color: var(--amber); }
@@ -52,7 +51,7 @@
     .track { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--steps, 5), 1fr); }
     .track-wrap::before { content: ""; position: absolute; top: 15px; left: calc(50% / var(--steps, 5)); right: calc(50% / var(--steps, 5)); height: 2px; background: var(--border); }
     .track-fill { position: absolute; top: 15px; left: calc(50% / var(--steps, 5)); height: 2px; background: var(--primary); width: 0;
-      transition: width 1s cubic-bezier(.2,.7,.2,1) .2s; }
+      transition: width 450ms cubic-bezier(0.23, 1, 0.32, 1); }
     .step { position: relative; text-align: center; padding: 0 6px; }
     .dot { width: 32px; height: 32px; margin: 0 auto 12px; border-radius: 50%; display: grid; place-items: center;
       background: var(--bg); border: 2px solid var(--border); position: relative; z-index: 1; color: #fff;
@@ -110,13 +109,13 @@
     .topic-ic .ic { width: 18px; height: 18px; }
     .btn-go .ic { width: 18px; height: 18px; }
     .dot .ic { width: 16px; height: 16px; stroke-width: 3; }
-    .tag { font-family: var(--font-body); font-size: .72rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+    .tag { font-family: var(--font-body); font-size: .78rem; font-weight: 600;
       padding: 3px 8px; border-radius: 999px; background: color-mix(in srgb, var(--amber) 16%, transparent); color: var(--amber-dark); }
     [data-theme="dark"] .tag { color: var(--amber); }
     .topic-desc { margin: 4px 0 0; color: var(--text-600); line-height: 1.55; max-width: 38rem; }
     .topic-meta { margin-top: 10px; display: flex; gap: 18px; flex-wrap: wrap; font-size: .86rem; color: var(--text-400); }
     .bar { width: 120px; height: 4px; border-radius: 2px; background: var(--border); display: inline-block; vertical-align: middle; margin-left: 8px; overflow: hidden; }
-    .bar i { display: block; height: 100%; background: var(--primary); width: 0; transition: width .9s ease .3s; }
+    .bar i { display: block; height: 100%; background: var(--primary); width: 0; transition: width 450ms cubic-bezier(0.23, 1, 0.32, 1); }
     .topic-side { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
     .topic-state { font-weight: 600; font-size: .95rem; }
     .topic-state.off { color: var(--text-400); font-weight: 500; }
@@ -155,6 +154,7 @@
       .track-fill, .bar i, .dot, .next .btn-go, .next .btn-go svg { transition: none; }
     }
   </style>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}" />
 </head>
 
 <body>

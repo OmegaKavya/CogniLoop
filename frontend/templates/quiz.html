@@ -17,7 +17,8 @@
         background: var(--surface);
         padding: 40px;
         border-radius: var(--border-radius);
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        border: 1px solid var(--border);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
       }
 
       .quiz-container.quiz-mode {
@@ -29,10 +30,14 @@
         display: none;
       }
 
+      /* A short fade as each question appears. It used to name a fadeIn
+         animation that was never defined, so nothing moved; 140ms is enough
+         to mark the change without slowing a timed question. */
       .question-card.active {
         display: block;
-        animation: fadeIn 0.5s ease;
+        animation: q-fade 140ms cubic-bezier(0.23, 1, 0.32, 1) both;
       }
+      @keyframes q-fade { from { opacity: 0; } }
 
       .option {
         display: flex;
@@ -158,8 +163,7 @@
         display: none;
         margin-top: 15px;
         background: var(--tint-amber-soft);
-        border-left: 4px solid var(--amber);
-        padding: 12px;
+        padding: 12px 14px;
         border-radius: 8px;
         color: var(--on-amber);
         font-size: 0.92rem;
@@ -212,8 +216,8 @@
       .step-dot { width:22px; height:22px; border-radius:50%; border:2px solid currentColor; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:.7rem; font-weight:800; transition:all .3s; }
       .step-item.active .step-dot { background:var(--primary); color:var(--surface); border-color:var(--primary); animation:spin 1s linear infinite; }
       .step-item.done .step-dot   { background:var(--on-green); border-color:var(--on-green); color:var(--surface); }
-      .dyk-card { width:min(460px,92vw); background:var(--surface); border:1px solid var(--tint-warm); border-left:4px solid var(--amber); border-radius:12px; padding:16px 20px; text-align:left; }
-      .dyk-label { font-size:.75rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--amber); margin-bottom:8px; }
+      .dyk-card { width:min(460px,92vw); background:var(--surface); border:1px solid var(--tint-warm); border-radius:12px; padding:16px 20px; text-align:left; }
+      .dyk-label { font-size:.75rem; font-weight:700; color:var(--amber); margin-bottom:8px; }
       .dyk-text  { font-size:.92rem; color:var(--ink-warm); line-height:1.6; min-height:42px; transition:opacity .4s; }
       .loading-dots::after { content:'.'; animation:loadDots 1.4s steps(4,end) infinite; }
       @keyframes loadDots { 0%,20%{content:'.'} 40%{content:'..'} 60%{content:'...'} 80%,100%{content:''} }
@@ -527,11 +531,17 @@
       [data-theme="dark"] .res-pace { color: var(--amber) !important; }
       /* Results */
       .res { text-align: left; color: var(--text-900); }
-      .res-eyebrow { font-family: var(--font-mono); font-size: .76rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-400); }
-      .res-score { font-family: var(--font-display); font-size: 5rem; line-height: 1; margin-top: 10px; font-variant-numeric: tabular-nums; }
-      .res-score small { font-size: 2rem; color: var(--text-400); margin-left: 2px; }
+      .res-eyebrow { font-size: .9rem; font-weight: 600; color: var(--text-400); }
+      /* The same ring as the review page, so a score looks the same everywhere. */
+      .res-ring { width: 112px; height: 112px; border-radius: 50%; margin-top: 14px; display: flex;
+        align-items: center; justify-content: center; flex-shrink: 0;
+        background: conic-gradient(var(--primary) var(--pct, 0%), var(--surface-2) 0); }
+      .res-ring__inner { width: 90px; height: 90px; border-radius: 50%; background: var(--surface); display: flex;
+        align-items: center; justify-content: center; font-size: 1.6rem; font-weight: 700; color: var(--text-900);
+        font-variant-numeric: tabular-nums; }
+      .res-ring__inner small { font-size: .62em; font-weight: 600; color: var(--text-400); margin-left: 1px; }
       .res-count { margin: 8px 0 0; color: var(--text-600); }
-      .res-probe { margin: 16px 0 0; padding-left: 14px; border-left: 3px solid var(--amber); color: var(--text-600); line-height: 1.6; }
+      .res-probe { margin: 16px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--tint-amber-soft); color: var(--text-600); line-height: 1.6; }
       .res-change { margin-top: 28px; }
       .res-label { font-size: .85rem; color: var(--text-400); }
       .res-change-row { display: flex; align-items: center; gap: 12px; font-size: 1.6rem; font-family: var(--font-display); margin-top: 6px; flex-wrap: wrap; }
@@ -542,10 +552,13 @@
       .res-note { margin: 6px 0 0; font-size: .82rem; color: var(--text-400); }
       .res-next { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
       .res-next a { text-decoration: none; }
-      .res .btn-go { display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px; border-radius: 12px; background: var(--primary); color: #fff; font-weight: 600; box-shadow: 0 6px 18px -8px var(--primary); }
+      .res .btn-go { display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px; border-radius: 12px; background: var(--primary); color: #fff; font-weight: 600; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+      .res .btn-go:active, .res .btn-check:active { transform: scale(0.97); }
       .res .btn-go .ic { width: 18px; height: 18px; }
       .res .btn-check { display: inline-flex; align-items: center; padding: 12px 18px; border-radius: 12px; border: 1.5px solid var(--amber); color: var(--amber-dark); font-weight: 600; }
-      .res .btn-quiet { display: inline-flex; align-items: center; padding: 12px 18px; border-radius: 12px; border: 1px solid var(--border); color: var(--text-900); }
+      /* The quieter actions are text links, so the next step stands out. */
+      .res .btn-quiet { display: inline-flex; align-items: center; padding: 8px 2px; color: var(--primary); font-weight: 600; }
+      [data-theme="dark"] .res .btn-quiet { color: var(--sage); }
       .res-sec { margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--border); }
       .res-sec h3 { font-family: var(--font-display); font-size: 1.2rem; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
       .res-sec h3 .ic { color: var(--amber-dark); }
@@ -569,7 +582,7 @@
         color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, transparent); }
       .load-ic .ic { width: 30px; height: 30px; }
       .hint-box .ic, .dyk-label .ic { color: var(--amber-dark); }
-      @media (max-width: 600px) { .res-score { font-size: 4rem; } .res .btn-go, .res .btn-check, .res .btn-quiet { flex: 1 1 100%; justify-content: center; } }
+      @media (max-width: 600px) { .res .btn-go, .res .btn-check { flex: 1 1 100%; justify-content: center; } }
     </style>
     <script>
     // Applied before first paint so the page never flashes the wrong theme.
@@ -577,6 +590,7 @@
     if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
     document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
   </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}" />
 </head>
 
   <body>
@@ -851,7 +865,9 @@
 
       <div id="result-area" class="res" style="display: none">
         <div class="res-eyebrow">Quiz finished · {{ topic_name }}</div>
-        <div class="res-score"><span id="result-score">0</span><small>%</small></div>
+        <div class="res-ring" id="result-ring" role="img" aria-label="Score">
+          <div class="res-ring__inner"><span id="result-score">0</span><small>%</small></div>
+        </div>
         <p class="res-count" id="result-count"></p>
         <p class="res-probe" id="result-probe" style="display:none"></p>
 
@@ -1494,6 +1510,9 @@
           document.getElementById('quiz-timer-bar').style.display = 'none';
           const pct = Math.round(Number(result.score) || 0);
           countUp(document.getElementById('result-score'), pct);
+          const ring = document.getElementById('result-ring');
+          ring.style.setProperty('--pct', pct + '%');
+          ring.setAttribute('aria-label', `Score ${pct} percent`);
           const answered = result.question_results || result.results || [];
           const right = answered.filter(q => q.is_correct).length;
           document.getElementById('result-count').textContent =
@@ -1529,7 +1548,8 @@
               document.getElementById('m-after').textContent = after + '%';
               const d = after - before;
               const delta = document.getElementById('m-delta');
-              delta.textContent = d === 0 ? 'held steady' : (d > 0 ? `+${d} points` : `${d} points`);
+              const unit = Math.abs(d) === 1 ? 'point' : 'points';
+              delta.textContent = d === 0 ? 'held steady' : (d > 0 ? `+${d} ${unit}` : `${d} ${unit}`);
               delta.className = 'res-delta ' + (d > 0 ? 'up' : d < 0 ? 'down' : '');
               document.getElementById('result-change').style.display = 'block';
           }
