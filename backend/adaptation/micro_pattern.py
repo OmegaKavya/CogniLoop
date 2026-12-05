@@ -49,8 +49,9 @@ class MicroPatternManager:
         self.model_path = model_path
         self._store_cache = None
         # The fitted model, held against the (mtime, size) it was read from.
-        self._cached_model = None
-        self._cached_signature = None
+        # One tuple, swapped in a single assignment, so a thread never sees a
+        # new signature paired with the previous model.
+        self._cached = (None, None)
         os.makedirs(os.path.dirname(self.model_path), exist_ok=True)
         self._ensure_storage()
 
@@ -138,8 +139,9 @@ class MicroPatternManager:
         kmeans.fit(X)
         # Invalidate, so a refit is visible to this process immediately rather
         # than only once the file signature happens to differ.
-        self._cached_model = None
-        self._cached_signature = None
+        # One tuple, swapped in a single assignment, so a thread never sees a
+        # new signature paired with the previous model.
+        self._cached = (None, None)
         _write_atomically(self.model_path, pickle.dumps({
             "model": kmeans,
             "sklearn_version": sklearn_version,
@@ -183,8 +185,9 @@ class MicroPatternManager:
         signature = self._model_signature()
         if signature is None:
             return None
-        if self._cached_signature == signature:
-            return self._cached_model
+        cached_signature, cached_model = self._cached
+        if cached_signature == signature:
+            return cached_model
 
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always", InconsistentVersionWarning)
@@ -206,8 +209,7 @@ class MicroPatternManager:
 
         # Cached either way: a model that cannot be used must not be re-read
         # and re-rejected on every subsequent request.
-        self._cached_signature = signature
-        self._cached_model = model
+        self._cached = (signature, model)
         return model
 
     def predict_cluster(self, interaction_data):

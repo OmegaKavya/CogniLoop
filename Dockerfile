@@ -25,4 +25,7 @@ ENV PYTHONUNBUFFERED=1
 # Single worker: this app can load a PyTorch-based embedding model (RAG_ENABLED=true),
 # and each worker would load its own copy -- 1 worker avoids doubling memory use on
 # memory-constrained hosts. Override with WEB_CONCURRENCY on hosts with more headroom.
-CMD gunicorn --bind 0.0.0.0:${PORT:-5001} --workers ${WEB_CONCURRENCY:-1} --timeout 120 app:app
+# Threads within that worker share its memory, so they cost no extra model copy;
+# they let one slow request (a model call, say) run without holding up everyone
+# else. Override with WEB_THREADS.
+CMD gunicorn --bind 0.0.0.0:${PORT:-5001} --workers ${WEB_CONCURRENCY:-1} --threads ${WEB_THREADS:-4} --timeout 120 app:app
