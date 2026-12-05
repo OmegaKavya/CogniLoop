@@ -36,7 +36,8 @@ def summary_facts(topic_id, question_results, topic_attempts):
     if groups:
         g = groups[0]
         kind = g["families"][0]
-        facts["main_cost"] = {"kind": kind, "questions": g["questions"], "lesson": g["lesson"]}
+        facts["main_cost"] = {"kind": kind, "questions": g["questions"], "lesson": g["lesson"],
+                              "lesson_index": g["lesson_index"]}
         facts["notes"] = g["lesson"]
         from utils.lesson_notes import LESSON_NOTES
         notes = LESSON_NOTES.get(topic_id) or []

@@ -26,7 +26,8 @@ def test_the_facts_come_from_the_answers():
     f = _facts()
     assert (f["right"], f["total"]) == (4, 6)
     assert f["strength"] == {"kind": "Speed, distance and time", "right": 3, "total": 3}
-    assert f["main_cost"] == {"kind": "Profit and loss", "questions": [2, 4], "lesson": "Percentages"}
+    assert f["main_cost"] == {"kind": "Profit and loss", "questions": [2, 4], "lesson": "Percentages",
+                              "lesson_index": 0}
     assert f["method"].startswith("Profit % = profit / cost price")
 
 
@@ -78,6 +79,11 @@ def test_a_submission_stores_the_summary_and_the_review_page_shows_it(client):
             {"question_id": 1, "selected_answer": "5 s", "time_taken": 20},
             {"question_id": 2, "selected_answer": "Rs 1,125", "time_taken": 30}]}).get_json()
         assert rewrite.call_count == 1  # practice: the model may rewrite it afterwards
+    # The results page's coaching comes from the same facts.
+    assert body["coach"]["kind"] == "Profit and loss" and body["coach"]["questions"] == [2]
+    assert body["coach"]["lesson_index"] == 0 and body["coach"]["step"].startswith("Profit %")
+    page = client.get('/quiz/test_topic').get_data(as_text=True)
+    assert 'id="coach"' in page and "The step to practise" in page
     attempt = quiz_repo.get_attempt(user_id, body["attempt_id"])
     assert attempt["summary"]["source"] == "facts" and "profit and loss: Q2." in attempt["summary"]["text"]
     html = client.get(f"/quiz-review/{body['attempt_id']}").get_data(as_text=True)

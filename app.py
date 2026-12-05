@@ -2107,6 +2107,11 @@ def quiz_submit():
         'ai_insights': ai_insights,
         # Which lesson each missed question belongs to; see backend/quiz/revision.py.
         'revise': missed_by_lesson(topic_id, reviewed_questions),
+        # The results page's coaching: the kind of question that cost the most
+        # marks and the one step to practise for it, from the written notes
+        # (the same facts as the review summary, backend/quiz/summary.py).
+        'coach': ({**facts['main_cost'], 'step': facts.get('method')}
+                  if facts.get('main_cost') else None),
         'probe': probe,
         'check_available': check_available,
         'topic_id': topic_id,

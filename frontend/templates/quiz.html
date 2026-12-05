@@ -530,27 +530,46 @@
       .res-pace { padding: 10px 14px; border-radius: 10px; background: color-mix(in srgb, var(--amber) 12%, transparent); color: var(--amber-dark) !important; }
       [data-theme="dark"] .res-pace { color: var(--amber) !important; }
       /* Results */
-      .res { text-align: left; color: var(--text-900); }
+      /* Coach: a centred head (ring, facts, coaching, next quiz), then the
+         other lessons. */
+      .res { text-align: center; color: var(--text-900); }
+      .res-sec, .res-coach { text-align: left; }
+      .res-facts { margin: 12px auto 0; max-width: 34ch; color: var(--text-600); line-height: 1.6; }
+      .res-facts b { color: var(--text-900); }
+      .res-coach { margin: 20px 0 0; padding: 16px; border-radius: 12px; background: var(--surface-2); }
+      .res-coach p { margin: 0; color: var(--text-600); line-height: 1.55; }
+      .res-coach p + p { margin-top: 10px; }
+      .res-coach b { color: var(--text-900); }
+      .res-coach__label { display: block; font-size: .82rem; font-weight: 600; color: var(--text-400); margin-bottom: 3px; }
+      .res-coach__step { color: var(--text-900); font-weight: 600; }
+      .res-coach__link { display: inline-block; margin-top: 10px; color: var(--primary); font-weight: 600; text-decoration: none; }
+      .res-coach__link .ic { width: 15px; height: 15px; vertical-align: -2px; margin-left: 2px; }
+      [data-theme="dark"] .res-coach__link { color: var(--sage); }
+      .res-links { flex: 1 1 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 22px; }
+      .res-chips { display: grid; gap: 8px; }
+      .res-chip { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px;
+        border-radius: 12px; background: var(--surface-2); text-decoration: none; color: var(--primary); font-weight: 600;
+        transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+      .res-chip:active { transform: scale(0.99); }
+      [data-theme="dark"] .res-chip { color: var(--sage); }
+      .res-chip__qs { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+      .res-chip__qs span { font-size: .8rem; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: var(--surface);
+        color: var(--text-600); font-variant-numeric: tabular-nums; }
       .res-eyebrow { font-size: .9rem; font-weight: 600; color: var(--text-400); }
       /* The same ring as the review page, so a score looks the same everywhere. */
-      .res-ring { width: 112px; height: 112px; border-radius: 50%; margin-top: 14px; display: flex;
+      .res-ring { width: 140px; height: 140px; border-radius: 50%; margin: 14px auto 0; display: flex;
         align-items: center; justify-content: center; flex-shrink: 0;
         background: conic-gradient(var(--primary) var(--pct, 0%), var(--surface-2) 0); }
-      .res-ring__inner { width: 90px; height: 90px; border-radius: 50%; background: var(--surface); display: flex;
-        align-items: center; justify-content: center; font-size: 1.6rem; font-weight: 700; color: var(--text-900);
-        font-variant-numeric: tabular-nums; }
+      .res-ring__inner { width: 114px; height: 114px; border-radius: 50%; background: var(--surface); display: flex;
+        align-items: center; justify-content: center; font-size: 2.1rem; font-family: var(--font-display); font-weight: 600;
+        color: var(--text-900); font-variant-numeric: tabular-nums; }
       .res-ring__inner small { font-size: .62em; font-weight: 600; color: var(--text-400); margin-left: 1px; }
-      .res-count { margin: 8px 0 0; color: var(--text-600); }
-      .res-probe { margin: 16px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--tint-amber-soft); color: var(--text-600); line-height: 1.6; }
-      .res-change { margin-top: 28px; }
-      .res-label { font-size: .85rem; color: var(--text-400); }
-      .res-change-row { display: flex; align-items: center; gap: 12px; font-size: 1.6rem; font-family: var(--font-display); margin-top: 6px; flex-wrap: wrap; }
-      .res-change-row .ic { width: 20px; height: 20px; color: var(--text-400); }
-      .res-delta { font-family: var(--font-body); font-size: .9rem; padding: 3px 10px; border-radius: 999px; background: var(--border); color: var(--text-600); }
+      .res-probe { text-align: left; margin: 16px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--tint-amber-soft); color: var(--text-600); line-height: 1.6; }
+      .res-delta { white-space: nowrap; display: inline-block; font-family: var(--font-body); font-size: .9rem; padding: 3px 10px; border-radius: 999px; background: var(--border); color: var(--text-600); }
       .res-delta.up { background: color-mix(in srgb, var(--sage) 16%, transparent); color: var(--sage); }
       .res-delta.down { background: color-mix(in srgb, var(--amber) 16%, transparent); color: var(--amber-dark); }
-      .res-note { margin: 6px 0 0; font-size: .82rem; color: var(--text-400); }
-      .res-next { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+      .res-note { margin: 6px auto 0; font-size: .82rem; color: var(--text-400); max-width: 36ch; }
+      .res-next { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 22px; }
       .res-next a { text-decoration: none; }
       .res .btn-go { display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px; border-radius: 12px; background: var(--primary); color: #fff; font-weight: 600; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
       .res .btn-go:active, .res .btn-check:active { transform: scale(0.97); }
@@ -573,16 +592,11 @@
       .btn-review .ic { width: 16px; height: 16px; }
       [data-theme="dark"] .btn-review { color: var(--sage); border-color: var(--sage); }
       [data-theme="dark"] .res .btn-check, [data-theme="dark"] .res-sec h3 .ic { color: var(--amber); }
-      [data-theme="dark"] .res-lost a { color: var(--sage); }
-      .res-sec .res-lost { list-style: none; margin: 0; padding: 0; }
-      .res-lost li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 8px 0; }
-      .res-lost a { font-weight: 600; color: var(--primary); }
-      .res-lost .res-fam { color: var(--text-400); font-size: .9rem; }
       .load-ic { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 16px; margin-bottom: 14px;
         color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, transparent); }
       .load-ic .ic { width: 30px; height: 30px; }
       .hint-box .ic, .dyk-label .ic { color: var(--amber-dark); }
-      @media (max-width: 600px) { .res .btn-go, .res .btn-check { flex: 1 1 100%; justify-content: center; } }
+      .res .btn-go, .res .btn-check { flex: 1 1 100%; justify-content: center; }
     </style>
     <script>
     // Applied before first paint so the page never flashes the wrong theme.
@@ -863,32 +877,37 @@
         </div>
       </div>
 
+      <!-- The results page, "Coach" (picked from three rounds of prototypes on
+           6 Dec 2026): the score, then where most marks went and the one step
+           to practise, then the next quiz. Every answer and the full summary
+           are on the review page. -->
       <div id="result-area" class="res" style="display: none">
-        <div class="res-eyebrow">Quiz finished · {{ topic_name }}</div>
+        <p class="res-eyebrow" id="result-kicker">Practice quiz · {{ topic_name }}</p>
         <div class="res-ring" id="result-ring" role="img" aria-label="Score">
           <div class="res-ring__inner"><span id="result-score">0</span><small>%</small></div>
         </div>
-        <p class="res-count" id="result-count"></p>
+        <p class="res-facts" id="result-facts"></p>
+        <p class="res-note" id="result-note" hidden>Your estimate is worked out from all your answers. It is not a quiz score.</p>
         <p class="res-probe" id="result-probe" style="display:none"></p>
 
-        <div class="res-change" id="result-change" style="display:none">
-          <span class="res-label" id="m-label">Your estimate for {{ topic_name }}</span>
-          <div class="res-change-row"><span id="m-before">--</span><span id="m-arrow">{{ icon('arrow-right') }}</span><b id="m-after">--</b><span id="m-delta" class="res-delta"></span></div>
-          <p class="res-note">Estimated from your answers, not a raw score.</p>
+        <div class="res-coach" id="coach" hidden>
+          <p id="coach-where"></p>
+          <p id="coach-step-wrap"><span class="res-coach__label">The step to practise</span><span class="res-coach__step" id="coach-step"></span></p>
+          <a class="res-coach__link" id="coach-link" href="#">How to solve these, with worked examples {{ icon('arrow-right') }}</a>
         </div>
 
         <div class="res-next">
           <a id="nextQuizLink" href="{{ url_for('quiz_page', topic_id=topic_id) }}" class="btn-go">Take the next quiz {{ icon('arrow-right') }}</a>
           <a id="checkQuizLink" href="#" class="btn-check" style="display: none">Take the final check quiz</a>
-          <a href="{{ url_for('dashboard') }}" class="btn-quiet">Back to dashboard</a>
-          <a href="{{ url_for('feedback_page') }}" class="btn-quiet">Tell me how it went</a>
+          <div class="res-links">
+            <a href="{{ url_for('dashboard') }}" class="btn-quiet">Back to dashboard</a>
+            <a href="{{ url_for('feedback_page') }}" class="btn-quiet">Tell me how it went</a>
+          </div>
         </div>
 
-        <!-- What went wrong and what is correct, in one place. The lesson
-             notes teach the ideas; this page does not repeat them. -->
         <section class="res-sec" id="lost-marks" hidden>
-          <h3>Where you lost marks</h3>
-          <ul class="res-lost" id="lost-list"></ul>
+          <h3 id="lost-h">Also missed</h3>
+          <div class="res-chips" id="lost-list"></div>
         </section>
 
         <!-- The results page is short: every answer, its worked solution and
@@ -1515,13 +1534,12 @@
           ring.setAttribute('aria-label', `Score ${pct} percent`);
           const answered = result.question_results || result.results || [];
           const right = answered.filter(q => q.is_correct).length;
-          document.getElementById('result-count').textContent =
-              answered.length ? `${right} of ${answered.length} correct` : '';
+          const kicker = result.probe === 'pre' ? 'Starting quiz' : result.probe === 'post' ? 'Final check quiz' : 'Practice quiz';
+          document.getElementById('result-kicker').textContent = `${kicker} · {{ topic_name }}`;
 
           const probeNote = document.getElementById('result-probe');
           const nextLink = document.getElementById('nextQuizLink');
           if (result.probe === 'pre') {
-              // Why its answers are hidden is said once, above the answers.
               probeNote.textContent = 'This was your starting quiz. It measures where you begin, so the score itself does not matter.';
               probeNote.style.display = 'block';
           } else if (result.probe === 'post') {
@@ -1530,29 +1548,22 @@
               nextLink.firstChild.textContent = 'Practise again ';
           }
 
-          // The estimate before and after this quiz. Difficulty is not shown:
-          // in the fixed group it never changes, and saying so would tell a
-          // participant which group they are in.
+          // One line of facts: how many were right, and the estimate before
+          // and after. Difficulty is not shown: in the fixed group it never
+          // changes, and saying so would tell a participant their group.
+          let facts = answered.length ? `<b>${right} of ${answered.length} correct.</b>` : '';
           if (result.probe === 'pre' && typeof result.mastery === 'number') {
-              // The first quiz on a topic: there is no earlier estimate, only
-              // the model's starting assumption, which is not a measurement.
-              document.getElementById('m-label').textContent = 'Your starting estimate for {{ topic_name }}';
-              document.getElementById('m-before').style.display = 'none';
-              document.getElementById('m-arrow').style.display = 'none';
-              document.getElementById('m-delta').style.display = 'none';
-              document.getElementById('m-after').textContent = Math.round(result.mastery * 100) + '%';
-              document.getElementById('result-change').style.display = 'block';
+              facts += ` Starting estimate <b>${Math.round(result.mastery * 100)}%</b>.`;
           } else if (typeof result.mastery_before === 'number' && typeof result.mastery === 'number') {
               const before = Math.round(result.mastery_before * 100), after = Math.round(result.mastery * 100);
-              document.getElementById('m-before').textContent = before + '%';
-              document.getElementById('m-after').textContent = after + '%';
-              const d = after - before;
-              const delta = document.getElementById('m-delta');
-              const unit = Math.abs(d) === 1 ? 'point' : 'points';
-              delta.textContent = d === 0 ? 'held steady' : (d > 0 ? `+${d} ${unit}` : `${d} ${unit}`);
-              delta.className = 'res-delta ' + (d > 0 ? 'up' : d < 0 ? 'down' : '');
-              document.getElementById('result-change').style.display = 'block';
+              const d = after - before, unit = Math.abs(d) === 1 ? 'point' : 'points';
+              const label = d === 0 ? 'held steady' : (d > 0 ? `+${d} ${unit}` : `${d} ${unit}`);
+              facts += ` Estimate ${before}% → <b>${after}%</b> <span class="res-delta ${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${label}</span>`;
           }
+          document.getElementById('result-facts').innerHTML = facts;
+          document.getElementById('result-note').hidden = !(typeof result.mastery === 'number');
+
+          renderCoach(result);
 
           if (result.attempt_id) {
               document.getElementById('reviewLink').href = `/quiz-review/${result.attempt_id}`;
@@ -1573,25 +1584,40 @@
                   + 'Since this was your starting quiz, the correct ones appear there after your final '
                   + 'check quiz on this topic, which tests the same ideas.';
           }
-          renderLostMarks(result);
+          renderAlsoMissed(result);
       }
 
-      // One line per lesson: which questions were missed there, and of what
-      // kind. The lesson name opens that lesson's notes.
-      function renderLostMarks(result) {
-          const groups = result.revise || [];
-          const list = document.getElementById('lost-list');
-          list.innerHTML = '';
-          groups.forEach((g) => {
-              const li = document.createElement('li');
-              const name = g.lesson_index === null || g.lesson_index === undefined
-                  ? `<b>${escapeHtml(g.lesson)}</b>`
-                  : `<a href="/video/${encodeURIComponent(result.topic_id)}#notes-${g.lesson_index}">${escapeHtml(g.lesson)}</a>`;
-              li.innerHTML = name
-                  + `<span>${g.questions.map(n => 'Q' + n).join(', ')}</span>`
-                  + (g.kinds.length ? `<span class="res-fam">${escapeHtml(g.kinds.join(', '))}</span>` : '');
-              list.appendChild(li);
-          });
+      // Where most marks went and the one step to practise, from the same
+      // facts as the review summary. Hidden when nothing was missed.
+      function renderCoach(result) {
+          const c = result.coach;
+          const box = document.getElementById('coach');
+          box.hidden = !c;
+          if (!c) return;
+          const qs = c.questions.map(n => 'Q' + n);
+          const named = qs.length === 1 ? qs[0] : qs.slice(0, -1).join(', ') + ' and ' + qs[qs.length - 1];
+          document.getElementById('coach-where').innerHTML =
+              `Most of your lost marks were in <b>${escapeHtml(c.kind.toLowerCase())}</b> (${named}).`;
+          document.getElementById('coach-step-wrap').hidden = !c.step;
+          document.getElementById('coach-step').textContent = c.step || '';
+          const link = document.getElementById('coach-link');
+          link.hidden = c.lesson_index === null || c.lesson_index === undefined;
+          link.href = `/video/${encodeURIComponent(result.topic_id)}#notes-${c.lesson_index}`;
+      }
+
+      // The other lessons with missed questions, as rows with their question
+      // numbers. With no coaching block, every lesson is listed here.
+      function renderAlsoMissed(result) {
+          const coachLesson = result.coach ? result.coach.lesson_index : undefined;
+          const groups = (result.revise || []).filter(g => !result.coach || g.lesson_index !== coachLesson);
+          document.getElementById('lost-h').textContent = result.coach ? 'Also missed' : 'Where you lost marks';
+          document.getElementById('lost-list').innerHTML = groups.map((g) => {
+              const chips = g.questions.map(n => `<span>Q${n}</span>`).join('');
+              const name = escapeHtml(g.lesson);
+              return g.lesson_index === null || g.lesson_index === undefined
+                  ? `<div class="res-chip"><span class="res-chip__name">${name}</span><span class="res-chip__qs">${chips}</span></div>`
+                  : `<a class="res-chip" href="/video/${encodeURIComponent(result.topic_id)}#notes-${g.lesson_index}"><span class="res-chip__name">${name}</span><span class="res-chip__qs">${chips}</span></a>`;
+          }).join('');
           document.getElementById('lost-marks').hidden = !groups.length;
       }
 
