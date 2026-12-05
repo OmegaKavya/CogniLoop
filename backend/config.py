@@ -145,6 +145,10 @@ def question_seconds(topic_id):
     return TOPIC_QUESTION_SECONDS.get(topic_id, QUESTION_SECONDS)
 
 
+# Use Cloudflare's CF-Connecting-IP for per-visitor rate limits (see
+# app._client_address). Off only if the site is ever served without Cloudflare.
+TRUST_CF_CONNECTING_IP = os.environ.get("TRUST_CF_CONNECTING_IP", "1").strip() != "0"
+
 # Which round of the pilot a user or attempt belongs to. Round 1 records carry
 # no tag; everything from the version 2 launch is tagged, so the analysis
 # splits the rounds without relying on dates.

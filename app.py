@@ -2,6 +2,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from flask import Flask, render_template, request, redirect, url_for, session, jsonify, g
+import ipaddress
 import os
 import random
 import secrets
@@ -143,16 +144,40 @@ def bounded_number(value, low, high, default=0):
     return max(low, min(high, number))
 
 
+_cf_header_logged = False
+
+
 def _client_address():
     """Best-effort client address for abuse limiting.
 
     Behind a proxy the peer address is the proxy, so the forwarded header is
     consulted. That header is attacker-controlled and is therefore used only to
     spread rate-limit buckets, never for authorisation.
+
+    The site is reached through Cloudflare, so the rightmost X-Forwarded-For
+    entry is probably a Cloudflare or Render address shared by many visitors,
+    and sign-ups are limited per address: a group given the link together could
+    be blocked after the twentieth. Cloudflare sets CF-Connecting-IP to the
+    visitor's own address, so that is used when present and valid
+    (config.TRUST_CF_CONNECTING_IP turns it off).
     """
+    global _cf_header_logged
     forwarded = [part.strip() for part
                  in request.headers.get('X-Forwarded-For', '').split(',')
                  if part.strip()]
+    cf = request.headers.get('CF-Connecting-IP', '').strip()
+    if not _cf_header_logged:
+        # Once per process, to confirm on Render what arrives. Whether, never
+        # which: no address is written to the log.
+        _cf_header_logged = True
+        print(f"[rate-limit] CF-Connecting-IP present: {'yes' if cf else 'no'}; "
+              f"differs from rightmost X-Forwarded-For: "
+              f"{'yes' if cf and forwarded and cf != forwarded[-1] else 'no'}")
+    if config.TRUST_CF_CONNECTING_IP and cf:
+        try:
+            return str(ipaddress.ip_address(cf))
+        except ValueError:
+            pass  # not an address: fall back to the forwarded header
     if forwarded:
         # The RIGHTMOST entry, not the leftmost. Each proxy appends the address
         # it received from, so everything to the left is whatever the client

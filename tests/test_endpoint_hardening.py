@@ -215,6 +215,37 @@ class TestClientAddress:
         with client.application.test_request_context():
             assert _client_address() is not None
 
+    def test_cloudflares_visitor_address_wins_when_present(self, client):
+        from app import _client_address
+        with client.application.test_request_context(
+                headers={'X-Forwarded-For': '1.1.1.1, 172.70.0.1', 'CF-Connecting-IP': '203.0.113.7'}):
+            assert _client_address() == '203.0.113.7'
+
+    def test_two_visitors_behind_the_same_proxy_get_separate_buckets(self, client):
+        from app import _client_address
+        shared = '172.70.0.1'
+        seen = set()
+        for visitor in ('203.0.113.7', '198.51.100.4'):
+            with client.application.test_request_context(
+                    headers={'X-Forwarded-For': shared, 'CF-Connecting-IP': visitor}):
+                seen.add(_client_address())
+        assert seen == {'203.0.113.7', '198.51.100.4'}
+
+    def test_a_malformed_cloudflare_header_is_ignored(self, client):
+        from app import _client_address
+        with client.application.test_request_context(
+                headers={'X-Forwarded-For': '9.9.9.9', 'CF-Connecting-IP': 'not-an-ip'}):
+            assert _client_address() == '9.9.9.9'
+
+    def test_the_cloudflare_header_can_be_switched_off(self, client):
+        from unittest.mock import patch
+        from app import _client_address
+        from backend import config
+        with patch.object(config, 'TRUST_CF_CONNECTING_IP', False), \
+                client.application.test_request_context(
+                    headers={'X-Forwarded-For': '9.9.9.9', 'CF-Connecting-IP': '203.0.113.7'}):
+            assert _client_address() == '9.9.9.9'
+
 
 class TestLimiterConcurrencyWarning:
     """The limiters are in-process, so each worker enforces its own window.
