@@ -255,6 +255,10 @@ Return ONLY valid JSON:
         if question.get("answer") in mapping:
             question["answer"] = mapping[question["answer"]]
             question["options"] = formatted
+            # The notes on wrong options are keyed by the option's text.
+            if isinstance(question.get("wrong_options"), dict):
+                question["wrong_options"] = {mapping.get(k, k): v
+                                             for k, v in question["wrong_options"].items()}
         return question
 
     def _is_valid_quiz(self, quiz_data, min_questions=5):

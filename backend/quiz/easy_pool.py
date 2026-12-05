@@ -1389,3 +1389,7 @@ EASY_POOL = {
                         "28 doubles 14, and 42 triples 14."},
     ],
 }
+
+from backend.quiz.pool_notes import attach_notes  # noqa: E402
+
+attach_notes(EASY_POOL["qa"])

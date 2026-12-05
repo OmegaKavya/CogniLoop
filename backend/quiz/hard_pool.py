@@ -786,3 +786,7 @@ HARD_POOL = {
                         "grows."},
     ],
 }
+
+from backend.quiz.pool_notes import attach_notes  # noqa: E402
+
+attach_notes(HARD_POOL["qa"])
