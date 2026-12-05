@@ -464,9 +464,7 @@
                   <details class="note-q"><summary>${i + 1}. ${escapeHtml(c.question)}</summary>
                   <p><b>${escapeHtml((c.options || [])[c.correct_index] || '')}</b>. ${escapeHtml(c.explanation || '')}</p></details>`).join(''));
           }
-          if ((sheet.core || []).length) html += section('<svg class="ic" aria-hidden="true" focusable="false"><use href="/static/icons/lucide.svg#i-list-checks"></use></svg>', `Across ${escapeHtml(sheet.title ? sheet.title.replace(/ Rapid Revision$/, '') : 'this topic')}`, list(sheet.core), 'note-topic');
           if ((sheet.pitfalls || []).length) html += section('<svg class="ic" aria-hidden="true" focusable="false"><use href="/static/icons/lucide.svg#i-triangle-alert"></use></svg>', 'Common mistakes', list(sheet.pitfalls), 'note-warn');
-          if ((sheet.drills || []).length) html += section('<svg class="ic" aria-hidden="true" focusable="false"><use href="/static/icons/lucide.svg#i-timer"></use></svg>', 'Quick drills', `<ol class="note-list">${sheet.drills.map(d => `<li>${escapeHtml(d)}</li>`).join('')}</ol>`);
           container.innerHTML = html;
 
           document.getElementById('notes-modal').style.display = 'flex';

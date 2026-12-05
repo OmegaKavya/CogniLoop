@@ -293,29 +293,7 @@
         Try explaining each answer without the notes.</p>
 
       {% else %}
-      <div class="section-title">What your answers show</div>
-      <div style="background:#f8fafc;padding:16px 20px;border-radius:10px;border:1px solid #cbd5e1;margin-bottom:24px;">
-        <p style="margin:0;font-size:0.92rem;color:#334155;line-height:1.6;">
-          {{ ai_insights.summary if ai_insights else '' }}
-        </p>
-      </div>
-      <div class="section-title">Revision notes</div>
-      <div class="cheat-sheet-grid">
-        <div class="card-box" style="border-top:3px solid #ef4444;">
-          <h4 style="color:#dc2626;">Concepts to revise and common mistakes</h4>
-          <ul>
-            {% for item in (ai_insights.focus_concepts if ai_insights else []) %}<li>{{ item }}</li>{% endfor %}
-            {% for pitfall in cheat_sheet.get('pitfalls', []) %}<li><strong>Watch out:</strong> {{ pitfall }}</li>{% endfor %}
-          </ul>
-        </div>
-        <div class="card-box" style="border-top:3px solid #10b981;">
-          <h4 style="color:#059669;">Rules to remember</h4>
-          <ul>
-            {% for core in cheat_sheet.get('core', []) %}<li>{{ core }}</li>{% endfor %}
-            {% for item in (ai_insights.cheat_sheet if ai_insights else []) %}<li>{{ item }}</li>{% endfor %}
-          </ul>
-        </div>
-      </div>
+      <p class="sheet-intro">There is nothing to revise from this quiz.</p>
       {% endif %}
 
       <!-- Footer Sign-off -->

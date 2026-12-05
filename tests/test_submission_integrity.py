@@ -60,9 +60,9 @@ class TestCohortComesFromTheStoredUser:
         # attempt is where the arm is checked.
         attempt = quiz_repo.latest_attempt(user_id)
         assert attempt['study_group'] == 'control'
-        # Feedback is the same shape as the experimental group's, so the
-        # results page cannot tell a participant which group they are in.
-        assert set(body['recommendation']) >= {'action', 'message'}
+        # No fixed advice line for either group: the response is the same
+        # shape whatever the arm, so it cannot reveal the group.
+        assert 'recommendation' not in body
 
     def test_the_arm_is_never_written_into_the_session_cookie(self, client):
         """A Flask session is signed, not encrypted: anyone can base64-decode

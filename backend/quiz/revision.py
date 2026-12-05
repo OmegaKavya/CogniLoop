@@ -101,6 +101,16 @@ _FAMILY_SECTIONS = {
 }
 
 
+def _missed(number, q, hide_key):
+    return {
+        "number": number,
+        "text": q.get("text"),
+        "selected": q.get("selected_answer"),
+        "correct": None if hide_key else q.get("correct_answer"),
+        "why": None if hide_key else (q.get("explanation") or q.get("feedback")),
+    }
+
+
 def revision_sheet(topic_id, question_results, hide_key=False):
     """The printable revision sheet: for each lesson with misses, why the
     answers went wrong and how to get them right.
@@ -113,6 +123,12 @@ def revision_sheet(topic_id, question_results, hide_key=False):
     from utils.lesson_notes import LESSON_NOTES
     notes = LESSON_NOTES.get(topic_id) or []
     results = question_results or []
+    if topic_id != "qa":
+        # No lesson mapping or notes for this topic yet: list what was missed,
+        # with its solution, rather than rules every learner gets.
+        missed = [_missed(n, q, hide_key) for n, q in enumerate(results, start=1)
+                  if isinstance(q, dict) and not q.get("is_correct")]
+        return [{"lesson": "Questions you missed", "missed": missed, "mistakes": [], "sections": []}] if missed else []
     sheet = []
     for group in missed_by_lesson(topic_id, results):
         index = group["lesson_index"]
@@ -125,16 +141,7 @@ def revision_sheet(topic_id, question_results, hide_key=False):
             for i in _FAMILY_SECTIONS.get(family, []):
                 if i not in wanted and i < len(lesson_notes["sections"]):
                     wanted.append(i)
-        missed = []
-        for n in group["questions"]:
-            q = results[n - 1]
-            missed.append({
-                "number": n,
-                "text": q.get("text"),
-                "selected": q.get("selected_answer"),
-                "correct": None if hide_key else q.get("correct_answer"),
-                "why": None if hide_key else (q.get("explanation") or q.get("feedback")),
-            })
+        missed = [_missed(n, results[n - 1], hide_key) for n in group["questions"]]
         sheet.append({
             "lesson": group["lesson"],
             "missed": missed,

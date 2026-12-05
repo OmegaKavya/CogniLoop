@@ -51,7 +51,7 @@ class TestFullLearningFlow:
         assert data["success"] is True
         assert data["score"] == 100
         assert "mastery" in data
-        assert "recommendation" in data
+        assert "recommendation" not in data  # the fixed advice line is gone
 
     def test_video_tracking_persists(self, client):
         self._register_and_login(client, email="video_test@test.com")

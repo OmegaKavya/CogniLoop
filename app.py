@@ -265,24 +265,16 @@ def build_topic_submodules(video):
             })
         return submodules
 
-    # Generic fallback for topics not yet in SUBMODULE_DEFINITIONS
-    cheat = get_static_cheat_sheet(topic_id, video.get('title', 'Topic'))
-    core = cheat.get('core', [])
-    drills = cheat.get('drills', [])
-
-    def pick(items, index, fallback):
-        return items[index % len(items)] if items else fallback
-
+    # Fallback for a topic not yet in SUBMODULE_DEFINITIONS: the video split
+    # into three parts, with no checkpoint questions until they are written.
     segments = [
         ("Module 1: Foundations", "Build conceptual clarity and key vocabulary.", 0, 420),
         ("Module 2: Deep Dive", "Strengthen understanding through mechanisms and flow.", 420, 900),
-        ("Module 3: Exam Prep", "Focus on high-yield points, pitfalls, and drills.", 900, None)
+        ("Module 3: Exam Prep", "Focus on high-yield points and common pitfalls.", 900, None)
     ]
 
     submodules = []
     for idx, (title, objective, start_sec, end_sec) in enumerate(segments):
-        focus_line = pick(core, idx, f"Revise foundational concepts in {video.get('title', 'this topic')}.")
-        drill_line = pick(drills, idx, "Attempt one quick recall drill before moving ahead.")
         submodules.append({
             "id": f"{topic_id}-m{idx+1}",
             "title": title,
@@ -291,22 +283,8 @@ def build_topic_submodules(video):
             "video_id": video_id,
             "start_sec": start_sec,
             "end_sec": end_sec,
-            "checkpoints": [
-                {"id": f"cp-{idx+1}-1", "trigger_pct": 30,
-                 "question": "Which statement best matches this module focus?",
-                 "options": [focus_line, "Skip basics and memorize final answers.", "Ignore conceptual flow.", "Avoid revision until final quiz."],
-                 "correct_index": 0, "explanation": "This aligns with the current revision objective."},
-                {"id": f"cp-{idx+1}-2", "trigger_pct": 65,
-                 "question": "Best next revision action?",
-                 "options": ["State one key concept and one edge case.", "Skip weak areas.", "Memorize without understanding.", "Avoid practice."],
-                 "correct_index": 0, "explanation": "Active recall with edge cases improves retention."},
-                {"id": f"cp-{idx+1}-3", "trigger_pct": 85,
-                 "question": "Final checkpoint for this module:",
-                 "options": [drill_line, "Do nothing until final quiz.", "Only rewatch without testing.", "Skip pitfall review."],
-                 "correct_index": 0, "explanation": "Quick drills improve transfer and confidence."}
-            ]
+            "checkpoints": [],
         })
-        submodules[-1]["checkpoints"] = shuffle_checkpoint_options(submodules[-1]["checkpoints"])
     return submodules
 
 
@@ -1344,7 +1322,6 @@ def refine_insights_in_background(user_id, attempt_id, topic_name, score,
         print(f"[Insights] could not start refinement thread for {attempt_id}: {exc}")
 
 
-from backend.adaptation.recommendation import recommender
 from backend.quiz.quiz_generator import quiz_gen
 from backend.quiz.quiz_evaluator import evaluator, normalise_responses
 from backend.quiz.revision import missed_by_lesson, revision_sheet
@@ -1745,12 +1722,6 @@ def quiz_submit():
                     bandit_adapter.record_answers(context.get('cluster', cluster),
                                                   context.get('mastery', mastery_before),
                                                   level, right, answered)
-            # The same feedback rule for both groups. Control used to get a
-            # bare sentence where experimental got a heading and a message, so
-            # the results page differed by group and could reveal it. The
-            # recommendation reads only the mastery estimate, never difficulty.
-            recommendation = recommender.get_recommendation(score, new_mastery, speed_label, cluster)
-
             videos = video_repo.get_all_videos()
             video = next((v for v in videos if v['id'] == topic_id), {'title': topic_id})
 
@@ -1823,7 +1794,6 @@ def quiz_submit():
                 # the real change rather than an assumed one.
                 "mastery_before": mastery_before,
                 "behavior_cluster": cluster,
-                "recommendation": recommendation,
                 # The arm this attempt was served under. The report reads it
                 # from here rather than from the user's current record.
                 "study_group": study_group,
@@ -1890,10 +1860,6 @@ def quiz_submit():
         'mastery_before': round(mastery_before, 2),
         'cluster': cluster,
         'results': eval_result['question_results'],
-        # Its next_difficulty is a tier name; the page shows only the action
-        # and the message, and the attempt keeps the whole recommendation.
-        'recommendation': {k: v for k, v in (recommendation or {}).items()
-                           if k != 'next_difficulty'},
         'attempt_id': attempt_id,
         'ai_insights': ai_insights,
         # Which lesson each missed question belongs to; see backend/quiz/revision.py.

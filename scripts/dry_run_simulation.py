@@ -122,7 +122,6 @@ def run_adaptive_quiz(email, score, average_time, response_list):
         "score": submit_data['score'],
         "new_mastery": submit_data['mastery'],
         "cluster": submit_data['cluster'],
-        "recommendation": submit_data['recommendation']
     }
 
 def run_simulation():
@@ -172,7 +171,6 @@ def run_simulation():
     print(f"              Score: {res_1['score']}%")
     print(f"              New Mastery: {res_1['new_mastery']}")
     print(f"              Behavior Cluster: {res_1['cluster']}")
-    print(f"              Recommendation: {res_1['recommendation']}")
     
     # Second attempt: Score 40%, average time 28s
     ans_2 = [False, True, False, False, True, False, False, True, False, False]
@@ -181,7 +179,6 @@ def run_simulation():
     print(f"              Score: {res_2['score']}%")
     print(f"              New Mastery: {res_2['new_mastery']}")
     print(f"              Behavior Cluster: {res_2['cluster']}")
-    print(f"              Recommendation: {res_2['recommendation']}")
     print("")
     
     # 3. Simulate User 2: Average Student
