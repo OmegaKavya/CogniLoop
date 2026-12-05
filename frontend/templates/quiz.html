@@ -95,6 +95,10 @@
       .quiz-start h2 { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 8px; }
       .quiz-start p { margin: 0 0 10px; color: var(--text-600); line-height: 1.55; }
       .quiz-start .btn { width: auto; margin-top: 8px; }
+      .quiz-track { border: 0; padding: 0; margin: 4px 0 16px; display: grid; gap: 8px; }
+      .quiz-track legend { font-weight: 600; margin-bottom: 6px; }
+      .quiz-track label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; line-height: 1.5; }
+      .quiz-track input { margin-top: 4px; accent-color: var(--primary); }
       .quiz-start__error { color: var(--amber-dark) !important; }
       [data-theme="dark"] .quiz-start__error { color: var(--amber) !important; }
       .quiz-resumed {
@@ -799,6 +803,11 @@
               the question you were on.</p>
             <p>Each answer is final. Once you move to the next question, you cannot go
               back to an earlier one.</p>
+            <fieldset id="track-choice" class="quiz-track" hidden>
+              <legend>Which track are you doing on this topic?</legend>
+              <label><input type="radio" name="track" value="A"> <span><b>Track A</b>: everything in one sitting</span></label>
+              <label><input type="radio" name="track" value="B"> <span><b>Track B</b>: two sessions, the second at least two days after this one</span></label>
+            </fieldset>
             <p id="start-error" class="quiz-start__error" role="alert" hidden></p>
             <button id="startBtn" class="btn btn-primary" onclick="startQuiz()">Start the quiz</button>
           </div>
@@ -1222,9 +1231,19 @@
           document.getElementById('start-facts').textContent =
               `${count} ${count === 1 ? 'question' : 'questions'}, ${questionTimeLimit} seconds each. `
               + (hintsAllowed ? 'A hint unlocks halfway through each question.' : 'No hints on this quiz.');
+          // The track is asked once per topic, on the starting quiz.
+          const trackBox = document.getElementById('track-choice');
+          const startBtn = document.getElementById('startBtn');
+          trackBox.hidden = quizData.probe !== 'pre';
+          if (!trackBox.hidden) {
+              startBtn.disabled = !document.querySelector('input[name="track"]:checked');
+              trackBox.querySelectorAll('input').forEach((input) => {
+                  input.onchange = () => { startBtn.disabled = false; };
+              });
+          }
           document.getElementById('start-card').hidden = false;
           setQuizVisible(false);
-          document.getElementById('startBtn').focus();
+          (trackBox.hidden ? startBtn : trackBox.querySelector('input')).focus();
       }
 
       function setQuizVisible(visible) {
@@ -1243,7 +1262,8 @@
               const res = await fetch('/api/quiz-start', {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ quiz_token: quizToken })
+                  body: JSON.stringify({ quiz_token: quizToken,
+                      track: (document.querySelector('input[name="track"]:checked') || {}).value || null })
               });
               const data = await res.json();
               if (!res.ok || !data.success) throw new Error(data.message || 'The quiz could not start.');
@@ -1584,6 +1604,20 @@
               const wantCheck = new URLSearchParams(window.location.search).get('check') === '1';
               const response = await fetch('/api/quiz-data/{{ topic_id }}' + (wantCheck ? '?check=1' : ''));
               const data = await response.json();
+              if (!data.success && data.locked_until) {
+                  // Track B between sessions: say when the next one opens, in
+                  // the reader's own time.
+                  const when = new Date(data.locked_until).toLocaleString(undefined,
+                      { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+                  document.getElementById('ai-loading-overlay').style.display = 'none';
+                  document.getElementById('loading-state').style.display = 'block';
+                  document.getElementById('loading-state').innerHTML = `
+                      <h2 style="margin-bottom: 10px;">Your second session opens soon</h2>
+                      <p>You are on Track B, so practice quiz 3 and the final check quiz open
+                        two days after your starting quiz: from <b>${escapeHtml(when)}</b>.</p>
+                      <p><a href="/dashboard">Back to the dashboard</a></p>`;
+                  return;
+              }
               if (!data.success) {
                   throw new Error(data.message || 'Quiz generation failed');
               }

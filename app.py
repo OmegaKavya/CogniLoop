@@ -348,6 +348,27 @@ def check_quiz_open(attempts):
             and len(attempts) >= config.CHECK_QUIZ_AFTER_ATTEMPTS)
 
 
+def track_b_locked_until(user, topic_id, attempts, now=None):
+    """When practice 3 opens for a Track B participant who has done the
+    starting quiz and two practice quizzes, or None if nothing is locked.
+
+    The tester guide asked Track B to wait between sessions, but only the
+    guide and a confirm box held them back, and the "mistakes come back"
+    practice needs the gap to be spaced practice rather than repetition.
+    """
+    if ((user or {}).get('tracks') or {}).get(topic_id) != 'B':
+        return None
+    pre = next((a for a in attempts if _probe_of(a) == 'pre'), None)
+    if pre is None or any(_probe_of(a) == 'post' for a in attempts) or len(attempts) < 3:
+        return None
+    try:
+        started = datetime.fromisoformat(str(pre.get('timestamp')))
+    except (TypeError, ValueError):
+        return None
+    unlock = started + timedelta(hours=config.TRACK_B_GAP_HOURS)
+    return unlock if (now or datetime.now()) < unlock else None
+
+
 def probe_for(attempts, want_check):
     """Which probe, if any, the next quiz on a topic is: (probe, declined).
 
@@ -1522,6 +1543,16 @@ def api_quiz_data(topic_id):
             'static_cheat_sheet': get_static_cheat_sheet(topic_id, video['title'])
         })
 
+    # Track B's second session: nothing new until the gap has passed.
+    topic_attempts = quiz_repo.get_user_attempts(user_id, topic_id=topic_id, include_responses=False)
+    locked_until = track_b_locked_until(getattr(g, 'user_record', None), topic_id, topic_attempts)
+    if locked_until:
+        return jsonify({
+            'success': False,
+            'locked_until': utc_iso(locked_until.isoformat()),
+            'message': 'Track B: your second session opens two days after your starting quiz.'
+        }), 423
+
     # Generating a quiz is a model call. Unlimited, one account could run up
     # the provider bill and keep the single sync worker busy indefinitely.
     if not quiz_generate_limiter.record(str(user_id)):
@@ -1562,10 +1593,15 @@ def api_quiz_start():
     if not quiz_progress_limiter.record(str(user_id)):
         return jsonify({'success': False, 'message': 'Too many requests. Please wait a moment.'}), 429
     data = request.get_json(silent=True) or {}
+    quiz = active_quiz_store.get(data.get('quiz_token'), user_id)
     view = active_quiz_store.start(data.get('quiz_token'), user_id)
     if view is None:
         return jsonify({'success': False,
                         'message': 'This quiz has expired. Reload the page for a new one.'}), 400
+    # The track is chosen on the starting quiz's Start card; the first choice
+    # on a topic stands.
+    if quiz and quiz.get('probe') == 'pre' and data.get('track') in ('A', 'B'):
+        user_repo.set_track_once(user_id, quiz.get('topic_id'), data['track'])
     return jsonify({'success': True, 'progress': view})
 
 

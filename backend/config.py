@@ -149,6 +149,11 @@ def question_seconds(topic_id):
 # app._client_address). Off only if the site is ever served without Cloudflare.
 TRUST_CF_CONNECTING_IP = os.environ.get("TRUST_CF_CONNECTING_IP", "1").strip() != "0"
 
+# Track B is two sessions: the starting quiz and practice 1 and 2, then
+# practice 3 and the check quiz at least this long after the starting quiz, so
+# the questions a learner missed come back after a real gap.
+TRACK_B_GAP_HOURS = env_float("TRACK_B_GAP_HOURS", 48)
+
 # Which round of the pilot a user or attempt belongs to. Round 1 records carry
 # no tag; everything from the version 2 launch is tagged, so the analysis
 # splits the rounds without relying on dates.

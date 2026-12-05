@@ -152,6 +152,24 @@ class UserRepository(BaseJsonRepository):
         self._store.update_replacing(mutate, default=list)
         return result.get("group")
 
+    def set_track_once(self, user_id, topic_id, track):
+        """Record the participant's track on a topic ("A" one sitting, "B"
+        two sessions) if none is recorded yet; return the one that stands."""
+        result = {}
+
+        def mutate(users):
+            for user in users:
+                if user.get("id") == user_id:
+                    tracks = user.setdefault("tracks", {})
+                    if topic_id not in tracks and track in ("A", "B"):
+                        tracks[topic_id] = track
+                    result["track"] = tracks.get(topic_id)
+                    break
+            return users
+
+        self._store.update_replacing(mutate, default=list)
+        return result.get("track")
+
     def create(self, email, build_user):
         """Atomically allocate an id and append a new user.
 
