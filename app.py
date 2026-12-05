@@ -1,7 +1,9 @@
 from dotenv import load_dotenv
 load_dotenv()
 
-from flask import Flask, render_template, request, redirect, url_for, session, jsonify, g
+from flask import Flask, render_template, request, redirect, url_for, session, jsonify, g, Response
+import base64
+import re
 import ipaddress
 import os
 import random
@@ -54,7 +56,7 @@ from backend.ratelimit import SlidingWindowLimiter
 from backend.repositories.core_repositories import (
     user_repo, progress_repo, quiz_repo, video_repo, feedback_repo, QuizAttemptRepository,
     group_for, groups_label, groups_of, question_report_repo)
-from backend.storage import StorageCorrupted, transaction
+from backend.storage import StorageCorrupted, transaction, open_store
 
 login_limiter = SlidingWindowLimiter(
     config.LOGIN_MAX_ATTEMPTS, config.LOGIN_ATTEMPT_WINDOW_SECONDS)
@@ -886,25 +888,36 @@ def robots_txt():
 # fixed so answers can be counted; the text boxes catch what they cannot.
 # Identical for both arms.
 FEEDBACK_QUESTIONS = [
-    {"field": "difficulty", "legend": "1. Did the difficulty change as you went?",
+    # Version 2 (agreed 5 Dec 2026): one question per screen, each skippable.
+    {"field": "difficulty", "legend": "Did the difficulty change as you went?",
      "choices": [("changed", "It changed"), ("flat", "It felt the same"), ("not_sure", "Not sure")]},
-    {"field": "questions", "legend": "2. Were the questions sensible?",
+    {"field": "review_useful", "legend": "Was your review after each quiz useful?",
+     "choices": [("useful", "Useful"), ("partly", "Partly"), ("not_useful", "Not useful"),
+                 ("did_not_read", "I did not read it")],
+     "text_field": "review_detail", "text_label": "What would have made it more useful? (optional)"},
+    {"field": "come_back", "legend": "Would you come back to practise on your own?",
+     "choices": [("yes", "Yes"), ("maybe", "Maybe"), ("no", "No")],
+     "text_field": "come_back_why", "text_label": "Why, or why not? (optional)"},
+    {"legend": "Did anything break, look wrong or confuse you?",
+     "text_field": "problems", "screenshot": True,
+     "text_label": "What happened, and on which page? A screenshot helps (optional)."},
+    {"legend": "What would you change?",
+     "text_field": "improvements",
+     "text_label": "Anything you wished it did, or did differently."},
+]
+# The first round's questions, kept so its answers still show on the admin
+# page. Not asked any more.
+LEGACY_FEEDBACK_QUESTIONS = [
+    {"field": "questions", "legend": "Were the questions sensible? (round 1)",
      "choices": [("fine", "All fine"), ("some_wrong", "Some were wrong or confusing"),
                  ("many_wrong", "Many were")],
-     "text_field": "questions_detail", "text_label": "Which ones, and what was wrong? (optional)"},
-    {"field": "advice", "legend": "3. Was the advice after each quiz useful?",
+     "text_field": "questions_detail", "text_label": "Which ones"},
+    {"field": "advice", "legend": "Was the advice after each quiz useful? (round 1)",
      "choices": [("useful", "Useful"), ("generic", "Generic filler"), ("did_not_read", "I didn't read it")]},
-    {"legend": "4. Did anything break, look wrong or confuse you?",
-     "text_field": "problems",
-     "text_label": "Bugs and glitches, however small: what happened, and on which page?"},
-    {"legend": "5. What would make it better to use?",
-     "text_field": "improvements",
-     "text_label": "Features or changes you would want, for example more time, a clearer button, "
-                   "something missing."},
-    {"field": "sessions", "legend": "6. If you came back for more sessions, did it get easier?",
+    {"field": "sessions", "legend": "If you came back for more sessions, did it get easier? (round 1)",
      "choices": [("one_sitting", "I did one sitting"), ("easier", "Easier"), ("same", "About the same"),
                  ("harder", "Harder")]},
-    {"legend": "Anything else?", "text_field": "comments", "text_label": "Optional."},
+    {"legend": "Anything else? (round 1)", "text_field": "comments", "text_label": "Optional."},
 ]
 FEEDBACK_MAX_CHARS = 2000
 
@@ -941,8 +954,12 @@ def feedback_page():
             'success': False,
             'message': 'That is a lot of feedback in a short time. Please try again later.'
         }), 429, {'Retry-After': str(feedback_limiter.retry_after(user_id))}
-    entry = clean_feedback(request.get_json(silent=True) or {})
-    if not any(entry.values()):
+    data = request.get_json(silent=True) or {}
+    entry = clean_feedback(data)
+    image, problem = _screenshot_bytes(data.get('screenshot'))
+    if problem:
+        return jsonify({'success': False, 'message': problem}), 400
+    if not any(entry.values()) and not image:
         return jsonify({'success': False,
                         'message': 'Nothing to send yet: pick an answer or write something.'}), 400
     entry.update({
@@ -950,8 +967,46 @@ def feedback_page():
         'user_id': user_id,
         'created_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
     })
+    if image:
+        # Its own document, so the feedback list stays small to read and write.
+        path = _screenshot_path(entry['id'])
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        open_store(path, default=dict).write({'user_id': user_id, 'mime': image[0],
+                                              'data': base64.b64encode(image[1]).decode()})
+        entry['screenshot'] = entry['id']
     feedback_repo.add(entry)
     return jsonify({'success': True})
+
+
+# Under the app's 256 KB request cap once base64-encoded (4/3 larger).
+SCREENSHOT_MAX_BYTES = 180_000
+_IMAGE_TYPES = {"image/jpeg": b"\xff\xd8\xff", "image/png": b"\x89PNG", "image/webp": b"RIFF"}
+
+
+def _screenshot_path(entry_id):
+    """Beside the feedback document: data/feedback_images/<entry id>.json."""
+    return os.path.join(os.path.dirname(feedback_repo.file_path), 'feedback_images',
+                        f"{entry_id}.json")
+
+
+def _screenshot_bytes(value):
+    """(mime, bytes) for a valid screenshot data URL, (None, None) for none,
+    or (None, reason) when it cannot be accepted. The page shrinks images
+    before sending; this checks it really is an image of a sensible size."""
+    if not value:
+        return None, None
+    if not isinstance(value, str) or not value.startswith('data:') or ';base64,' not in value:
+        return None, 'The screenshot could not be read. Try a PNG or JPEG.'
+    mime, encoded = value[5:].split(';base64,', 1)
+    if mime not in _IMAGE_TYPES or len(encoded) > SCREENSHOT_MAX_BYTES * 4 // 3 + 4:
+        return None, 'The screenshot is too large. Try a smaller one, or crop it.'
+    try:
+        raw = base64.b64decode(encoded, validate=True)
+    except (ValueError, TypeError):
+        return None, 'The screenshot could not be read. Try a PNG or JPEG.'
+    if not raw.startswith(_IMAGE_TYPES[mime]):
+        return None, 'The screenshot could not be read. Try a PNG or JPEG.'
+    return (mime, raw), None
 
 
 @app.route('/admin/feedback')
@@ -971,8 +1026,8 @@ def feedback_admin():
     # version 2 participant, whose label names the topic ("qa: control").
     in_groups = {str(u.get('id')): groups_of(u) for u in users if isinstance(u, dict)}
     summary = []
-    for question in FEEDBACK_QUESTIONS:
-        if not question.get('choices'):
+    for question in FEEDBACK_QUESTIONS + LEGACY_FEEDBACK_QUESTIONS:
+        if not question.get('choices') or not any(e.get(question['field']) for e in entries):
             continue
         rows = []
         for value, text in question['choices']:
@@ -982,7 +1037,8 @@ def feedback_admin():
                          'control': sum('control' in g for g in picked),
                          'experimental': sum('experimental' in g for g in picked)})
         summary.append({'legend': question['legend'], 'rows': rows})
-    choice_labels = {q['field']: dict(q['choices']) for q in FEEDBACK_QUESTIONS if q.get('choices')}
+    shown = FEEDBACK_QUESTIONS + LEGACY_FEEDBACK_QUESTIONS
+    choice_labels = {q['field']: dict(q['choices']) for q in shown if q.get('choices')}
     # Question reports from the review pages, grouped by question so a wrong
     # key shows up from its first report.
     grouped = {}
@@ -997,9 +1053,22 @@ def feedback_admin():
             g['notes'].append(r['note'])
         g['last'] = max(g['last'], str(r.get('created_at', '')))
     reports = sorted(grouped.values(), key=lambda g: (-g['count'], g['last']), reverse=False)
-    return render_template('feedback_admin.html', entries=entries, questions=FEEDBACK_QUESTIONS,
+    return render_template('feedback_admin.html', entries=entries, questions=shown,
                            arms=arms, summary=summary, choice_labels=choice_labels,
                            people=len({e.get('user_id') for e in entries}), reports=reports)
+
+
+@app.route('/admin/feedback/screenshot/<entry_id>')
+def feedback_screenshot(entry_id):
+    """A screenshot sent with feedback. Admin accounts only."""
+    if 'user_id' not in session or not _is_admin(session['user_id']):
+        return 'Not available.', 403
+    if not re.fullmatch(r'[0-9a-f]{12}', entry_id or ''):
+        return 'Not found.', 404
+    stored = open_store(_screenshot_path(entry_id), default=dict).read() or {}
+    if not stored.get('data'):
+        return 'Not found.', 404
+    return Response(base64.b64decode(stored['data']), mimetype=stored.get('mime', 'image/jpeg'))
 
 
 # Reasons a learner can give when reporting a question on the review page.

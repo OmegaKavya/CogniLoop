@@ -32,7 +32,25 @@
     textarea:focus { border-color: var(--primary); outline: none; }
     .privacy-note { margin-top: 30px; font-size: .88rem; color: var(--text-400); line-height: 1.6; }
     .privacy-note a { color: inherit; }
-    .send { margin-top: 18px; width: auto; }
+    .send { width: auto; }
+    .step-count { margin: 30px 0 6px; font-size: .88rem; color: var(--text-400); }
+    .step-dots { display: flex; gap: 6px; margin-bottom: 4px; }
+    .step-dots span { width: 28px; height: 4px; border-radius: 2px; background: var(--border); }
+    .step-dots span.on { background: var(--primary); }
+    [data-theme="dark"] .step-dots span.on { background: var(--sage); }
+    .step { margin-top: 18px; }
+    .step legend { font-family: var(--font-display); font-size: 1.3rem; margin-bottom: 14px; }
+    .step-nav { display: flex; gap: 12px; margin-top: 26px; }
+    .step-nav .btn { width: auto; }
+    .skip-note { margin: 12px 0 0; font-size: .85rem; color: var(--text-400); }
+    .shot { margin-top: 14px; }
+    .shot input[type=file] { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .shot__pick { display: inline-flex; padding: 9px 14px; border: 1.5px dashed var(--border); border-radius: 10px;
+      cursor: pointer; color: var(--text-600); font-weight: 600; }
+    .shot input:focus-visible + .shot__preview, .shot__pick:hover { border-color: var(--primary); }
+    .shot__preview { margin-top: 12px; display: flex; align-items: flex-end; gap: 12px; }
+    .shot__preview img { max-width: 220px; max-height: 160px; border-radius: 8px; border: 1px solid var(--border); }
+    .btn-link { background: none; border: 0; color: var(--primary); font: inherit; cursor: pointer; padding: 0; }
     #status { margin-top: 14px; min-height: 1.4em; font-size: .95rem; }
     .sent { margin-top: 32px; padding: 22px 24px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
     .sent h2 { font-family: var(--font-display); margin: 0 0 6px; font-size: 1.3rem; }
@@ -58,12 +76,14 @@
 
   <main class="pg">
     <h1>Feedback</h1>
-    <p class="lede">Tell me how it went. Short answers are fine, and every question is
-      optional. You can send this more than once, for example after each session.</p>
+    <p class="lede">Five short questions, one at a time. Short answers are fine. You can send this
+      more than once, for example after each session.</p>
 
     <form id="feedbackForm" novalidate>
+      <p class="step-count" id="stepCount" aria-live="polite"></p>
+      <div class="step-dots" aria-hidden="true">{% for q in questions %}<span></span>{% endfor %}</div>
       {% for q in questions %}
-      <fieldset>
+      <fieldset class="step" data-step="{{ loop.index0 }}"{% if not loop.first %} hidden{% endif %}>
         <legend>{{ q.legend }}</legend>
         {% if q.choices %}
         <div class="choices">
@@ -79,13 +99,28 @@
         <label class="sub" for="{{ q.text_field }}">{{ q.text_label }}</label>
         <textarea id="{{ q.text_field }}" name="{{ q.text_field }}" maxlength="{{ max_chars }}"></textarea>
         {% endif %}
+        {% if q.screenshot %}
+        <div class="shot">
+          <label class="shot__pick" for="screenshot">Add a screenshot</label>
+          <input type="file" id="screenshot" accept="image/png,image/jpeg,image/webp">
+          <div class="shot__preview" id="shotPreview" hidden>
+            <img id="shotImg" alt="Your screenshot">
+            <button type="button" class="btn-link" id="shotRemove">Remove</button>
+          </div>
+        </div>
+        {% endif %}
       </fieldset>
       {% endfor %}
 
+      <div class="step-nav">
+        <button type="button" class="btn btn-outline" id="backBtn" hidden>Back</button>
+        <button type="button" class="btn btn-primary" id="nextBtn">Next</button>
+        <button type="submit" class="btn btn-primary send" id="sendBtn" hidden>Send feedback</button>
+      </div>
+      <p class="skip-note">Every question is optional: press Next to skip one.</p>
       <p class="privacy-note">What you send is stored with your account and read only by me. It
         is deleted with the rest of your data if you ask; see the
         <a href="{{ url_for('privacy') }}">privacy page</a>.</p>
-      <button type="submit" class="btn btn-primary send">Send feedback</button>
       <p id="status" role="status" aria-live="polite"></p>
     </form>
   </main>
@@ -94,11 +129,75 @@
     (function () {
       var form = document.getElementById('feedbackForm');
       var status = document.getElementById('status');
+      var steps = Array.prototype.slice.call(form.querySelectorAll('.step'));
+      var dots = form.querySelectorAll('.step-dots span');
+      var back = document.getElementById('backBtn'), next = document.getElementById('nextBtn'),
+          send = document.getElementById('sendBtn'), count = document.getElementById('stepCount');
+      var at = 0, screenshot = null;
+
+      function show(i) {
+        at = i;
+        steps.forEach(function (s, n) { s.hidden = n !== i; });
+        dots.forEach(function (d, n) { d.classList.toggle('on', n <= i); });
+        count.textContent = 'Question ' + (i + 1) + ' of ' + steps.length;
+        back.hidden = i === 0;
+        next.hidden = i === steps.length - 1;
+        send.hidden = i !== steps.length - 1;
+        var first = steps[i].querySelector('input, textarea');
+        if (first && i > 0) first.focus();
+      }
+      back.addEventListener('click', function () { show(Math.max(0, at - 1)); });
+      next.addEventListener('click', function () { show(Math.min(steps.length - 1, at + 1)); });
+      show(0);
+
+      // A screenshot is shrunk in the browser before it is sent: longest side
+      // 1024 px, JPEG, quality lowered until it fits under the server's limit
+      // (about 230,000 characters once encoded).
+      var pick = document.getElementById('screenshot');
+      if (pick) {
+        var preview = document.getElementById('shotPreview'), img = document.getElementById('shotImg');
+        pick.addEventListener('change', function () {
+          var file = pick.files && pick.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            var source = new Image();
+            source.onload = function () {
+              var side = 1024, quality = 0.8, url = '';
+              for (var tries = 0; tries < 8; tries++) {
+                var scale = Math.min(1, side / Math.max(source.width, source.height));
+                var canvas = document.createElement('canvas');
+                canvas.width = Math.round(source.width * scale);
+                canvas.height = Math.round(source.height * scale);
+                canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
+                url = canvas.toDataURL('image/jpeg', quality);
+                if (url.length < 230000) break;
+                if (quality > 0.5) quality -= 0.1; else side = Math.round(side * 0.8);
+              }
+              if (url.length >= 230000) {
+                status.textContent = 'That screenshot is too large even when shrunk. Try cropping it.';
+                return;
+              }
+              screenshot = url;
+              img.src = screenshot;
+              preview.hidden = false;
+            };
+            source.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+        document.getElementById('shotRemove').addEventListener('click', function () {
+          screenshot = null; pick.value = ''; preview.hidden = true;
+        });
+      }
+
       form.addEventListener('submit', async function (event) {
         event.preventDefault();
         var data = {};
-        new FormData(form).forEach(function (value, key) { data[key] = value; });
+        new FormData(form).forEach(function (value, key) { if (typeof value === 'string') data[key] = value; });
+        if (screenshot) data.screenshot = screenshot;
         status.textContent = 'Sending...';
+        send.disabled = true;
         try {
           var response = await fetch('{{ url_for('feedback_page') }}', {
             method: 'POST',
@@ -111,9 +210,11 @@
               '<p>You can come back and send more at any time.</p></div>';
           } else {
             status.textContent = result.message || 'That did not send. Please try again.';
+            send.disabled = false;
           }
         } catch (err) {
           status.textContent = 'That did not send. Please check your connection and try again.';
+          send.disabled = false;
         }
       });
     })();

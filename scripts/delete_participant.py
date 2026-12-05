@@ -78,6 +78,11 @@ DOCUMENTS = {
 }
 
 
+def _screenshot_path(entry_id):
+    """Beside the feedback document, as app._screenshot_path writes it."""
+    return os.path.join(os.path.dirname(DOCUMENTS["feedback"]), "feedback_images", f"{entry_id}.json")
+
+
 def resolve_user(email, user_id):
     users = open_store(DOCUMENTS["users"], default=list).read()
     if not isinstance(users, list):
@@ -151,6 +156,15 @@ def _delete(uid):
 
     removed["quiz_attempts"] = drop_from_list(DOCUMENTS["quiz_attempts"], "user_id")
     removed["micro_patterns"] = drop_from_list(DOCUMENTS["micro_patterns"], "user_id")
+    # Screenshots sent with feedback are their own documents beside it. The
+    # store cannot delete a document, so each is emptied: nothing of it is left.
+    shots = 0
+    feedback_rows = open_store(DOCUMENTS["feedback"], default=list).read() or []
+    for row in feedback_rows if isinstance(feedback_rows, list) else []:
+        if isinstance(row, dict) and str(row.get("user_id")) == uid and row.get("screenshot"):
+            open_store(_screenshot_path(row["screenshot"]), default=dict).write({})
+            shots += 1
+    removed["screenshots"] = shots
     removed["feedback"] = drop_from_list(DOCUMENTS["feedback"], "user_id")
     removed["question_reports"] = drop_from_list(DOCUMENTS["question_reports"], "user_id")
 

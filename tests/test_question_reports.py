@@ -71,7 +71,7 @@ def test_feedback_counts_reach_version_2_participants_by_group(client):
     user = user_repo.find_by_id(user_id)
     user["study_groups"] = {"qa": "control"}
     user_repo.save(user_id, user)
-    client.post('/feedback', json={"advice": "useful"})
+    client.post('/feedback', json={"come_back": "yes"})
     with patch.object(config, 'ADMIN_EMAILS', frozenset({email})):
         admin = client.get('/admin/feedback').get_data(as_text=True)
     assert "qa: control group" in admin

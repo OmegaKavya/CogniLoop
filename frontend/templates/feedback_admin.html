@@ -99,6 +99,8 @@
           {% if text %}<dd>{{ text }}</dd>{% endif %}
           {% endif %}
         {% endfor %}
+        {% if e.screenshot %}<dt>Screenshot</dt>
+        <dd><a href="{{ url_for('feedback_screenshot', entry_id=e.screenshot) }}" target="_blank" rel="noopener">Open the screenshot</a></dd>{% endif %}
       </dl>
     </article>
     {% endfor %}

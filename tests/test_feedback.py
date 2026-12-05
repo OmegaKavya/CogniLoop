@@ -32,7 +32,7 @@ def test_feedback_is_kept_with_the_account_and_only_known_answers_count(client):
     page = client.get('/feedback').get_data(as_text=True)
     for question in FEEDBACK_QUESTIONS:
         assert question["legend"].replace("'", "&#39;") in page, question["legend"]
-    assert "What would make it better to use?" in page          # ideas
+    assert "What would you change?" in page                     # ideas
     assert "Did anything break, look wrong or confuse you?" in page  # bugs
 
     sent = client.post('/feedback', json={
@@ -43,24 +43,25 @@ def test_feedback_is_kept_with_the_account_and_only_known_answers_count(client):
         "is_admin": True,                     # not a field: ignored
     })
     assert sent.get_json()["success"]
-    [entry] = feedback_repo.all()
+    entry = feedback_repo.all()[-1]
     assert entry["user_id"] == str(user_id)
     assert entry["difficulty"] == "changed"
-    assert entry["questions"] is None
+    assert "questions" not in entry           # a first-round question, no longer asked
     assert entry["problems"] == "The times were in the wrong zone."
     assert len(entry["improvements"]) == FEEDBACK_MAX_CHARS
     assert "is_admin" not in entry
     assert entry["created_at"].endswith("+00:00")
 
     # Nothing chosen and nothing written is refused, not stored.
-    empty = client.post('/feedback', json={"comments": "   ", "advice": "maybe"})
+    before = len(feedback_repo.all())
+    empty = client.post('/feedback', json={"improvements": "   ", "come_back": "perhaps"})
     assert empty.status_code == 400
-    assert len(feedback_repo.all()) == 1
+    assert len(feedback_repo.all()) == before
 
 
 def test_the_feedback_list_is_for_admins_only(client):
     email, user_id = _register(client)
-    client.post('/feedback', json={"advice": "generic", "comments": "Readable at last."})
+    client.post('/feedback', json={"review_useful": "partly", "improvements": "Readable at last."})
 
     # A participant cannot read it: the page names study groups.
     assert client.get('/admin/feedback').status_code == 403
@@ -69,7 +70,7 @@ def test_the_feedback_list_is_for_admins_only(client):
         page = client.get('/admin/feedback')
     assert page.status_code == 200
     html = page.get_data(as_text=True)
-    assert "Readable at last." in html and "Generic filler" in html
+    assert "Readable at last." in html and "Partly" in html
     assert f"participant {user_id}" in html
     # A group is given at the starting quiz, so this participant has none yet.
     assert "no group yet" in html
