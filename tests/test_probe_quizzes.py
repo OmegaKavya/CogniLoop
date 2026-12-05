@@ -36,7 +36,7 @@ class _Generator:
 
     def __call__(self, topic_id, topic_name, youtube_id, watch_time=0, difficulty="medium",
                  mastery=0.3, cluster="General Learner", speed_label="Steady",
-                 avoid_questions=None, exclude_questions=None):
+                 avoid_questions=None, exclude_questions=None, **kwargs):
         self.calls.append({"difficulty": difficulty, "mastery": mastery,
                            "cluster": cluster, "speed": speed_label})
         self.avoided.append(list(avoid_questions or []))

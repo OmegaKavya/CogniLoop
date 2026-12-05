@@ -70,7 +70,7 @@ def _generator(texts_per_quiz=3):
 
     def generate(topic_id, topic_name, youtube_id, watch_time=0, difficulty="medium", mastery=0.3,
                  cluster="General Learner", speed_label="Steady", avoid_questions=None,
-                 exclude_questions=None):
+                 exclude_questions=None, **kwargs):
         calls.append({"difficulty": difficulty, "exclude": list(exclude_questions or [])})
         n = len(calls)
         return {"topic_id": topic_id, "difficulty": difficulty, "source": "model", "questions": [

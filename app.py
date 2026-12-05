@@ -348,6 +348,15 @@ def check_quiz_open(attempts):
             and len(attempts) >= config.CHECK_QUIZ_AFTER_ATTEMPTS)
 
 
+def missed_kinds(topic_id, attempts):
+    """The kinds of question the learner has missed on a topic, most missed
+    first, from every quiz so far (backend/quiz/progress_by_type.py)."""
+    types = progress_by_type(topic_id, attempts)["types"]
+    missed = [t for t in types if t["right"] < t["total"]]
+    missed.sort(key=lambda t: (-(t["total"] - t["right"]), t["pct"]))
+    return [t["name"] for t in missed]
+
+
 def track_b_locked_until(user, topic_id, attempts, now=None):
     """When practice 3 opens for a Track B participant who has done the
     starting quiz and two practice quizzes, or None if nothing is locked.
@@ -575,6 +584,8 @@ def build_quiz_payload(user_id, topic_id, video, watch_time, study_group='experi
             avoid_questions=avoid_questions,
             # Never shown to the model, only filtered out of what it writes.
             exclude_questions=probe_texts(topic_id),
+            # Your mistakes come back: the kinds missed so far, most missed first.
+            focus_kinds=missed_kinds(topic_id, user_topic_attempts),
         )
 
     if probe:
@@ -1857,6 +1868,8 @@ def quiz_submit():
                 # the review page keeps it back until the check quiz is done.
                 if q_data.get('level'):
                     row['level'] = q_data['level']
+                if q_data.get('comeback'):
+                    row['comeback'] = True
                 explanation = q_data.get('note') or q_data.get('explanation')
                 if explanation:
                     row['explanation'] = explanation
@@ -1897,6 +1910,9 @@ def quiz_submit():
                     # Practice after the final check quiz, with no time limit;
                     # left out of the learned time cutoffs.
                     "untimed": bool(quiz.get('untimed')),
+                    # Your mistakes come back: how many questions were drawn
+                    # from the kinds missed so far.
+                    "comeback_questions": sum(1 for q in quiz.get('questions', []) if q.get('comeback')),
                     # The lesson shown before Start, and how long it was up.
                     "lesson_card": ({"family": quiz['lesson_card'].get('family'),
                                      "seconds": round(card_seconds, 1)}

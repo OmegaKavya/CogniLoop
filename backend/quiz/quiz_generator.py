@@ -301,13 +301,16 @@ Return ONLY valid JSON:
 
     def generate_quiz(self, topic_id, topic_name, youtube_id, watch_time=0,
                       difficulty="medium", mastery=0.3, cluster="General Learner",
-                      speed_label="Steady", avoid_questions=None, exclude_questions=None):
+                      speed_label="Steady", avoid_questions=None, exclude_questions=None,
+                      focus_kinds=None):
         """A quiz at `difficulty`, written by the model where it can be.
 
         `avoid_questions` are shown to the model and filtered out of what it
         writes. `exclude_questions` are only filtered out, never shown: they
         are the written starting and check quizzes, and listing them in the
         prompt would invite practice versions of exactly those questions.
+        `focus_kinds` are the kinds of question the learner has missed, most
+        missed first: up to half of a written-pool quiz is drawn from them.
         """
 
         num_questions = self._get_question_count(mastery, speed_label)
@@ -322,7 +325,8 @@ Return ONLY valid JSON:
         pool = pools.get(adaptive_difficulty, {}).get(topic_id)
         if pool:
             quiz = self._from_pool(topic_id, pool, adaptive_difficulty, num_questions,
-                                   list(avoid_questions or []) + list(exclude_questions or []))
+                                   list(avoid_questions or []) + list(exclude_questions or []),
+                                   focus_kinds=focus_kinds)
             print(f"[QuizGen] {adaptive_difficulty} quiz from the written pool: "
                   f"{len(quiz['questions'])} questions")
             return quiz
@@ -405,14 +409,40 @@ Return ONLY valid JSON:
         quiz_data["source"] = "model"
         return self._shuffle_question_options(quiz_data)
 
-    def _from_pool(self, topic_id, pool, difficulty, num_questions, avoid_questions):
+    def _from_pool(self, topic_id, pool, difficulty, num_questions, avoid_questions,
+                   focus_kinds=None):
         """A quiz drawn from a written pool, questions not yet seen first.
+
+        Your mistakes come back (version 2): when the learner has missed some
+        kinds of question, up to half the quiz is unseen questions of those
+        kinds, the most-missed kind first, and the rest is the usual mix. The
+        same rule for both groups. Each such question is marked "comeback".
 
         Copies, so that numbering and shuffling never touch the pool itself.
         """
         questions = [dict(q, options=list(q["options"])) for q in pool]
         random.shuffle(questions)
-        chosen = self._unseen_first(questions, num_questions, avoid_questions)
+        comeback = []
+        if focus_kinds:
+            from backend.quiz.revision import qa_family
+            rank = {kind: i for i, kind in enumerate(focus_kinds)}
+            unseen = self._ensure_unique_questions(questions, len(questions), avoid_questions=avoid_questions)
+            matching = [q for q in unseen if (qa_family(q.get("text", "")) or (None,))[0] in rank]
+            matching.sort(key=lambda q: rank[qa_family(q["text"])[0]])
+            # Spread over the missed kinds rather than filling up on the first.
+            by_kind = {}
+            for q in matching:
+                by_kind.setdefault(qa_family(q["text"])[0], []).append(q)
+            while len(comeback) < num_questions // 2 and any(by_kind.values()):
+                for kind in sorted(by_kind, key=rank.get):
+                    if by_kind[kind] and len(comeback) < num_questions // 2:
+                        comeback.append(dict(by_kind[kind].pop(0), comeback=True))
+        taken = {self._normalize_text(q.get("text")) for q in comeback}
+        rest = self._unseen_first([q for q in questions if self._normalize_text(q.get("text")) not in taken],
+                                  num_questions - len(comeback),
+                                  list(avoid_questions or []) + [q["text"] for q in comeback])
+        chosen = comeback + rest
+        random.shuffle(chosen)
         chosen = [self._match_decimal_places(q) for q in chosen]
         for idx, question in enumerate(chosen, start=1):
             question["id"] = idx
