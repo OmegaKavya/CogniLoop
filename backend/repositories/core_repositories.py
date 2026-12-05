@@ -230,6 +230,12 @@ def balance_for(user, topic_id=None):
     return user.get("group_balance") or {}
 
 
+def groups_of(user):
+    """Every group a participant is in, on any topic."""
+    per_topic = {g for g in (user.get("study_groups") or {}).values() if g}
+    return per_topic or ({user["study_group"]} if user.get("study_group") else set())
+
+
 def groups_label(user):
     """All of a participant's groups, for an admin view: "qa: control"."""
     per_topic = user.get("study_groups") or {}
@@ -413,6 +419,14 @@ class FeedbackRepository(BaseJsonRepository):
         return rows if isinstance(rows, list) else []
 
 
+class QuestionReportRepository(FeedbackRepository):
+    """A learner's report on one question from the review page (wrong key,
+    unclear wording, wrong level), keyed to the account so deletion finds it."""
+
+    def __init__(self, file_path=None):
+        BaseJsonRepository.__init__(self, file_path or config.QUESTION_REPORTS_PATH)
+
+
 class VideoRepository(BaseJsonRepository):
     def __init__(self, file_path=None):
         super().__init__(file_path or config.VIDEOS_PATH)
@@ -434,3 +448,4 @@ progress_repo = UserProgressRepository()
 quiz_repo = QuizAttemptRepository()
 video_repo = VideoRepository()
 feedback_repo = FeedbackRepository()
+question_report_repo = QuestionReportRepository()

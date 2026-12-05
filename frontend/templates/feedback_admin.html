@@ -50,6 +50,25 @@
       from {{ people }} {{ 'participant' if people == 1 else 'participants' }}. Only admin
       accounts can open this page; it shows study groups, which participants never see.</p>
 
+    <h2>Question reports</h2>
+    {% if reports %}
+    <table class="t">
+      <thead><tr><th>Question</th><th>Reported as</th><th class="num">Reports</th></tr></thead>
+      <tbody>
+        {% for g in reports %}
+        <tr>
+          <td>{{ g.text }}<br><span class="empty">{{ g.topic }} · {{ g.level or 'level unknown' }}</span>
+            {% for n in g.notes %}<br><em>"{{ n }}"</em>{% endfor %}</td>
+          <td>{% for reason, n in g.reasons.items() %}{{ reason }} ({{ n }}){{ ', ' if not loop.last }}{% endfor %}</td>
+          <td class="num">{{ g.count }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty">No question has been reported yet.</p>
+    {% endif %}
+
     {% if entries %}
     <h2>Answers so far</h2>
     {% for block in summary %}

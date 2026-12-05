@@ -205,6 +205,18 @@
       .rv-lost a { font-weight: 600; color: var(--primary); }
       [data-theme="dark"] .rv-lost a { color: var(--sage); }
       .rv-fam { color: var(--text-400); font-size: .9rem; }
+      .rv-report { margin-top: 10px; font-size: .88rem; }
+      .rv-report summary { cursor: pointer; color: var(--text-400); width: fit-content; }
+      .rv-report summary:hover { color: var(--text-600); }
+      .rv-report__form { margin-top: 10px; display: grid; gap: 10px; max-width: 460px; }
+      .rv-report fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; }
+      .rv-report legend { font-weight: 600; color: var(--text-900); margin-bottom: 4px; }
+      .rv-report label { display: flex; gap: 8px; align-items: center; color: var(--text-600); cursor: pointer; }
+      .rv-report__note { flex-direction: column; align-items: stretch !important; }
+      .rv-report textarea { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+        background: var(--surface); color: var(--text-900); }
+      .rv-report .btn { width: fit-content; }
+      .rv-report__done { margin: 0; color: var(--text-600); }
       .rv-note, .rv-lead { color: var(--text-600); font-size: .93rem; line-height: 1.6; margin: 14px 0 6px; }
       .rv-q { padding: 22px 0; border-bottom: 1px solid var(--border); }
       .rv-q:last-child { border-bottom: 0; }
@@ -380,6 +392,21 @@
             {% elif q.feedback %}
             <p class="rv-q__why">{{ q.feedback }}</p>
             {% endif %}
+            <details class="rv-report print-hide-btn">
+              <summary>Report this question</summary>
+              <form class="rv-report__form" data-attempt="{{ selected_attempt.attempt_id }}" data-index="{{ loop.index0 }}">
+                <fieldset>
+                  <legend>What is wrong with it?</legend>
+                  {% for value, text in report_reasons.items() %}
+                  <label><input type="radio" name="reason" value="{{ value }}" data-reason> {{ text }}</label>
+                  {% endfor %}
+                </fieldset>
+                <label class="rv-report__note">Anything to add? (optional)
+                  <textarea maxlength="500" rows="2"></textarea></label>
+                <button type="submit" class="btn btn-outline" disabled>Send report</button>
+                <p class="rv-report__done" role="status" hidden></p>
+              </form>
+            </details>
           </article>
           {% endfor %}
         </section>
@@ -395,6 +422,33 @@
         {% endif %}
       </main>
     </div>
+    <script>
+      // "Report this question": one choice, an optional note, sent once.
+      document.querySelectorAll('.rv-report__form').forEach(function (form) {
+        var radios = form.querySelectorAll('[data-reason]');
+        var button = form.querySelector('button');
+        radios.forEach(function (r) {
+          r.addEventListener('change', function () { button.disabled = false; });
+        });
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var picked = Array.prototype.find.call(radios, function (r) { return r.checked; });
+          if (!picked) return;
+          button.disabled = true;
+          fetch('/api/question-report', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ attempt_id: form.dataset.attempt, index: Number(form.dataset.index),
+                                   reason: picked.value, note: form.querySelector('textarea').value })
+          }).then(function (res) { return res.json(); }).then(function (body) {
+            var done = form.querySelector('.rv-report__done');
+            done.hidden = false;
+            done.textContent = body.success ? 'Thank you. It goes straight to me, and I check every report.'
+                                            : (body.message || 'That did not send. Please try again.');
+            if (!body.success) button.disabled = false;
+          }).catch(function () { button.disabled = false; });
+        });
+      });
+    </script>
     <script>
       // Attempt times in the reader's own time zone. data-ts is UTC with a Z.
       (function () {

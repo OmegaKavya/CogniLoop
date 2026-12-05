@@ -53,7 +53,7 @@ app.config.update(
 from backend.ratelimit import SlidingWindowLimiter
 from backend.repositories.core_repositories import (
     user_repo, progress_repo, quiz_repo, video_repo, feedback_repo, QuizAttemptRepository,
-    group_for, groups_label)
+    group_for, groups_label, groups_of, question_report_repo)
 from backend.storage import StorageCorrupted, transaction
 
 login_limiter = SlidingWindowLimiter(
@@ -964,23 +964,93 @@ def feedback_admin():
         return 'Not available.', 403
     entries = sorted(feedback_repo.all(), key=lambda e: str(e.get('created_at', '')), reverse=True)
     users = user_repo.get_all()
-    arms = {str(u.get('id')): groups_label(u) for u in (users if isinstance(users, list) else [])
-            if isinstance(u, dict)}
+    users = users if isinstance(users, list) else []
+    arms = {str(u.get('id')): groups_label(u) for u in users if isinstance(u, dict)}
+    # Counted under every group the person is in: with a group per topic,
+    # someone in both counts in both. Matching the label alone missed every
+    # version 2 participant, whose label names the topic ("qa: control").
+    in_groups = {str(u.get('id')): groups_of(u) for u in users if isinstance(u, dict)}
     summary = []
     for question in FEEDBACK_QUESTIONS:
         if not question.get('choices'):
             continue
         rows = []
         for value, text in question['choices']:
-            picked = [arms.get(e.get('user_id')) for e in entries if e.get(question['field']) == value]
+            picked = [in_groups.get(e.get('user_id'), set()) for e in entries
+                      if e.get(question['field']) == value]
             rows.append({'text': text, 'total': len(picked),
-                         'control': picked.count('control'),
-                         'experimental': picked.count('experimental')})
+                         'control': sum('control' in g for g in picked),
+                         'experimental': sum('experimental' in g for g in picked)})
         summary.append({'legend': question['legend'], 'rows': rows})
     choice_labels = {q['field']: dict(q['choices']) for q in FEEDBACK_QUESTIONS if q.get('choices')}
+    # Question reports from the review pages, grouped by question so a wrong
+    # key shows up from its first report.
+    grouped = {}
+    for r in question_report_repo.all():
+        g = grouped.setdefault(r.get('question_text', ''), {
+            'text': r.get('question_text', ''), 'topic': r.get('topic_id'), 'level': r.get('level'),
+            'reasons': {}, 'notes': [], 'count': 0, 'last': ''})
+        g['count'] += 1
+        g['reasons'][REPORT_REASONS.get(r.get('reason'), r.get('reason'))] = \
+            g['reasons'].get(REPORT_REASONS.get(r.get('reason'), r.get('reason')), 0) + 1
+        if r.get('note'):
+            g['notes'].append(r['note'])
+        g['last'] = max(g['last'], str(r.get('created_at', '')))
+    reports = sorted(grouped.values(), key=lambda g: (-g['count'], g['last']), reverse=False)
     return render_template('feedback_admin.html', entries=entries, questions=FEEDBACK_QUESTIONS,
                            arms=arms, summary=summary, choice_labels=choice_labels,
-                           people=len({e.get('user_id') for e in entries}))
+                           people=len({e.get('user_id') for e in entries}), reports=reports)
+
+
+# Reasons a learner can give when reporting a question on the review page.
+REPORT_REASONS = {
+    "wrong_key": "Wrong answer key",
+    "unclear": "Unclear wording",
+    "too_easy": "Too easy for its level",
+    "too_hard": "Too hard for its level",
+    "other": "Something else",
+}
+
+
+@app.route('/api/question-report', methods=['POST'])
+def question_report():
+    """A learner's report on one question of one of their own attempts.
+
+    The question's text, level and topic are taken from the stored attempt,
+    owner-scoped, never from the request: only the reason and a short note
+    come from the learner.
+    """
+    if 'user_id' not in session:
+        return jsonify({'success': False, 'message': 'Not logged in'}), 401
+    user_id = str(session['user_id'])
+    if not feedback_limiter.record(user_id):
+        return jsonify({'success': False, 'message': 'Too many reports. Please wait a moment.'}), 429
+    data = request.get_json(silent=True) or {}
+    reason = data.get('reason')
+    if reason not in REPORT_REASONS:
+        return jsonify({'success': False, 'message': 'Choose what is wrong with the question.'}), 400
+    attempt = quiz_repo.get_attempt(session['user_id'], str(data.get('attempt_id') or ''))
+    results = (attempt or {}).get('question_results') or []
+    index = data.get('index')
+    if not attempt or not isinstance(index, int) or isinstance(index, bool) \
+            or not 0 <= index < len(results):
+        return jsonify({'success': False, 'message': 'Question not found.'}), 404
+    q = results[index]
+    meta = attempt.get('quiz_meta') or {}
+    question_report_repo.add({
+        'created_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
+        'user_id': user_id,
+        'attempt_id': attempt.get('attempt_id'),
+        'topic_id': attempt.get('topic_id'),
+        'index': index,
+        'question_text': q.get('text', ''),
+        'level': q.get('level') or meta.get('difficulty'),
+        'quiz': meta.get('probe') or 'practice',
+        'source': meta.get('source'),
+        'reason': reason,
+        'note': str(data.get('note') or '').strip()[:FEEDBACK_MAX_CHARS // 4],
+    })
+    return jsonify({'success': True})
 
 
 @app.route('/privacy')
@@ -2036,7 +2106,8 @@ def quiz_review_page(attempt_id):
                               selected_attempt.get('question_results'))
     return render_template('quiz_review.html', review_rows=review_rows,
                            selected_attempt=selected_attempt, hold_answers=hold_answers,
-                           mastery_before=mastery_before, revise=revise)
+                           mastery_before=mastery_before, revise=revise,
+                           report_reasons=REPORT_REASONS)
 
 from backend.analytics.metrics import analytics_engine
 

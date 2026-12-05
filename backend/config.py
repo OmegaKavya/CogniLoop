@@ -78,6 +78,7 @@ RAG_DB_PATH = _path("RAG_DB_PATH", "data/chroma_db")
 ACTIVE_QUIZ_PATH = _path("ACTIVE_QUIZ_PATH", "data/active_quizzes.json")
 # What participants choose to send through the Feedback page.
 FEEDBACK_PATH = _path("FEEDBACK_PATH", "data/feedback.json")
+QUESTION_REPORTS_PATH = _path("QUESTION_REPORTS_PATH", "data/question_reports.json")
 
 # --- Access control --------------------------------------------------------
 
