@@ -52,7 +52,8 @@ app.config.update(
 
 from backend.ratelimit import SlidingWindowLimiter
 from backend.repositories.core_repositories import (
-    user_repo, progress_repo, quiz_repo, video_repo, feedback_repo, QuizAttemptRepository)
+    user_repo, progress_repo, quiz_repo, video_repo, feedback_repo, QuizAttemptRepository,
+    group_for, groups_label)
 from backend.storage import StorageCorrupted, transaction
 
 login_limiter = SlidingWindowLimiter(
@@ -677,11 +678,12 @@ def resolve_session_user():
     # read their own arm would no longer be blind to it. Cookies issued before
     # this change still carry the key, so it is removed on sight.
     session.pop('study_group', None)
-    # None until the participant's starting quiz assigns a group (see
-    # UserRepository.assign_group_once). It used to default to
-    # 'experimental', which would now adapt the practice of someone not
+    # The stored account, for the group on whichever topic this request is
+    # about (group_for). None on a topic until the participant's starting quiz
+    # there assigns one (UserRepository.assign_group_once). It used to
+    # default to 'experimental', which would adapt the practice of someone not
     # yet in any group.
-    g.study_group = user.get('study_group')
+    g.user_record = user
     return None
 
 
@@ -921,7 +923,7 @@ def feedback_admin():
         return 'Not available.', 403
     entries = sorted(feedback_repo.all(), key=lambda e: str(e.get('created_at', '')), reverse=True)
     users = user_repo.get_all()
-    arms = {str(u.get('id')): u.get('study_group') for u in (users if isinstance(users, list) else [])
+    arms = {str(u.get('id')): groups_label(u) for u in (users if isinstance(users, list) else [])
             if isinstance(u, dict)}
     summary = []
     for question in FEEDBACK_QUESTIONS:
@@ -1528,7 +1530,7 @@ def api_quiz_data(topic_id):
             'message': 'Too many quizzes started. Please wait a moment.'
         }), 429, {'Retry-After': str(quiz_generate_limiter.retry_after(str(user_id)))}
 
-    study_group = getattr(g, 'study_group', None)
+    study_group = group_for(getattr(g, 'user_record', None), topic_id)
     user_video_progress = progress_repo.get_progress(user_id, topic_id)
     watch_time = user_video_progress.get('last_position', 0)
 
@@ -1674,7 +1676,7 @@ def quiz_submit():
         "new_difficulty": current_difficulty # Recorded for historical purposes
     }
     
-    study_group = getattr(g, 'study_group', None)
+    study_group = group_for(getattr(g, 'user_record', None), topic_id)
     
     is_correct_overall = score >= 70
     # One transaction for the four documents a submission writes: the
@@ -1717,7 +1719,7 @@ def quiz_submit():
             if probe == 'pre' and not study_group:
                 study_group = user_repo.assign_group_once(
                     user_id, score, datetime.now(timezone.utc).isoformat(),
-                    form=quiz.get('form')) or study_group
+                    form=quiz.get('form'), topic_id=topic_id) or study_group
 
             mastery_before = bkt_engine.get_mastery(user_id, topic_id)
             new_mastery = bkt_engine.update_mastery(user_id, topic_id, is_correct_overall, difficulty=current_difficulty)
@@ -1977,9 +1979,14 @@ def research_analytics():
             'success': False, 'message': 'Too many requests.'
         }), 429, {'Retry-After': str(analytics_limiter.retry_after(str(session['user_id'])))}
 
-    report = analytics_engine.generate_experiment_report()
+    # ?version=v2 (or v1) reports one round of the pilot; no value pools both.
+    version = request.args.get('version')
+    if version not in (None, 'v1', 'v2'):
+        return jsonify({'success': False, 'message': 'version must be v1 or v2'}), 400
+    report = analytics_engine.generate_experiment_report(study_version=version)
     return jsonify({
         'success': True,
+        'version': version or 'all',
         'report': report
     })
 

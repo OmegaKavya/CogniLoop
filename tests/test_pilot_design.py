@@ -210,16 +210,18 @@ def test_no_model_rewrite_of_the_advice_after_any_quiz(client):
 
 def test_sign_up_gives_no_group_and_the_starting_quiz_gives_one(qa_client):
     user_id = _register(qa_client)
-    assert app_module.user_repo.find_by_id(user_id)['study_group'] is None
+    from backend.repositories.core_repositories import group_for
+    assert group_for(app_module.user_repo.find_by_id(user_id), 'qa') is None
     body = _answer(qa_client, _issue(qa_client), lambda n: n <= 7)
     assert body['score'] == 70.0
     user = app_module.user_repo.find_by_id(user_id)
-    assert user['study_group'] in ('control', 'experimental')
-    assert user['group_balance']['stratum'] == 'high'
-    assert user['group_balance']['starting_score'] == 70.0
-    assert user['group_balance']['form'] in ('A', 'B')
+    # Version 2: the group is per topic, recorded under the topic.
+    assert user['study_groups']['qa'] in ('control', 'experimental')
+    balance = user['group_balances']['qa']
+    assert balance['stratum'] == 'high' and balance['starting_score'] == 70.0
+    assert balance['form'] in ('A', 'B')
     pre = app_module.quiz_repo.get_user_attempts(user_id, topic_id='qa')[0]
-    assert pre['study_group'] == user['study_group']
+    assert pre['study_group'] == user['study_groups']['qa']
 
 
 def test_a_participant_with_a_group_keeps_it(qa_client):

@@ -64,6 +64,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from backend.storage import open_store, transaction  # noqa: E402
+from backend.repositories.core_repositories import groups_label  # noqa: E402
 
 DOCUMENTS = {
     "users": "data/users.json",
@@ -203,7 +204,7 @@ def main():
 
     uid = str(user.get("id"))
     print(f"Participant: id={uid}  email={user.get('email')}  "
-          f"group={user.get('study_group')}  joined={user.get('created_at', '?')[:10]}")
+          f"groups={groups_label(user) or 'none'}  joined={user.get('created_at', '?')[:10]}")
     print("\nWould remove:")
     for name, n in count_matches(uid).items():
         print(f"  {name:<16} {n}")

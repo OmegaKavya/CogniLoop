@@ -1,7 +1,7 @@
 import math
 from datetime import datetime
 
-from backend.repositories.core_repositories import user_repo, quiz_repo
+from backend.repositories.core_repositories import user_repo, quiz_repo, group_for
 
 class AnalyticsEngine:
     """Normalized learning gain per arm, measured on the probe quizzes only."""
@@ -25,7 +25,18 @@ class AnalyticsEngine:
             return (post_test - pre_test) / (100 - pre_test)
         return (post_test - pre_test) / pre_test
 
-    def generate_experiment_report(self):
+    def generate_experiment_report(self, study_version=None):
+        """Normalised change per arm, one unit per participant and topic.
+
+        Version 2 of the pilot gives a group per topic, and someone may take
+        both topics, adaptive in one and fixed in the other. Each topic a
+        participant took both probes on is therefore one unit, in the group
+        recorded on that topic's starting quiz. The arms are compared pooled
+        across topics, and each topic is reported on its own.
+
+        `study_version` limits the report to one round: "v2", or "v1" for the
+        first round's records, which carry no tag.
+        """
         users = user_repo.get_all()
         if not isinstance(users, list):
             users = []
@@ -34,6 +45,8 @@ class AnalyticsEngine:
             "control": {"nlg": [], "scores": [], "engagement": [], "gap_hours": [], "by_level": {}},
             "experimental": {"nlg": [], "scores": [], "engagement": [], "gap_hours": [], "by_level": {}}
         }
+        by_topic_gains = {}   # topic -> group -> [gain]
+        arms_by_person = {}   # user id -> set of groups they contributed a unit to
 
         # Read once and group, rather than once per registered user. The old
         # loop called get_user_attempts inside it, so the cost of this endpoint
@@ -41,11 +54,13 @@ class AnalyticsEngine:
         # per-question results are read for the score at each level (below).
         by_user = {}
         for attempt in quiz_repo.all_attempts(include_responses=True):
+            if study_version and (attempt.get('study_version') or 'v1') != study_version:
+                continue
             by_user.setdefault(str(attempt.get('user_id')), []).append(attempt)
 
         excluded = {"control": 0, "experimental": 0}
         undefined = {"control": 0, "experimental": 0}
-        fallback = {"control": 0, "experimental": 0}  # participants, not probes
+        fallback = {"control": 0, "experimental": 0}  # units, not probes
 
         for user in users:
             if not isinstance(user, dict) or user.get('deleted'):
@@ -63,22 +78,25 @@ class AnalyticsEngine:
             #
             # This used the first and last attempt on a topic. Practice
             # quizzes differ by arm - control is served medium, experimental
-            # whatever the bandit picks - so the last practice score depended
+            # whatever the rule picks - so the last practice score depended
             # on which tier happened to be served last, and the comparison
             # measured the routing as much as the learning. The project's
             # paper is about exactly that confound; the pilot must not have it.
             #
             # Pre and post are taken within one topic, never across topics.
-            # Where a learner has both on several topics, the one with the most
-            # attempts is used, since that is the one they actually worked at.
             by_topic = {}
             for attempt in by_user.get(str(uid), []):
                 by_topic.setdefault(attempt.get('topic_id', 'unknown'), []).append(attempt)
 
-            best = None
-            for topic_attempts in by_topic.values():
+            for topic, topic_attempts in sorted(by_topic.items()):
                 pre = next((a for a in topic_attempts if _probe(a) == 'pre'), None)
                 if pre is None:
+                    continue
+                # The arm on this topic when the participant took its starting
+                # quiz, as recorded on the attempt. The user record says where
+                # they are now, which differs if anyone is ever reassigned.
+                group = pre.get('study_group') or group_for(user, topic)
+                if group not in report:
                     continue
                 after = topic_attempts[topic_attempts.index(pre) + 1:]
                 # The FIRST check quiz. The server issues only one per topic,
@@ -86,47 +104,31 @@ class AnalyticsEngine:
                 # and taking the last let a retake replace the outcome.
                 post = next((a for a in after if _probe(a) == 'post'), None)
                 if post is None:
-                    continue
-                if best is None or len(topic_attempts) > len(best[2]):
-                    best = (pre, post, topic_attempts)
-
-            # The arm the participant was in when they took the pre-test, as
-            # recorded on the attempt. The user record says where they are
-            # now, which differs if anyone is ever reassigned.
-            first = (best[0] if best else
-                     next(iter(by_user.get(str(uid), [])), None))
-            group = ((first or {}).get('study_group')
-                     or user.get('study_group', 'experimental'))
-            if group not in report:
-                continue
-
-            if best is None:
-                # Took part but never reached a check quiz: reported, so a
-                # difference in drop-out between arms is visible rather than
-                # silently filtered away.
-                if by_user.get(str(uid)):
+                    # Started but never reached a check quiz: reported, so a
+                    # difference in drop-out between arms is visible rather
+                    # than silently filtered away.
                     excluded[group] += 1
-                continue
-
-            pre, post, topic_attempts = best
-            # The score on each level of question, before and after: whether a
-            # group improved on the hard questions in particular. Taken before
-            # the undefined-gain check, since 100 to 100 overall can still hide
-            # a change on one level.
-            for level, scores in _level_scores(pre, post).items():
-                report[group]["by_level"].setdefault(level, []).append(scores)
-            gain = self.calculate_nlg(pre.get('score', 0), post.get('score', 0))
-            if gain is None:
-                undefined[group] += 1
-                continue
-            # Counted, not excluded: a probe drawn from the small authored
-            # bank may repeat questions the learner saw in practice.
-            if any((a.get('quiz_meta') or {}).get('source') in ('fallback', 'mixed') for a in (pre, post)):
-                fallback[group] += 1
-            report[group]["nlg"].append(gain)
-            report[group]["scores"].append(post.get('score', 0))
-            report[group]["engagement"].append(len(topic_attempts))
-            report[group]["gap_hours"].append(_hours_between(pre, post))
+                    continue
+                # The score on each level of question, before and after:
+                # whether a group improved on the hard questions in
+                # particular. Taken before the undefined-gain check, since 100
+                # to 100 overall can still hide a change on one level.
+                for level, scores in _level_scores(pre, post).items():
+                    report[group]["by_level"].setdefault(level, []).append(scores)
+                gain = self.calculate_nlg(pre.get('score', 0), post.get('score', 0))
+                if gain is None:
+                    undefined[group] += 1
+                    continue
+                # Counted, not excluded: a probe drawn from the small authored
+                # bank may repeat questions the learner saw in practice.
+                if any((a.get('quiz_meta') or {}).get('source') in ('fallback', 'mixed') for a in (pre, post)):
+                    fallback[group] += 1
+                report[group]["nlg"].append(gain)
+                report[group]["scores"].append(post.get('score', 0))
+                report[group]["engagement"].append(len(topic_attempts))
+                report[group]["gap_hours"].append(_hours_between(pre, post))
+                by_topic_gains.setdefault(topic, {}).setdefault(group, []).append(gain)
+                arms_by_person.setdefault(str(uid), set()).add(group)
 
         summary = {}
         for group in ["control", "experimental"]:
@@ -168,8 +170,24 @@ class AnalyticsEngine:
                 },
             }
 
+        summary["by_topic"] = {
+            topic: {group: {"unit_count": len(gains.get(group, [])), "avg_gain": _mean(gains.get(group, []))}
+                    for group in ("control", "experimental")}
+            for topic, gains in sorted(by_topic_gains.items())
+        }
+        both = sum(1 for arms in arms_by_person.values() if len(arms) == 2)
+        summary["unit"] = "participant and topic"
+        summary["people_in_both_groups"] = both
         summary["statistical_significance"] = _welch(
             report['experimental']['nlg'], report['control']['nlg'])
+        if both and isinstance(summary["statistical_significance"], dict):
+            # Welch's test treats every unit as independent. A person in both
+            # groups contributes one unit to each, so this p-value is a rough
+            # guide; the write-up needs a model with the person as a random
+            # effect.
+            summary["statistical_significance"]["note"] = (
+                f"{both} participant(s) contributed a unit to each group; Welch's test "
+                "assumes independent units, so treat this p-value as approximate.")
         return summary
 
 

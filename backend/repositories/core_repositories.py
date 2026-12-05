@@ -106,13 +106,19 @@ class UserRepository(BaseJsonRepository):
         self._store.update_replacing(mutate, default=list)
         return result.get("form") or candidate
 
-    def assign_group_once(self, user_id, starting_score, assigned_at, form=None):
-        """Give this participant a group if they have none yet; return it.
+    def assign_group_once(self, user_id, starting_score, assigned_at, form=None, topic_id=None):
+        """Give this participant a group on this topic if they have none yet;
+        return it.
 
         Inside the store's lock, for the same reason `create` is: the choice
         depends on everyone else's groups, and two participants finishing
         their starting quizzes at the same moment must not both read the same
-        counts. A participant who already has a group keeps it.
+        counts. A participant who already has a group on the topic keeps it.
+
+        Version 2 of the pilot gives a group per topic, so someone doing both
+        topics may be adaptive in one and fixed in the other. The balance is
+        counted among people in the same topic and the same round only, so the
+        first round's groups do not tilt the second's.
         """
         result = {}
 
@@ -120,16 +126,25 @@ class UserRepository(BaseJsonRepository):
             for user in users:
                 if user.get("id") != user_id:
                     continue
-                if user.get("study_group"):
-                    result["group"] = user["study_group"]
+                current = group_for(user, topic_id)
+                if current:
+                    result["group"] = current
                     break
-                others = [u for u in users if u is not user]
+                version = user.get("study_version")
+                others = [{"email": u.get("email"),
+                           "study_group": group_for(u, topic_id),
+                           "group_balance": balance_for(u, topic_id)}
+                          for u in users
+                          if u is not user and u.get("study_version") == version]
                 group, stratum = assign_balanced_group(others, starting_score, form=form)
-                user["study_group"] = group
-                user["group_balance"] = {"stratum": stratum,
-                                         "starting_score": starting_score,
-                                         "form": form,
-                                         "assigned_at": assigned_at}
+                balance = {"stratum": stratum, "starting_score": starting_score,
+                           "form": form, "assigned_at": assigned_at}
+                if topic_id is None:
+                    user["study_group"] = group
+                    user["group_balance"] = balance
+                else:
+                    user.setdefault("study_groups", {})[topic_id] = group
+                    user.setdefault("group_balances", {})[topic_id] = balance
                 result["group"] = group
                 break
             return users
@@ -176,6 +191,33 @@ class UserRepository(BaseJsonRepository):
 
         self._store.update_replacing(mutate, default=list)
         return created.get("user")
+
+
+def group_for(user, topic_id=None):
+    """The participant's group on a topic: the per-topic group of version 2,
+    else the single group of the first round, which covered every topic."""
+    if not isinstance(user, dict):
+        return None
+    if topic_id is not None:
+        group = (user.get("study_groups") or {}).get(topic_id)
+        if group:
+            return group
+    return user.get("study_group")
+
+
+def balance_for(user, topic_id=None):
+    """The balancing record (starting score's half, form) behind group_for."""
+    if topic_id is not None and (user.get("study_groups") or {}).get(topic_id):
+        return (user.get("group_balances") or {}).get(topic_id) or {}
+    return user.get("group_balance") or {}
+
+
+def groups_label(user):
+    """All of a participant's groups, for an admin view: "qa: control"."""
+    per_topic = user.get("study_groups") or {}
+    if per_topic:
+        return ", ".join(f"{t}: {g}" for t, g in sorted(per_topic.items()))
+    return user.get("study_group") or ""
 
 
 def _is_research_admin(user):
