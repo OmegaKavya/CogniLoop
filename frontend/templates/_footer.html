@@ -1,0 +1,41 @@
+<footer class="site-footer">
+    <div class="footer-container">
+        <div class="footer-brand">
+            <a href="{{ url_for('index') }}" class="logo" style="text-decoration: none; color: white; display: flex; align-items: center; gap: 10px; font-size: 1.3rem;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--amber);">
+                    <path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4zm0 0c2 2.67 4 4 6 4a4 4 0 1 0 0-8c-2 0-4 1.33-6 4z"></path>
+                </svg>
+                CogniLoop
+            </a>
+            <p style="color: rgba(255,255,255,0.6); margin-top: 12px; font-size: 0.9rem; max-width: 360px; line-height: 1.6;">
+                Practice for placement aptitude tests, and a research study of whether quizzes that adapt their difficulty help people learn.
+            </p>
+        </div>
+        <div class="footer-links">
+            <div class="footer-col">
+                <h4>Platform</h4>
+                <a href="{{ url_for('about') }}">How CogniLoop works</a>
+                <a href="{{ url_for('index') }}#courses">Courses</a>
+                <a href="{{ url_for('index') }}#research-stats">Research</a>
+                {% if session.get('user_id') %}
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                {% else %}
+                <a href="{{ url_for('register') }}">Take part</a>
+                {% endif %}
+            </div>
+            <div class="footer-col">
+                <h4>Research</h4>
+                <a href="{{ url_for('index') }}#why-cogniloop">Why CogniLoop</a>
+                <a href="{{ url_for('privacy') }}">Privacy and consent</a>
+                {% if session.get('user_id') %}
+                <a href="{{ url_for('feedback_page') }}">Send feedback</a>
+                {% endif %}
+                <a href="mailto:{{ research_contact_email }}">Contact</a>
+                <a href="https://github.com/OmegaKavya/CogniLoop">GitHub repository</a>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>© 2026 CogniLoop: Built by <a href="https://aggarwalkavya.web.app" class="footer-author"><strong>Kavya Aggarwal</strong></a> | Research Project</p>
+    </div>
+</footer>

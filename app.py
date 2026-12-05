@@ -851,27 +851,26 @@ def health():
         'checks': checks
     }), status_code
 
+@app.context_processor
+def footer_context():
+    return {"research_contact_email": config.RESEARCH_CONTACT_EMAIL}
+
+
 @app.route('/about')
 def about():
-    return jsonify({
-        "name": "CogniLoop",
-        "author": "Kavya Aggarwal",
-        "description": "Closed-loop adaptive learning platform combining BKT, Thompson Sampling, and RAG.",
-        # Neither of these is linked from the interface; they exist for
-        # machine readers. A hardcoded "Operational" string told such a reader
-        # nothing, since it was true whatever the system was doing - /health
-        # is the endpoint that actually checks something.
-        "health_endpoint": "/health"
-    })
+    # Public, like the privacy page: it explains the study before sign-up.
+    return render_template('about.html', question_seconds=config.TOPIC_QUESTION_SECONDS["qa"],
+                           gap_hours=config.TRACK_B_GAP_HOURS)
 
 @app.route('/robots.txt')
 def robots_txt():
-    # The landing and privacy pages may be indexed; the app itself needs a
+    # The landing, privacy and about pages may be indexed; the app itself needs a
     # sign-in and is reached by a link sent person to person during the pilot.
     body = "\n".join([
         "User-agent: *",
         "Allow: /$",
         "Allow: /privacy",
+        "Allow: /about",
         "Allow: /static/",
         "Disallow: /",
         "",

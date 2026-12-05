@@ -1131,10 +1131,9 @@ h1 { font-weight: 700; }
 }
 
 .footer-col h4 {
-    color: rgba(255,255,255,0.5);
-    font-size: .8rem;
-    text-transform: uppercase;
-    letter-spacing: .1em;
+    color: rgba(255,255,255,0.55);
+    font-size: .9rem;
+    font-weight: 600;
     margin-bottom: 8px;
 }
 

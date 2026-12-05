@@ -136,7 +136,6 @@
     [data-theme="dark"] .recent .go a { color: var(--sage); }
     .empty { color: var(--text-400); margin: 0; }
 
-    .foot { margin-top: 72px; font-size: .85rem; color: var(--text-400); }
 
     @media (max-width: 760px) {
       .dash { padding-top: 32px; }
@@ -371,7 +370,6 @@
       {% endif %}
     </section>
 
-    <p class="foot"><a href="{{ url_for('privacy') }}">Privacy and consent</a></p>
   </main>
 
   <script>
@@ -449,6 +447,7 @@
     window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
   </script>
   <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+{% include "_footer.html" %}
 </body>
 
 </html>
