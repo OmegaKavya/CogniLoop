@@ -16,7 +16,7 @@ POOL = MEDIUM_POOL["qa"]
 FAMILIES = ["Simple interest", "Percentages", "Profit and loss", "Ratio and proportion", "Averages",
             "Speed, distance and time", "Time and work", "Mixtures", "Partnership", "Ages and number shares"]
 _SAFE = {"__builtins__": {f.__name__: f for f in (int, round, abs, str, format, float, min, max, sum,
-                                                  len, range, divmod, pow)},
+                                                  len, range, divmod, pow, next)},
          "Fraction": Fraction, "math": math}
 
 
@@ -73,3 +73,10 @@ def test_a_medium_quiz_comes_from_the_pool_and_opens_with_a_quicker_question():
         quiz = gen.generate_quiz("qa", "Quantitative Aptitude", "x", difficulty="medium")
         assert quiz["source"] == "pool"
         assert quiz["questions"][0]["seconds_to_solve"] <= median
+
+
+def test_a_pool_without_every_time_keeps_its_random_order():
+    chosen = [{"text": "a", "seconds_to_solve": 90}, {"text": "b"}, {"text": "c", "seconds_to_solve": 10}]
+    pool = chosen + [{"text": "d"}]
+    QuizGenerator._open_with_a_quicker_question(chosen, pool)
+    assert [q["text"] for q in chosen] == ["a", "b", "c"]

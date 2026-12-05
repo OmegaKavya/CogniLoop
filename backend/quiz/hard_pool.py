@@ -790,3 +790,7 @@ HARD_POOL = {
 from backend.quiz.pool_notes import attach_notes  # noqa: E402
 
 attach_notes(HARD_POOL["qa"])
+
+from backend.quiz.hard_pool_by_family import HARD_BY_FAMILY  # noqa: E402
+
+HARD_POOL["qa"].extend(dict(q) for q in HARD_BY_FAMILY)

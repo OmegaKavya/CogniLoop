@@ -444,10 +444,11 @@ Return ONLY valid JSON:
 
     @staticmethod
     def _open_with_a_quicker_question(chosen, pool):
-        """Move a question from the quicker half of the pool to the front, where
-        the pool says how long its questions take, so no quiz opens on a wall."""
+        """Move a question from the quicker half of the pool to the front, when
+        the pool says how long every one of its questions takes, so no quiz
+        opens on a wall. A pool with only some times has no fair median."""
         times = sorted(q["seconds_to_solve"] for q in pool if q.get("seconds_to_solve"))
-        if not times:
+        if not times or len(times) < len(pool):
             return
         median = times[len(times) // 2]
         quick = next((i for i, q in enumerate(chosen) if q.get("seconds_to_solve", median + 1) <= median), None)

@@ -201,9 +201,19 @@ def _expected_more():
 
 def test_every_answer_matches_a_recomputation():
     expected = _expected() + _expected_more()
-    assert len(POOL) == len(expected) == 100
+    assert len(POOL) == len(expected) + 100 == 200
     for i, (question, want) in enumerate(zip(POOL, expected), start=1):
         assert question["answer"] == want, f"question {i}: {question['text'][:60]}"
+
+
+def test_the_questions_written_per_family_recompute():
+    from test_medium_pool import recompute
+    families = {}
+    for question in POOL[100:]:
+        assert recompute(question["check"]) == question["answer"], question["text"][:60]
+        assert set(question["wrong_options"]) <= set(question["options"]) - {question["answer"]}
+        families[question["family"]] = families.get(question["family"], 0) + 1
+    assert len(families) == 10 and set(families.values()) == {10}
 
 
 def test_the_named_mistakes_give_the_wrong_options_listed():
