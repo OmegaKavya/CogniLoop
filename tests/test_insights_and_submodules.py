@@ -5,9 +5,11 @@ Tests for the improved QuizInsightsEngine:
 - Smart fallback quality (non-generic content)
 - Groq path + Ollama fallback chain
 """
+
 import json
 from unittest.mock import patch, MagicMock
 import pytest
+from markupsafe import escape
 
 from backend import config
 from backend.quiz.quiz_insights import QuizInsightsEngine
@@ -395,11 +397,28 @@ class TestLandingStatsAreDerived:
             assert curriculum_stats.test_count() is None
 
     def test_landing_page_states_the_real_numbers(self, client):
+        import app as app_module
         from backend import curriculum_stats
-        totals = curriculum_stats.curriculum_totals()
+        topics = [{'id': 'qa', 'title': 'Quantitative Aptitude'}, {'id': 'ds', 'title': 'Data Structures'}]
+        with patch.object(app_module.video_repo, 'get_all_videos', return_value=topics), \
+                patch.object(config, 'PILOT_TOPICS', frozenset({'qa'})):
+            html = client.get('/').data.decode()
+        assert 'Data Structures' in html and 'closed while the study runs' in html
+        tests = curriculum_stats.test_count()
+        if tests:
+            assert f'{tests}+ automated tests' in html
+        qa = curriculum_stats.per_topic()['qa']
+        assert f'{qa["submodules"]} lessons' in html
+
+    def test_landing_sample_is_read_from_the_pool(self, client):
+        """The sample review must be a real pool question with its stored trap,
+        method and worked solution, not a hand-typed copy that can drift."""
+        import app as app_module
+        from backend.quiz.easy_pool import EASY_POOL
+        q = next(q for q in EASY_POOL['qa'] if q['text'] == app_module.LANDING_SAMPLE_TEXT)
         html = client.get('/').data.decode()
-        assert f'data-target="{totals["submodules"]}"' in html
-        assert f'data-target="{totals["checkpoints"]}"' in html
+        for part in (q['text'], q['answer'], q['method'], q['explanation']):
+            assert str(escape(part)) in html
 
     def test_landing_page_makes_no_unsupported_efficacy_claim(self, client):
         """The site claimed a statistically significant improvement over static

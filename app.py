@@ -832,8 +832,35 @@ def index():
     # Figures derived from the curriculum rather than typed into the template,
     # where they went stale and advertised numbers that had not been true for
     # some time.
-    return render_template('landing.html', courses=videos,
-                           stats=curriculum_stats.landing_stats())
+    open_topics = [c for c in videos
+                   if not config.PILOT_TOPICS or c.get('id') in config.PILOT_TOPICS]
+    closed_topics = [c for c in videos if c not in open_topics]
+    return render_template('landing.html', open_topics=open_topics,
+                           closed_topics=closed_topics,
+                           stats=curriculum_stats.landing_stats(),
+                           sample=_landing_sample_question(),
+                           question_seconds=config.TOPIC_QUESTION_SECONDS["qa"],
+                           gap_hours=config.TRACK_B_GAP_HOURS)
+
+
+# The landing page shows one real miss as the review page shows it. The
+# question, its trap, method and worked solution are read from the pool, so the
+# page cannot drift from what a learner is actually shown.
+LANDING_SAMPLE_TEXT = "An article costing Rs 640 is sold at a loss of 15%. For how much is it sold?"
+LANDING_SAMPLE_PICK = "Rs 736"
+
+
+def _landing_sample_question():
+    from backend.quiz.easy_pool import EASY_POOL
+    for q in EASY_POOL.get('qa', []):
+        if q.get('text') == LANDING_SAMPLE_TEXT:
+            trap = (q.get('wrong_options') or {}).get(LANDING_SAMPLE_PICK)
+            if not trap or not q.get('method') or not q.get('explanation'):
+                return None
+            return {'text': q['text'], 'pick': LANDING_SAMPLE_PICK,
+                    'answer': q['answer'], 'trap': trap[:1].upper() + trap[1:],
+                    'method': q['method'], 'explanation': q['explanation']}
+    return None
 
 @app.route('/health')
 def health():

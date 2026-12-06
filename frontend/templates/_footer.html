@@ -24,15 +24,15 @@
                 <a href="{{ url_for('dashboard') }}">Dashboard</a>
                 <a href="{{ url_for('progress_page') }}">Progress</a>
                 {% else %}
-                <a href="{{ url_for('index') }}#courses">Courses</a>
-                <a href="{{ url_for('index') }}#research-stats">Research</a>
+                <a href="{{ url_for('index') }}#topics">Courses</a>
+                <a href="{{ url_for('index') }}#how-it-works">Research</a>
                 <a href="{{ url_for('register') }}">Take part</a>
                 {% endif %}
             </div>
             <div class="footer-col">
                 <h4>Research</h4>
                 {% if not session.get('user_id') %}
-                <a href="{{ url_for('index') }}#why-cogniloop">Why CogniLoop</a>
+                <a href="{{ url_for('index') }}#taking-part">What taking part involves</a>
                 {% endif %}
                 <a href="{{ url_for('privacy') }}">Privacy and consent</a>
                 {% if session.get('user_id') %}

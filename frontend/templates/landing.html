@@ -1,12 +1,12 @@
-{% from "_icons.html" import icon, topic_icons with context %}<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CogniLoop | An adaptive learning study</title>
-    <meta name="description" content="CogniLoop is an adaptive learning system: quiz difficulty follows how you did, Bayesian Knowledge Tracing estimates what you know, and a contextual bandit records which level it would choose. It is running as a small learning research study.">
-    <meta property="og:title" content="CogniLoop | An adaptive learning study">
+    <title>CogniLoop | Placement aptitude practice, and a learning study</title>
+    <meta name="description" content="Practise Quantitative Aptitude for campus placement tests with five short quizzes, and take part in a small research study of whether quizzes that adapt their difficulty help people learn.">
+    <meta property="og:title" content="CogniLoop | Placement aptitude practice, and a learning study">
     <meta property="og:description" content="A learning research study by Kavya Aggarwal: five short quizzes on one topic, up to about an hour, testing whether quizzes that adapt to you help you learn.">
     <!-- Absolute address: WhatsApp and LinkedIn ignore a relative og:image.
          Versioned name so a changed card is not served from a stale cache. -->
@@ -27,388 +27,277 @@
     document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
   </script>
     <style>
-      /* The hero's secondary button carries inline colours, so the shared
-         hover rule never showed. */
-      .hero-how:hover { border-color: var(--primary) !important; color: var(--primary) !important;
-        transform: translateY(-1px); box-shadow: 0 8px 18px -10px var(--primary) !important; }
-      /* Course cards: the button sits at the bottom of every card, whatever
-         the length of its description. */
-      .cat-card { display: flex; flex-direction: column; align-items: center; }
-      .cat-card .cat-cta { margin-top: auto; padding-top: 20px; }
-      .cat-icon .ic { width: 24px; height: 24px; color: var(--primary); }
-      /* Log in, Sign up and the theme toggle sit together on the right. */
-      .nav-buttons { display: flex; align-items: center; gap: 12px; }
-      .footer-author { color: inherit; text-decoration: none; border-bottom: 1px solid currentColor; }
-      .nw { white-space: nowrap; }
-      .nav-buttons .btn { white-space: nowrap; height: 44px; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; }
-      @media (max-width: 480px) {
-        .nav-buttons { gap: 8px; }
-        .nav-buttons .btn { padding: 0 14px !important; height: 38px; font-size: .86rem; }
+      /* Each colour has one meaning: teal is an action, amber is "your next
+         step", green is a correct answer. Nothing is coloured for decoration. */
+      body.lp {
+        --lp-paper: #f8fafc; --lp-ink: #1c1917; --lp-ink-2: #57534e; --lp-rule: #e2e8f0;
+        --lp-teal: #1a6b72; --lp-teal-ink: #ffffff; --lp-amber: #b45309; --lp-amber-mark: #d97706;
+        --lp-green: #047857; --lp-raised: #ffffff;
+        background: var(--lp-paper); color: var(--lp-ink);
+        font-family: var(--font-body); font-size: 16px; line-height: 1.6; margin: 0;
       }
+      [data-theme="dark"] body.lp {
+        --lp-paper: #0f172a; --lp-ink: #f8fafc; --lp-ink-2: #cbd5e1; --lp-rule: #334155;
+        --lp-teal: #5eb3ba; --lp-teal-ink: #0f172a; --lp-amber: #fcd34d; --lp-amber-mark: #fcd34d;
+        --lp-green: #34d399; --lp-raised: #1e293b;
+      }
+      .lp-wrap { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+      .lp-prose { max-width: 66ch; }
+
+      .lp-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0; }
+      .lp-logo { display: inline-flex; align-items: center; gap: 10px; color: var(--lp-ink); text-decoration: none;
+        font-family: var(--font-display); font-weight: 600; font-size: 1.25rem; }
+      .lp-logo svg { color: var(--lp-teal); flex-shrink: 0; }
+      .lp-nav__right { display: flex; align-items: center; gap: 16px; }
+      .lp-link { color: var(--lp-teal); font-weight: 600; text-decoration: none; }
+      .lp-nav .lp-link { white-space: nowrap; }
+      .lp-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+      .lp-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px;
+        border-radius: 10px; background: var(--lp-teal); color: var(--lp-teal-ink); font-weight: 600; text-decoration: none;
+        white-space: nowrap; transition: transform 160ms cubic-bezier(.23,1,.32,1), filter 160ms ease; }
+      .lp-btn:hover { filter: brightness(1.08); }
+      .lp-btn:active { transform: scale(.97); }
+      .lp-btn--big { min-height: 52px; padding: 0 30px; font-size: 1.05rem; }
+      .lp a:focus-visible { outline: 3px solid var(--lp-teal); outline-offset: 3px; }
+
+      .lp-hero { padding: 56px 0 8px; }
+      .lp-hero h1 { font-family: var(--font-display); font-size: 44px; line-height: 1.15; font-weight: 600;
+        letter-spacing: -0.01em; margin: 0 0 20px; max-width: 20ch; color: var(--lp-ink); }
+      .lp-lead { font-size: 18px; color: var(--lp-ink-2); margin: 0 0 28px; max-width: 58ch; }
+      .lp-actions { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+
+      /* The study track: the one bold element on the page. */
+      .lp-track { list-style: none; margin: 56px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr);
+        position: relative; --lp-dot: 40px; }
+      .lp-track::before, .lp-track::after { content: ""; position: absolute; top: calc(var(--lp-dot) / 2 - 1px);
+        left: 10%; right: 10%; height: 2px; }
+      .lp-track::before { background: var(--lp-rule); }
+      .lp-track::after { background: var(--lp-teal); transform-origin: left center;
+        animation: lp-fill 1100ms cubic-bezier(.65,0,.35,1) 300ms both; }
+      @keyframes lp-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+      .lp-step { position: relative; z-index: 1; text-align: center; padding: 0 6px; }
+      .lp-step__dot { width: var(--lp-dot); height: var(--lp-dot); margin: 0 auto 14px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center; font-weight: 600;
+        background: var(--lp-paper); border: 2px solid var(--lp-teal); color: var(--lp-teal); }
+      .lp-step--next .lp-step__dot { background: var(--lp-amber-mark); border-color: var(--lp-amber-mark); color: #fff; }
+      [data-theme="dark"] .lp-step--next .lp-step__dot { color: #0f172a; }
+      .lp-step__name { display: block; font-weight: 600; color: var(--lp-ink); }
+      .lp-step__detail { display: block; font-size: 14px; color: var(--lp-ink-2); line-height: 1.45; margin-top: 2px; }
+      .lp-track-note { font-size: 14px; color: var(--lp-ink-2); text-align: center; margin: 22px 0 0; }
+
+      .lp-section { padding: 56px 0; border-top: 1px solid var(--lp-rule); }
+      .lp-hero + .lp-section { margin-top: 56px; }
+      .lp-section h2 { font-family: var(--font-display); font-size: 26px; line-height: 1.2; font-weight: 600;
+        margin: 0 0 16px; color: var(--lp-ink); }
+      .lp-section p { margin: 0 0 14px; }
+      .lp-muted { color: var(--lp-ink-2); }
+
+      /* The sample review is drawn as the real review card: one object, so it may be a card. */
+      .lp-sample { background: var(--lp-raised); border: 1px solid var(--lp-rule); border-radius: 10px;
+        padding: 24px 26px; margin: 20px 0 16px; max-width: 66ch; }
+      .lp-sample__q { font-family: var(--font-display); font-size: 1.12rem; font-weight: 600; line-height: 1.45; margin: 0 0 14px; }
+      .lp-sample dl { margin: 0; }
+      .lp-sample__answers { display: flex; flex-wrap: wrap; gap: 8px 36px; }
+      .lp-sample dt { font-size: 14px; font-weight: 600; color: var(--lp-ink-2); }
+      .lp-sample dd { margin: 2px 0 0; }
+      .lp-sample__key dd { color: var(--lp-green); font-weight: 600; }
+      .lp-sample__retry { font-size: 14px; color: var(--lp-ink-2); margin: 16px 0; padding-top: 14px; border-top: 1px solid var(--lp-rule); }
+      .lp-sample__solution { display: grid; gap: 12px; }
+
+      .lp-facts { list-style: none; padding: 0; margin: 0; max-width: 66ch; }
+      .lp-facts li { padding: 12px 0; border-bottom: 1px solid var(--lp-rule); }
+      .lp-facts li:last-child { border-bottom: 0; }
+      .lp-facts b { color: var(--lp-ink); }
+
+      .lp-how { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; align-items: center; }
+      .lp-loop { width: 100%; height: auto; display: block; }
+      .lp-loop text { font-family: var(--font-body); font-size: 13px; fill: var(--lp-ink); }
+      .lp-loop .lp-loop__line { stroke: var(--lp-teal); fill: none; stroke-width: 2; }
+      .lp-loop .lp-loop__node { fill: var(--lp-paper); stroke: var(--lp-teal); stroke-width: 2; }
+      .lp-loop .lp-loop__node--now { fill: var(--lp-amber-mark); stroke: var(--lp-amber-mark); }
+      .lp-loop .lp-loop__head { fill: var(--lp-teal); }
+
+      @media (max-width: 720px) {
+        .lp-hero { padding-top: 32px; }
+        .lp-hero h1 { font-size: 34px; }
+        .lp-track { grid-template-columns: 1fr; gap: 18px; --lp-dot: 36px; }
+        .lp-track::before, .lp-track::after { top: 18px; bottom: 18px; left: 17px; right: auto; width: 2px; height: auto; }
+        .lp-track::after { transform-origin: center top; animation-name: lp-fill-down; }
+        @keyframes lp-fill-down { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+        .lp-step { display: grid; grid-template-columns: var(--lp-dot) 1fr; column-gap: 14px; text-align: left; padding: 0; }
+        .lp-step__dot { margin: 0; grid-row: span 2; }
+        .lp-track-note { text-align: left; }
+        .lp-how { grid-template-columns: 1fr; }
+        .lp-loop { max-width: 340px; }
+        .lp-sample { padding: 20px; }
+      }
+      @media (max-width: 420px) {
+        .lp-wrap { padding: 0 16px; }
+        .lp-logo { font-size: 1.1rem; gap: 8px; }
+        .lp-nav { gap: 8px; }
+        .lp-nav__right { gap: 10px; }
+        .lp-nav .lp-btn { padding: 0 14px; min-height: 40px; }
+      }
+      @media (max-width: 340px) {
+        .lp-logo__name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .lp-track::after { animation: none; }
+        .lp-btn { transition: none; }
+      }
+      .footer-author { color: inherit; text-decoration: none; border-bottom: 1px solid currentColor; }
       .footer-author:hover { opacity: .8; }
     </style>
 </head>
 
-<body>
-    <a class="skip-to-content" href="#why-cogniloop">Skip to main content</a>
-    <!-- ── Navbar ── -->
-    <header class="navbar" style="justify-content: space-between; box-shadow: none; background: transparent;">
-        <a href="{{ url_for('index') }}" class="logo"
-            style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 10px;">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--amber); flex-shrink: 0;">
-          <path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4zm0 0c2 2.67 4 4 6 4a4 4 0 1 0 0-8c-2 0-4 1.33-6 4z"></path>
-        </svg>
-            CogniLoop
-        </a>
-        <div class="nav-buttons" data-theme-host>
-            <a href="{{ url_for('login') }}" class="btn btn-outline" style="padding: 10px 25px;">Log in</a>
-            <a href="{{ url_for('register') }}" class="btn btn-primary"
-                style="padding: 10px 25px; width: auto; background-color: var(--secondary-color);">Sign up</a>
-        </div>
-    </header>
+<body class="lp">
+    <a class="skip-to-content" href="#main">Skip to main content</a>
+    <div class="lp-wrap">
+        <header class="lp-nav">
+            <a href="{{ url_for('index') }}" class="lp-logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4zm0 0c2 2.67 4 4 6 4a4 4 0 1 0 0-8c-2 0-4 1.33-6 4z"></path>
+                </svg>
+                <span class="lp-logo__name">CogniLoop</span>
+            </a>
+            <div class="lp-nav__right" data-theme-host>
+                <a href="{{ url_for('login') }}" class="lp-link">Log in</a>
+                <a href="{{ url_for('register') }}" class="lp-btn">Take part</a>
+            </div>
+        </header>
 
-    <!-- ── Hero Section ── -->
-    <header class="hero-container" style="min-height: 70vh;">
-        <div class="hero-content animate-fade">
-            <h1>Do quizzes that <span class="accent">adapt</span> to you help you learn?</h1>
-            <p>CogniLoop estimates what you know with Bayesian Knowledge Tracing and picks the difficulty of practice quizzes from how you answer. It is running as a research study: half of participants get adaptive quizzes, half a fixed medium difficulty, and everyone takes the same starting quiz and final check.</p>
+        <main id="main">
+            <section class="lp-hero">
+                <h1>Practise for placement aptitude tests, and help find out what makes practice work.</h1>
+                <p class="lp-lead">Five short quizzes on Quantitative Aptitude. Up to about an hour, in one sitting
+                    or two. Free, and your answers are reported only as anonymous totals.</p>
+                <div class="lp-actions">
+                    <a href="{{ url_for('register') }}" class="lp-btn lp-btn--big">Take part</a>
+                    <a href="#taking-part" class="lp-link">What taking part involves</a>
+                </div>
 
-            <div class="hero-btns" style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 24px;">
-                <a href="{{ url_for('register') }}" class="btn btn-primary"
-                    style="height: 52px; padding: 0 36px; font-size: 1.05rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; box-sizing: border-box;">Take part</a>
-                <a href="#how-it-works" class="btn btn-secondary hero-how"
-                    style="height: 52px; padding: 0 28px; font-size: 1.05rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border-radius: 12px; background: var(--surface); border: 1.5px solid var(--border-muted); color: var(--ink-strong); box-shadow: 0 2px 8px rgba(0,0,0,0.05); text-decoration: none; box-sizing: border-box; transition: all 0.2s ease;">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1a6b72" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <line x1="12" y1="16" x2="12" y2="12"></line>
-                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                <ol class="lp-track" aria-label="The five quizzes, in order">
+                    <li class="lp-step lp-step--next">
+                        <span class="lp-step__dot">1</span>
+                        <span class="lp-step__name">Starting quiz</span>
+                        <span class="lp-step__detail">10 questions, to see where you begin</span>
+                    </li>
+                    <li class="lp-step">
+                        <span class="lp-step__dot">2</span>
+                        <span class="lp-step__name">Practice 1</span>
+                        <span class="lp-step__detail">8 questions, with hints</span>
+                    </li>
+                    <li class="lp-step">
+                        <span class="lp-step__dot">3</span>
+                        <span class="lp-step__name">Practice 2</span>
+                        <span class="lp-step__detail">8 questions, with hints</span>
+                    </li>
+                    <li class="lp-step">
+                        <span class="lp-step__dot">4</span>
+                        <span class="lp-step__name">Practice 3</span>
+                        <span class="lp-step__detail">8 questions, with hints</span>
+                    </li>
+                    <li class="lp-step">
+                        <span class="lp-step__dot">5</span>
+                        <span class="lp-step__name">Final check</span>
+                        <span class="lp-step__detail">10 questions on the same ideas as the first, with new numbers</span>
+                    </li>
+                </ol>
+                <p class="lp-track-note">{{ question_seconds }} seconds a question. After each practice quiz you see
+                    your score and review what you missed.</p>
+            </section>
+
+            {% if sample %}
+            <section class="lp-section" id="review">
+                <h2>What happens when you miss one</h2>
+                <p class="lp-muted lp-prose">This is a real question from the practice quizzes, shown the way your
+                    review shows it.</p>
+                <div class="lp-sample">
+                    <p class="lp-sample__q">{{ sample.text }}</p>
+                    <dl class="lp-sample__answers">
+                        <div><dt>Your answer</dt><dd>{{ sample.pick }}</dd></div>
+                        <div class="lp-sample__key"><dt>Correct answer</dt><dd>{{ sample.answer }}</dd></div>
+                    </dl>
+                    <p class="lp-sample__retry">You try the question once more before the solution opens.</p>
+                    <dl class="lp-sample__solution">
+                        <div><dt>Why {{ sample.pick }} is wrong</dt><dd>{{ sample.trap }}{{ '' if sample.trap[-1:] in '.!?' else '.' }}</dd></div>
+                        <div><dt>The method</dt><dd>{{ sample.method }}</dd></div>
+                        <div><dt>Worked solution</dt><dd>{{ sample.explanation }}</dd></div>
+                    </dl>
+                </div>
+                <p class="lp-prose">Your next quiz brings back the kinds of question you missed.</p>
+            </section>
+            {% endif %}
+
+            <section class="lp-section" id="taking-part">
+                <h2>What taking part involves</h2>
+                <ul class="lp-facts">
+                    <li>You need to be 18 or over.</li>
+                    <li>After the starting quiz you are placed in one of two groups. In one, the difficulty of each
+                        practice quiz follows how you did on the last. In the other, practice stays at medium. You are
+                        not told which group you are in.</li>
+                    <li><b>One sitting:</b> all five quizzes in up to about an hour.
+                        <b>Two sessions:</b> the third practice quiz and the final check open
+                        {{ (gap_hours / 24)|int }} days after your starting quiz.</li>
+                    <li>What is recorded, and how to have it deleted at any time:
+                        <a href="{{ url_for('privacy') }}" class="lp-link">Privacy and consent</a>.</li>
+                </ul>
+            </section>
+
+            <section class="lp-section" id="how-it-works">
+                <h2>How it works, for the curious</h2>
+                <div class="lp-how">
+                    <div class="lp-prose">
+                        <p>Every answer updates an estimate of how well you know the topic, worked out with Bayesian
+                            Knowledge Tracing. In the adaptive group, your last score sets the next practice quiz's
+                            level: 70% or more moves you up a level, under 40% moves you down. A contextual bandit runs
+                            alongside and records which level it would have chosen, without changing what you see.</p>
+                        <p>Learning is measured as the change from the starting quiz to the final check, which are the
+                            same for both groups. A methods paper from this work, on how simulated evaluations can
+                            mistake harder questions for better teaching, is under review.</p>
+                        <p>The code is <a href="https://github.com/OmegaKavya/CogniLoop" class="lp-link">on GitHub</a>{% if stats.tests_passing %},
+                            with {{ stats.tests_passing }}+ automated tests{% endif %}.
+                            <a href="{{ url_for('about') }}" class="lp-link">More on how CogniLoop works</a></p>
+                    </div>
+                    <svg class="lp-loop" viewBox="0 0 420 260" role="img"
+                         aria-label="The loop: estimate what you know, choose a level, take a quiz, update the estimate, and round again.">
+                        <defs>
+                            <marker id="lp-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                                <path class="lp-loop__head" d="M0 0 L10 5 L0 10 z"></path>
+                            </marker>
+                        </defs>
+                        <path class="lp-loop__line" marker-end="url(#lp-arrow)" d="M228 42 A92 92 0 0 1 298 112"></path>
+                        <path class="lp-loop__line" marker-end="url(#lp-arrow)" d="M298 148 A92 92 0 0 1 228 218"></path>
+                        <path class="lp-loop__line" marker-end="url(#lp-arrow)" d="M192 218 A92 92 0 0 1 122 148"></path>
+                        <path class="lp-loop__line" marker-end="url(#lp-arrow)" d="M122 112 A92 92 0 0 1 192 42"></path>
+                        <circle class="lp-loop__node" cx="210" cy="38" r="9"></circle>
+                        <circle class="lp-loop__node" cx="302" cy="130" r="9"></circle>
+                        <circle class="lp-loop__node lp-loop__node--now" cx="210" cy="222" r="9"></circle>
+                        <circle class="lp-loop__node" cx="118" cy="130" r="9"></circle>
+                        <text x="210" y="16" text-anchor="middle">Estimate what you know</text>
+                        <text x="318" y="134.5" text-anchor="start">Choose a level</text>
+                        <text x="210" y="252" text-anchor="middle">Quiz</text>
+                        <text x="102" y="134.5" text-anchor="end">Update</text>
                     </svg>
-                    <span>How it works</span>
-                </a>
-            </div>
-        </div>
+                </div>
+            </section>
 
-        <div class="hero-image animate-fade">
-            <img src="{{ url_for('static', filename='cogniloop_hero.png') }}" width="1024" height="1024"
-                alt="CogniLoop adaptive learning architecture: brain neural network connected to video, quiz, and mastery checkpoint nodes">
-        </div>
-    </header>
-
-    <!-- ── Why CogniLoop (vs raw YouTube) ── -->
-    <section class="landing-section" id="why-cogniloop" style="background: var(--surface);">
-        <div class="landing-container">
-            <p class="section-label">The Problem We Solve</p>
-            <h2>YouTube Has the Content.<br>CogniLoop Adds the Practice.</h2>
-            <p class="section-desc">Watching lecture videos on YouTube is passive. Students skip, zone out, and move on without knowing what they missed. CogniLoop adds <strong>checkpoint questions</strong> inside each video, a quiz after it, and an estimate of what you know that updates with every answer.</p>
-
-            <div class="why-grid">
-                <div class="why-card why-youtube">
-                    <div class="why-icon" style="background: var(--rose-light); color: var(--rose);">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
-                    </div>
-                    <h3>Passive YouTube</h3>
-                    <ul>
-                        <li>Watch → forget → re-watch</li>
-                        <li>No concept-level tracking</li>
-                        <li>Same difficulty for everyone</li>
-                        <li>No active recall during videos</li>
-                        <li>No evidence of learning</li>
-                    </ul>
-                </div>
-                <div class="why-arrow">
-                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-                </div>
-                <div class="why-card why-cogniloop-card">
-                    <div class="why-icon" style="background: var(--emerald-light); color: var(--emerald);">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4zm0 0c2 2.67 4 4 6 4a4 4 0 1 0 0-8c-2 0-4 1.33-6 4z"/></svg>
-                    </div>
-                    <h3>CogniLoop</h3>
-                    <ul>
-                        <li>Watch → checkpoint quiz → adaptive review</li>
-                        <li>Per-topic Bayesian mastery tracking</li>
-                        <li>Difficulty follows your last score (adaptive group)</li>
-                        <li>In-video checkpoints at 30%, 65%, 85%</li>
-                        <li>Learning measured on fixed starting and check quizzes</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ── How It Works ── -->
-    <section class="landing-section" id="how-it-works">
-        <div class="landing-container">
-            <p class="section-label">How It Works</p>
-            <h2>Watch, answer, review</h2>
-            <p class="section-desc">Each quiz updates what CogniLoop estimates you know, and the next quiz starts from there.</p>
-
-            <div class="steps-grid">
-                <div class="step-card">
-                    <div class="step-number">1</div>
-                    <div class="step-icon">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                    </div>
-                    <h3>Watch</h3>
-                    <p>Watch the lessons, with checkpoint questions at three points in each video. Pauses, rewinds and how much you watch are recorded for the study.</p>
-                </div>
-                <div class="step-connector">
-                    <svg width="40" height="2" viewBox="0 0 40 2"><line x1="0" y1="1" x2="40" y2="1" stroke="var(--amber)" stroke-width="2" stroke-dasharray="6 4"/></svg>
-                </div>
-                <div class="step-card">
-                    <div class="step-number">2</div>
-                    <div class="step-icon">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                    </div>
-                    <h3>Adaptive Quiz</h3>
-                    <p>Take a quiz of hand-written, checked questions on the lesson. In the adaptive group the difficulty follows how you did on your last quiz; the other group stays at medium.</p>
-                </div>
-                <div class="step-connector">
-                    <svg width="40" height="2" viewBox="0 0 40 2"><line x1="0" y1="1" x2="40" y2="1" stroke="var(--amber)" stroke-width="2" stroke-dasharray="6 4"/></svg>
-                </div>
-                <div class="step-card">
-                    <div class="step-number">3</div>
-                    <div class="step-icon">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                    </div>
-                    <h3>Review</h3>
-                    <p>See your score, where you lost marks and one step to practise, then review your misses one at a time, with a second try before the solution.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ── Key Features / Research Algorithms ── -->
-    <section class="landing-section" style="background: var(--surface);">
-        <div class="landing-container">
-            <p class="section-label">Under the Hood</p>
-            <h2>The methods behind it</h2>
-            <p class="section-desc">The models come from educational data mining and intelligent tutoring research.</p>
-
-            <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon" style="background: linear-gradient(135deg, var(--tint-sky), var(--tint-sky-2)); color: var(--on-sky);">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-                    </div>
-                    <h3>Bayesian Knowledge Tracing</h3>
-                    <p>Models each topic's mastery probability using a Hidden Markov Model with four parameters: P(L₀), P(T), P(G), P(S). Updates after every response.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon" style="background: linear-gradient(135deg, var(--tint-amber), var(--tint-amber)); color: var(--on-amber);">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-                    </div>
-                    <h3>Contextual Bandit</h3>
-                    <p>Learns from every answer which difficulty works at each mastery level. Each arm (easy/medium/hard) keeps a Beta distribution; in this study it runs alongside a simple rule and records what it would choose.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon" style="background: linear-gradient(135deg, var(--tint-green), var(--tint-green-2)); color: var(--on-green);">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                    </div>
-                    <h3>RAG-Powered Quiz Generation</h3>
-                    <p>Retrieval-Augmented Generation extracts transcript context from watched video segments. Groq LLM generates curriculum-aligned MCQs grounded in lecture content, for the topics outside the study, whose questions are hand-written.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon" style="background: linear-gradient(135deg, var(--tint-violet), #c4b5fd); color: var(--on-violet);">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                    </div>
-                    <h3>Micro-Pattern Analytics</h3>
-                    <p>Records pause, rewind and skip events and how much of each video you watch. These are recorded for analysis only and do not change what you are shown.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon" style="background: linear-gradient(135deg, var(--tint-pink), var(--tint-pink-2)); color: var(--on-pink);">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                    </div>
-                    <h3>Secure Authentication</h3>
-                    <p>PBKDF2-HMAC-SHA256 password hashing with 600K iterations, 16-byte random salts, and timing-attack resistant comparison via <code>secrets.compare_digest</code>.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon" style="background: linear-gradient(135deg, var(--surface-2), var(--tint-teal-2)); color: #1a6b72;">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
-                    </div>
-                    <h3>Normalised Change</h3>
-                    <p>Measures learning as the change from a starting quiz to a final check quiz, divided by the room there was to gain (or, for a drop, to lose). Both are fixed-difficulty quizzes, so the measure is not affected by which questions the system chose to ask.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ── Research Stats (honest, factual) ── -->
-    <section class="landing-section" id="research-stats">
-        <div class="landing-container">
-            <p class="section-label">Research Evaluation</p>
-            <h2>Built and Tested in the Open</h2>
-            <p class="section-desc">Figures below describe the system and its test suite. A first round with five people shaped this version. No measured learning gains are claimed yet.</p>
-
-            <div class="stats-grid">
-                <div class="stat-counter-card">
-                    <span class="stat-big" data-target="60">60</span>
-                    <span class="stat-unit">Simulated Learners</span>
-                    <span class="stat-detail">Per seeded cohort in the simulation behind the methods paper</span>
-                </div>
-                <div class="stat-counter-card">
-                    <span class="stat-big" data-target="{{ stats.submodules }}">{{ stats.submodules }}</span>
-                    <span class="stat-unit">Submodules</span>
-                    <span class="stat-detail">Across {{ stats.modules }} courses: Data Structures, OS, DBMS, Computer Networks and Quantitative Aptitude</span>
-                </div>
-                <div class="stat-counter-card">
-                    <span class="stat-big" data-target="{{ stats.checkpoints }}">{{ stats.checkpoints }}</span>
-                    <span class="stat-unit">In-Video Checkpoints</span>
-                    <span class="stat-detail">Three per submodule, triggered as you watch</span>
-                </div>
-                {% if stats.tests_passing %}
-                <div class="stat-counter-card">
-                    <span class="stat-big" data-target="{{ stats.tests_passing }}" data-suffix="+">{{ stats.tests_passing }}+</span>
-                    <span class="stat-unit">Automated Tests</span>
-                    <span class="stat-detail">BKT, bandit, storage concurrency, auth, quiz integrity, E2E</span>
-                </div>
-                {% else %}
-                <div class="stat-counter-card">
-                    <span class="stat-big" data-target="{{ stats.hours }}">{{ stats.hours }}</span>
-                    <span class="stat-unit">Hours of Curriculum</span>
-                    <span class="stat-detail">Every segment checked against its source lecture's chapters</span>
-                </div>
+            <section class="lp-section" id="topics">
+                <h2>Topics</h2>
+                {% for t in open_topics %}{% set n = stats.per_topic.get(t.id) %}
+                <p class="lp-prose"><b>{{ t.title }}</b> is open now{% if n %}: {{ n.submodules }} lessons with video,
+                    notes and worked examples{% endif %}.</p>
+                {% endfor %}
+                {% if closed_topics %}
+                <p class="lp-prose lp-muted">{% for t in closed_topics %}{{ t.title }}{% if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif %}{% endfor %}
+                    have lessons too, and are closed while the study runs.</p>
                 {% endif %}
-            </div>
-        </div>
-    </section>
+            </section>
+        </main>
+    </div>
 
-    <!-- Growth & Proof: How Users Improve -->
-    <section class="landing-section" style="background: var(--surface);">
-        <div class="landing-container">
-            <p class="section-label">Evidence of Learning</p>
-            <h2>What you see as you go</h2>
-            <p class="section-desc">What CogniLoop shows you after each quiz, and how the study measures learning.</p>
-
-            <div class="proof-grid">
-                <div class="proof-card">
-                    <div class="proof-number">01</div>
-                    <h3>Mastery Tracking, Not Just Scores</h3>
-                    <p>A quiz score is one number. CogniLoop keeps a running <strong>estimate of how well you know the topic</strong> with Bayesian Knowledge Tracing, updated after every quiz, so you can see it move.</p>
-                </div>
-                <div class="proof-card">
-                    <div class="proof-number">02</div>
-                    <h3>Difficulty that adapts</h3>
-                    <p>In the adaptive group, each practice quiz gets harder when you do well on the last one and easier when you struggle: <strong>the difficulty follows you</strong>. Whether that helps you learn is what this study tests.</p>
-                </div>
-                <div class="proof-card">
-                    <div class="proof-number">03</div>
-                    <h3>Normalised Change</h3>
-                    <p>Progress is measured as normalised change, a standard metric in education research, rather than a raw score: a gain is divided by the room there was to gain, <strong>(post &minus; pre) / (100 &minus; pre)</strong>, and a loss by the room there was to lose, <strong>(post &minus; pre) / pre</strong>. We report what the measurement shows, including where adaptive routing does <em>not</em> beat a well-chosen fixed curriculum. That finding is the subject of our methods paper.</p>
-                </div>
-                <div class="proof-card">
-                    <div class="proof-number">04</div>
-                    <h3>Feedback after every quiz</h3>
-                    <p>After every quiz you review the questions you missed one at a time: a second try first, then the worked solution, the method, and the trap behind the wrong option.</p>
-                </div>
-                <div class="proof-card">
-                    <div class="proof-number">05</div>
-                    <h3>Watching patterns</h3>
-                    <p>Pauses, rewinds, skips and how much you watch are <strong>recorded for the study</strong>. They do not yet change what you are shown.</p>
-                </div>
-                <div class="proof-card">
-                    <div class="proof-number">06</div>
-                    <h3>Progress you can see</h3>
-                    <p>Your dashboard shows your next step and where you are in the study. The Progress page charts <strong>how your estimate has moved</strong> and lists every quiz.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ── Course Modules ── -->
-    <section class="category-section" id="courses">
-        <div class="category-header">
-            <p style="color: var(--secondary-color); font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">
-                Curriculum</p>
-            <h2>Modules</h2>
-            <p style="color: var(--text-light);">Five topics, each with video lessons, checkpoint questions and quizzes. Quantitative Aptitude is the one open in this study.</p>
-        </div>
-
-        <div class="cat-grid">
-            {% for course in courses %}
-            <div class="cat-card">
-                <div class="cat-icon">{{ icon(topic_icons.get(course.id, 'book-open-text')) }}</div>
-                <h3>{{ course.title }}</h3>
-                <p>{{ course.description }}</p>
-                {% set t = stats.per_topic.get(course.id) %}
-                {% if t %}
-                <p style="color: var(--text-400); font-size: 0.85rem; margin-top: 8px;"><span class="nw">{{ t.submodules }} lessons</span> · <span class="nw">{{ t.checkpoints }} checkpoints</span> · <span class="nw">{{ t.minutes }} min of video</span></p>
-                {% endif %}
-                <div class="cat-cta">
-                    <a href="{{ url_for('register') }}" class="btn btn-primary"
-                        style="padding: 8px 20px; font-size: 0.9rem; width: auto; background-color: var(--primary-color);">View
-                        Course</a>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-    </section>
-
-    <!-- ── Footer ── -->
     {% include "_footer.html" %}
-
-    <!-- ── Scroll Animation & Counter Script ── -->
-    <script>
-        // Intersection Observer for fade-in animations
-        const observerOptions = { threshold: 0.15, rootMargin: '0px 0px -40px 0px' };
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('animate-visible');
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, observerOptions);
-
-        document.querySelectorAll('.landing-section, .cat-card, .step-card, .feature-card, .proof-card, .stat-counter-card, .why-card').forEach(el => {
-            el.classList.add('animate-on-scroll');
-            observer.observe(el);
-        });
-
-        // Animated counter for stats
-        const counterObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    const el = entry.target;
-                    // parseFloat, not parseInt: one of these figures is a
-                    // duration like 11.6, which parseInt silently truncated.
-                    const target = parseFloat(el.getAttribute('data-target'));
-                    if (!isFinite(target)) { counterObserver.unobserve(el); return; }
-
-                    const decimals = (el.getAttribute('data-target').split('.')[1] || '').length;
-                    const steps = 40;
-                    let current = 0;
-                    const increment = target / steps;
-                    const timer = setInterval(() => {
-                        current += increment;
-                        if (current >= target) {
-                            current = target;
-                            clearInterval(timer);
-                        }
-                        el.textContent = current.toFixed(decimals) + (el.getAttribute('data-suffix') || '');
-                    }, 30);
-                    counterObserver.unobserve(el);
-                }
-            });
-        }, { threshold: 0.5 });
-
-        // The markup carries the real figure so it is correct without
-        // JavaScript, or if this observer never fires. Zeroing it here is what
-        // makes the count-up possible, and only happens once JS is running.
-        document.querySelectorAll('.stat-big[data-target]').forEach(el => {
-            el.textContent = '0';
-            counterObserver.observe(el);
-        });
-
-        // Smooth scroll for anchor links
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function(e) {
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    e.preventDefault();
-                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
-            });
-        });
-    </script>
   <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 </body>
 

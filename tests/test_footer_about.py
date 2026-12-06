@@ -89,4 +89,4 @@ def test_every_footer_link_reaches_its_own_section_signed_in_or_out(client):
                     assert '/dashboard' not in landed, (signed_in, href)
             if signed_in:
                 assert '/dashboard#topics' in links and '/about#groups' in links
-                assert '/#why-cogniloop' not in links
+                assert '/#taking-part' not in links
