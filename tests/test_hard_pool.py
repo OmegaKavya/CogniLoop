@@ -185,8 +185,8 @@ def _expected_more():
         f"{_num(F(15, 60) / (F(1, 4) - F(1, 5)))} km",
         f"{_num(F(12) / (1 - 1 / F(125, 100)))} minutes",
         f"{_speed_from_saving(1500, 100, F(1, 2))} km/h",
-        f"{_num(18 * F(5, 2) / F(3, 2))} days",
-        f"{_num(1 / (1 / (18 / F(3, 2)) + F(1, 18)))} days",
+        f"{_num(30 * F(4, 5) / F(5, 4))} days",
+        f"{_num(15 * 8 * F(4, 5) / 6)} days",
         f"{_num(1 / (1 / (10 / F(2, 3)) + 1 / (6 / F(3, 5))))} days",
         f"{_num(F(8) / (1 / F(6, 10) - 1))} days",
         f"{_num(1 / (F(1, 12) + 1 / (12 / (1 - F(4, 12)))))} days",
@@ -223,7 +223,8 @@ def test_the_named_mistakes_give_the_wrong_options_listed():
     assert F(15, 4) == F(375, 100) and F(15, 6) == F(5, 2)
     assert 1 / (F(1, 10) + F(1, 15)) == 6 and 1 / (F(1, 10) + F(1, 15) - F(1, 30)) == F(15, 2)
     assert F(2, 5) * 30 == 12
-    assert 1 / (F(1, 12) + F(1, 18)) == F(36, 5) and (10 + 20) // 2 == 15
+    assert 30 / (F(6, 5) * F(5, 4)) == 20 and 30 * F(4, 5) == 24 and 30 * F(5, 4) == F(75, 2)
+    assert 15 * 8 * F(5, 4) / 6 == 25 and 15 * 8 / 6 == 20 and 15 * F(4, 5) == 12
     assert 74 - 11 * 2 == 52
     assert F(50) / F(10, 100) == 500 and F(930) / F(1, 100) == 93000 and F(930) / F(3, 100) == 31000
     assert round(17000 * F(4, 7)) == 9714 and 22000 * F(2, 5) == 8800 and F(2, 5) * 15000 == 6000
@@ -315,6 +316,15 @@ def test_other_levels_and_topics_still_go_to_the_model():
         assert gen.generate_quiz("os", "OS", "vid", difficulty="hard")["source"] == "model"
         assert gen.generate_quiz("qa", "QA", "vid", difficulty="medium")["source"] == "pool"
     assert len(calls) == 2
+
+
+def test_no_hard_question_finds_one_worker_from_a_pair():
+    """The measured quizzes ask for one worker's time from the pair's time and
+    the other's (A5/B5). Hard practice reaches only the experimental group, so
+    that kind, even with a twist on top, would rehearse it for one group."""
+    pair = re.compile(r"together.*\balone\b|\balone\b.*together", re.IGNORECASE | re.DOTALL)
+    for question in POOL:
+        assert not pair.search(question["text"]), question["text"]
 
 
 def test_no_hard_question_uses_a_twist_from_the_measured_quizzes():

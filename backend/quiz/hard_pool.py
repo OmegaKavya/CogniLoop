@@ -714,19 +714,22 @@ HARD_POOL = {
                         "planned time."},
 
         # Efficiency: more efficient means more work a day, so less time.
-        {"text": "A is 50% more efficient than B. Together they finish a job in 18 days. How long "
-                 "would A take alone?",
-         "answer": "30 days", "options": ["30 days", "27 days", "45 days", "36 days"],
-         "hint": "Write A's daily work as 1.5 times B's and add them.",
-         "explanation": "A and B do 1.5 and 1 parts a day, 2.5 in all, so B alone takes 18 x 2.5 "
-                        "= 45 days and A takes 45 / 1.5 = 30. 45 days is B's time."},
-        {"text": "A is 50% more efficient than B, who can do a job alone in 18 days. How long do "
-                 "they take working together?",
-         "answer": "7.2 days", "options": ["7.2 days", "7.5 days", "9 days", "6.4 days"],
-         "hint": "Find A's time alone first, then add the daily rates.",
-         "explanation": "A takes 18 / 1.5 = 12 days, so together they do 1/12 + 1/18 = 5/36 a day "
-                        "and take 7.2 days. 9 days assumes A takes half B's time; 7.5 days "
-                        "averages rates wrongly."},
+        {"text": "A is 25% more efficient than B, and C is 20% less efficient than B. C needs 30 "
+                 "days to finish a job. How many days does A need for the same job?",
+         "answer": "19.2 days", "options": ["19.2 days", "20 days", "24 days", "37.5 days"],
+         "hint": "Fix B's daily work first; C does 20% less than that, and A does 25% more.",
+         "explanation": "Give B 4 units a day. C does 20% less, 3.2 units, and A does 25% more, 5 "
+                        "units. The job is 30 x 3.2 = 96 units, so A needs 96 / 5 = 19.2 days. 20 "
+                        "days reads 'C is 20% less efficient than B' as 'B is 20% more efficient "
+                        "than C', and 24 days is B's time."},
+        {"text": "Working 8 hours a day, A finishes a job in 15 days. B does in 4 hours what A does "
+                 "in 5. How many days does B need for the same job, working 6 hours a day?",
+         "answer": "16 days", "options": ["16 days", "25 days", "20 days", "12 days"],
+         "hint": "Turn A's work into total hours, then ask whether B needs more or fewer hours "
+                 "than A.",
+         "explanation": "A works 15 x 8 = 120 hours. B does 5 hours of A's work in 4, so B needs "
+                        "120 x 4/5 = 96 hours: 16 days at 6 hours a day. 25 days scales the hours "
+                        "the wrong way, as if B were the slower one."},
         {"text": "A can do 2/3 of a job in 10 days, and B can do 3/5 of it in 6 days. How long do "
                  "they take together for the whole job?",
          "answer": "6 days", "options": ["6 days", "8 days", "5 days", "4 days"],

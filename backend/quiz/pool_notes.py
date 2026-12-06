@@ -483,6 +483,24 @@ NOTES = {
             "60 days": "redistributing all 40 days without subtracting the 10 days eaten",
         },
     },
+    "A is 25% more efficient than B, and C is 20% less efficient than B. C needs 30 days to finish a job. How many days does A need for the same job?": {
+        "method": "Give B a round daily rate, derive C's and A's from it, then days = total work / A's rate",
+        "catch": "20 days treats 'C is 20% less efficient than B' as 'B is 20% more efficient than C'; the two are not the same.",
+        "wrong_options": {
+            "20 days": "reading C as 20% less than B as if B were 20% more than C",
+            "24 days": "stopping at B's time instead of going on to A",
+            "37.5 days": "multiplying C's days by 1.25 instead of dividing by the faster rate",
+        },
+    },
+    "Working 8 hours a day, A finishes a job in 15 days. B does in 4 hours what A does in 5. How many days does B need for the same job, working 6 hours a day?": {
+        "method": "Total hours = days x hours a day; B's hours = A's hours x 4/5; days = B's hours / 6",
+        "catch": "25 days multiplies A's hours by 5/4, but B is the faster worker and needs fewer hours.",
+        "wrong_options": {
+            "25 days": "scaling A's hours by 5/4 as if B were the slower worker",
+            "20 days": "converting the hours but leaving out B's greater speed",
+            "12 days": "scaling 15 days by 4/5 and leaving out the shorter working day",
+        },
+    },
     "A can do 2/3 of a job in 10 days, and B can do 3/5 of it in 6 days. How long do they take together for the whole job?": {
         "method": "Convert each partial time into full-job time (time / fraction), then invert summed daily rates",
         "catch": "8 days averages the two given times, (10 + 6) / 2, instead of finding each person's time for the whole job.",
@@ -755,23 +773,6 @@ NOTES = {
             "Rs 6,000": "splitting all Rs 15,000 by capital without giving A the 20% fee",
             "Rs 7,500": "splitting the Rs 15,000 profit equally without applying fee or ratio",
             "Rs 9,000": "taking 2/5 of the full Rs 15,000 on top of the Rs 3,000 fee",
-        },
-    },
-    "A is 50% more efficient than B, who can do a job alone in 18 days. How long do they take working together?": {
-        "method": "A time = B time / relative efficiency, then combine rates 1/A + 1/B",
-        "catch": "9 days halves B's 18 days as if A and B were equally fast instead of A being 50% faster.",
-        "wrong_options": {
-            "7.5 days": "averaging 12 and 18 days to 15 and halving by 2 workers",
-            "9 days": "halving 18 days directly as if A had the same rate as B",
-        },
-    },
-    "A is 50% more efficient than B. Together they finish a job in 18 days. How long would A take alone?": {
-        "method": "Express relative daily units, multiply sum by together-days for total work, then divide by A's rate",
-        "catch": "45 days solves B's slower solo time instead of dividing 45 by 1.5 for A's time.",
-        "wrong_options": {
-            "27 days": "multiplying 18 together-days by 1.5 directly instead of 2.5 / 1.5",
-            "36 days": "doubling 18 days as if A and B worked at equal rates",
-            "45 days": "reporting B's slower solo time instead of A's faster time",
         },
     },
     "A is twice as efficient as B and finishes a job in 12 days less than B. Working together, how long do they take?": {
