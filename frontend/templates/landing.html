@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CogniLoop | An adaptive learning study</title>
-    <meta name="description" content="CogniLoop is an adaptive learning system: quiz difficulty follows how you did, Bayesian Knowledge Tracing estimates what you know, and a contextual bandit learns which level works best. It is running as a small learning research study.">
+    <meta name="description" content="CogniLoop is an adaptive learning system: quiz difficulty follows how you did, Bayesian Knowledge Tracing estimates what you know, and a contextual bandit records which level it would choose. It is running as a small learning research study.">
     <meta property="og:title" content="CogniLoop | An adaptive learning study">
     <meta property="og:description" content="A learning research study by Kavya Aggarwal: five short quizzes on one topic, up to about an hour, testing whether quizzes that adapt to you help you learn.">
     <!-- Absolute address: WhatsApp and LinkedIn ignore a relative og:image.
@@ -126,7 +126,7 @@
                     <ul>
                         <li>Watch → checkpoint quiz → adaptive review</li>
                         <li>Per-topic Bayesian mastery tracking</li>
-                        <li>Difficulty adapts via Thompson sampling (adaptive group)</li>
+                        <li>Difficulty follows your last score (adaptive group)</li>
                         <li>In-video checkpoints at 30%, 65%, 85%</li>
                         <li>Learning measured on fixed starting and check quizzes</li>
                     </ul>
@@ -171,7 +171,7 @@
                         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                     </div>
                     <h3>Review</h3>
-                    <p>See your score, how your mastery estimate moved, feedback on the questions you missed, and the lesson notes to revise from.</p>
+                    <p>See your score, where you lost marks and one step to practise, then review your misses one at a time, with a second try before the solution.</p>
                 </div>
             </div>
         </div>
@@ -236,7 +236,7 @@
         <div class="landing-container">
             <p class="section-label">Research Evaluation</p>
             <h2>Built and Tested in the Open</h2>
-            <p class="section-desc">Figures below describe the system and its test suite. CogniLoop has not yet been evaluated with real learners, and makes no claim of measured learning gains.</p>
+            <p class="section-desc">Figures below describe the system and its test suite. A first round with five people shaped this version. No measured learning gains are claimed yet.</p>
 
             <div class="stats-grid">
                 <div class="stat-counter-card">
@@ -297,7 +297,7 @@
                 <div class="proof-card">
                     <div class="proof-number">04</div>
                     <h3>Feedback after every quiz</h3>
-                    <p>After every quiz you see each question you missed, the correct answer and the worked solution, and where you lost marks in each lesson, with links to the lesson notes.</p>
+                    <p>After every quiz you review the questions you missed one at a time: a second try first, then the worked solution, the method, and the trap behind the wrong option.</p>
                 </div>
                 <div class="proof-card">
                     <div class="proof-number">05</div>
@@ -319,7 +319,7 @@
             <p style="color: var(--secondary-color); font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">
                 Curriculum</p>
             <h2>Modules</h2>
-            <p style="color: var(--text-light);">Five topics, each with video lessons, checkpoint questions and quizzes. Pick one and stay with it.</p>
+            <p style="color: var(--text-light);">Five topics, each with video lessons, checkpoint questions and quizzes. Quantitative Aptitude is the one open in this study.</p>
         </div>
 
         <div class="cat-grid">
