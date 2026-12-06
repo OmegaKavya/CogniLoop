@@ -193,16 +193,16 @@ class TestDurability:
         store = store_factory("durable")
         store.write({"written": "before the restart"})
 
-        old = storage_pg._pool
+        old, old_dsn, old_ready = storage_pg._pool, storage_pg._pool_dsn, set(storage_pg._schema_ready)
         storage_pg._pool = None
-        storage_pg._schema_ready = False
+        storage_pg._schema_ready.clear()
         try:
             assert type(store)(store.path).read() == {"written": "before the restart"}
         finally:
             if storage_pg._pool is not None:
                 storage_pg._pool.close()
-            storage_pg._pool = old
-            storage_pg._schema_ready = True
+            storage_pg._pool, storage_pg._pool_dsn = old, old_dsn
+            storage_pg._schema_ready.update(old_ready)
 
 
 class TestQueryList:

@@ -11,7 +11,9 @@ or behaviour logs, so this script removes everything in one pass.
 What it removes, by document:
 
   users           the account row                matched on id or email
-  quiz_attempts   every attempt                  matched on user_id
+  quiz_attempts   every attempt (table rows on   matched on user_id
+                  Postgres, and the version 1
+                  snapshot document)
   user_progress   the per-topic progress map     keyed by user id
   bkt_states      the mastery estimates          keyed by user id
   micro_patterns  the behaviour log              matched on user_id
@@ -63,6 +65,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from backend.storage import open_store, transaction  # noqa: E402
+from backend.attempt_store import PgAttemptRows, open_attempt_rows  # noqa: E402
 from backend.repositories.core_repositories import groups_label  # noqa: E402
 
 DOCUMENTS = {
@@ -95,11 +98,21 @@ def resolve_user(email, user_id):
     return None
 
 
+def _attempt_rows():
+    return open_attempt_rows(DOCUMENTS["quiz_attempts"])
+
+
 def count_matches(uid):
     found = {}
-    attempts = open_store(DOCUMENTS["quiz_attempts"], default=list).read()
-    found["quiz_attempts"] = sum(
-        1 for a in attempts if isinstance(a, dict) and str(a.get("user_id")) == uid)
+    rows = _attempt_rows()
+    found["quiz_attempts"] = rows.count_user(uid)
+    if isinstance(rows, PgAttemptRows):
+        # On Postgres the attempts are table rows; the old attempts document
+        # is kept as the version 1 snapshot and holds their earlier ones.
+        snapshot = open_store(DOCUMENTS["quiz_attempts"], default=list).read()
+        found["quiz_attempts_snapshot"] = sum(
+            1 for a in snapshot if isinstance(a, dict) and str(a.get("user_id")) == uid
+        ) if isinstance(snapshot, list) else 0
     patterns = open_store(DOCUMENTS["micro_patterns"], default=list).read()
     found["micro_patterns"] = sum(
         1 for p in patterns if isinstance(p, dict) and str(p.get("user_id")) == uid)
@@ -154,7 +167,10 @@ def _delete(uid):
         store.update_replacing(mutate, default=list)
         return count["n"]
 
-    removed["quiz_attempts"] = drop_from_list(DOCUMENTS["quiz_attempts"], "user_id")
+    rows = _attempt_rows()
+    removed["quiz_attempts"] = rows.delete_user(uid)
+    if isinstance(rows, PgAttemptRows):
+        removed["quiz_attempts_snapshot"] = drop_from_list(DOCUMENTS["quiz_attempts"], "user_id")
     removed["micro_patterns"] = drop_from_list(DOCUMENTS["micro_patterns"], "user_id")
     # Screenshots sent with feedback are their own documents beside it. The
     # store cannot delete a document, so each is emptied: nothing of it is left.

@@ -33,8 +33,9 @@ from contextlib import contextmanager
 from backend.storage import match_text
 
 _pool = None
+_pool_dsn = None
 _pool_guard = threading.Lock()
-_schema_ready = False
+_schema_ready = set()
 
 # The connection an enclosing transaction is using, if any. Thread-local
 # because each gunicorn worker thread handles one request at a time and must
@@ -115,11 +116,17 @@ def pool():
     connection would turn a missing variable into a crash loop on a host that
     redeploys per commit.
     """
-    global _pool
-    if _pool is None:
+    global _pool, _pool_dsn
+    # Built for the address DATABASE_URL names now, and rebuilt when it
+    # changes: a pool kept from an earlier address would send every later
+    # query there, whatever DATABASE_URL says.
+    dsn = _dsn()
+    if _pool is None or _pool_dsn != dsn:
         with _pool_guard:
-            if _pool is None:
+            if _pool is None or _pool_dsn != dsn:
                 from psycopg_pool import ConnectionPool
+
+                previous = _pool
 
                 # prepare_threshold=None disables psycopg's automatic prepared
                 # statements. They break against a transaction-mode pooler such
@@ -145,7 +152,7 @@ def pool():
                 # max_idle: close connections idle for a minute rather than the
                 # default ten, so few dead ones are left for the check to find.
                 _pool = ConnectionPool(
-                    _dsn(),
+                    dsn,
                     min_size=0,
                     max_size=4,
                     open=True,
@@ -154,6 +161,9 @@ def pool():
                     check=ConnectionPool.check_connection,
                     kwargs={"prepare_threshold": None},
                 )
+                _pool_dsn = dsn
+                if previous is not None:
+                    previous.close()
     return _pool
 
 
@@ -164,8 +174,8 @@ def ensure_schema():
     is rejected at the boundary instead of surfacing as a JSONDecodeError on
     the next read.
     """
-    global _schema_ready
-    if _schema_ready:
+    dsn = _dsn()
+    if dsn in _schema_ready:
         return
     with pool().connection() as conn:
         with conn.cursor() as cur:
@@ -179,7 +189,7 @@ def ensure_schema():
                 """
             )
         conn.commit()
-    _schema_ready = True
+    _schema_ready.add(dsn)
 
 
 class PgStore:

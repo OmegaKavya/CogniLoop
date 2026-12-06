@@ -9,10 +9,12 @@ and the second write would discard the first -- losing a registration, a quiz
 attempt or a progress update.
 """
 
+import os
 import random
 import secrets
 
 from backend import config
+from backend.attempt_store import PgAttemptRows, open_attempt_rows
 from backend.repositories.base_repository import BaseJsonRepository
 
 
@@ -319,28 +321,40 @@ class UserProgressRepository(BaseJsonRepository):
         self._store.update_replacing(mutate, default=dict)
 
 
-class QuizAttemptRepository(BaseJsonRepository):
-    def __init__(self, file_path=None):
-        super().__init__(file_path or config.QUIZ_ATTEMPTS_PATH)
+class QuizAttemptRepository:
+    """Quiz attempts, one row each (backend/attempt_store.py): a table on
+    Postgres, a JSON list in a file otherwise."""
 
-    # The attempts document is the one that grows without bound: every learner
-    # appends to the same array, and each entry carries the full text, options
-    # and per-question feedback of the quiz that produced it. Reading it whole
-    # to render one dashboard was fine against a local file and is not fine
-    # against a database on another host.
-    #
-    # `RESPONSE_KEYS` names the heavy part. Only three places need it: the quiz
-    # generator, which avoids repeating recent questions, and the two pages
-    # that display a single attempt. Every other caller shows scores, mastery
-    # and timestamps, so it asks for the rows without it.
+    def __init__(self, file_path=None):
+        self.file_path = file_path or config.QUIZ_ATTEMPTS_PATH
+        self._rows_cache = None
+        self._rows.ensure_exists()
+
+    @property
+    def _rows(self):
+        """Resolved from `file_path` and the environment on each access, like
+        the document stores, so tests can redirect it."""
+        on_postgres = bool(os.environ.get("DATABASE_URL", "").strip())
+        rows = self._rows_cache
+        if rows is None or rows.path != self.file_path or isinstance(rows, PgAttemptRows) != on_postgres:
+            rows = self._rows_cache = open_attempt_rows(self.file_path)
+        return rows
+
+    # `RESPONSE_KEYS` names the heavy part of an attempt: the full text,
+    # options and feedback of every question. Only the quiz generator, which
+    # avoids repeating recent questions, and the two pages that display a
+    # single attempt need it; every other caller asks for the rows without it.
     RESPONSE_KEYS = ("question_results",)
+
+    def get_all(self):
+        return self._rows.read()
 
     def get_user_attempts(self, user_id, topic_id=None, include_responses=True):
         match = {"user_id": user_id}
         if topic_id is not None:
             match["topic_id"] = topic_id
         drop = () if include_responses else self.RESPONSE_KEYS
-        return self._store.query_list(match=match, drop_keys=drop)
+        return self._rows.query(match=match, drop_keys=drop)
 
     def get_attempt(self, user_id, attempt_id):
         """One attempt, complete, scoped to its owner.
@@ -349,8 +363,7 @@ class QuizAttemptRepository(BaseJsonRepository):
         handed out in URLs, and a bare id lookup would let a signed-in learner
         read somebody else's answers by changing the path.
         """
-        rows = self._store.query_list(
-            match={"user_id": user_id, "attempt_id": attempt_id})
+        rows = self._rows.query(match={"user_id": user_id, "attempt_id": attempt_id})
         return rows[-1] if rows else None
 
     def latest_attempt(self, user_id):
@@ -358,86 +371,39 @@ class QuizAttemptRepository(BaseJsonRepository):
         return rows[-1] if rows else None
 
     def all_attempts(self, include_responses=True):
-        """Every attempt, for the research analytics endpoint.
-
-        Reads the document once and groups in memory, rather than calling
-        get_user_attempts (a full read) once per registered user.
-        """
+        """Every attempt, for the research analytics and admin pages."""
         drop = () if include_responses else self.RESPONSE_KEYS
-        return self._store.query_list(drop_keys=drop)
+        return self._rows.query(drop_keys=drop)
 
     def add_attempt(self, attempt_data):
-        def mutate(attempts):
-            attempts.append(attempt_data)
-            return attempts
-
-        self._store.update_replacing(mutate, default=list)
+        self._rows.add(attempt_data)
 
     def set_summary(self, user_id, attempt_id, summary):
-        """Replace one attempt's review summary, under the document lock."""
+        """Replace one attempt's review summary."""
         return _set_attempt_field(self, user_id, attempt_id, "summary", summary)
 
     def record_retry(self, user_id, attempt_id, index, entry):
         """Store a review-page retry of question `index` unless one is stored
         already: the first retry counts. Returns "stored", "exists" or None
         when the attempt is not found."""
-        outcome = {"value": None}
+        def change(attempt):
+            retries = attempt.setdefault("retries", {})
+            if str(index) in retries:
+                return "exists"
+            retries[str(index)] = entry
+            return "stored"
 
-        def mutate(attempts):
-            for attempt in attempts:
-                if (str(attempt.get("user_id")) == str(user_id)
-                        and attempt.get("attempt_id") == attempt_id):
-                    retries = attempt.setdefault("retries", {})
-                    if str(index) in retries:
-                        outcome["value"] = "exists"
-                    else:
-                        retries[str(index)] = entry
-                        outcome["value"] = "stored"
-                    break
-            return attempts
-
-        self._store.update_replacing(mutate, default=list)
-        return outcome["value"]
+        found, value = self._rows.update(user_id, attempt_id, change)
+        return value if found else None
 
     def set_insights(self, user_id, attempt_id, insights):
-        """Replace one attempt's ai_insights, under the document lock.
-
-        Written after the response has been sent, by the thread that produced
-        the model version. It runs inside update_replacing for the usual
-        reason: another learner may be appending an attempt at the same moment,
-        and a read-then-write would drop whichever of the two landed first.
-
-        Returns True if the attempt was found.
-        """
-        found = {"ok": False}
-
-        def mutate(attempts):
-            for attempt in attempts:
-                if (str(attempt.get("user_id")) == str(user_id)
-                        and attempt.get("attempt_id") == attempt_id):
-                    attempt["ai_insights"] = insights
-                    found["ok"] = True
-                    break
-            return attempts
-
-        self._store.update_replacing(mutate, default=list)
-        return found["ok"]
+        """Replace one attempt's ai_insights. Returns True if it was found."""
+        return _set_attempt_field(self, user_id, attempt_id, "ai_insights", insights)
 
 
 def _set_attempt_field(repo, user_id, attempt_id, field, value):
-    found = {"ok": False}
-
-    def mutate(attempts):
-        for attempt in attempts:
-            if (str(attempt.get("user_id")) == str(user_id)
-                    and attempt.get("attempt_id") == attempt_id):
-                attempt[field] = value
-                found["ok"] = True
-                break
-        return attempts
-
-    repo._store.update_replacing(mutate, default=list)
-    return found["ok"]
+    found, _ = repo._rows.update(user_id, attempt_id, lambda attempt: attempt.__setitem__(field, value))
+    return found
 
 
 class FeedbackRepository(BaseJsonRepository):
