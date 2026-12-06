@@ -75,3 +75,15 @@ def test_feedback_counts_reach_version_2_participants_by_group(client):
     with patch.object(config, 'ADMIN_EMAILS', frozenset({email})):
         admin = client.get('/admin/feedback').get_data(as_text=True)
     assert "qa: control group" in admin
+
+
+def test_reports_and_summary_answers_never_use_up_the_feedback_form(client):
+    """One sitting can bring more reports and summary answers than the form's
+    hourly budget; the form must still be accepted at the end."""
+    user_id, _ = _register(client)
+    attempt_id = _attempt(user_id)
+    for _ in range(config.FEEDBACK_MAX + 2):
+        assert client.post('/api/question-report', json={
+            "attempt_id": attempt_id, "index": 0, "reason": "unclear"}).get_json()["success"]
+    sent = client.post('/feedback', json={"difficulty": "changed", "improvements": "More hard ones."})
+    assert sent.status_code == 200 and sent.get_json()["success"]

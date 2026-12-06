@@ -365,6 +365,11 @@ ANALYTICS_WINDOW_SECONDS = env_int("ANALYTICS_WINDOW_SECONDS", 300)
 # session, low enough that a script cannot fill the document.
 FEEDBACK_MAX = env_int("FEEDBACK_MAX", 10)
 FEEDBACK_WINDOW_SECONDS = env_int("FEEDBACK_WINDOW_SECONDS", 3600)
+# Question reports and "did this summary make sense?" answers per account, a
+# budget of their own: one sitting can reach 44 questions and 5 summaries, and
+# sharing the feedback form's budget could leave the form refused at the end.
+REPORT_MAX = env_int("REPORT_MAX", 60)
+REPORT_WINDOW_SECONDS = env_int("REPORT_WINDOW_SECONDS", 3600)
 # Quiz starts and saved answers per account: one write per question, so a
 # minute of quick answering is well inside it.
 QUIZ_PROGRESS_MAX = env_int("QUIZ_PROGRESS_MAX", 120)

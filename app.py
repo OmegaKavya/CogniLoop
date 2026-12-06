@@ -74,6 +74,8 @@ analytics_limiter = SlidingWindowLimiter(
     config.ANALYTICS_MAX, config.ANALYTICS_WINDOW_SECONDS)
 feedback_limiter = SlidingWindowLimiter(
     config.FEEDBACK_MAX, config.FEEDBACK_WINDOW_SECONDS)
+report_limiter = SlidingWindowLimiter(
+    config.REPORT_MAX, config.REPORT_WINDOW_SECONDS)
 quiz_progress_limiter = SlidingWindowLimiter(
     config.QUIZ_PROGRESS_MAX, config.QUIZ_PROGRESS_WINDOW_SECONDS)
 
@@ -85,6 +87,7 @@ ALL_LIMITERS = {
     "video tracking": video_track_limiter,
     "analytics": analytics_limiter,
     "feedback": feedback_limiter,
+    "question reports and summary answers": report_limiter,
     "quiz progress": quiz_progress_limiter,
 }
 
@@ -176,6 +179,9 @@ def _client_address():
         print(f"[rate-limit] CF-Connecting-IP present: {'yes' if cf else 'no'}; "
               f"differs from rightmost X-Forwarded-For: "
               f"{'yes' if cf and forwarded and cf != forwarded[-1] else 'no'}")
+    # Safe to trust on Render: Cloudflare refuses a request that already
+    # carries CF-Connecting-IP (error 1000), and the service is reachable only
+    # through Cloudflare, so the header is always Cloudflare's own.
     if config.TRUST_CF_CONNECTING_IP and cf:
         try:
             return str(ipaddress.ip_address(cf))
@@ -1109,7 +1115,7 @@ def question_report():
     if 'user_id' not in session:
         return jsonify({'success': False, 'message': 'Not logged in'}), 401
     user_id = str(session['user_id'])
-    if not feedback_limiter.record(user_id):
+    if not report_limiter.record(user_id):
         return jsonify({'success': False, 'message': 'Too many reports. Please wait a moment.'}), 429
     data = request.get_json(silent=True) or {}
     reason = data.get('reason')
@@ -1151,7 +1157,7 @@ def summary_feedback():
     if 'user_id' not in session:
         return jsonify({'success': False, 'message': 'Not logged in'}), 401
     user_id = str(session['user_id'])
-    if not feedback_limiter.record(user_id):
+    if not report_limiter.record(user_id):
         return jsonify({'success': False, 'message': 'Too many requests. Please wait a moment.'}), 429
     data = request.get_json(silent=True) or {}
     answer = data.get('answer')
