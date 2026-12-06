@@ -13,20 +13,27 @@
             </p>
         </div>
         <div class="footer-links">
+            {# The landing page sends a signed-in visitor to the dashboard, so its
+               sections are linked only for visitors who are signed out. #}
             <div class="footer-col">
                 <h4>Platform</h4>
                 <a href="{{ url_for('about') }}">How CogniLoop works</a>
+                {% if session.get('user_id') %}
+                <a href="{{ url_for('dashboard') }}#topics">Courses</a>
+                <a href="{{ url_for('about') }}#groups">Research</a>
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('progress_page') }}">Progress</a>
+                {% else %}
                 <a href="{{ url_for('index') }}#courses">Courses</a>
                 <a href="{{ url_for('index') }}#research-stats">Research</a>
-                {% if session.get('user_id') %}
-                <a href="{{ url_for('dashboard') }}">Dashboard</a>
-                {% else %}
                 <a href="{{ url_for('register') }}">Take part</a>
                 {% endif %}
             </div>
             <div class="footer-col">
                 <h4>Research</h4>
+                {% if not session.get('user_id') %}
                 <a href="{{ url_for('index') }}#why-cogniloop">Why CogniLoop</a>
+                {% endif %}
                 <a href="{{ url_for('privacy') }}">Privacy and consent</a>
                 {% if session.get('user_id') %}
                 <a href="{{ url_for('feedback_page') }}">Send feedback</a>

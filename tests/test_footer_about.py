@@ -54,3 +54,39 @@ def test_robots_allow_the_about_page(client):
 def test_only_the_landing_page_keeps_the_original_dark_footer(client):
     assert 'site-footer--app' not in client.get('/').get_data(as_text=True)
     assert 'site-footer--app' in client.get('/privacy').get_data(as_text=True)
+
+
+def _footer_links(html):
+    import re
+    footer = html[html.index(FOOTER):html.index('</footer>')]
+    return [h for h in re.findall(r'href="([^"]+)"', footer) if h.startswith('/')]
+
+
+def _lands(client, href):
+    """The page a footer link reaches and whether its #section is on it."""
+    path, _, anchor = href.partition('#')
+    res = client.get(path)
+    if res.status_code in (301, 302):
+        path = res.headers['Location']
+        res = client.get(path)
+    html = res.get_data(as_text=True)
+    return path, res.status_code, (not anchor or f'id="{anchor}"' in html)
+
+
+def test_every_footer_link_reaches_its_own_section_signed_in_or_out(client):
+    """The landing page sends a signed-in visitor to the dashboard, which once
+    sent "Courses", "Research" and "Why CogniLoop" there instead."""
+    with patch.object(app_module.video_repo, 'get_all_videos', return_value=VIDEOS):
+        for signed_in in (False, True):
+            if signed_in:
+                _register(client)
+            links = _footer_links(client.get('/about').get_data(as_text=True))
+            assert links, signed_in
+            for href in links:
+                landed, status, has_section = _lands(client, href)
+                assert status == 200 and has_section, (signed_in, href)
+                if href.split('#')[0] not in ('/dashboard', '/'):
+                    assert '/dashboard' not in landed, (signed_in, href)
+            if signed_in:
+                assert '/dashboard#topics' in links and '/about#groups' in links
+                assert '/#why-cogniloop' not in links
