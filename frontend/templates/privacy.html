@@ -35,8 +35,8 @@
         <p>CogniLoop adapts the difficulty of your next quiz to how you answered the last one. The study asks whether
             that helps people learn. Participants are placed automatically, half in a group whose quiz difficulty
             adapts and half in a group with a fixed, medium difficulty. You are not told which.</p>
-        <p>Taking part means one sitting of about 20 to 30 minutes, or three of about 15 minutes over roughly two weeks.
-            There are no known risks beyond those of taking an ordinary online quiz, and no direct benefit beyond the
+        <p>Taking part means five short quizzes on one topic, either in one sitting of up to about an hour of quizzes, or in two
+            sessions at least two days apart. There are no known risks beyond those of taking an ordinary online quiz, and no direct benefit beyond the
             practice. It is entirely voluntary.</p>
         <p>The study is <strong>open to adults only (18 or over)</strong>. It is independent research and has not
             been reviewed by an institutional ethics board.</p>
@@ -50,6 +50,7 @@
         <ul>
             <li>Your name and email. The email is used only to sign you in and is never contacted or shared; your
                 name is shown on your own dashboard.</li>
+            <li>Whether you have used CogniLoop before, if you answer that question at sign-up.</li>
             <li>Your password, stored only as a salted hash, never in readable form.</li>
             <li>For each quiz: the questions, the option you picked, how long you took on each, whether you opened
                 the hint, and your score.</li>
@@ -60,9 +61,13 @@
             <li>What the system works out from your quizzes: its estimate of your mastery and which difficulty it
                 chose next. Grouping learners by learning style is switched off in this study, so everyone is
                 recorded under the same general profile.</li>
-            <li>Which of the study's two groups you were placed in.</li>
+            <li>Which of the study's two groups you were placed in, and which track you chose (one sitting or two
+                sessions).</li>
             <li>When you agreed to this statement, and which version of it you saw.</li>
-            <li>Anything you choose to send through the Feedback page, stored with your account.</li>
+            <li>Anything you choose to send through the Feedback page, including a screenshot if you attach one,
+                stored with your account.</li>
+            <li>If you report a question on the review page, the reason you chose and any note, with the question,
+                its level and topic.</li>
             <li>If you answer whether a review summary made sense, your answer and any note, with the summary
                 you saw.</li>
         </ul>
@@ -70,11 +75,13 @@
             never stored.</p>
 
         <h2>The external AI {{ 'providers' if ai_providers|length > 1 else 'provider' }}</h2>
-        <p>To generate questions and write feedback, the following is sent to {{ 'external AI providers' if ai_providers|length > 1 else 'an external AI provider' }},
+        <p>The quiz questions in this study are written and checked by hand. An AI model writes two things: the
+            short summary after each quiz, and the worked solution for any question that has no hand-written one.
+            For these, the following is sent to {{ 'external AI providers' if ai_providers|length > 1 else 'an external AI provider' }},
             <strong>{{ ai_providers | join(', ') }}</strong>: the quiz questions and their correct answers, the
-            options you picked and how long you took, your score, and the system's estimates of your level, pace
-            and the general learner profile, which is the same for everyone. <strong>Your name, email and account are never sent.</strong> Grading itself
-            is done on the server, not by the AI provider. If you would rather none of this were sent, please do not
+            options you picked, and what the system works out from your quiz, such as how many you got right and
+            which kind of question cost you the most marks. <strong>Your name, email and account are never
+            sent.</strong> Grading itself is done on the server, not by the AI provider. If you would rather none of this were sent, please do not
             take part.</p>
 
         <h2>Other services the site uses</h2>

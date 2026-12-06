@@ -9,8 +9,9 @@ final check quiz) is covered below. Your time is what makes the
 study work, and I'm grateful for it.
 
 CogniLoop is an adaptive learning system I built. It changes the difficulty of
-your next quiz based on how you answered the last one. It has only ever been
-tested on simulated learners. I need real ones.
+your next quiz based on how you answered the last one. Five people tried the
+first version, and this one is rebuilt from what they found. I need more real
+learners.
 
 **Getting answers wrong is useful.** Possibly more useful than getting them
 right.
@@ -24,7 +25,7 @@ You're doing two jobs for me, and they matter equally:
 2. **Telling me what's bad.** I built this, so I'm the worst person to judge
    it. I need you to find what doesn't work: a wrong answer key, a badly
    worded question, an "easy" question that's trivial or a "hard" one that
-   isn't, advice that says nothing, a screen that confuses you, anything that
+   isn't, a summary that says nothing, a screen that confuses you, anything that
    looks broken or cheap.
 
 **Please don't be polite.** "This is fine" tells me nothing. "Question 6 had
@@ -42,11 +43,12 @@ that your quiz answers, response times and scores can be used in my research,
 including in an academic paper, **reported only as anonymous aggregates, never
 individually and never by name**.
 
-**One thing you should know:** to generate questions and write your feedback,
-the system sends quiz content to an external AI provider (Groq): the
-questions and their answers, which options you picked and how long you took,
-your score, and the system's estimate of your level. **Your name, email and
-account are never sent.** If you'd rather that didn't happen, don't take part,
+**One thing you should know:** the questions are written by hand, but an AI
+model writes the short summary after each quiz and some worked solutions. For
+that, the system sends quiz content to an external AI provider (Groq): the
+questions and their answers, which options you picked, and what the system
+works out from your quiz, such as how many you got right. **Your name, email
+and account are never sent.** If you'd rather that didn't happen, don't take part,
 and no hard feelings.
 
 You can stop at any point, and ask me to delete your data, without giving a
@@ -61,15 +63,18 @@ https://cogniloop-2svo.onrender.com/privacy.
 
 ## Pick your track
 
-| | **Track A: one sitting** | **Track B: contributor** |
+| | **Track A: one sitting** | **Track B: two sessions** |
 |---|---|---|
-| Time | About 20 to 30 minutes, once | About 15 minutes × 3, over ~2 weeks |
-| What it gives me | Response-time data, bug reports, question quality | All of that **plus** whether people actually learn |
-| Pick this if | You can spare one block | You're willing to come back twice |
+| Time | Up to about an hour of quizzes, once | Up to about 40 minutes, then up to about 30 minutes at least two days later |
+| What it gives me | Response-time data, bug reports, question quality | All of that **plus** whether missed questions stick after a real gap |
+| Pick this if | You can spare one block | You're willing to come back once |
 
-**Track B is worth far more to me**, because improvement can only be measured
-across sessions. But Track A is genuinely useful, so don't pick B unless you'll
-actually return.
+**Track B is worth more to me**, because it is the only way to see whether the
+questions you missed come back right after a gap. But Track A is genuinely
+useful, so don't pick B unless you'll actually return.
+
+You choose the track on the Start card of your first quiz, and the choice is
+kept for that topic.
 
 ---
 
@@ -82,55 +87,75 @@ read on.
 
 **2. Sign up.** Any email, never contacted or shared. **Use a throwaway
 password, not a real one.** The sign-up page shows the consent statement in
-short and asks you to tick a box agreeing to it.
+short and asks you to tick a box agreeing to it. **If you took part in the
+first round,** sign up again with a different email address and answer **Yes**
+to "Have you used CogniLoop before?". Your old account will not sign in any
+more.
 
-**3. Open Quantitative Aptitude.** It is the only topic open in this pilot,
-so that everyone's results can be compared: percentages, ratios, speed and
-distance, time and work. It needs no background, though the hardest
-questions are genuinely hard.
+**3. Open Quantitative Aptitude.** It is the only topic open for now, so that
+everyone's results can be compared: percentages, ratios, speed and distance,
+time and work. It needs no background, though the hardest questions are
+genuinely hard.
+
+---
+
+## How the quizzes work
+
+There are five quizzes: a **Starting quiz**, three **practice quizzes** and a
+**final check quiz**. The starting and final check quizzes are 10 questions;
+each practice quiz is 8. You get 90 seconds a question.
+
+- Each quiz opens with a **Start** button, and the timer starts when you press
+  it. After that, leaving or refreshing the page does not pause it: you come
+  back to the question you were on, with the time that is left.
+- Press **Save and next** to lock in each answer; you cannot go back to an
+  earlier question. With nothing picked, it asks you to press again before
+  skipping.
+- The **Starting quiz** runs from easy to hard and has no hints, so don't worry
+  about the hard ones. The final check quiz has no hints either.
+- In practice quizzes, a hint becomes available halfway through each question's time.
+- Questions you missed come back in later practice quizzes.
+
+After each quiz you get a results page with your score, where you lost marks
+and one step to practise. **Open the review**: it starts with a short summary,
+then shows one question at a time, the ones you missed first, and asks you to
+try a missed question again before showing the solution. The retry is practice
+and never changes your score.
 
 ---
 
 ## Track A: one sitting
 
-Take the same quiz **4 times in a row**. Each practice run is 8 questions, with
-60 seconds a question; the starting and final check quizzes are 10. Each quiz
-opens with a **Start** button, and the timer starts when you press it. After
-that, leaving or refreshing the page does not pause it: you come back to the
-question you were on, with the time that is left. Press **Save and next** to lock in each answer; you cannot go back to an earlier question. With nothing picked, it asks you to press again before skipping. Your
-first one is labelled **Starting quiz**: it runs from easy to hard and has no
-hints, so don't worry about the hard ones.
+Take the **Starting quiz**, then the three practice quizzes, pressing **Take
+the next quiz** on each results page. After the third practice quiz the
+results page offers **Take the final check quiz**: do that one too. **This
+last one is the one that counts most**: without it, your runs can't be
+measured.
 
-Then press **Take the final check quiz** on the results page and do that one
-too. **This last one is the one that counts most**: without it, your runs
-can't be measured.
-
-Glance at your results page between runs. That's it. Then answer the four
-questions at the bottom of this page.
+Glance at the review between quizzes. Then fill in the Feedback page (below).
 
 ---
 
-## Track B: contributor
+## Track B: two sessions
 
-**Session 1 (today):** take the quiz **3 times**. The first is labelled
-**Starting quiz**: that's your starting point. The results page starts
-offering **Take the final check quiz** from session 2. **Don't take it until
-the end of session 3**: it can be taken only once.
+**Session 1 (today):** the **Starting quiz** and practice quizzes 1 and 2.
 
-**Then, before session 2:** spend 10 to 15 minutes on that topic's modules inside
-the app (the videos and notes on the topic page). This matters: I'm testing
-whether the system teaches, so please learn from *it*, not from elsewhere.
+**Then, before session 2:** spend 10 to 15 minutes on the topic's lessons
+inside the app (the videos and notes on the topic page). This matters: I'm
+testing whether the system teaches, so please learn from *it*, not from
+elsewhere.
 
-**Session 2 (2 to 4 days later):** take the quiz **3 times**, and again skip
-the final check quiz.
+**Session 2 (2 to 4 days later):** practice quiz 3, then **Take the final check
+quiz** on its results page. It's the one that counts most. Then fill in the
+Feedback page.
 
-**Session 3 (about a week after that):** take the quiz **3 times**, then press
-**Take the final check quiz** on the results page and do that one too. It's
-the one that counts most. Then answer the four questions below.
+Session 2 opens two days after your starting quiz; before that, the site tells
+you when it opens. Same login, same topic, both times. If you miss the timing
+by a few days it's fine. Just don't stop halfway, because a half-finished
+Track B tells me less than a completed Track A.
 
-Same login, same topic, every time. If you miss the timing by a few days it's
-fine. Just don't stop halfway, because a half-finished Track B tells me less
-than a completed Track A.
+After the final check quiz you can keep practising with no timer and hints on
+every question, if you want to. It isn't part of the study.
 
 ---
 
@@ -170,17 +195,15 @@ tells me whether you learned, not just whether you were given easier questions.
 
 → *This is why one quiz is no use.*
 
-**3. Whether the generated questions are any good.** Practice questions are
-written by a model, fresh for each quiz, except the easy and hard ones, which
-are hand-written and checked, like the starting and final check quizzes. A few may
-come from a short hand-written set when the model is unavailable. Nobody
-outside my own testing has judged them.
+**3. Whether the questions are any good.** Every question is written and
+checked by hand, its answer recomputed, but nobody outside my own testing has
+judged them. If one looks wrong, press **Report this question** on the review
+page: wrong answer key, unclear wording, too easy or too hard for its level.
 
 → *This is why "question 4 was nonsense" is genuinely valuable.*
 
-**Track B adds a fourth:** whether your scores move across sessions. That is
-the only question that cannot be answered in a single sitting, and it's the
-one I care most about.
+**Track B adds a fourth:** whether the questions you missed in session 1 come
+back right after the gap. That is the one thing a single sitting cannot show.
 
 **What I'm not measuring: you.** There's no pass mark. A session where you got
 everything wrong is exactly as useful as one where you aced it.
@@ -190,29 +213,33 @@ everything wrong is exactly as useful as one where you aced it.
 ## Tell me how it went, on the Feedback page
 
 When you finish, open **Feedback** in the menu, or **Tell me how it went** on your
-results page. It asks:
+results page. It asks five short questions, one per screen, each skippable:
 
-1. **Did the difficulty change** as you went, or feel flat?
-2. **Were the questions sensible?** Say which ones were nonsense or wrong.
-3. **Was the advice after each quiz useful, or generic filler?**
+1. **Did the difficulty change** as you went?
+2. **Was your review after each quiz useful?**
+3. **Would you come back to practise on your own?** And why, or why not.
 4. **Did anything break, look wrong or confuse you?** Especially small things.
-5. **What would make it better to use?** Anything you wished it did.
+   You can attach a screenshot.
+5. **What would you change?** Anything you wished it did.
 
-*Track B, also:* whether it felt easier by session 3. Short answers are fine, and you
-can send it more than once. It comes straight to me; nobody else sees it.
+Two smaller questions come up along the way: **Report this question** on each
+question in the review, and **Did this summary make sense?** under the summary.
+Short answers are fine, and you can send feedback more than once. It comes
+straight to me; nobody else sees it.
 
 ---
 
 ## Privacy
 
 Recorded: your name and email (to sign in, never contacted), your quiz
-answers, timings and scores, whether you opened hints, how you watch the topic
-videos, and what the system estimates from those. The full list, who else
+answers, timings and scores, whether you opened hints, your retries on the
+review page, how you watch the topic videos, what the system estimates from
+those, and any feedback, question reports or screenshots you send. The full list, who else
 handles it, and how long it's kept are on the privacy page:
 https://cogniloop-2svo.onrender.com/privacy.
 
-Your quiz content passes through an external AI provider (Groq) to generate
-questions and write feedback, **without your name or email attached**.
+Your quiz content passes through an external AI provider (Groq) to write the
+summary and some worked solutions, **without your name or email attached**.
 Grading is done on the server. No one but me sees your individual results.
 
 Say the word, or email aggarwalkaavya23@gmail.com, and I delete your data,
@@ -224,6 +251,8 @@ apart from your small share in the anonymous group-level statistics.
 - **Left a quiz by mistake** → go back to the dashboard and press **Continue
   your quiz**. Your answers are saved; the question you were on kept its timer.
 - **"Quiz session expired"** → refresh, start the quiz again.
+- **"Track B: your second session opens two days after your starting quiz"**
+  → that's expected. Come back after the time it shows.
 - **Anything else** → stop and tell me what you saw, on the Feedback page or
   directly. A bug you found beats a quiz you finished.
 

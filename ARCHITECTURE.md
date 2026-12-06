@@ -28,9 +28,9 @@ flowchart LR
     QG -->|primary| GR[Groq: openai/gpt-oss-20b]
     QG -->|development only| O[Ollama: llama3.2]
     QG -->|always available| HB[Hand-written question bank]
-    QG -->|hard Quantitative Aptitude| HP[Hand-written hard pool]
+    QG -->|Quantitative Aptitude, every level| HP[Hand-written pools: easy, medium, hard]
     F --> PF[Written starting and check quizzes]
-    QI -->|background rewrite| GR
+    QI -->|review summary, in the background| GR
     QG --> RAG[Transcript retrieval: ChromaDB]
     RAG --> YT[YouTube transcripts, when available]
 
@@ -111,8 +111,11 @@ flowchart LR
   one has been fitted. None is fitted in the deployed pilot, so the context
   $C$ is "General Learner" for everyone and the bandit adapts on mastery band
   alone.
-- `backend/quiz/quiz_generator.py`: generation through Groq, then Ollama in
-  development, then the hand-written bank. The prompt defines each tier in
+- `backend/quiz/quiz_generator.py`: a topic with a written pool at the
+  requested level is served from it and never reaches a model (Quantitative
+  Aptitude has all three: `easy_pool.py`, `medium_pool.py`, `hard_pool.py`).
+  Otherwise generation through Groq, then Ollama in development, then the
+  hand-written bank. The prompt defines each tier in
   words, with worked Quantitative Aptitude examples, and the tier is the only
   thing that sets difficulty. A malformed question is dropped on its own
   rather than sinking the quiz, and numeric options are written to the same

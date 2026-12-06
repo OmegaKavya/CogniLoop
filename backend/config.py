@@ -351,7 +351,7 @@ CHECK_QUIZ_AFTER_ATTEMPTS = env_int("CHECK_QUIZ_AFTER_ATTEMPTS", 4)
 # consent can be shown against the exact text they saw. Change this whenever
 # the statement on the sign-up page or /privacy changes in substance (for
 # example, a new AI provider), so later sign-ups are distinguishable.
-CONSENT_VERSION = "2026-12-01"
+CONSENT_VERSION = "2026-12-07"
 
 # Who participants are told to write to, on the sign-up page and /privacy.
 RESEARCH_CONTACT_EMAIL = os.environ.get("RESEARCH_CONTACT_EMAIL", "aggarwalkaavya23@gmail.com")

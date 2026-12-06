@@ -3,7 +3,7 @@
 **Author**: Kavya Aggarwal
 
 [![Python Version](https://img.shields.io/badge/python-3.12-blue.svg)](https://python.org)
-[![Tests](https://img.shields.io/badge/tests-720%2B-emerald.svg)](#)
+[![Tests](https://img.shields.io/badge/tests-850%2B-emerald.svg)](#)
 [![License](https://img.shields.io/badge/license-MIT-amber.svg)](LICENSE)
 [![Evaluation](https://img.shields.io/badge/real--learner%20pilot-in%20progress-lightgrey.svg)](#evaluation-status)
 
@@ -36,19 +36,25 @@ at the Journal of Educational Data Mining.
   fitted in the deployed pilot, so every learner is "General Learner" there.
 - **Writing questions.** Groq (`openai/gpt-oss-20b` by default) writes each
   quiz to a written definition of its level, with transcript passages
-  retrieved through ChromaDB when a transcript is available. Easy and hard
-  Quantitative Aptitude quizzes come from hand-written, checked pools instead:
-  tested on 3 December 2026, this model's hard questions were right but not
-  hard, and a larger model's were hard but mostly wrong; in the pilot its easy
-  questions broke the level's rules and repeated across quizzes. A hand-written question bank
+  retrieved through ChromaDB when a transcript is available. In the pilot no
+  model writes questions: every Quantitative Aptitude quiz comes from
+  hand-written, checked pools (easy 207, medium 300, hard 200), each key
+  recomputed by a test. Tested on 3 December 2026, this model's hard questions
+  were right but not hard, and a larger model's were hard but mostly wrong; in
+  the first round its easy questions broke the level's rules and repeated
+  across quizzes, and its medium questions were answered correctly only 24% of
+  the time. The generator still serves the other topics. A hand-written question bank
   covers every topic when the model is unavailable, and each attempt records
   which source it used.
 - **Grading and feedback.** Answers are graded by exact matching on the
   server. The model writes per-question feedback, told the verdict rather
   than asked for it, except where a checked explanation was written by hand;
-  the starting and check quizzes get none. Answer times feed a diagnosis
-  (rushed guess, took long but still wrong), and the model rewrites the advice
-  in the background after the response. Links shown with feedback come only from a fixed list of checked
+  the starting and check quizzes get none. After each quiz the model writes a
+  short summary in the background from facts the server computes (score, the
+  strongest kind of question, the kind that cost most marks, one step to
+  practise); a check rejects any summary naming a question or kind not in
+  those facts, and a plain version built from the facts is shown until then
+  or instead. Links shown with feedback come only from a fixed list of checked
   pages; the model is never trusted with a URL.
 - **Graceful degradation.** Generation, feedback and insights fall back from
   the hosted model to a local Ollama model (development only) to the
@@ -95,8 +101,11 @@ The pilot asks whether difficulty that adapts to a learner helps them learn.
   is independent research and has not been reviewed by an institutional
   ethics board, which `/privacy` states.
 - **Taking part.** [TESTER_GUIDE.md](TESTER_GUIDE.md) is what participants
-  are given: one sitting of about 20 to 30 minutes, or three sessions of about
-  15 minutes over about two weeks.
+  are given: five quizzes on one topic, in one sitting of up to about an hour
+  (Track A) or two sessions (Track B), the second at least 48 hours after the
+  starting quiz, which the server enforces. Version 1 was a formative round of
+  five participants; its records carry no version tag and are never pooled
+  with version 2.
 
 ---
 
@@ -141,8 +150,10 @@ Every lesson includes:
   estimate has moved, their topics and recent quizzes.
 - **Results:** the score, the estimate before and after the quiz (the first
   quiz shows a starting estimate only, since the model's prior is not a
-  measurement), what to review, and feedback question by question, labelled
-  by whether a model wrote it.
+  measurement), where marks were lost, and one step to practise.
+- **Review:** a short summary, then one question at a time, missed ones first,
+  with a retry before the solution (stored, never scored) and a button to
+  report the question. Missed questions come back in later practice quizzes.
 - **Progress:** the estimate after each quiz, per-topic averages, and every
   quiz with a link to its review.
 - **Lessons:** the video, the checkpoints and the study notes.
@@ -154,7 +165,7 @@ Every lesson includes:
 
 ## Verification
 
-**720+ automated tests** in pytest cover BKT transitions and parameter
+**850+ automated tests** in pytest cover BKT transitions and parameter
 fitting, bandit selection, concurrency safety of all persisted state,
 credential handling and abuse limits, consent and blinding, LLM provider
 routing, the links shown with feedback, and full-stack route flows.
