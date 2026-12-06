@@ -87,10 +87,11 @@
     .type-label { font-size: .85rem; color: var(--text-400); }
     .type-name { font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; color: var(--text-900); }
     .type-count { color: var(--text-600); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-    .type-link, .types-all { color: var(--primary); font-weight: 600; text-decoration: none; }
+    /* .dash a sets links to inherit; these must stay link-coloured in both themes. */
+    .dash .type-link, .dash .types-all { color: var(--primary); font-weight: 600; text-decoration: none; }
     .types-all { display: inline-flex; align-items: center; gap: 6px; margin-top: 22px; }
     .types-all .ic { width: 16px; height: 16px; }
-    [data-theme="dark"] .type-link, [data-theme="dark"] .types-all { color: var(--sage); }
+    [data-theme="dark"] .dash .type-link, [data-theme="dark"] .dash .types-all { color: var(--sage); }
     .trend { display: inline-flex; align-items: center; gap: 4px; font-size: .85rem; color: var(--text-400); }
     .trend .ic { width: 15px; height: 15px; }
     .trend.up { color: var(--emerald); }

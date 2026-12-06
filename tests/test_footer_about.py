@@ -6,7 +6,7 @@ import app as app_module
 from backend import config
 
 VIDEOS = [{'id': 'qa', 'title': 'Quantitative Aptitude', 'video_id': 'qa123'}]
-FOOTER = 'class="site-footer"'
+FOOTER = '<footer class="site-footer'
 
 
 def _register(client):
@@ -49,3 +49,8 @@ def test_the_about_page_states_the_configured_timings(client):
 
 def test_robots_allow_the_about_page(client):
     assert "Allow: /about" in client.get('/robots.txt').get_data(as_text=True)
+
+
+def test_only_the_landing_page_keeps_the_original_dark_footer(client):
+    assert 'site-footer--app' not in client.get('/').get_data(as_text=True)
+    assert 'site-footer--app' in client.get('/privacy').get_data(as_text=True)

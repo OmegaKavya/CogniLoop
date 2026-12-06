@@ -1,4 +1,5 @@
-<footer class="site-footer">
+{# Outside the landing page the footer gets its own dark-mode surface; the landing page keeps its design. #}
+<footer class="site-footer{% if request.endpoint != 'index' %} site-footer--app{% endif %}">
     <div class="footer-container">
         <div class="footer-brand">
             <a href="{{ url_for('index') }}" class="logo" style="text-decoration: none; color: white; display: flex; align-items: center; gap: 10px; font-size: 1.3rem;">

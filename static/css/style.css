@@ -1291,6 +1291,12 @@ h1 { font-weight: 700; }
 [data-theme="dark"] .site-footer {
     background: linear-gradient(145deg, #0a1628 0%, #111827 50%, #0a1628 100%);
 }
+/* On the learner pages the slate footer above matched the page itself, so
+   the footer took the dark teal of the light-mode footer and a hairline. */
+[data-theme="dark"] .site-footer--app {
+    background: linear-gradient(145deg, #0d2e33 0%, #12393f 50%, #0d2e33 100%);
+    border-top: 1px solid rgba(255,255,255,0.08);
+}
 /* ── Accessibility ──────────────────────────────────────────
    Keyboard focus is styled so anyone navigating without a mouse can see
    where they are. :focus-visible is
