@@ -403,7 +403,8 @@ class TestLandingStatsAreDerived:
         with patch.object(app_module.video_repo, 'get_all_videos', return_value=topics), \
                 patch.object(config, 'PILOT_TOPICS', frozenset({'qa'})):
             html = client.get('/').data.decode()
-        assert 'Data Structures' in html and 'closed while the study runs' in html
+        assert 'Data Structures' in html and 'Opens after the study' in html
+        assert 'placement' not in html.lower()
         tests = curriculum_stats.test_count()
         if tests:
             assert f'{tests}+ automated tests' in html

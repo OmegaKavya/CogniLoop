@@ -9,7 +9,7 @@
                 CogniLoop
             </a>
             <p style="color: rgba(255,255,255,0.6); margin-top: 12px; font-size: 0.9rem; max-width: 360px; line-height: 1.6;">
-                Practice for placement aptitude tests, and a research study of whether quizzes that adapt their difficulty help people learn.
+                Quantitative Aptitude practice, and a research study of whether quizzes that adapt their difficulty help people learn.
             </p>
         </div>
         <div class="footer-links">
@@ -17,21 +17,24 @@
                sections are linked only for visitors who are signed out. #}
             <div class="footer-col">
                 <h4>Platform</h4>
-                <a href="{{ url_for('about') }}">How CogniLoop works</a>
                 {% if session.get('user_id') %}
-                <a href="{{ url_for('dashboard') }}#topics">Courses</a>
-                <a href="{{ url_for('about') }}#groups">Research</a>
+                <a href="{{ url_for('about') }}">How CogniLoop works</a>
+                <a href="{{ url_for('dashboard') }}#topics">Topics</a>
                 <a href="{{ url_for('dashboard') }}">Dashboard</a>
                 <a href="{{ url_for('progress_page') }}">Progress</a>
                 {% else %}
-                <a href="{{ url_for('index') }}#topics">Courses</a>
-                <a href="{{ url_for('index') }}#how-it-works">Research</a>
+                <a href="{{ url_for('index') }}#why-cogniloop">Why CogniLoop</a>
+                <a href="{{ url_for('about') }}">How CogniLoop works</a>
+                <a href="{{ url_for('index') }}#topics">Topics</a>
                 <a href="{{ url_for('register') }}">Take part</a>
                 {% endif %}
             </div>
             <div class="footer-col">
                 <h4>Research</h4>
-                {% if not session.get('user_id') %}
+                {% if session.get('user_id') %}
+                <a href="{{ url_for('about') }}#groups">The two groups</a>
+                {% else %}
+                <a href="{{ url_for('index') }}#research">The research</a>
                 <a href="{{ url_for('index') }}#taking-part">What taking part involves</a>
                 {% endif %}
                 <a href="{{ url_for('privacy') }}">Privacy and consent</a>

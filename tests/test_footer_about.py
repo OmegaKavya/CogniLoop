@@ -89,4 +89,19 @@ def test_every_footer_link_reaches_its_own_section_signed_in_or_out(client):
                     assert '/dashboard' not in landed, (signed_in, href)
             if signed_in:
                 assert '/dashboard#topics' in links and '/about#groups' in links
-                assert '/#taking-part' not in links
+                assert not any(h.startswith('/#') for h in links), links
+
+
+def test_each_footer_link_to_the_landing_page_is_named_after_its_section(client):
+    """A footer label must say exactly where it goes: the link text equals the
+    heading of the landing section it opens."""
+    import re
+    with patch.object(app_module.video_repo, 'get_all_videos', return_value=VIDEOS):
+        html = client.get('/').get_data(as_text=True)
+    footer = html[html.index(FOOTER):html.index('</footer>')]
+    links = re.findall(r'<a href="/#([\w-]+)">([^<]+)</a>', footer)
+    assert len(links) >= 4
+    for anchor, label in links:
+        section = re.search(r'id="%s">\s*<h2>([^<]+)</h2>' % anchor, html)
+        assert section, anchor
+        assert section.group(1).strip() == label.strip(), (anchor, label)

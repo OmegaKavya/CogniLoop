@@ -4,9 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CogniLoop | Placement aptitude practice, and a learning study</title>
-    <meta name="description" content="Practise Quantitative Aptitude for campus placement tests with five short quizzes, and take part in a small research study of whether quizzes that adapt their difficulty help people learn.">
-    <meta property="og:title" content="CogniLoop | Placement aptitude practice, and a learning study">
+    <title>CogniLoop | Quantitative Aptitude practice, and a learning study</title>
+    <meta name="description" content="Practise Quantitative Aptitude with five short quizzes, and take part in a small research study of whether quizzes that adapt their difficulty help people learn.">
+    <meta property="og:title" content="CogniLoop | Quantitative Aptitude practice, and a learning study">
     <meta property="og:description" content="A learning research study by Kavya Aggarwal: five short quizzes on one topic, up to about an hour, testing whether quizzes that adapt to you help you learn.">
     <!-- Absolute address: WhatsApp and LinkedIn ignore a relative og:image.
          Versioned name so a changed card is not served from a stale cache. -->
@@ -110,6 +110,18 @@
       .lp-facts li:last-child { border-bottom: 0; }
       .lp-facts b { color: var(--lp-ink); }
 
+      .lp-h3 { font-family: var(--font-display); font-size: 21px; line-height: 1.25; font-weight: 600; margin: 40px 0 8px; }
+      .lp-why li { padding: 14px 0; }
+      .lp-topics { list-style: none; padding: 0; margin: 8px 0 0; max-width: 66ch; }
+      .lp-topic { padding: 18px 0; border-bottom: 1px solid var(--lp-rule); }
+      .lp-topic:last-child { border-bottom: 0; }
+      .lp-topic__head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+      .lp-topic__name { font-family: var(--font-display); font-size: 21px; font-weight: 600; margin: 0; }
+      .lp-topic__status { font-size: 14px; font-weight: 600; color: var(--lp-teal); white-space: nowrap; }
+      .lp-topic--later .lp-topic__status { color: var(--lp-ink-2); font-weight: 500; }
+      .lp-topic__desc { margin: 4px 0 0 !important; }
+      .lp-topic__figures { margin: 2px 0 0 !important; font-size: 14px; color: var(--lp-ink-2); }
+
       .lp-how { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; align-items: center; }
       .lp-loop { width: 100%; height: auto; display: block; }
       .lp-loop text { font-family: var(--font-body); font-size: 13px; fill: var(--lp-ink); }
@@ -169,7 +181,7 @@
 
         <main id="main">
             <section class="lp-hero">
-                <h1>Practise for placement aptitude tests, and help find out what makes practice work.</h1>
+                <h1>Practise Quantitative Aptitude, and help find out whether quizzes that adapt to you teach better.</h1>
                 <p class="lp-lead">Five short quizzes on Quantitative Aptitude. Up to about an hour, in one sitting
                     or two. Free, and your answers are reported only as anonymous totals.</p>
                 <div class="lp-actions">
@@ -208,11 +220,21 @@
                     your score and review what you missed.</p>
             </section>
 
-            {% if sample %}
-            <section class="lp-section" id="review">
-                <h2>What happens when you miss one</h2>
-                <p class="lp-muted lp-prose">This is a real question from the practice quizzes, shown the way your
-                    review shows it.</p>
+            <section class="lp-section" id="why-cogniloop">
+                <h2>Why CogniLoop</h2>
+                <ul class="lp-facts lp-why">
+                    <li><b>Every question is written by hand and checked.</b> Each answer was worked out
+                        independently, and an automatic test recomputes it.</li>
+                    <li><b>A wrong answer teaches you something.</b> You try the question again before the solution
+                        opens, then see why your pick was wrong, the method, and a worked solution.</li>
+                    <li><b>Your weak spots come back.</b> Your results name the kind of question that cost you the
+                        most marks and one step to practise, and your next quiz brings those kinds back.</li>
+                    <li><b>Lessons check you as you watch.</b> Each lesson has a video with checkpoint questions
+                        inside it, and notes with worked examples.</li>
+                </ul>
+                {% if sample %}
+                <h3 class="lp-h3">See it on a real question</h3>
+                <p class="lp-muted lp-prose">A practice question, shown the way your review shows a miss.</p>
                 <div class="lp-sample">
                     <p class="lp-sample__q">{{ sample.text }}</p>
                     <dl class="lp-sample__answers">
@@ -226,9 +248,8 @@
                         <div><dt>Worked solution</dt><dd>{{ sample.explanation }}</dd></div>
                     </dl>
                 </div>
-                <p class="lp-prose">Your next quiz brings back the kinds of question you missed.</p>
+                {% endif %}
             </section>
-            {% endif %}
 
             <section class="lp-section" id="taking-part">
                 <h2>What taking part involves</h2>
@@ -245,8 +266,8 @@
                 </ul>
             </section>
 
-            <section class="lp-section" id="how-it-works">
-                <h2>How it works, for the curious</h2>
+            <section class="lp-section" id="research">
+                <h2>The research</h2>
                 <div class="lp-how">
                     <div class="lp-prose">
                         <p>Every answer updates an estimate of how well you know the topic, worked out with Bayesian
@@ -285,14 +306,20 @@
 
             <section class="lp-section" id="topics">
                 <h2>Topics</h2>
-                {% for t in open_topics %}{% set n = stats.per_topic.get(t.id) %}
-                <p class="lp-prose"><b>{{ t.title }}</b> is open now{% if n %}: {{ n.submodules }} lessons with video,
-                    notes and worked examples{% endif %}.</p>
-                {% endfor %}
-                {% if closed_topics %}
-                <p class="lp-prose lp-muted">{% for t in closed_topics %}{{ t.title }}{% if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif %}{% endfor %}
-                    have lessons too, and are closed while the study runs.</p>
-                {% endif %}
+                <p class="lp-muted lp-prose">Quantitative Aptitude is the topic of the study. The others open
+                    when it ends.</p>
+                <ul class="lp-topics">
+                    {% for t in open_topics + closed_topics %}{% set n = stats.per_topic.get(t.id) %}
+                    <li class="lp-topic{% if t in closed_topics %} lp-topic--later{% endif %}">
+                        <div class="lp-topic__head">
+                            <h3 class="lp-topic__name">{{ t.title }}</h3>
+                            <span class="lp-topic__status">{{ 'Opens after the study' if t in closed_topics else 'Open now' }}</span>
+                        </div>
+                        {% if t.description %}<p class="lp-topic__desc">{{ t.description }}</p>{% endif %}
+                        {% if n %}<p class="lp-topic__figures">{{ n.submodules }} lessons, {{ n.checkpoints }} checkpoint questions, {{ n.minutes }} minutes of video</p>{% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
             </section>
         </main>
     </div>
