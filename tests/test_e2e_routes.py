@@ -144,7 +144,7 @@ class TestAuthenticatedFlow:
 
     def test_logout_clears_session(self, client):
         client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "logout@test.com", "name": "L", "password": "p-test-pw"})
-        client.get('/logout')
+        client.post('/logout')
         r = client.get('/dashboard')
         assert r.status_code == 302
 

@@ -1,5 +1,5 @@
 """Crashes reach the log with the user id and the learner gets a page to act
-on; lockouts are logged without the account or address."""
+on; lockouts are logged once, without the account or address."""
 import logging
 
 import pytest
@@ -39,7 +39,8 @@ def test_a_crash_on_an_api_route_answers_in_json(client, crashing, caplog):
 def test_a_login_lockout_is_logged_without_the_email(client, caplog):
     email = "locked@test.invalid"
     with caplog.at_level(logging.WARNING):
-        for _ in range(app_module.login_limiter.max_events + 1):
+        for _ in range(app_module.login_limiter.max_events + 3):
             client.post('/login', json={"email": email, "password": "wrong-test-pw"})
-    assert "login refused: too many failures for one" in caplog.text
+    # Once, as the account's limit fills, not on every refusal after it.
+    assert caplog.text.count("login locked: too many failures for one account") == 1
     assert email not in caplog.text

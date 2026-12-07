@@ -13,7 +13,7 @@ def test_register_login_flow(client):
     assert res_reg.json['success'] is True
     
     # Logout
-    res_logout = client.get('/logout', follow_redirects=True)
+    res_logout = client.post('/logout', follow_redirects=True)
     assert res_logout.status_code == 200
     
     # Login
@@ -25,7 +25,7 @@ def test_register_login_flow(client):
     assert res_login.json['success'] is True
 
 def test_dashboard_requires_login(client):
-    client.get('/logout') # Ensure logged out
+    client.post('/logout') # Ensure logged out
     res = client.get('/dashboard', follow_redirects=False)
     assert res.status_code == 302 # Redirects to login
 

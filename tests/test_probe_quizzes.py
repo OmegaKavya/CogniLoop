@@ -78,7 +78,7 @@ def _expected_probe_call():
 
 def test_first_quiz_is_the_pre_test_with_fixed_inputs_in_both_arms(client):
     for group in ("control", "experimental"):
-        client.get('/logout')
+        client.post('/logout')
         _register(client, group)
         gen = _Generator()
         with patch.object(app_module.quiz_gen, 'generate_quiz', gen), \
@@ -139,7 +139,7 @@ def test_the_bandit_learns_from_control_only_while_it_decides_nothing(client):
         _take(client)
     assert credit.call_count == 1
 
-    client.get('/logout')
+    client.post('/logout')
     _register(client, "control")
     with patch.object(app_module.quiz_gen, 'generate_quiz', _Generator()), \
          patch('app.write_summary_in_background'), \
@@ -164,7 +164,7 @@ def test_with_the_bandit_as_policy_it_picks_the_experimental_level(client):
 def test_the_check_quiz_is_the_post_test_and_identical_in_both_arms(client):
     calls = {}
     for group in ("control", "experimental"):
-        client.get('/logout')
+        client.post('/logout')
         _register(client, group)
         gen = _Generator()
         with patch.object(app_module.quiz_gen, 'generate_quiz', gen), \

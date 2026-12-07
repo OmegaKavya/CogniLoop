@@ -70,4 +70,21 @@
 
         return nativeFetch.call(window, input, init);
     };
+
+    // Signing out is a POST carrying the token (see logout in app.py), so a
+    // "Log out" link is sent as one. If that fails, the link is followed to
+    // the page whose button does the same.
+    document.addEventListener('click', function (event) {
+        var link = event.target.closest && event.target.closest('a[href="/logout"]');
+        if (!link || event.defaultPrevented || event.button !== 0
+                || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+            return;
+        }
+        event.preventDefault();
+        window.fetch('/logout', { method: 'POST' }).then(function (response) {
+            window.location.href = response.ok ? '/login' : '/logout';
+        }, function () {
+            window.location.href = '/logout';
+        });
+    });
 })();

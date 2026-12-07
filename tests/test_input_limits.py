@@ -65,3 +65,14 @@ def test_an_account_with_a_short_password_from_before_the_minimum_can_still_sign
         "consent_version": config.consent_version()})
     r = client.post('/login', json={"email": "old@test.invalid", "password": "pw"})
     assert r.get_json()["success"] is True
+
+
+@pytest.mark.parametrize("email", ["a@b..c", "a@.b.c", "a@b.c."])
+def test_an_email_with_an_empty_domain_part_is_refused(client, email):
+    assert _register(client, email=email).status_code == 400
+
+
+@pytest.mark.parametrize("name", ["Asha‮oaR", "Asha⁦Rao", "Asha​Rao"])
+def test_a_name_with_hidden_direction_or_format_characters_is_refused(client, name):
+    r = _register(client, name=name, email="bidi@test.invalid")
+    assert r.status_code == 400 and _stored("bidi@test.invalid") == []

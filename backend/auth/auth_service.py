@@ -9,16 +9,23 @@ EMAIL_MAX = 254
 PASSWORD_MIN = 8
 PASSWORD_MAX = 128
 LOGIN_PASSWORD_MAX = 1024
-# Something@something.something, with no spaces and one @: a shape check
-# only. Whether the address works is not checked.
-_EMAIL_SHAPE = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
+# Something@domain.tld, with no spaces, one @ and no empty part between the
+# domain's dots: a shape check only. Whether the address works is not checked.
+_EMAIL_SHAPE = re.compile(r"[^@\s]+@[^@\s.]+(\.[^@\s.]+)+")
+# The only invisible format characters a name may hold: the zero-width
+# joiner and non-joiner, which some scripts, Devanagari among them, use in
+# ordinary names.
+_JOINERS = {"\u200c", "\u200d"}
 
 
 def _has_control_characters(text: str) -> bool:
-    """Control characters and line or paragraph breaks. Format characters
-    (category Cf) are allowed: zero-width joiners are part of how some
-    scripts, Devanagari among them, write ordinary names."""
-    return any(unicodedata.category(c) in ("Cc", "Zl", "Zp") for c in text)
+    """Control characters, line or paragraph breaks, and invisible format
+    characters other than the joiners. The format characters include the
+    ones that reverse the direction of the text after them, which would let a
+    name disguise itself and the text around it wherever it is shown."""
+    return any(unicodedata.category(c) in ("Cc", "Zl", "Zp")
+               or (unicodedata.category(c) == "Cf" and c not in _JOINERS)
+               for c in text)
 
 
 def registration_problem(name: str, email: str, password: str):

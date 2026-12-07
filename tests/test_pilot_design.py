@@ -113,7 +113,7 @@ def test_the_check_quiz_is_the_other_form_and_forms_alternate_between_people(qa_
     before = _first_form_counts()
     firsts = []
     for _ in range(2):
-        qa_client.get('/logout')
+        qa_client.post('/logout')
         user_id = _register(qa_client)
         with patch.object(app_module.quiz_gen, 'generate_quiz', _generator()):
             _answer(qa_client, _issue(qa_client), lambda n: True)
@@ -422,7 +422,7 @@ def test_the_browser_copy_cannot_tell_the_groups_apart(qa_client):
     group is served hard, so a leak would show here."""
     seen, submitted = {}, {}
     for group in ("control", "experimental"):
-        qa_client.get('/logout')
+        qa_client.post('/logout')
         user_id = _register(qa_client)
         with patch.object(app_module.quiz_gen, 'generate_quiz', _generator()):
             _answer(qa_client, _issue(qa_client), lambda n: n <= 9)

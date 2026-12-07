@@ -295,14 +295,16 @@
       <section class="section" aria-labelledby="types-h">
         <div class="section-head"><h2 id="types-h">Your question types</h2><span>From your answers so far</span></div>
         {% macro trend(t) %}{% if t.trend == 'up' %}<span class="trend up">{{ icon('trending-up') }} rising</span>{% elif t.trend == 'down' %}<span class="trend down">{{ icon('trending-up') }} falling</span>{% elif t.trend == 'same' %}<span class="trend">steady</span>{% endif %}{% endmacro %}
-        {% if tt.weakest %}
+        {% if tt.weakest or tt.strongest %}
         <div class="types">
+          {% if tt.weakest %}
           <div class="type-pick">
             <span class="type-label">Costing you the most marks</span>
             <b class="type-name">{{ tt.weakest.name }}</b>
             <span class="type-count">{{ tt.weakest.right }} of {{ tt.weakest.total }} right {{ trend(tt.weakest) }}</span>
             <a class="type-link" href="{{ url_for('video_page', topic_id=focus.id) }}#notes-{{ tt.weakest.lesson }}">Read how to solve these</a>
           </div>
+          {% endif %}
           {% if tt.strongest %}
           <div class="type-pick">
             <span class="type-label">Your strongest</span>

@@ -88,7 +88,7 @@ class TestLogoutRevokesTheCookie:
         with client.session_transaction() as sess:
             stolen = dict(sess)
         assert client.get('/dashboard').status_code == 200
-        client.get('/logout')
+        client.post('/logout')
         with app.test_client() as attacker:
             with attacker.session_transaction() as sess:
                 sess.update(stolen)
@@ -99,7 +99,7 @@ class TestLogoutRevokesTheCookie:
         email = f"relog-{uuid.uuid4().hex[:8]}@test.com"
         client.post('/register', json={"consent": True, "consent_version": config.consent_version(),
                                        "name": "R", "email": email, "password": "pw-test-pw"})
-        client.get('/logout')
+        client.post('/logout')
         res = client.post('/login', json={"email": email, "password": "pw-test-pw"})
         assert json.loads(res.data)['success']
         assert client.get('/dashboard').status_code == 200
@@ -112,7 +112,7 @@ class TestLoginRequiresCurrentConsent:
                                        "name": "C", "email": email, "password": "pw-test-pw"})
         with client.session_transaction() as sess:
             user_id = sess['user_id']
-        client.get('/logout')
+        client.post('/logout')
         user = user_repo.find_by_id(user_id)
         for key, value in changes.items():
             if value is None:
@@ -148,7 +148,7 @@ class TestLoginRequiresCurrentConsent:
                         if h.startswith(name + '='))
 
         assert 'Expires=' not in session_cookie(res)
-        client.get('/logout')
+        client.post('/logout')
         kept = client.post('/login', json={"email": email, "password": "pw-test-pw", "remember": True})
         assert json.loads(kept.data)['success']
         assert 'Expires=' in session_cookie(kept)

@@ -19,7 +19,11 @@ from utils.constants import STATIC_CHEAT_SHEETS
 # One format for every module's log lines, written to stdout, which Render
 # keeps as the service log. Lines carry an attempt or user id at most, never
 # an email, a name, an address or an answer.
-logging.basicConfig(level=os.environ.get('LOG_LEVEL', 'INFO').upper(),
+_log_level = os.environ.get('LOG_LEVEL', 'INFO').strip().upper()
+# An unknown level name would raise here and stop the app starting.
+if not isinstance(logging.getLevelName(_log_level), int):
+    _log_level = 'INFO'
+logging.basicConfig(level=_log_level,
                     format='%(asctime)s %(levelname)s %(name)s: %(message)s',
                     stream=sys.stdout)
 log = logging.getLogger('cogniloop')
@@ -823,7 +827,8 @@ def require_csrf_token():
         return None
 
     expected = session.get('csrf_token')
-    presented = request.headers.get(CSRF_HEADER, '')
+    # A plain HTML form cannot set a header, so it sends the token as a field.
+    presented = request.headers.get(CSRF_HEADER, '') or request.form.get('csrf_token', '')
     if expected and secrets.compare_digest(str(expected), str(presented)):
         return None
 
@@ -1106,7 +1111,9 @@ def _screenshot_bytes(value):
     if not isinstance(value, str) or not value.startswith('data:') or ';base64,' not in value:
         return None, 'The screenshot could not be read. Try a PNG or JPEG.'
     mime, encoded = value[5:].split(';base64,', 1)
-    if mime not in _IMAGE_TYPES or len(encoded) > SCREENSHOT_MAX_BYTES * 4 // 3 + 4:
+    if mime not in _IMAGE_TYPES:
+        return None, 'The screenshot could not be read. Try a PNG or JPEG.'
+    if len(encoded) > SCREENSHOT_MAX_BYTES * 4 // 3 + 4:
         return None, 'The screenshot is too large. Try a smaller one, or crop it.'
     try:
         raw = base64.b64decode(encoded, validate=True)
@@ -1363,9 +1370,6 @@ def login():
         address_key = f"address:{_client_address()}"
         for key in (account_key, address_key):
             if not login_limiter.check(key):
-                # Which limit, never which account or address.
-                log.warning("[Auth] login refused: too many failures for one %s",
-                            key.split(':', 1)[0])
                 return jsonify({
                     'success': False,
                     'message': 'Too many failed attempts. Please try again later.'
@@ -1396,8 +1400,13 @@ def login():
             session.permanent = data.get('remember') is True
             return jsonify({'success': True})
 
-        login_limiter.record(account_key)
-        login_limiter.record(address_key)
+        for key in (account_key, address_key):
+            login_limiter.record(key)
+            # Logged once, as the limit fills, not on every refusal after it;
+            # which limit, never which account or address.
+            if not login_limiter.check(key):
+                log.warning("[Auth] login locked: too many failures for one %s",
+                            key.split(':', 1)[0])
         # Deliberately identical for an unknown account and a wrong password, so
         # the response cannot be used to discover which emails are registered.
         return jsonify({'success': False, 'message': 'Invalid credentials'})
@@ -1442,11 +1451,13 @@ def register():
 
         address_key = f"address:{_client_address()}"
         if not register_limiter.record(address_key):
-            log.warning("[Auth] sign-up refused: too many from one address")
             return jsonify({
                 'success': False,
                 'message': 'Too many sign-ups from this address. Please try again later.'
             }), 429, {'Retry-After': str(register_limiter.retry_after(address_key))}
+        # Logged once, as the limit fills, not on every refusal after it.
+        if not register_limiter.check(address_key):
+            log.warning("[Auth] sign-up limit reached for one address")
 
         def build_user(new_id, existing_users):
             return {
@@ -1483,8 +1494,17 @@ def register():
                            ai_providers=config.ai_providers(),
                            contact_email=config.RESEARCH_CONTACT_EMAIL)
 
-@app.route('/logout')
+@app.route('/logout', methods=['GET', 'POST'])
 def logout():
+    """Signing out changes state, so it happens only on a POST, which carries
+    the CSRF token; as a GET, a link or image on another site could sign a
+    visitor out. The "Log out" links are turned into that POST by
+    static/js/security_guard.js. A GET, from a browser without JavaScript,
+    shows a page whose button sends it."""
+    if request.method == 'GET':
+        if 'user_id' not in session:
+            return redirect(url_for('login'))
+        return render_template('logout.html', csrf_token=_csrf_token())
     # Clearing the cookie only empties this browser's copy; bumping the epoch
     # is what makes every other copy of it stop working.
     if 'user_id' in session:

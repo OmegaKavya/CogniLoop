@@ -69,8 +69,14 @@ class TestEveryWriteEndpointIsLimited:
             })
         return found
 
+    # Logout writes nothing anyone else can use: signed out, a POST only
+    # clears the caller's own cookie; signed in, it needs the CSRF token and
+    # can only sign that same account out.
+    EXEMPT = {"/logout"}
+
     def test_every_post_route_has_a_rate_limit(self):
-        unlimited = [r["path"] for r in self._routes() if r["post"] and not r["limited"]]
+        unlimited = [r["path"] for r in self._routes()
+                     if r["post"] and not r["limited"] and r["path"] not in self.EXEMPT]
         assert unlimited == [], (
             "POST routes with no rate limit: " + ", ".join(unlimited) +
             " -- every state-changing endpoint needs one"

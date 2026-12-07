@@ -79,7 +79,8 @@ def progress_by_type(topic_id, attempts):
     types.sort(key=lambda t: (t["pct"] if t["pct"] is not None else 101, -t["total"], t["name"]))
 
     rated = [t for t in types if t["total"] >= MIN_ANSWERS]
-    weakest = rated[0] if rated else None
+    # A kind answered right every time is not weak, even if it is the lowest.
+    weakest = rated[0] if rated and rated[0]["pct"] < 100 else None
     strongest = max(rated, key=lambda t: (t["pct"], t["total"])) if len(rated) >= 2 else None
     if strongest is weakest or (strongest and strongest["pct"] < STRONG_PCT):
         strongest = None

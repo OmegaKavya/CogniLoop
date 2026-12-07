@@ -109,7 +109,7 @@ class TestSecurityIntegration:
     PROTECTED_ROUTES = ['/dashboard', '/progress', '/quiz-review', '/video/test_topic', '/quiz/test_topic']
 
     def test_all_protected_routes_redirect_when_logged_out(self, client):
-        client.get('/logout')
+        client.post('/logout')
         for route in self.PROTECTED_ROUTES:
             res = client.get(route, follow_redirects=False)
             assert res.status_code in (302, 401), \
@@ -117,7 +117,7 @@ class TestSecurityIntegration:
 
     def test_login_with_wrong_password_fails(self, client):
         client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "name": "Alice", "email": "alice_sec@test.com", "password": "correct-test-pw"})
-        client.get('/logout')
+        client.post('/logout')
         res = client.post('/login', json={"email": "alice_sec@test.com", "password": "wrong-test-pw"})
         assert res.json["success"] is False
 
