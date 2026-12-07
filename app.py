@@ -32,6 +32,8 @@ from utils.lesson_notes import LESSON_NOTES
 from backend import config
 from backend.auth.auth_service import (hash_password, verify_password, registration_problem,
                                        login_fields_plausible)
+from markupsafe import Markup
+from backend.quiz.figures import figure_markup, seen_key
 from backend.quiz.quiz_session import active_quiz_store, public_view
 from backend.quiz.probe_sets import probe_form, probe_texts
 from backend.adaptation.difficulty_rule import next_tier
@@ -656,9 +658,9 @@ def build_quiz_payload(user_id, topic_id, video, watch_time, study_group='experi
     recent_question_texts = list(held_texts)
     for attempt in source:
         for q in attempt.get('question_results', []):
-            text = q.get('text')
-            if text:
-                recent_question_texts.append(text)
+            if q.get('text'):
+                # Text plus figure: figure questions often share their wording.
+                recent_question_texts.append(seen_key(q))
 
     seen = set()
     avoid_questions = []
@@ -1849,6 +1851,15 @@ from backend.adaptation.bandit_policy import bandit_adapter
 app.jinja_env.filters['safe_link'] = safe_link
 
 
+def figure_svg(question):
+    """A stored question's figure as markup for a template: drawn by the
+    server from data with every label escaped, so it is safe to insert."""
+    return Markup(figure_markup(question))
+
+
+app.jinja_env.filters['figure_svg'] = figure_svg
+
+
 def utc_iso(value):
     """A stored timestamp as an unambiguous UTC instant, for the browser to show
     in the viewer's own time.
@@ -2279,6 +2290,9 @@ def quiz_submit():
                     row['comeback'] = True
                 if q_data.get('family'):
                     row['family'] = q_data['family']
+                if q_data.get('figure'):
+                    row['figure'] = q_data['figure']
+                    row['figure_alt'] = q_data.get('figure_alt', '')
                 explanation = q_data.get('note') or q_data.get('explanation')
                 if explanation:
                     row['explanation'] = explanation

@@ -1715,3 +1715,15 @@ html, body {
    convenience for long feeds; these pages are short and better without it.
    --------------------------------------------------------------------------- */
 html, body { overflow-anchor: none; }
+
+/* Figures in reasoning questions (backend/quiz/figures): drawn in
+   currentColor, so they take the text colour of the theme. */
+.q-figure-wrap {
+    margin: -10px 0 22px;
+    color: var(--text-900);
+    overflow-x: auto;
+}
+.q-figure-wrap .q-figure {
+    display: block;
+    margin: 0 auto;
+}

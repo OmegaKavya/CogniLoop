@@ -1189,6 +1189,8 @@
       // Question text, options, hints and feedback come from a language model,
       // and the model sees the learner's answers. Everything interpolated into
       // innerHTML goes through this; elsewhere textContent is used instead.
+      // The one exception is figure_svg: the server draws it from a written
+      // pool question's data and escapes every label (backend/quiz/figures).
       function escapeHtml(value) {
           return String(value == null ? '' : value)
               .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -1202,6 +1204,7 @@
               <div class="question-card active" data-q-id="${escapeHtml(question.id)}">
                   <span style="color: var(--text-light); font-size: 0.9rem;">Question ${index + 1} of ${quizQuestions.length}</span>
                   <h2 style="margin: 15px 0 25px;">${escapeHtml(question.text)}</h2>
+                  ${question.figure_svg ? `<div class="q-figure-wrap">${question.figure_svg}</div>` : ''}
                   ${question.options.map((opt, i) => `
                       <div class="option" role="radio" tabindex="0" aria-checked="false"
                            data-index="${i + 1}"

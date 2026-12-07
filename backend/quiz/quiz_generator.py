@@ -7,6 +7,7 @@ from decimal import Decimal, InvalidOperation
 from backend import config
 from backend.llm import LLMClient, llm_client
 from backend.quiz.easy_pool import EASY_POOL
+from backend.quiz.figures import seen_key
 from backend.quiz.hard_pool import HARD_POOL
 from backend.quiz.medium_pool import MEDIUM_POOL
 
@@ -152,8 +153,8 @@ class QuizGenerator:
             for question in questions:
                 if not isinstance(question, dict):
                     continue
-                text = question.get("text")
-                norm = self._normalize_text(text)
+                # A question with a figure is told apart by its figure too.
+                norm = self._normalize_text(seen_key(question)) if question.get("text") else ""
                 if not norm or norm in seen:
                     continue
                 seen.add(norm)
@@ -431,10 +432,10 @@ Return ONLY valid JSON:
                 for kind in sorted(by_kind, key=rank.get):
                     if by_kind[kind] and len(comeback) < num_questions // 2:
                         comeback.append(dict(by_kind[kind].pop(0), comeback=True))
-        taken = {self._normalize_text(q.get("text")) for q in comeback}
-        rest = self._unseen_first([q for q in questions if self._normalize_text(q.get("text")) not in taken],
+        taken = {self._normalize_text(seen_key(q)) for q in comeback}
+        rest = self._unseen_first([q for q in questions if self._normalize_text(seen_key(q)) not in taken],
                                   num_questions - len(comeback),
-                                  list(avoid_questions or []) + [q["text"] for q in comeback])
+                                  list(avoid_questions or []) + [seen_key(q) for q in comeback])
         chosen = comeback + rest
         random.shuffle(chosen)
         self._open_with_a_quicker_question(chosen, pool)
@@ -471,9 +472,9 @@ Return ONLY valid JSON:
         """Questions not yet seen, then seen ones to make up the number."""
         unique = self._ensure_unique_questions(questions, num_questions, avoid_questions=avoid_questions)
         if len(unique) < num_questions:
-            taken = {self._normalize_text(q.get("text")) for q in unique}
+            taken = {self._normalize_text(seen_key(q)) for q in unique}
             unique += [q for q in questions
-                       if self._normalize_text(q.get("text")) not in taken][:num_questions - len(unique)]
+                       if self._normalize_text(seen_key(q)) not in taken][:num_questions - len(unique)]
         return unique
 
     @staticmethod

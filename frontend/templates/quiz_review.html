@@ -480,6 +480,7 @@
               {% if q.used_hint %}<span class="rv-aside">{{ icon('lightbulb') }} Hint used</span>{% endif %}
             </div>
             <p class="rv-q__text">{{ q.text }}</p>
+            {% if q.figure %}<div class="q-figure-wrap">{{ q|figure_svg }}</div>{% endif %}
             <dl class="rv-q__answers">
               <div class="rv-ans rv-ans--yours"><dt>Your answer</dt><dd>{{ q.selected_answer if q.selected_answer else 'None' }}</dd></div>
               {% if not is_ok and not hold_answers %}
@@ -687,7 +688,8 @@
                     + (o === picked ? 'First try' : '') + '</span></button>';
                 }).join('') + '</div>'
               + '<button type="button" class="ta-skip" data-skip>Show the solution instead</button>';
-            row.querySelector('.rv-q__text').after(block);
+            // After the figure when there is one: the retry needs it in view.
+            (row.querySelector('.q-figure-wrap') || row.querySelector('.rv-q__text')).after(block);
           }
           var target = nextTarget(i);
           if (target) {

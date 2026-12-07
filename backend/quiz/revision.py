@@ -129,6 +129,9 @@ def _missed(number, q, hide_key):
         "selected": q.get("selected_answer"),
         "correct": None if hide_key else q.get("correct_answer"),
         "why": None if hide_key else (q.get("explanation") or q.get("feedback")),
+        # A figure question cannot be read again without its figure.
+        "figure": q.get("figure"),
+        "figure_alt": q.get("figure_alt"),
     }
 
 

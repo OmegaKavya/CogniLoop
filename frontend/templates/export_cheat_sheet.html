@@ -157,6 +157,8 @@
       .sheet-missed { margin: 0; padding-left: 0; list-style: none; }
       .sheet-missed li { padding: 8px 0; border-bottom: 1px solid #e2e8f0; break-inside: avoid; }
       .sheet-q { margin: 0 0 4px; font-size: 0.92rem; color: #0f172a; line-height: 1.5; }
+      .sheet-fig { margin: 4px 0 6px; color: #0f172a; break-inside: avoid; }
+      .sheet-fig .q-figure { max-width: 320px !important; }
       .sheet-a { margin: 0; font-size: 0.88rem; color: #475569; }
       .sheet-yours { color: #b91c1c; font-weight: 600; }
       .sheet-key { color: #047857; font-weight: 700; }
@@ -195,6 +197,8 @@
       .sheet-missed { margin: 0; padding-left: 0; list-style: none; }
       .sheet-missed li { padding: 8px 0; border-bottom: 1px solid #e2e8f0; break-inside: avoid; }
       .sheet-q { margin: 0 0 4px; font-size: 0.92rem; color: #0f172a; line-height: 1.5; }
+      .sheet-fig { margin: 4px 0 6px; color: #0f172a; break-inside: avoid; }
+      .sheet-fig .q-figure { max-width: 320px !important; }
       .sheet-a { margin: 0; font-size: 0.88rem; color: #475569; }
       .sheet-yours { color: #b91c1c; font-weight: 600; }
       .sheet-key { color: #047857; font-weight: 700; }
@@ -264,6 +268,7 @@
           {% for m in block.missed %}
           <li>
             <p class="sheet-q"><b>Q{{ m.number }}.</b> {{ m.text }}</p>
+            {% if m.figure %}<div class="sheet-fig">{{ m|figure_svg }}</div>{% endif %}
             <p class="sheet-a">Your answer: <span class="sheet-yours">{{ m.selected if m.selected else 'None' }}</span>{% if m.correct %} · Correct: <span class="sheet-key">{{ m.correct }}</span>{% endif %}</p>
             {% if m.why %}<p class="sheet-why">{{ m.why }}</p>{% endif %}
           </li>

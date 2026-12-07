@@ -45,6 +45,7 @@ import secrets
 import time
 
 from backend import config
+from backend.quiz.figures import figure_markup
 from backend.storage import open_store
 
 
@@ -112,7 +113,7 @@ def _b(value):
 PRUNE_GRACE_SECONDS = 15 * 60
 
 # The fields of a question the browser receives while the quiz is running.
-PUBLIC_QUESTION_FIELDS = ("id", "text", "options", "hint")
+PUBLIC_QUESTION_FIELDS = ("id", "text", "options", "hint", "figure_alt")
 
 
 def public_view(quiz):
@@ -139,8 +140,13 @@ def public_view(quiz):
         if isinstance(question, dict):
             # An allowlist: question records also hold solutions and traps
             # that give the answer away, and new fields stay server-side.
-            questions.append({key: question[key] for key in PUBLIC_QUESTION_FIELDS
-                              if key in question})
+            shown = {key: question[key] for key in PUBLIC_QUESTION_FIELDS if key in question}
+            # A figure goes out drawn, never as its spec: the page inserts
+            # markup the server made from data, with every label escaped.
+            markup = figure_markup(question)
+            if markup:
+                shown["figure_svg"] = markup
+            questions.append(shown)
         else:
             questions.append(question)
     redacted["questions"] = questions
