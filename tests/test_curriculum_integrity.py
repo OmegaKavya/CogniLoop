@@ -136,7 +136,7 @@ class TestTopicWiring:
                   {'id': 'os', 'title': 'Operating Systems', 'video_id': 'x', 'description': 'd'}]
         with patch.object(video_repo, 'get_all_videos', return_value=topics):
             client.post('/register', json={"consent": True, "consent_version": config.consent_version(),
-                                           "name": "T", "email": "tree@test.invalid", "password": "pw"})
+                                           "name": "T", "email": "tree@test.invalid", "password": "pw-test-pw"})
             html = client.get('/dashboard').get_data(as_text=True)
         assert 'Quantitative Aptitude' in html and 'Operating Systems' in html
 

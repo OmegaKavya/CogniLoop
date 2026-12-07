@@ -57,20 +57,20 @@
                 <form id="registerForm">
                     <div class="input-group">
                         <label for="name">Full Name</label>
-                        <input type="text" id="name" autocomplete="name" placeholder="First and last name" required>
+                        <input type="text" id="name" autocomplete="name" maxlength="80" placeholder="First and last name" required>
                     </div>
                     <div class="input-group">
                         <label for="email">Email</label>
-                        <input type="email" id="email" autocomplete="email" placeholder="The email you will log in with" required>
+                        <input type="email" id="email" autocomplete="email" maxlength="254" placeholder="The email you will log in with" required>
                     </div>
                     <div class="input-group">
                         <label for="password">Password</label>
                         <div class="password-field">
-                            <input type="password" id="password" autocomplete="new-password" placeholder="Choose a password" aria-describedby="pw-help" required>
+                            <input type="password" id="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Choose a password" aria-describedby="pw-help" required>
                             <button type="button" class="password-toggle" data-toggle-password="password"
                                 aria-label="Show password" aria-pressed="false">{{ icon('eye') }}</button>
                         </div>
-                        <small id="pw-help" class="field-help">Use a password you do not use anywhere else.</small>
+                        <small id="pw-help" class="field-help">At least 8 characters. Use a password you do not use anywhere else.</small>
                     </div>
                     <div class="consent-box" role="group" aria-labelledby="consent-title"
                         data-consent-version="{{ consent_version }}">

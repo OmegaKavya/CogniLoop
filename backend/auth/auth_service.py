@@ -1,5 +1,47 @@
 import hashlib
+import re
 import secrets
+import unicodedata
+
+NAME_MAX = 80
+# The longest address the mail standards allow (RFC 5321).
+EMAIL_MAX = 254
+PASSWORD_MIN = 8
+PASSWORD_MAX = 128
+LOGIN_PASSWORD_MAX = 1024
+# Something@something.something, with no spaces and one @: a shape check
+# only. Whether the address works is not checked.
+_EMAIL_SHAPE = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
+
+
+def _has_control_characters(text: str) -> bool:
+    """Control characters and line or paragraph breaks. Format characters
+    (category Cf) are allowed: zero-width joiners are part of how some
+    scripts, Devanagari among them, write ordinary names."""
+    return any(unicodedata.category(c) in ("Cc", "Zl", "Zp") for c in text)
+
+
+def registration_problem(name: str, email: str, password: str):
+    """What is wrong with a sign-up, as a message for the person, or None.
+    Expects `name` and `email` already trimmed."""
+    if not name or not email or not password:
+        return "Name, email, and password are required."
+    if len(name) > NAME_MAX or _has_control_characters(name):
+        return f"Please enter your name in plain text, up to {NAME_MAX} characters."
+    if len(email) > EMAIL_MAX or not _EMAIL_SHAPE.fullmatch(email):
+        return "Please enter a valid email address."
+    if len(password) < PASSWORD_MIN:
+        return f"Please choose a password of at least {PASSWORD_MIN} characters."
+    if len(password) > PASSWORD_MAX:
+        return f"Please choose a password of at most {PASSWORD_MAX} characters."
+    return None
+
+
+def login_fields_plausible(email: str, password: str) -> bool:
+    """False for input no account could match, so it is refused before any
+    lookup or hashing. The password limits are looser than at sign-up:
+    accounts made before those limits existed must still be able to sign in."""
+    return 0 < len(email) <= EMAIL_MAX and 0 < len(password) <= LOGIN_PASSWORD_MAX
 
 # OWASP's current guidance for PBKDF2-HMAC-SHA256 is 600,000 iterations.
 PBKDF2_ITERATIONS = 600_000

@@ -100,7 +100,7 @@ class _Generator:
 def _register(client):
     email = f"resume-{uuid.uuid4().hex[:10]}@test.com"
     client.post('/register', json={"consent": True, "consent_version": config.consent_version(),
-                                   "name": "R", "email": email, "password": "pw"})
+                                   "name": "R", "email": email, "password": "pw-test-pw"})
     with client.session_transaction() as sess:
         user_id = sess['user_id']
     set_study_group(user_id, "control")

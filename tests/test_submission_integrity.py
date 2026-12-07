@@ -33,7 +33,7 @@ def _quiz(n=10, seconds=10):
 
 def _register(client):
     email = f"submit-{uuid.uuid4().hex[:10]}@test.com"
-    client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "name": "S", "email": email, "password": "pw"})
+    client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "name": "S", "email": email, "password": "pw-test-pw"})
     with client.session_transaction() as sess:
         return sess['user_id']
 
@@ -98,9 +98,9 @@ class TestLogoutRevokesTheCookie:
     def test_logging_in_again_after_logout_works(self, client):
         email = f"relog-{uuid.uuid4().hex[:8]}@test.com"
         client.post('/register', json={"consent": True, "consent_version": config.consent_version(),
-                                       "name": "R", "email": email, "password": "pw"})
+                                       "name": "R", "email": email, "password": "pw-test-pw"})
         client.get('/logout')
-        res = client.post('/login', json={"email": email, "password": "pw"})
+        res = client.post('/login', json={"email": email, "password": "pw-test-pw"})
         assert json.loads(res.data)['success']
         assert client.get('/dashboard').status_code == 200
 
@@ -109,7 +109,7 @@ class TestLoginRequiresCurrentConsent:
     def _account(self, client, **changes):
         email = f"consent-{uuid.uuid4().hex[:8]}@test.com"
         client.post('/register', json={"consent": True, "consent_version": config.consent_version(),
-                                       "name": "C", "email": email, "password": "pw"})
+                                       "name": "C", "email": email, "password": "pw-test-pw"})
         with client.session_transaction() as sess:
             user_id = sess['user_id']
         client.get('/logout')
@@ -124,19 +124,19 @@ class TestLoginRequiresCurrentConsent:
 
     def test_an_account_without_recorded_consent_cannot_sign_in(self, client):
         email = self._account(client, consent_version=None, consented_at=None)
-        res = client.post('/login', json={"email": email, "password": "pw"})
+        res = client.post('/login', json={"email": email, "password": "pw-test-pw"})
         assert res.status_code == 403
         with client.session_transaction() as sess:
             assert 'user_id' not in sess
 
     def test_an_account_that_agreed_to_an_older_statement_cannot_sign_in(self, client):
         email = self._account(client, consent_version="2025-01-01")
-        res = client.post('/login', json={"email": email, "password": "pw"})
+        res = client.post('/login', json={"email": email, "password": "pw-test-pw"})
         assert res.status_code == 403
 
     def test_a_consented_account_signs_in(self, client):
         email = self._account(client)
-        res = client.post('/login', json={"email": email, "password": "pw"})
+        res = client.post('/login', json={"email": email, "password": "pw-test-pw"})
         assert res.status_code == 200 and json.loads(res.data)['success']
 
         # Without "keep me signed in" the cookie ends with the browser session;
@@ -149,7 +149,7 @@ class TestLoginRequiresCurrentConsent:
 
         assert 'Expires=' not in session_cookie(res)
         client.get('/logout')
-        kept = client.post('/login', json={"email": email, "password": "pw", "remember": True})
+        kept = client.post('/login', json={"email": email, "password": "pw-test-pw", "remember": True})
         assert json.loads(kept.data)['success']
         assert 'Expires=' in session_cookie(kept)
 

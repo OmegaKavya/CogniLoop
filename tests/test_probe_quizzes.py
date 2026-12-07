@@ -19,7 +19,7 @@ from backend import config
 
 def _register(client, group):
     email = f"probe-{uuid.uuid4().hex[:10]}@test.com"
-    client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "name": "P", "email": email, "password": "pw"})
+    client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "name": "P", "email": email, "password": "pw-test-pw"})
     with client.session_transaction() as sess:
         user_id = sess['user_id']
     set_study_group(user_id, group)

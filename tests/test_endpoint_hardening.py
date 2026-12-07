@@ -102,9 +102,9 @@ def signed_in(client):
     it meant to measure.
     """
     client.post('/register', json={"consent": True, "consent_version": config.consent_version(), 
-        "name": "Hardening", "email": "hardening@test.com", "password": "pw12345"})
+        "name": "Hardening", "email": "hardening@test.com", "password": "pw12345-test-pw"})
     response = client.post('/login', json={
-        "email": "hardening@test.com", "password": "pw12345"})
+        "email": "hardening@test.com", "password": "pw12345-test-pw"})
     assert response.status_code == 200, "fixture could not sign in"
     with client.session_transaction() as sess:
         assert 'user_id' in sess

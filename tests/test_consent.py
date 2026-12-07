@@ -15,7 +15,7 @@ from backend.repositories.core_repositories import quiz_repo, user_repo
 
 
 def _register(client, email, **extra):
-    body = {"name": "P", "email": email, "password": "pw"}
+    body = {"name": "P", "email": email, "password": "pw-test-pw"}
     body.update(extra)
     return client.post('/register', json=body)
 

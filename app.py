@@ -15,7 +15,8 @@ import uuid
 from utils.constants import STATIC_CHEAT_SHEETS
 from utils.lesson_notes import LESSON_NOTES
 from backend import config
-from backend.auth.auth_service import hash_password, verify_password
+from backend.auth.auth_service import (hash_password, verify_password, registration_problem,
+                                       login_fields_plausible)
 from backend.quiz.quiz_session import active_quiz_store, public_view
 from backend.quiz.probe_sets import probe_form, probe_texts
 from backend.adaptation.difficulty_rule import next_tier
@@ -1322,7 +1323,8 @@ def login():
         data = _json_object()
         email = data.get('email')
         password = data.get('password')
-        if not isinstance(email, str) or not isinstance(password, str):
+        if (not isinstance(email, str) or not isinstance(password, str)
+                or not login_fields_plausible(email.strip(), password)):
             return jsonify({'success': False, 'message': 'Invalid credentials'})
 
         account_key = f"account:{str(email).strip().lower()}"
@@ -1378,8 +1380,9 @@ def register():
             return jsonify({'success': False, 'message': 'Name, email, and password are required.'}), 400
         name, email = name.strip(), email.strip().lower()
 
-        if not name or not email or not password:
-            return jsonify({'success': False, 'message': 'Name, email, and password are required.'}), 400
+        problem = registration_problem(name, email, password)
+        if problem:
+            return jsonify({'success': False, 'message': problem}), 400
 
         # Research consent, required and recorded. Exactly `true`: a string
         # "false" is truthy, and a box that was never ticked must not count.

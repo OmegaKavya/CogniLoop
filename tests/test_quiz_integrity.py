@@ -29,7 +29,7 @@ def _register(client, email=None, group='experimental'):
     test would land in either arm depending on who registered before it.
     """
     email = email or f"integrity-{uuid.uuid4().hex[:10]}@test.com"
-    client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "name": "Integrity", "email": email, "password": "pw"})
+    client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "name": "Integrity", "email": email, "password": "pw-test-pw"})
     with client.session_transaction() as sess:
         user_id = sess['user_id']
     set_study_group(user_id, group)
@@ -313,7 +313,7 @@ class TestCsrfProtection:
         would reject the first request every new visitor makes."""
         res = client.post('/register', json={"consent": True, "consent_version": config.consent_version(), 
             "name": "Fresh", "email": f"fresh-{uuid.uuid4().hex[:8]}@test.com",
-            "password": "pw"})
+            "password": "pw-test-pw"})
         assert res.status_code in (200, 201)
 
     def test_token_is_bound_to_the_session(self, client, test_data_dir):
@@ -325,7 +325,7 @@ class TestCsrfProtection:
         other = app.test_client()
         other.post('/register', json={"consent": True, "consent_version": config.consent_version(), 
             "name": "Other", "email": f"other-{uuid.uuid4().hex[:8]}@test.com",
-            "password": "pw"})
+            "password": "pw-test-pw"})
         res = other.post('/api/video-track',
                          json={"topic_id": "test_topic", "watch_percentage": 10},
                          headers={"X-CSRF-Token": mine})

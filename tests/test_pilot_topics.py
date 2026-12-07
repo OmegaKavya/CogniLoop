@@ -28,7 +28,7 @@ def pilot(client):
 def _register(client):
     email = f"pilot-{uuid.uuid4().hex[:10]}@test.com"
     client.post('/register', json={"consent": True, "consent_version": config.consent_version(),
-                                   "name": "P", "email": email, "password": "pw"})
+                                   "name": "P", "email": email, "password": "pw-test-pw"})
     return email
 
 

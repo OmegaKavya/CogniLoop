@@ -34,7 +34,7 @@ def _mock_quiz_response(topic_id="os"):
     }
 
 
-def _register_and_login(client, email="e2e@test.com", password="pass123"):
+def _register_and_login(client, email="e2e@test.com", password="pass123-test-pw"):
     """Register + login using JSON body (actual API contract). Returns True on success."""
     r = client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": email, "name": "E2E User", "password": password})
     if r.status_code not in (200, 302):
@@ -105,8 +105,8 @@ class TestSecurityBoundaries:
         assert r.status_code == 401
 
     def test_wrong_password_login_fails(self, client):
-        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "sec@test.com", "name": "S", "password": "correct"})
-        r = client.post('/login', json={"email": "sec@test.com", "password": "wrong"})
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "sec@test.com", "name": "S", "password": "correct-test-pw"})
+        r = client.post('/login', json={"email": "sec@test.com", "password": "wrong-test-pw"})
         # Should NOT succeed
         if r.status_code == 200:
             body = r.get_json(force=True) or {}
@@ -119,31 +119,31 @@ class TestSecurityBoundaries:
 
 class TestAuthenticatedFlow:
     def test_register_creates_account(self, client):
-        r = client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "auth@test.com", "name": "Auth", "password": "p123"})
+        r = client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "auth@test.com", "name": "Auth", "password": "p123-test-pw"})
         assert r.status_code in (200, 302), "Register should return 200 or 302"
         if r.status_code == 200:
             body = r.get_json(force=True) or {}
             assert body.get('success') is True
 
     def test_login_success_redirects_to_dashboard(self, client):
-        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "login@test.com", "name": "L", "password": "p123"})
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "login@test.com", "name": "L", "password": "p123-test-pw"})
         # After JSON register, session is already set - just check dashboard
         r = client.get('/dashboard')
         assert r.status_code == 200
 
     def test_authenticated_pages_all_200(self, client):
-        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "pages@test.com", "name": "P", "password": "p"})
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "pages@test.com", "name": "P", "password": "p-test-pw"})
         for path in ['/dashboard', '/progress', '/quiz-review']:
             r = client.get(path)
             assert r.status_code == 200, f"{path} returned {r.status_code}"
 
     def test_video_page_loads(self, client):
-        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "video@test.com", "name": "V", "password": "p"})
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "video@test.com", "name": "V", "password": "p-test-pw"})
         r = client.get('/video/test_topic')  # conftest seeds test_topic
         assert r.status_code == 200
 
     def test_logout_clears_session(self, client):
-        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "logout@test.com", "name": "L", "password": "p"})
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "logout@test.com", "name": "L", "password": "p-test-pw"})
         client.get('/logout')
         r = client.get('/dashboard')
         assert r.status_code == 302
@@ -153,7 +153,7 @@ class TestAuthenticatedFlow:
 
 class TestQuizAPI:
     def test_quiz_data_returns_questions(self, client):
-        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "quizapi@test.com", "name": "Q", "password": "p"})
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "quizapi@test.com", "name": "Q", "password": "p-test-pw"})
         with patch('backend.quiz.quiz_generator.QuizGenerator.generate_quiz',
                    return_value=_mock_quiz_response()):
             r = client.get('/api/quiz-data/test_topic')
@@ -164,7 +164,7 @@ class TestQuizAPI:
         assert len(qs) > 0, f"No questions found in: {list(body.keys())}"
 
     def test_quiz_data_has_submodules(self, client):
-        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "qsub@test.com", "name": "Q", "password": "p"})
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "qsub@test.com", "name": "Q", "password": "p-test-pw"})
         with patch('backend.quiz.quiz_generator.QuizGenerator.generate_quiz',
                    return_value=_mock_quiz_response()):
             r = client.get('/api/quiz-data/test_topic')
@@ -176,7 +176,7 @@ class TestQuizAPI:
         subs = body.get('submodules') or body.get('quiz', {}).get('submodules', [])
 
     def test_quiz_data_submodules_have_exam_angle(self, client):
-        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "qangle@test.com", "name": "Q", "password": "p"})
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "qangle@test.com", "name": "Q", "password": "p-test-pw"})
         with patch('backend.quiz.quiz_generator.QuizGenerator.generate_quiz',
                    return_value=_mock_quiz_response()):
             r = client.get('/api/quiz-data/os')
@@ -187,7 +187,7 @@ class TestQuizAPI:
                 assert 'exam_angle' in sub, f"Submodule missing exam_angle: {sub.get('id')}"
 
     def test_quiz_data_topic_id_matches(self, client):
-        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "qtopic@test.com", "name": "Q", "password": "p"})
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "qtopic@test.com", "name": "Q", "password": "p-test-pw"})
         for topic in ['os', 'ds', 'dbms', 'cn']:
             with patch('backend.quiz.quiz_generator.QuizGenerator.generate_quiz',
                        return_value=_mock_quiz_response(topic)):
@@ -197,7 +197,7 @@ class TestQuizAPI:
                 assert body.get('topic_id') == topic
 
     def test_quiz_data_question_structure(self, client):
-        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "qstruct@test.com", "name": "Q", "password": "p"})
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "qstruct@test.com", "name": "Q", "password": "p-test-pw"})
         with patch('backend.quiz.quiz_generator.QuizGenerator.generate_quiz',
                    return_value=_mock_quiz_response()):
             r = client.get('/api/quiz-data/test_topic')
@@ -219,7 +219,7 @@ class TestQuizSubmit:
         # an account: the second registration failed as a duplicate and the
         # request then ran with no authenticated user.
         email = f"submit{score}x{n_correct}x{n_wrong}{suffix}-{uuid.uuid4().hex[:8]}@test.com"
-        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": email, "name": "S", "password": "p"})
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": email, "name": "S", "password": "p-test-pw"})
         correct = [
             {'id': i, 'text': f'Q{i}?', 'is_correct': True,
              'selected_answer': 'Option A', 'correct_answer': 'Option A',
@@ -289,7 +289,7 @@ class TestQuizSubmit:
     def test_submit_creates_reviewable_attempt(self, client):
         import re
         from backend.quiz.quiz_session import active_quiz_store
-        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "submitrev@test.com", "name": "R", "password": "p"})
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "submitrev@test.com", "name": "R", "password": "p-test-pw"})
         with client.session_transaction() as sess:
             user_id = sess['user_id']
         # A real attempt: graded against a quiz the server issued. Posting
@@ -319,14 +319,14 @@ class TestVideoTracking:
     # progress document and a label in the clustering input.
 
     def test_video_track_returns_200(self, client):
-        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "track@test.com", "name": "T", "password": "p"})
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "track@test.com", "name": "T", "password": "p-test-pw"})
         r = client.post('/api/video-track', json={
             'topic_id': 'test_topic', 'watch_time': 120, 'completed': False
         })
         assert r.status_code == 200
 
     def test_video_track_returns_status(self, client):
-        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "trackstatus@test.com", "name": "T", "password": "p"})
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "trackstatus@test.com", "name": "T", "password": "p-test-pw"})
         r = client.post('/api/video-track', json={
             'topic_id': 'test_topic', 'watch_time': 300, 'completed': True
         })
@@ -336,7 +336,7 @@ class TestVideoTracking:
         assert body.get('success') is True or 'status' in body
 
     def test_user_progress_api(self, client):
-        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "prog@test.com", "name": "P", "password": "p"})
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "prog@test.com", "name": "P", "password": "p-test-pw"})
         r = client.get('/api/user-progress/xyz123')
         assert r.status_code == 200
 
@@ -352,7 +352,7 @@ class TestResearchAnalytics:
     """
 
     def test_ordinary_learner_is_refused(self, client):
-        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "analytics@test.com", "name": "A", "password": "p"})
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "analytics@test.com", "name": "A", "password": "p-test-pw"})
         r = client.get('/api/research-analytics')
         assert r.status_code == 403, "cohort data served to a non-admin"
 
@@ -363,7 +363,7 @@ class TestResearchAnalytics:
     def test_allowlisted_admin_is_served(self, client):
         from unittest.mock import patch
         email = "admin-analytics@test.com"
-        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": email, "name": "A", "password": "p"})
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": email, "name": "A", "password": "p-test-pw"})
         with patch.object(config, 'ADMIN_EMAILS', frozenset({email})):
             r = client.get('/api/research-analytics')
         assert r.status_code == 200
@@ -373,7 +373,7 @@ class TestResearchAnalytics:
 
     def test_allowlist_match_ignores_case_and_padding(self, client):
         from unittest.mock import patch
-        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "Mixed.Case@Test.com", "name": "A", "password": "p"})
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "Mixed.Case@Test.com", "name": "A", "password": "p-test-pw"})
         with patch.object(config, 'ADMIN_EMAILS', frozenset({"mixed.case@test.com"})):
             r = client.get('/api/research-analytics')
         assert r.status_code == 200
@@ -383,13 +383,13 @@ class TestResearchAnalytics:
 
 class TestQuizReview:
     def test_review_page_empty_loads(self, client):
-        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "review@test.com", "name": "R", "password": "p"})
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "review@test.com", "name": "R", "password": "p-test-pw"})
         r = client.get('/quiz-review')
         assert r.status_code == 200
         assert b'<html' in r.data.lower()
 
     def test_review_shows_attempt_after_submit(self, client):
-        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "reviewfull@test.com", "name": "R", "password": "p"})
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "reviewfull@test.com", "name": "R", "password": "p-test-pw"})
         payload = {
             'topic_id': 'os', 'video_id': 'xyz123', 'session_id': 'e2e',
             'question_results': [
@@ -404,7 +404,7 @@ class TestQuizReview:
         assert len(r.data) > 5000
 
     def test_review_specific_attempt(self, client):
-        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "reviewspec@test.com", "name": "R", "password": "p"})
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "reviewspec@test.com", "name": "R", "password": "p-test-pw"})
         sub = client.post('/api/quiz-submit', json={
             'topic_id': 'os', 'video_id': 'xyz123', 'session_id': 'e2e',
             'question_results': [

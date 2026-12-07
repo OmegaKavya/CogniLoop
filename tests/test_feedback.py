@@ -17,7 +17,7 @@ from backend.repositories.core_repositories import feedback_repo
 def _register(client):
     email = f"fb-{uuid.uuid4().hex[:10]}@test.com"
     client.post('/register', json={"consent": True, "consent_version": config.consent_version(),
-                                   "name": "F", "email": email, "password": "pw"})
+                                   "name": "F", "email": email, "password": "pw-test-pw"})
     with client.session_transaction() as sess:
         return email, sess['user_id']
 

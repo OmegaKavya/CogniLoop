@@ -116,16 +116,16 @@ class TestSecurityIntegration:
                 f"Route {route} should redirect unauthenticated users, got {res.status_code}"
 
     def test_login_with_wrong_password_fails(self, client):
-        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "name": "Alice", "email": "alice_sec@test.com", "password": "correct"})
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "name": "Alice", "email": "alice_sec@test.com", "password": "correct-test-pw"})
         client.get('/logout')
-        res = client.post('/login', json={"email": "alice_sec@test.com", "password": "wrong"})
+        res = client.post('/login', json={"email": "alice_sec@test.com", "password": "wrong-test-pw"})
         assert res.json["success"] is False
 
     def test_login_with_nonexistent_user_fails(self, client):
-        res = client.post('/login', json={"email": "ghost@test.com", "password": "pass"})
+        res = client.post('/login', json={"email": "ghost@test.com", "password": "pass-test-pw"})
         assert res.json["success"] is False
 
     def test_register_duplicate_email_fails(self, client):
-        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "name": "A", "email": "dup_sec@test.com", "password": "p"})
-        res = client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "name": "B", "email": "dup_sec@test.com", "password": "p"})
+        client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "name": "A", "email": "dup_sec@test.com", "password": "p-test-pw"})
+        res = client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "name": "B", "email": "dup_sec@test.com", "password": "p-test-pw"})
         assert res.json["success"] is False
