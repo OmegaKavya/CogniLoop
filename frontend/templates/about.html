@@ -56,14 +56,14 @@
 
         <h2>What you do</h2>
         <ol>
-            <li><b>Take the starting quiz.</b> Ten questions, with no hints, to measure where you begin.</li>
+            <li><b>Take the First check.</b> Ten questions, with no hints, to measure where you begin.</li>
             <li><b>Learn and practise.</b> The topic has a video and lesson notes with worked examples. Then come
                 three practice quizzes, with {{ question_seconds }} seconds and a hint for each question.</li>
-            <li><b>Take the final check quiz.</b> Ten questions on the same ideas as the starting quiz, with new
+            <li><b>Take the Final check.</b> Ten questions on the same ideas as the First check, with new
                 numbers. The change between the two is what the study measures.</li>
         </ol>
-        <p>You can do it all in one sitting, or spread it out. If you spread it out, the third practice quiz and the
-            final check open {{ (gap_hours / 24)|int }} days after your starting quiz. After the final check, practice
+        <p>You can do it all in one sitting, or spread it out. If you spread it out, Practice 3 and the
+            Final check open {{ (gap_hours / 24)|int }} days after your First check. After the Final check, practice
             stays open with no time limit.</p>
 
         <h2>After each practice quiz</h2>
@@ -76,7 +76,7 @@
             are doing on each kind.</p>
 
         <h2 id="groups">The two groups</h2>
-        <p>After the starting quiz you are placed in one of two groups, so that both groups start out alike. In one,
+        <p>After the First check you are placed in one of two groups, so that both groups start out alike. In one,
             the difficulty of each practice quiz follows how you did on the last. In the other, practice stays at
             medium. Everything else is the same for both, and you are not told which group you are in.</p>
 
@@ -93,7 +93,7 @@
             70% or more moves you up a level, under 40% moves you down one, and anything between keeps it. A second
             method, a contextual bandit, sees every answer and records which level it would have chosen, without
             changing what you are shown.</p>
-        <p><b>Measuring learning.</b> Learning is measured as the change from the starting quiz to the final check,
+        <p><b>Measuring learning.</b> Learning is measured as the change from the First check to the Final check,
             which are the same for both groups. A gain is divided by the room there was to gain, and a drop by the
             room there was to drop, so a learner who starts high is not penalised for having less room to grow.</p>
         <p><b>Checking the work.</b> The code is <a href="https://github.com/OmegaKavya/CogniLoop">on GitHub</a>{% if tests_passing %},

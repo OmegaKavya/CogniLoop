@@ -131,7 +131,7 @@ def test_the_revision_sheet_says_why_and_how(client):
     assert "Trains, relative speed and boats" in html
     assert "Add the platform" in html and "Quick drills" not in html
     pre_sheet = client.get(f"/export-cheat-sheet/{user_id}-rev1").get_data(as_text=True)
-    assert "stay hidden until your final check" in pre_sheet and "Add the platform" not in pre_sheet
+    assert "stay hidden until your Final check" in pre_sheet and "Add the platform" not in pre_sheet
 
 
 def test_results_page_has_no_generic_advice_blocks():

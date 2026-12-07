@@ -43,7 +43,7 @@ def test_the_footer_describes_the_study_as_it_runs():
 def test_the_about_page_states_the_configured_timings(client):
     html = client.get('/about').get_data(as_text=True)
     assert f"{config.TOPIC_QUESTION_SECONDS['qa']} seconds" in html
-    assert f"{config.TRACK_B_GAP_HOURS // 24} days after your starting quiz" in html
+    assert f"{config.TRACK_B_GAP_HOURS // 24} days after your First check" in html
     assert "never changes your score" in html
 
 

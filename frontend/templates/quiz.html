@@ -821,7 +821,7 @@
                participant should know this one counts and is not adapted. -->
           <p id="probe-banner" class="probe-banner" style="display:none;"></p>
           <div id="start-card" class="quiz-start" hidden>
-            <h2 id="start-title">Practice quiz</h2>
+            <h2 id="start-title">Practice</h2>
             <p id="start-facts"></p>
             <section id="lesson-card" class="lesson-card" aria-labelledby="lesson-card-h" hidden></section>
             <p id="start-timing">The timer starts when you press Start. From then on the quiz counts:
@@ -880,7 +880,7 @@
            one step to practise, then the next quiz. Every answer and the full summary
            are on the review page. -->
       <div id="result-area" class="res" style="display: none">
-        <p class="res-eyebrow" id="result-kicker">Practice quiz · {{ topic_name }}</p>
+        <p class="res-eyebrow" id="result-kicker">Practice · {{ topic_name }}</p>
         <div class="res-ring" id="result-ring" role="img" aria-label="Score">
           <div class="res-ring__inner"><span id="result-score">0</span><small>%</small></div>
         </div>
@@ -896,7 +896,7 @@
 
         <div class="res-next">
           <a id="nextQuizLink" href="{{ url_for('quiz_page', topic_id=topic_id) }}" class="btn-go">Take the next quiz {{ icon('arrow-right') }}</a>
-          <a id="checkQuizLink" href="#" class="btn-check" style="display: none">Take the final check quiz</a>
+          <a id="checkQuizLink" href="#" class="btn-check" style="display: none">Take the Final check</a>
           <div class="res-links">
             <a href="{{ url_for('dashboard') }}" class="btn-quiet">Back to dashboard</a>
             <a href="{{ url_for('feedback_page') }}" class="btn-quiet">Tell me how it went</a>
@@ -1265,8 +1265,7 @@
       }
 
       function showStartCard() {
-          const kind = quizData.probe === 'pre' ? 'Starting quiz'
-              : quizData.probe === 'post' ? 'Final check quiz' : 'Practice quiz';
+          const kind = quizData.name || 'Practice';
           const count = quizQuestions.length;
           document.getElementById('start-title').textContent = kind;
           document.getElementById('start-facts').textContent = untimed
@@ -1527,16 +1526,16 @@
           ring.setAttribute('aria-label', `Score ${pct} percent`);
           const answered = result.question_results || result.results || [];
           const right = answered.filter(q => q.is_correct).length;
-          const kicker = result.probe === 'pre' ? 'Starting quiz' : result.probe === 'post' ? 'Final check quiz' : 'Practice quiz';
+          const kicker = (quizData && quizData.name) || 'Practice';
           document.getElementById('result-kicker').textContent = `${kicker} · {{ topic_name }}`;
 
           const probeNote = document.getElementById('result-probe');
           const nextLink = document.getElementById('nextQuizLink');
           if (result.probe === 'pre') {
-              probeNote.textContent = 'This was your starting quiz. It measures where you begin, so the score itself does not matter.';
+              probeNote.textContent = 'This was your First check. It measures where you begin, so the score itself does not matter.';
               probeNote.style.display = 'block';
           } else if (result.probe === 'post') {
-              probeNote.textContent = 'That was your final check quiz. Thank you: your part of the study on this topic is done.';
+              probeNote.textContent = 'That was your Final check. Thank you: your part of the study on this topic is done.';
               probeNote.style.display = 'block';
               nextLink.firstChild.textContent = 'Practise again ';
           }
@@ -1566,7 +1565,7 @@
                   check.href = `/quiz/${encodeURIComponent(result.topic_id)}?check=1`;
                   // It can be taken once. Track B takes it at the end of
                   // session 3, and a stray click in session 1 would spend it.
-                  check.onclick = () => confirm('The final check quiz can be taken only once. '
+                  check.onclick = () => confirm('The Final check can be taken only once. '
                       + 'Take it now? (Track B: only at the end of session 3.)');
                   check.style.display = 'inline-flex';
               }
@@ -1574,8 +1573,8 @@
 
           if (result.probe === 'pre') {
               document.getElementById('review-lead').textContent = 'Your answers are on your review page. '
-                  + 'Since this was your starting quiz, the correct ones appear there after your final '
-                  + 'check quiz on this topic, which tests the same ideas.';
+                  + 'Since this was your First check, the correct ones appear there after your Final '
+                  + 'check on this topic, which tests the same ideas.';
           }
           renderAlsoMissed(result);
       }
@@ -1661,8 +1660,8 @@
                   document.getElementById('loading-state').style.display = 'block';
                   document.getElementById('loading-state').innerHTML = `
                       <h2 style="margin-bottom: 10px;">Your second session opens soon</h2>
-                      <p>You are on Track B, so practice quiz 3 and the final check quiz open
-                        two days after your starting quiz: from <b>${escapeHtml(when)}</b>.</p>
+                      <p>You are on Track B, so Practice 3 and the Final check open
+                        two days after your First check: from <b>${escapeHtml(when)}</b>.</p>
                       <p><a href="/dashboard">Back to the dashboard</a></p>`;
                   return;
               }
@@ -1675,24 +1674,24 @@
 
               const probeBanner = document.getElementById('probe-banner');
               if (quizData.probe === 'pre') {
-                  probeBanner.textContent = 'Starting quiz. Everyone takes the same kind of quiz first, '
+                  probeBanner.textContent = 'First check. Everyone takes the same kind of quiz first, '
                       + 'so we can measure where you begin. It runs from easy to hard and has no hints, '
                       + 'so do not worry about the hard ones. Just do your best.';
                   probeBanner.style.display = 'block';
               } else if (quizData.probe === 'post') {
-                  probeBanner.textContent = 'Final check quiz. The same kind of quiz as your first one, '
+                  probeBanner.textContent = 'Final check. The same kind of quiz as your First check, '
                       + 'for everyone, with no hints, so it measures how far you have come.';
                   probeBanner.style.display = 'block';
               } else if (quizData.check_declined === 'done' || quizData.untimed) {
-                  probeBanner.textContent = 'You have finished the final check quiz on this topic, so this is '
+                  probeBanner.textContent = 'You have finished the Final check on this topic, so this is '
                       + 'free practice: no time limit, and a hint on every question whenever you want it.';
                   probeBanner.style.display = 'block';
               } else if (quizData.check_declined === 'unavailable') {
-                  probeBanner.textContent = 'This account started on this topic before the final check '
-                      + 'quiz existed, so it cannot be measured here. This is a practice quiz.';
+                  probeBanner.textContent = 'This account started on this topic before the Final check '
+                      + 'existed, so it cannot be measured here. This is a practice quiz.';
                   probeBanner.style.display = 'block';
               } else if (quizData.check_declined === 'not_yet') {
-                  probeBanner.textContent = 'The final check quiz opens after your starting quiz and three '
+                  probeBanner.textContent = 'The Final check opens after your First check and three '
                       + 'practice quizzes, so this is a practice quiz.';
                   probeBanner.style.display = 'block';
               }

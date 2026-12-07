@@ -160,7 +160,7 @@
                 <tr>
                   <td class="muted when" data-ts="{{ r.timestamp|utc_iso }}">{{ r.timestamp[:10] }}</td>
                   <td>{{ r.topic_name }}</td>
-                  <td><span class="kind {{ 'pre' if r.kind == 'Starting quiz' else ('post' if r.kind == 'Final check' else '') }}">{{ r.kind }}</span></td>
+                  <td><span class="kind {{ r.probe or '' }}">{{ r.kind }}</span></td>
                   <td class="num"><b>{{ '%.0f'|format(r.score) }}%</b></td>
                   <td class="num go">{% if r.attempt_id %}<a href="{{ url_for('quiz_review_page', attempt_id=r.attempt_id) }}">Review</a>{% endif %}</td>
                 </tr>

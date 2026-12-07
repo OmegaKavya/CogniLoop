@@ -49,7 +49,7 @@ at the Journal of Educational Data Mining.
 - **Grading and feedback.** Answers are graded by exact matching on the
   server. The model writes per-question feedback, told the verdict rather
   than asked for it, except where a checked explanation was written by hand;
-  the starting and check quizzes get none. After each quiz the model writes a
+  the First check and Final check get none. After each quiz the model writes a
   short summary in the background from facts the server computes (score, the
   strongest kind of question, the kind that cost most marks, one step to
   practise); a check rejects any summary naming a question or kind not in
@@ -74,14 +74,14 @@ The pilot asks whether difficulty that adapts to a learner helps them learn.
 - **Two groups.** Each participant is given a group after their starting
   quiz: `control` (fixed medium difficulty) or `experimental` (difficulty that
   follows their last result). They join whichever group has fewer people who
-  scored on the same side of 50% on the starting quiz, so the groups are
+  scored on the same side of 50% on the First check, so the groups are
   balanced on ability as well as size.
-- **What is measured.** The first quiz on a topic (the starting quiz) and a
-  final check quiz the learner starts after three practice quizzes are two
+- **What is measured.** The first quiz on a topic (the First check) and the
+  Final check the learner starts after three practice quizzes are two
   matched hand-written forms for Quantitative Aptitude, running from easy to
   hard, with no hints. Each participant gets one form first and the other
-  last, each form comes first equally often, and the starting quiz's answers
-  are shown only after the check quiz. Learning is the normalised change
+  last, each form comes first equally often, and the First check's answers
+  are shown only after the Final check. Learning is the normalised change
   between them; practice scores are not used, because their difficulty
   differs by group. The report also gives each group's score on each level of
   question, easy, medium and hard, on both quizzes, so whether practising at
@@ -103,7 +103,7 @@ The pilot asks whether difficulty that adapts to a learner helps them learn.
 - **Taking part.** [TESTER_GUIDE.md](TESTER_GUIDE.md) is what participants
   are given: five quizzes on one topic, in one sitting of up to about an hour
   (Track A) or two sessions (Track B), the second at least 48 hours after the
-  starting quiz, which the server enforces. Version 1 was a formative round of
+  First check, which the server enforces. Version 1 was a formative round of
   five participants; its records carry no version tag and are never pooled
   with version 2.
 
@@ -146,7 +146,7 @@ Every lesson includes:
 ## The interface
 
 - **Dashboard:** the learner's next step, their position in the study track
-  (starting quiz, three practice quizzes, final check), how their mastery
+  (First check, Practice 1 to 3, Final check), how their mastery
   estimate has moved, their topics and recent quizzes.
 - **Results:** the score, the estimate before and after the quiz (the first
   quiz shows a starting estimate only, since the model's prior is not a

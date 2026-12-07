@@ -404,7 +404,7 @@
               <div class="score-ring-inner">{{ (pct + 0.5)|int }}%</div>
             </div>
             <div>
-              <p class="rv-kind">{% if kind == 'pre' %}Starting quiz{% elif kind == 'post' %}Final check quiz{% else %}Practice quiz{% endif %}</p>
+              <p class="rv-kind">{{ quiz_name or 'Practice' }}</p>
               <p class="rv-score-line">{{ right }} of {{ results|length }} correct</p>
               <p class="rv-estimate">
                 {% if mastery_before is not none %}
@@ -461,8 +461,8 @@
                  data-icons="{{ url_for('static', filename='icons/lucide.svg') }}">
           <h3>Your answers</h3>
           {% if hold_answers %}
-          <p class="rv-note">This was your starting quiz. Its correct answers and solutions
-            appear here after your final check quiz on this topic, because that quiz tests the same ideas.</p>
+          <p class="rv-note">This was your First check. Its correct answers and solutions
+            appear here after your Final check on this topic, because that quiz tests the same ideas.</p>
           {% endif %}
           {% for q in results %}
           {% set is_ok = q.is_correct %}

@@ -202,6 +202,7 @@ def _client_address():
 
 def build_review_rows(attempts, topic_map):
     rows = []
+    names = quiz_names(attempts)
     for attempt in sorted(attempts, key=lambda x: x.get('timestamp', ''), reverse=True):
         rows.append({
             "attempt_id": attempt.get("attempt_id", ""),
@@ -210,7 +211,7 @@ def build_review_rows(attempts, topic_map):
             "score": attempt.get("score", 0),
             "mastery": attempt.get("mastery", 0),
             "speed_label": attempt.get("adaptation", {}).get("speed_label", "Steady"),
-            "kind": {"pre": "Starting quiz", "post": "Check quiz"}.get(_probe_of(attempt), "Practice"),
+            "kind": names.get(attempt.get("attempt_id")),
             "timestamp": attempt.get("timestamp", ""),
             "insight_summary": attempt.get("ai_insights", {}).get("summary", "No AI insight available yet.")
         })
@@ -338,6 +339,40 @@ PROBE_INPUTS = {
 
 def _probe_of(attempt):
     return (attempt.get('quiz_meta') or {}).get('probe')
+
+
+def quiz_name(probe, practice_number=None, untimed=False):
+    """What a learner sees a quiz called. The two measured quizzes share
+    "check" so they read as a matched pair; the practice quizzes all work
+    alike, so they are told apart only by their number."""
+    if probe == 'pre':
+        return 'First check'
+    if probe == 'post':
+        return 'Final check'
+    if untimed:
+        return 'Untimed practice'
+    return f'Practice {practice_number}' if practice_number else 'Practice'
+
+
+def quiz_names(attempts):
+    """quiz_name for each attempt id, numbering practice quizzes per topic in
+    the order they were taken."""
+    names, counts = {}, {}
+    for a in sorted(attempts, key=lambda x: x.get('timestamp', '')):
+        probe = _probe_of(a)
+        untimed = bool((a.get('quiz_meta') or {}).get('untimed'))
+        number = None
+        if not probe and not untimed:
+            number = counts[a.get('topic_id')] = counts.get(a.get('topic_id'), 0) + 1
+        names[a.get('attempt_id')] = quiz_name(probe, number, untimed)
+    return names
+
+
+def next_practice_number(attempts):
+    """The number the next practice quiz on a topic takes, from that topic's
+    attempts."""
+    return 1 + sum(1 for a in attempts
+                   if not _probe_of(a) and not (a.get('quiz_meta') or {}).get('untimed'))
 
 
 def check_quiz_open(attempts):
@@ -619,6 +654,7 @@ def build_quiz_payload(user_id, topic_id, video, watch_time, study_group='experi
     # Start card of each practice quiz in the study (backend/quiz/lesson_card.py).
     if not probe and not quiz.get('untimed'):
         quiz['lesson_card'] = lesson_card(topic_id, user_topic_attempts)
+    quiz['name'] = quiz_name(probe, next_practice_number(user_topic_attempts), quiz.get('untimed'))
     quiz['topic_name'] = video['title']
     quiz['topic_id'] = topic_id
     quiz['question_count'] = question_count
@@ -1511,7 +1547,7 @@ def progress_page():
     user_attempts.sort(key=lambda a: a.get('timestamp', ''))
     topic_map = {v['id']: v['title'] for v in video_repo.get_all_videos()}
     bkt_states = bkt_engine.get_all_states().get(user_id, {})
-    kinds = {'pre': 'Starting quiz', 'post': 'Final check'}
+    names = quiz_names(user_attempts)
 
     rows, by_topic, series = [], {}, {}
     for a in user_attempts:
@@ -1521,7 +1557,8 @@ def progress_page():
             'attempt_id': a.get('attempt_id', ''),
             'timestamp': a.get('timestamp', ''),
             'topic_name': name,
-            'kind': kinds.get(_probe_of(a), 'Practice'),
+            'kind': names.get(a.get('attempt_id')),
+            'probe': _probe_of(a),
             'score': float(a.get('score', 0) or 0),
         })
         series.setdefault(name, []).append(round(float(a.get('mastery', 0) or 0) * 100, 1))
@@ -1609,6 +1646,7 @@ def export_cheat_sheet(attempt_id):
 
     return render_template('export_cheat_sheet.html',
                          attempt=attempt,
+                         quiz_name=quiz_names(attempts).get(attempt.get('attempt_id')),
                          cheat_sheet=cheat_sheet,
                          ai_insights=ai_insights,
                          sheet=sheet,
@@ -1838,7 +1876,7 @@ def api_quiz_data(topic_id):
         return jsonify({
             'success': False,
             'locked_until': utc_iso(locked_until.isoformat()),
-            'message': 'Track B: your second session opens two days after your starting quiz.'
+            'message': 'Track B: your second session opens two days after your First check.'
         }), 423
 
     # Generating a quiz is a model call. Unlimited, one account could run up
@@ -2320,6 +2358,7 @@ def quiz_review_page(attempt_id):
             tid, selected_attempt.get('question_results') or [], before))
     return render_template('quiz_review.html', review_rows=review_rows,
                            selected_attempt=selected_attempt, hold_answers=hold_answers,
+                           quiz_name=quiz_names(user_attempts).get(attempt_id),
                            mastery_before=mastery_before, revise=revise,
                            report_reasons=REPORT_REASONS, summary_text=summary_text,
                            summary_answered=summary_feedback_repo.answered(user_id, attempt_id))

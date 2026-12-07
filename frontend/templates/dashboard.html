@@ -180,9 +180,9 @@
     {% if not focus %}
       <h1 class="hello">Hi, {{ first_name }}.</h1>
       {% if pilot_only %}
-      <p class="hello-sub">The pilot runs on one topic, so everyone's results can be compared. Your first quiz there is the starting quiz: it measures where you begin, so just answer as you normally would.</p>
+      <p class="hello-sub">The pilot runs on one topic, so everyone's results can be compared. Your first quiz there is the First check: it measures where you begin, so just answer as you normally would.</p>
       {% else %}
-      <p class="hello-sub">Pick one topic below and stay with it. Your first quiz there is the starting quiz: it measures where you begin, so just answer as you normally would.</p>
+      <p class="hello-sub">Pick one topic below and stay with it. Your first quiz there is the First check: it measures where you begin, so just answer as you normally would.</p>
       {% endif %}
       <div class="next">
         {% if running %}
@@ -199,9 +199,9 @@
         <p class="hello-sub">You have finished the study on <b>{{ focus.title }}</b>. Thank you for taking part. You can keep practising whenever you like.</p>
       {% else %}
         <p class="hello-sub">You are working on <b>{{ focus.title }}</b>.
-          {% if not tr.pre_done %}Your first quiz here is the starting quiz.
-          {% elif tr.practice < tr.practice_needed %}{{ tr.practice_needed - tr.practice }} more practice {{ 'quiz' if tr.practice_needed - tr.practice == 1 else 'quizzes' }} before the final check quiz opens.
-          {% else %}Your final check quiz is now open.{% endif %}
+          {% if not tr.pre_done %}Your first quiz here is the First check.
+          {% elif tr.practice < tr.practice_needed %}{{ tr.practice_needed - tr.practice }} more practice {{ 'quiz' if tr.practice_needed - tr.practice == 1 else 'quizzes' }} before the Final check opens.
+          {% else %}Your Final check is now open.{% endif %}
         </p>
       {% endif %}
 
@@ -212,14 +212,14 @@
         <p class="next-note">Your quiz is still running: its timer kept going while you were away.</p>
         {% else %}
         <a class="btn-go" href="{{ url_for('quiz_page', topic_id=focus.id) }}">
-          {% if not tr.pre_done %}Take the starting quiz{% elif tr.post_done %}Practise again{% else %}Take practice quiz {{ tr.practice + 1 }}{% endif %}
+          {% if not tr.pre_done %}Take the First check{% elif tr.post_done %}Practise again{% else %}Take Practice {{ tr.practice + 1 }}{% endif %}
           {{ arrow }}
         </a>
         <a class="btn-quiet" href="{{ url_for('video_page', topic_id=focus.id) }}">Lessons and notes</a>
         {% endif %}
         {% if tr.check_open and not running %}
           <a class="btn-check" href="{{ url_for('quiz_page', topic_id=focus.id) }}?check=1"
-             onclick="return confirm('The final check quiz can be taken only once. Take it now? (Track B: only at the end of session 3.)')">Take the final check quiz</a>
+             onclick="return confirm('The Final check can be taken only once. Take it now? (Track B: only at the end of session 3.)')">Take the Final check</a>
           <p class="next-note">Track A: take it after your fourth quiz. Track B: only at the end of session 3.</p>
         {% endif %}
       </div>
@@ -232,7 +232,7 @@
         <ol class="track" data-done="{{ steps_done }}">
           <li class="step {{ 'done' if tr.pre_done else 'now' }}">
             <div class="dot">{% if tr.pre_done %}{{ tick }}{% endif %}</div>
-            <div class="step-name">Starting quiz</div>
+            <div class="step-name">First check</div>
             <div class="step-meta">{{ 'Done' if tr.pre_done else 'Where you begin' }}</div>
           </li>
           {% for i in range(tr.practice_needed) %}

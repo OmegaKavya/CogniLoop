@@ -29,7 +29,7 @@ flowchart LR
     QG -->|development only| O[Ollama: llama3.2]
     QG -->|always available| HB[Hand-written question bank]
     QG -->|Quantitative Aptitude, every level| HP[Hand-written pools: easy, medium, hard]
-    F --> PF[Written starting and check quizzes]
+    F --> PF[Written First check and Final check]
     QI -->|review summary, in the background| GR
     QG --> RAG[Transcript retrieval: ChromaDB]
     RAG --> YT[YouTube transcripts, when available]
@@ -90,7 +90,7 @@ flowchart LR
   refuses degenerate fits.
 - `backend/adaptation/difficulty_rule.py`: **the pilot's difficulty rule** for
   the experimental group. After a practice quiz, 70% or more moves the learner
-  up a tier, under 40% down one; a starting or check quiz mixes the tiers, so
+  up a tier, under 40% down one; a First check or Final check mixes the tiers, so
   its score is read as if taken at medium. Per learner and immediate. The
   control group stays at medium.
 - `backend/adaptation/bandit_policy.py`: **contextual bandit** over the three
@@ -140,8 +140,8 @@ flowchart LR
   match. The model writes one sentence of feedback per question and is told
   the verdict rather than asked for it, so feedback cannot contradict the
   grade. A question with a hand-written explanation uses that instead, and the
-  starting and check quizzes get no feedback, since the starting quiz's
-  explanations would teach the check quiz.
+  the First check and Final check get no feedback, since the First check's
+  explanations would teach the Final check.
 - `backend/quiz/quiz_insights.py`: a deterministic diagnosis from answer times
   (a rushed guess is faster than the quickest 10% of correct answers on that
   topic and level; "took long, still wrong" is slower than 90% of them, which
@@ -163,10 +163,10 @@ flowchart LR
 - `backend/quiz/progress_by_type.py`: each learner's answers on a topic counted by kind of question (placed by wording, as in `revision.py`) and by session (a gap of six hours or more starts a new one), with a trend per kind. The dashboard names the kind costing the most marks and, when one is at least half right, the strongest; the Progress page shows every kind per session. Built from the learner's own answers only.
 - `backend/quiz/lesson_card.py`: the short lesson on the Start card of each practice quiz in the study, both groups alike: one section of the written notes (idea, steps, one worked example) for the learner's weakest kind of question, or the kind missed most in their last quiz before there are enough answers. The attempt records which kind was shown and how many seconds the card was on screen before Start.
 - **Your mistakes come back** (`QuizGenerator._from_pool`, `app.missed_kinds`): up to half of a practice quiz drawn from a written pool is unseen questions of the kinds the learner has missed on that topic, most missed first and spread across them, the same rule for both groups. Such questions are marked `comeback`, and each attempt records how many it had.
-- `backend/quiz/summary.py`: the short summary at the top of the review page. Facts come from the learner's own answers (a real strength, at least half right; the kind that cost the most marks, with question numbers; one step from the written notes), and a plain version is stored with the attempt at once. After a practice quiz, a background thread (`app.write_summary_in_background`) asks the model to rewrite it from those facts only; a check rejects text naming a question or kind not in the facts, praise, or guesses at the learner's reasoning, and the plain version stays. Never rewritten after a starting quiz.
-- `backend/analytics/metrics.py`: Computes each arm's normalised change from pre to post (Marx and Cummings, 2007): a gain divided by the room to gain, $\frac{\text{Post} - \text{Pre}}{100 - \text{Pre}}$, a loss by the room to lose, $\frac{\text{Post} - \text{Pre}}{\text{Pre}}$, so every participant lies in $[-1, 1]$ and one bad check quiz cannot outweigh several gains. No change at 0 or 100 is undefined and counted as `gain_undefined`. Arms are compared with Welch's t-test, which does not assume equal variances.
-  - **One unit per participant and topic.** Each topic a participant took both probes on counts once, in the group recorded on that topic's starting quiz; arms are compared pooled across topics, each topic is also reported alone (`by_topic`), and `people_in_both_groups` counts those who contributed to each arm, whose units are not independent (the report says so beside the p-value). `?version=v2` or `v1` limits the report to one round of the pilot.
-  - **Pre and Post are probe quizzes, not practice quizzes.** The first quiz on a topic (pre) and a final check quiz the learner starts (post) are the same for both arms: for Quantitative Aptitude, two matched hand-written forms, each given first equally often; for other topics, generated with identical inputs (`app.PROBE_INPUTS`: medium difficulty, fixed mastery and profile). Practice quizzes differ by arm by design, so comparing first and last practice scores would measure which tier was served as much as what was learned, the difficulty confound in raw scores. Participants who never take the check quiz are reported per arm as `without_check_quiz`, so differential drop-out is visible. The server records one check quiz per topic, after the pre-test and three practice quizzes, and for a Track B participant (the track is chosen on the starting quiz's Start card) practice 3 and the check quiz open no earlier than `config.TRACK_B_GAP_HOURS` (48) after the starting quiz; a pre-test or check quiz not yet submitted is handed back unchanged on reload (and never evicted by the cap on open quizzes, and issued once even under simultaneous requests), so neither can be redrawn while it is open; one abandoned for over three hours expires. Practice quizzes avoid the questions of an open probe. The check quiz avoids every question the learner has seen, the pre-test's first; a model quiz left short by that filter is topped up from the topic's authored bank, and a quiz drawn wholly or partly from the bank may repeat some seen questions. Each attempt records its `source` (form, model, mixed, fallback, or pool for a hard practice quiz from the written pool) and, on a probe, its `form`, and the report counts, per arm, the participants with a probe drawn from the bank (`participants_with_bank_probe`). A duplicate probe from a second tab is recorded as practice. Each attempt records the arm it was served under. Gains are reported pooled and split by the time between the two probes (same day, or across sessions), since the tester guide's one-sitting and two-week tracks measure different things. Each arm's mean score on each level of question (`by_level`: easy, medium, hard) on the written starting and check quizzes is reported too, with its change.
+- `backend/quiz/summary.py`: the short summary at the top of the review page. Facts come from the learner's own answers (a real strength, at least half right; the kind that cost the most marks, with question numbers; one step from the written notes), and a plain version is stored with the attempt at once. After a practice quiz, a background thread (`app.write_summary_in_background`) asks the model to rewrite it from those facts only; a check rejects text naming a question or kind not in the facts, praise, or guesses at the learner's reasoning, and the plain version stays. Never rewritten after a First check.
+- `backend/analytics/metrics.py`: Computes each arm's normalised change from pre to post (Marx and Cummings, 2007): a gain divided by the room to gain, $\frac{\text{Post} - \text{Pre}}{100 - \text{Pre}}$, a loss by the room to lose, $\frac{\text{Post} - \text{Pre}}{\text{Pre}}$, so every participant lies in $[-1, 1]$ and one bad Final check cannot outweigh several gains. No change at 0 or 100 is undefined and counted as `gain_undefined`. Arms are compared with Welch's t-test, which does not assume equal variances.
+  - **One unit per participant and topic.** Each topic a participant took both probes on counts once, in the group recorded on that topic's First check; arms are compared pooled across topics, each topic is also reported alone (`by_topic`), and `people_in_both_groups` counts those who contributed to each arm, whose units are not independent (the report says so beside the p-value). `?version=v2` or `v1` limits the report to one round of the pilot.
+  - **Pre and Post are probe quizzes, not practice quizzes.** The first quiz on a topic (pre) and the Final check the learner starts (post) are the same for both arms: for Quantitative Aptitude, two matched hand-written forms, each given first equally often; for other topics, generated with identical inputs (`app.PROBE_INPUTS`: medium difficulty, fixed mastery and profile). Practice quizzes differ by arm by design, so comparing first and last practice scores would measure which tier was served as much as what was learned, the difficulty confound in raw scores. Participants who never take the Final check are reported per arm as `without_check_quiz`, so differential drop-out is visible. The server records one Final check per topic, after the pre-test and three practice quizzes, and for a Track B participant (the track is chosen on the First check's Start card) practice 3 and the Final check open no earlier than `config.TRACK_B_GAP_HOURS` (48) after the First check; a pre-test or Final check not yet submitted is handed back unchanged on reload (and never evicted by the cap on open quizzes, and issued once even under simultaneous requests), so neither can be redrawn while it is open; one abandoned for over three hours expires. Practice quizzes avoid the questions of an open probe. The Final check avoids every question the learner has seen, the pre-test's first; a model quiz left short by that filter is topped up from the topic's authored bank, and a quiz drawn wholly or partly from the bank may repeat some seen questions. Each attempt records its `source` (form, model, mixed, fallback, or pool for a hard practice quiz from the written pool) and, on a probe, its `form`, and the report counts, per arm, the participants with a probe drawn from the bank (`participants_with_bank_probe`). A duplicate probe from a second tab is recorded as practice. Each attempt records the arm it was served under. Gains are reported pooled and split by the time between the two probes (same day, or across sessions), since the tester guide's one-sitting and two-week tracks measure different things. Each arm's mean score on each level of question (`by_level`: easy, medium, hard) on the written the First check and Final check is reported too, with its change.
 
 ### Repository & Persistence Layer (`backend/repositories/` & `data/`)
 - Implements the Repository Pattern over `backend/storage.py`, which holds a single advisory lock across each read-modify-write and swaps the file in with an atomic `os.replace`. Reading and writing under separate locks loses concurrent updates, which is what the earlier implementation did.
@@ -213,12 +213,12 @@ element as the most recent attempt.
    open to participants: the dashboard lists only those, and the quiz and
    video pages and this endpoint refuse the rest (403 here). Admin accounts
    see every topic; setting `PILOT_TOPICS` empty opens all of them.
-2. The server decides whether this is the starting quiz (first on the topic),
-   the final check (requested with `?check=1`, allowed once after two
+2. The server decides whether this is the First check (first on the topic),
+   the Final check (requested with `?check=1`, allowed once after three
    practice quizzes) or practice.
 3. A quiz already open on the topic is handed back instead of a new one: one
    the learner started, at the question it reached with the time left on it
-   (`ActiveQuizStore.find_open`); else an open starting or check quiz; else a
+   (`ActiveQuizStore.find_open`); else an open First check or Final check; else a
    practice quiz issued but not started. Pressing Start (`POST
    /api/quiz-start`) starts the clock, and each answer is kept as it is given
    (`POST /api/quiz-progress`), so leaving the page neither pauses the timer
@@ -226,7 +226,7 @@ element as the most recent attempt.
    while the learner was away is recorded as unanswered. Kept answers are the
    ones graded, and the attempt records how often the page was left
    (`quiz_meta.resumes`).
-4. Starting and check quizzes are the same for both groups and are held
+4. The First check and Final check are the same for both groups and are held
    unchanged until submitted. For Quantitative Aptitude they are two matched
    hand-written forms (`backend/quiz/probe_sets.py`), easy to hard, no hints;
    the form given first alternates between participants. Other topics
@@ -240,12 +240,12 @@ element as the most recent attempt.
 ### C. Submitting and reviewing (`POST /api/quiz-submit`)
 1. The token is checked, answers are graded by exact match, and the mastery
    estimate is updated; the bandit learns one success or failure per answer.
-   A participant's first starting quiz on a topic gives them a group on that
+   A participant's First check on a topic gives them a group on that
    topic, balanced on its score and form among people in the same topic and
    round (`UserRepository.assign_group_once`). Someone who takes both topics
    may be adaptive in one and fixed in the other.
 2. The response carries the score, the estimate before and after, the
-   deterministic feedback and whether the check quiz is now open. Nothing in
+   deterministic feedback and whether the Final check is now open. Nothing in
    it differs by group, whether the page displays it or not.
 3. `/quiz-review/<attempt_id>` and `/export-cheat-sheet/<attempt_id>` show the
    full review and a printable revision sheet. The results and review pages
@@ -254,8 +254,8 @@ element as the most recent attempt.
    the correct one and the worked solution. They repeat nothing from the
    lesson notes (`utils/lesson_notes.py`). The sheet is built from the same grouping: for
    each lesson, why the answers went wrong, then only the note sections that
-   teach the kinds of question missed. A starting quiz's correct answers and
-   solutions are held back until the check quiz on that topic is done.
+   teach the kinds of question missed. A First check's correct answers and
+   solutions are held back until the Final check on that topic is done.
 
 ---
 
@@ -272,8 +272,8 @@ element as the most recent attempt.
 - **Research safeguards:** consent required and recorded, stale consent
   versions refused, unconsented accounts left out of the report, identical
   feedback for both groups, probe quizzes held and issued once, groups
-  balanced on the starting quiz, and every answer in the written starting,
-  check and hard practice quizzes recomputed from the question's numbers.
+  balanced on the First check, and every answer in the written First check,
+  Final check and hard practice quizzes recomputed from the question's numbers.
 - **Routes:** every page and endpoint, authentication flows and report
   exports, end to end.
 

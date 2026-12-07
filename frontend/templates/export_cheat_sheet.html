@@ -242,7 +242,7 @@
       {% set kind = (attempt.quiz_meta or {}).get('probe') %}
       <div class="score-summary-card">
         <div>
-          <span style="text-transform:uppercase;font-size:0.75rem;letter-spacing:0.05em;color:#f59e0b;font-weight:700;">{% if kind == 'pre' %}Starting quiz{% elif kind == 'post' %}Final check quiz{% else %}Practice quiz{% endif %}</span>
+          <span style="text-transform:uppercase;font-size:0.75rem;letter-spacing:0.05em;color:#f59e0b;font-weight:700;">{{ quiz_name or 'Practice' }}</span>
           <h1 style="margin:6px 0;font-size:1.8rem;color:#ffffff;">{{ attempt.topic_name or attempt.topic_id }}</h1>
           <p style="margin:0;font-size:0.95rem;opacity:0.92;">{{ right }} of {{ total }} correct · estimate after this quiz {{ (attempt.mastery * 100)|round|int }}%</p>
         </div>
@@ -253,8 +253,8 @@
       <p class="sheet-intro">For each lesson where you missed questions: why the answers went wrong, then how to
         get them right. The lesson notes in CogniLoop have the same explanations and the questions to check yourself.</p>
       {% if hide_key %}
-      <p class="sheet-held">This was your starting quiz, so the correct answers stay hidden until your final check
-        quiz on this topic, which tests the same ideas. The methods below are what to learn first.</p>
+      <p class="sheet-held">This was your First check, so the correct answers stay hidden until your Final check
+        on this topic, which tests the same ideas. The methods below are what to learn first.</p>
       {% endif %}
       {% for block in sheet %}
       <section class="sheet-lesson">

@@ -5,7 +5,7 @@ Thanks for doing this.
 I know reading instructions for someone else's project is the boring part.
 Please read this one through anyway: it takes about seven minutes, and almost
 everything that can quietly ruin a session (rushing, skipping the
-final check quiz) is covered below. Your time is what makes the
+Final check) is covered below. Your time is what makes the
 study work, and I'm grateful for it.
 
 CogniLoop is an adaptive learning system I built. It changes the difficulty of
@@ -101,8 +101,8 @@ genuinely hard.
 
 ## How the quizzes work
 
-There are five quizzes: a **Starting quiz**, three **practice quizzes** and a
-**final check quiz**. The starting and final check quizzes are 10 questions;
+There are five quizzes: a **First check**, three **practice quizzes** and a
+**Final check**. The First check and the Final check are 10 questions each;
 each practice quiz is 8. You get 90 seconds a question.
 
 - Each quiz opens with a **Start** button, and the timer starts when you press
@@ -111,8 +111,8 @@ each practice quiz is 8. You get 90 seconds a question.
 - Press **Save and next** to lock in each answer; you cannot go back to an
   earlier question. With nothing picked, it asks you to press again before
   skipping.
-- The **Starting quiz** runs from easy to hard and has no hints, so don't worry
-  about the hard ones. The final check quiz has no hints either.
+- The **First check** runs from easy to hard and has no hints, so don't worry
+  about the hard ones. The Final check has no hints either.
 - In practice quizzes, a hint becomes available halfway through each question's time.
 - Questions you missed come back in later practice quizzes.
 
@@ -126,9 +126,9 @@ and never changes your score.
 
 ## Track A: one sitting
 
-Take the **Starting quiz**, then the three practice quizzes, pressing **Take
-the next quiz** on each results page. After the third practice quiz the
-results page offers **Take the final check quiz**: do that one too. **This
+Take the **First check**, then the three practice quizzes, pressing **Take
+the next quiz** on each results page. After Practice 3 the
+results page offers **Take the Final check**: do that one too. **This
 last one is the one that counts most**: without it, your runs can't be
 measured.
 
@@ -138,23 +138,23 @@ Glance at the review between quizzes. Then fill in the Feedback page (below).
 
 ## Track B: two sessions
 
-**Session 1 (today):** the **Starting quiz** and practice quizzes 1 and 2.
+**Session 1 (today):** the **First check** and Practice 1 and Practice 2.
 
 **Then, before session 2:** spend 10 to 15 minutes on the topic's lessons
 inside the app (the videos and notes on the topic page). This matters: I'm
 testing whether the system teaches, so please learn from *it*, not from
 elsewhere.
 
-**Session 2 (2 to 4 days later):** practice quiz 3, then **Take the final check
-quiz** on its results page. It's the one that counts most. Then fill in the
+**Session 2 (2 to 4 days later):** Practice 3, then **Take the Final check**
+on its results page. It's the one that counts most. Then fill in the
 Feedback page.
 
-Session 2 opens two days after your starting quiz; before that, the site tells
+Session 2 opens two days after your First check; before that, the site tells
 you when it opens. Same login, same topic, both times. If you miss the timing
 by a few days it's fine. Just don't stop halfway, because a half-finished
 Track B tells me less than a completed Track A.
 
-After the final check quiz you can keep practising with no timer and hints on
+After the Final check you can keep practising with no timer and hints on
 every question, if you want to. It isn't part of the study.
 
 ---
@@ -189,7 +189,7 @@ were genuinely thinking about.
 **2. Whether difficulty adaptation does anything.** In one of two groups, each
 quiz gets harder or easier depending on how you did on the last one; in the
 other it stays at one level. You won't be told which group you're in. Your
-**starting quiz** and **final check quiz** are the same two hand-written
+**First check** and **Final check** are the same two hand-written
 quizzes for everyone, whatever group you're in. Comparing those two is what
 tells me whether you learned, not just whether you were given easier questions.
 
@@ -251,7 +251,7 @@ apart from your small share in the anonymous group-level statistics.
 - **Left a quiz by mistake** → go back to the dashboard and press **Continue
   your quiz**. Your answers are saved; the question you were on kept its timer.
 - **"Quiz session expired"** → refresh, start the quiz again.
-- **"Track B: your second session opens two days after your starting quiz"**
+- **"Track B: your second session opens two days after your First check"**
   → that's expected. Come back after the time it shows.
 - **Anything else** → stop and tell me what you saw, on the Feedback page or
   directly. A bug you found beats a quiz you finished.
