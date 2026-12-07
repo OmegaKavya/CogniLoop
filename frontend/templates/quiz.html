@@ -1264,8 +1264,16 @@
           })).catch(() => {});
       }
 
+      // The server names each quiz (quiz_name in app.py). A quiz issued before
+      // names existed has none, so a measured quiz still gets its own name
+      // from its probe rather than being called practice.
+      function quizName(quiz, probe) {
+          if (quiz && quiz.name) return quiz.name;
+          return probe === 'pre' ? 'First check' : probe === 'post' ? 'Final check' : 'Practice';
+      }
+
       function showStartCard() {
-          const kind = quizData.name || 'Practice';
+          const kind = quizName(quizData, quizData.probe);
           const count = quizQuestions.length;
           document.getElementById('start-title').textContent = kind;
           document.getElementById('start-facts').textContent = untimed
@@ -1526,7 +1534,7 @@
           ring.setAttribute('aria-label', `Score ${pct} percent`);
           const answered = result.question_results || result.results || [];
           const right = answered.filter(q => q.is_correct).length;
-          const kicker = (quizData && quizData.name) || 'Practice';
+          const kicker = quizName(quizData, result.probe);
           document.getElementById('result-kicker').textContent = `${kicker} · {{ topic_name }}`;
 
           const probeNote = document.getElementById('result-probe');
