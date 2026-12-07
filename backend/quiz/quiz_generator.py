@@ -1,3 +1,4 @@
+import logging
 import json
 import random
 import re
@@ -8,6 +9,8 @@ from backend.llm import LLMClient, llm_client
 from backend.quiz.easy_pool import EASY_POOL
 from backend.quiz.hard_pool import HARD_POOL
 from backend.quiz.medium_pool import MEDIUM_POOL
+
+log = logging.getLogger(__name__)
 
 # What each level means, written out for the model. Given only "Difficulty:
 # hard", the model's idea of hard for Quantitative Aptitude is the textbook
@@ -101,7 +104,7 @@ class QuizGenerator:
             context = rag_retriever.get_context(youtube_id, query=query, top_k=5)
             return context if context else None
         except Exception as e:
-            print(f"RAG service error: {e}")
+            log.warning(f"RAG service error: {e}")
             return None
 
     def _get_question_count(self, mastery, speed_label):
@@ -210,7 +213,7 @@ Return ONLY valid JSON:
         valid = []
         for idx, q in enumerate(questions if isinstance(questions, list) else []):
             if not self._is_valid_quiz({"questions": [q]}, min_questions=1):
-                print(f"[QuizGen] dropped question {idx + 1}: malformed")
+                log.warning(f"[QuizGen] dropped question {idx + 1}: malformed")
                 continue
             wanted = self._normalize_text(q.get("answer"))
             q["answer"] = next(opt for opt in q["options"] if self._normalize_text(opt) == wanted)
@@ -269,28 +272,28 @@ Return ONLY valid JSON:
         if not questions or not isinstance(questions, list):
             return False
         if len(questions) < min_questions:
-            print(f"[QuizGen] Validation failed: got only {len(questions)} questions, expected at least {min_questions}")
+            log.warning(f"[QuizGen] Validation failed: got only {len(questions)} questions, expected at least {min_questions}")
             return False
         for idx, q in enumerate(questions):
             if not isinstance(q, dict):
-                print(f"[QuizGen] Validation failed at index {idx}: question is not a dictionary")
+                log.warning(f"[QuizGen] Validation failed at index {idx}: question is not a dictionary")
                 return False
             text = q.get("text")
             options = q.get("options")
             answer = q.get("answer")
             if not text or not isinstance(text, str) or not text.strip():
-                print(f"[QuizGen] Validation failed at index {idx}: missing or empty 'text'")
+                log.warning(f"[QuizGen] Validation failed at index {idx}: missing or empty 'text'")
                 return False
             if not options or not isinstance(options, list) or len(options) < 4:
-                print(f"[QuizGen] Validation failed at index {idx}: 'options' must be a list with at least 4 items")
+                log.warning(f"[QuizGen] Validation failed at index {idx}: 'options' must be a list with at least 4 items")
                 return False
             if not all(isinstance(opt, str) and opt.strip() for opt in options):
-                print(f"[QuizGen] Validation failed at index {idx}: 'options' contains empty or non-string elements")
+                log.warning(f"[QuizGen] Validation failed at index {idx}: 'options' contains empty or non-string elements")
                 return False
             normalized_answer = self._normalize_text(answer)
             normalized_options = [self._normalize_text(opt) for opt in options]
             if not normalized_answer or normalized_answer not in normalized_options:
-                print(f"[QuizGen] Validation failed at index {idx}: 'answer' ({answer}) must match one of the 'options'")
+                log.warning(f"[QuizGen] Validation failed at index {idx}: 'answer' ({answer}) must match one of the 'options'")
                 return False
         return True
 
@@ -310,7 +313,7 @@ Return ONLY valid JSON:
 
         num_questions = self._get_question_count(mastery, speed_label)
         adaptive_difficulty = self._get_adaptive_difficulty(difficulty, speed_label)
-        print(f"[QuizGen] difficulty={adaptive_difficulty}, questions={num_questions}, mastery={mastery:.2f}, cluster={cluster}, speed={speed_label}")
+        log.info(f"[QuizGen] difficulty={adaptive_difficulty}, questions={num_questions}, mastery={mastery:.2f}, cluster={cluster}, speed={speed_label}")
 
         # A topic with a written pool never gets model-written questions at
         # that level: see easy_pool.py, medium_pool.py and hard_pool.py.
@@ -320,7 +323,7 @@ Return ONLY valid JSON:
             quiz = self._from_pool(topic_id, pool, adaptive_difficulty, num_questions,
                                    list(avoid_questions or []) + list(exclude_questions or []),
                                    focus_kinds=focus_kinds)
-            print(f"[QuizGen] {adaptive_difficulty} quiz from the written pool: "
+            log.info(f"[QuizGen] {adaptive_difficulty} quiz from the written pool: "
                   f"{len(quiz['questions'])} questions")
             return quiz
 
@@ -347,11 +350,11 @@ Return ONLY valid JSON:
             # what makes the keys right.
         )
         if not quiz_data:
-            print(f"[QuizGen] No model output from {self.client.providers() or 'any provider'}")
+            log.warning(f"[QuizGen] No model output from {self.client.providers() or 'any provider'}")
 
         # Static fallback
         if not quiz_data or "questions" not in quiz_data:
-            print("[QuizGen] Using static fallback questions")
+            log.warning("[QuizGen] Using static fallback questions")
             return self._fallback(topic_id, topic_name, adaptive_difficulty, num_questions, avoid_questions)
 
         written = quiz_data.get("questions", [])
@@ -361,7 +364,7 @@ Return ONLY valid JSON:
             num_questions,
             avoid_questions=list(avoid_questions or []) + list(exclude_questions or [])
         )
-        print(f"[QuizGen] model wrote {len(written) if isinstance(written, list) else 0} "
+        log.info(f"[QuizGen] model wrote {len(written) if isinstance(written, list) else 0} "
               f"questions: {len(valid)} well formed, {len(cleaned_questions)} new")
 
         quiz_data["questions"] = cleaned_questions
@@ -381,7 +384,7 @@ Return ONLY valid JSON:
             taken = [q.get("text") for q in cleaned_questions]
             bank = self._get_fallback_quiz(topic_id, topic_name, adaptive_difficulty, num_questions,
                                            list(avoid_questions or []) + taken)
-            print(f"[QuizGen] mixed: {len(cleaned_questions)} from the model, "
+            log.info(f"[QuizGen] mixed: {len(cleaned_questions)} from the model, "
                   f"{num_questions - len(cleaned_questions)} from the bank")
             questions = cleaned_questions + bank["questions"][:num_questions - len(cleaned_questions)]
             for idx, question in enumerate(questions, start=1):
@@ -393,10 +396,10 @@ Return ONLY valid JSON:
                 return self._shuffle_question_options(quiz_data)
 
         if not self._is_valid_quiz(quiz_data, min_questions=5):
-            print("[QuizGen] no usable questions from the model; using the bank")
+            log.warning("[QuizGen] no usable questions from the model; using the bank")
             return self._fallback(topic_id, topic_name, adaptive_difficulty, num_questions, avoid_questions)
 
-        print(f"[QuizGen] Returning {len(cleaned_questions)} unique questions")
+        log.info(f"[QuizGen] Returning {len(cleaned_questions)} unique questions")
         quiz_data["source"] = "model"
         return self._shuffle_question_options(quiz_data)
 
@@ -528,7 +531,7 @@ Return ONLY valid JSON:
                         "questions": unique_questions
                     }
         except Exception as e:
-            print(f"[QuizGen] Specific fallback failed, using generic: {e}")
+            log.warning(f"[QuizGen] Specific fallback failed, using generic: {e}")
 
         all_questions = [
             {"id": 1, "text": f"Which statement best defines the core purpose of {topic_name}?",

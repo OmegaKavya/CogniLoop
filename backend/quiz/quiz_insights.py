@@ -1,9 +1,12 @@
+import logging
 import json
 import re
 from backend import config
 
 from backend.llm import LLMClient, llm_client
 from utils.constants import STATIC_CHEAT_SHEETS, SUBMODULE_DEFINITIONS
+
+log = logging.getLogger(__name__)
 
 
 def safe_link(url):
@@ -383,7 +386,7 @@ Return ONLY JSON:
                 if cleaned:
                     return cleaned
             except Exception as e:
-                print(f"[Insights] model error: {e}")
+                log.warning(f"[Insights] model error: {e}")
         return None
 
 

@@ -1,7 +1,10 @@
+import logging
 import math
 
 from backend import config
 from backend.llm import LLMClient, llm_client
+
+log = logging.getLogger(__name__)
 
 # Longer than any option text; see normalise_responses.
 MAX_ANSWER_CHARS = 500
@@ -279,7 +282,7 @@ class QuizEvaluator:
                 "question_results": question_results
             }
         except Exception as e:
-            print(f"Evaluation error: {e}")
+            log.warning(f"Evaluation error: {e}")
             import traceback
             traceback.print_exc()
             return None

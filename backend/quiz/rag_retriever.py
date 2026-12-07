@@ -1,6 +1,9 @@
+import logging
 import os
 
 from backend import config
+
+log = logging.getLogger(__name__)
 
 RAG_ENABLED = os.environ.get("RAG_ENABLED", "true").lower() != "false"
 
@@ -57,7 +60,7 @@ class RAGRetriever:
             )
             return True
         except Exception as e:
-            print(f"Failed to index transcript for {video_id}: {e}")
+            log.warning(f"Failed to index transcript for {video_id}: {e}")
             return False
             
     def get_context(self, video_id, query="Core concepts, key principles, definitions, examples, and critical comparisons", top_k=3):
@@ -77,7 +80,7 @@ class RAGRetriever:
                 return "\n...\n".join(results['documents'][0])
             return "No relevant context found in transcript."
         except Exception as e:
-            print(f"RAG Retrieval error: {e}")
+            log.warning(f"RAG Retrieval error: {e}")
             return "Error retrieving context."
 
 rag_retriever = RAGRetriever()

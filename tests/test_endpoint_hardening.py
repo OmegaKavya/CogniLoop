@@ -255,17 +255,17 @@ class TestLimiterConcurrencyWarning:
     defensible if the hole announces itself, which is what this covers.
     """
 
-    def test_silent_at_one_worker(self, capsys, monkeypatch):
+    def test_silent_at_one_worker(self, caplog, monkeypatch):
         import app as app_module
         monkeypatch.setenv("WEB_CONCURRENCY", "1")
         app_module.warn_if_limits_are_multiplied()
-        assert "RateLimit" not in capsys.readouterr().out
+        assert "RateLimit" not in caplog.text
 
-    def test_warns_and_states_the_real_numbers(self, capsys, monkeypatch):
+    def test_warns_and_states_the_real_numbers(self, caplog, monkeypatch):
         import app as app_module
         monkeypatch.setenv("WEB_CONCURRENCY", "4")
         app_module.warn_if_limits_are_multiplied()
-        out = capsys.readouterr().out
+        out = caplog.text
         assert "WEB_CONCURRENCY=4" in out
         # Every limiter must be named, or the warning understates the problem.
         for name in app_module.ALL_LIMITERS:
@@ -274,11 +274,11 @@ class TestLimiterConcurrencyWarning:
         submit = app_module.ALL_LIMITERS["quiz submission"]
         assert str(submit.max_events * 4) in out
 
-    def test_a_non_numeric_setting_does_not_crash_startup(self, capsys, monkeypatch):
+    def test_a_non_numeric_setting_does_not_crash_startup(self, caplog, monkeypatch):
         import app as app_module
         monkeypatch.setenv("WEB_CONCURRENCY", "not-a-number")
         app_module.warn_if_limits_are_multiplied()  # must not raise
-        assert "RateLimit" not in capsys.readouterr().out
+        assert "RateLimit" not in caplog.text
 
     def test_every_limiter_in_the_app_is_registered(self):
         """A new limiter added without registering it would be left out of the

@@ -1,3 +1,4 @@
+import logging
 import os
 import tempfile
 from datetime import datetime
@@ -6,6 +7,8 @@ from backend import config
 from backend.storage import open_store, StorageCorrupted
 import warnings
 import pandas as pd
+
+log = logging.getLogger(__name__)
 try:
     from sklearn.cluster import KMeans
     from sklearn import __version__ as sklearn_version
@@ -88,7 +91,7 @@ class MicroPatternManager:
             self._store.update_replacing(mutate, default=list)
             return True
         except Exception as e:
-            print(f"Error logging micro-pattern: {e}")
+            log.warning(f"Error logging micro-pattern: {e}")
             return False
 
     def latest_interaction(self, user_id, video_id):
@@ -101,7 +104,7 @@ class MicroPatternManager:
             # submission must not be blocked because telemetry is unreadable.
             # But say so - silence here is how a corrupt document goes
             # unnoticed until something else trips over it.
-            print(f"[MicroPattern] behaviour log unreadable, clustering "
+            log.warning(f"[MicroPattern] behaviour log unreadable, clustering "
                   f"degraded: {exc}")
             return {}
         except Exception:
@@ -200,7 +203,7 @@ class MicroPatternManager:
         model = loaded.get("model") if isinstance(loaded, dict) else loaded
 
         if has_version_warning:
-            print(f"[MicroPattern] {self.model_path} was fitted by a different "
+            log.warning(f"[MicroPattern] {self.model_path} was fitted by a different "
                   f"scikit-learn version and will not be used. Behaviour "
                   f"clustering falls back to 'General Learner' until it is "
                   f"refitted offline with train_model().")
@@ -235,7 +238,7 @@ class MicroPatternManager:
             }
             return labels.get(prediction, "General Learner")
         except Exception as e:
-            print(f"Clustering prediction error: {e}")
+            log.warning(f"Clustering prediction error: {e}")
             return "General Learner"
 
 mp_manager = MicroPatternManager()

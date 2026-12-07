@@ -20,6 +20,7 @@ slow. A provider that is not configured is skipped rather than attempted, so a
 missing key or a disabled Ollama costs nothing instead of a timeout.
 """
 
+import logging
 import json
 import re
 
@@ -29,6 +30,8 @@ import requests
 
 from backend import config
 from backend.math_text import plain_math
+
+log = logging.getLogger(__name__)
 
 
 # LaTeX written inside JSON strings with the backslash unescaped. Several
@@ -182,7 +185,7 @@ class LLMClient:
             # window once beats a quiz from the small authored bank.
             wait = _seconds_until_reset(response.headers)
             if wait is not None and wait <= wait_on_limit:
-                print(f"[LLM] {provider['name']} rate limit reached; retrying in {wait:.0f}s")
+                log.warning(f"[LLM] {provider['name']} rate limit reached; retrying in {wait:.0f}s")
                 time.sleep(wait)
                 return self._call_openai_compatible(provider, prompt, system, max_tokens,
                                                     temperature, reasoning_effort, 0)
@@ -193,14 +196,14 @@ class LLMClient:
             # from "no call was made".
             parsed = _extract_json(response.json()["choices"][0]["message"]["content"])
             if parsed is None:
-                print(f"[LLM] {provider['name']} answered in {elapsed:.1f}s but not with readable JSON")
+                log.warning(f"[LLM] {provider['name']} answered in {elapsed:.1f}s but not with readable JSON")
             else:
-                print(f"[LLM] {provider['name']} ok in {elapsed:.1f}s")
+                log.info(f"[LLM] {provider['name']} ok in {elapsed:.1f}s")
             return parsed
         if response.status_code == 429:
-            print(f"[LLM] {provider['name']} rate limit reached; trying the next provider")
+            log.warning(f"[LLM] {provider['name']} rate limit reached; trying the next provider")
         else:
-            print(f"[LLM] {provider['name']} error {response.status_code}: "
+            log.warning(f"[LLM] {provider['name']} error {response.status_code}: "
                   f"{response.text[:200]}")
         return None
 
@@ -245,7 +248,7 @@ class LLMClient:
                 if result is not None:
                     return result
             except Exception as exc:
-                print(f"[LLM] {provider['name']} request failed: {exc}")
+                log.warning(f"[LLM] {provider['name']} request failed: {exc}")
 
         if self.ollama_enabled:
             try:
@@ -255,7 +258,7 @@ class LLMClient:
                 if result is not None:
                     return result
             except Exception as exc:
-                print(f"[LLM] Ollama request failed: {exc}")
+                log.warning(f"[LLM] Ollama request failed: {exc}")
 
         return None
 

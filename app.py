@@ -3,6 +3,8 @@ load_dotenv()
 
 from flask import Flask, render_template, request, redirect, url_for, session, jsonify, g, Response
 import base64
+import logging
+import sys
 import re
 import ipaddress
 import os
@@ -13,6 +15,14 @@ import time
 from datetime import datetime, timedelta, timezone
 import uuid
 from utils.constants import STATIC_CHEAT_SHEETS
+
+# One format for every module's log lines, written to stdout, which Render
+# keeps as the service log. Lines carry an attempt or user id at most, never
+# an email, a name, an address or an answer.
+logging.basicConfig(level=os.environ.get('LOG_LEVEL', 'INFO').upper(),
+                    format='%(asctime)s %(levelname)s %(name)s: %(message)s',
+                    stream=sys.stdout)
+log = logging.getLogger('cogniloop')
 from utils.lesson_notes import LESSON_NOTES
 from backend import config
 from backend.auth.auth_service import (hash_password, verify_password, registration_problem,
@@ -115,13 +125,13 @@ def warn_if_limits_are_multiplied():
         workers = 1
     if workers <= 1:
         return
-    print(f"[RateLimit] WARNING: WEB_CONCURRENCY={workers} and every limiter "
+    log.warning(f"[RateLimit] WEB_CONCURRENCY={workers} and every limiter "
           f"is in-process, so each worker enforces its own window. Effective "
           f"limits are {workers}x what is configured:")
     for name, limiter in ALL_LIMITERS.items():
-        print(f"[RateLimit]   {name}: configured {limiter.max_events} per "
+        log.warning(f"[RateLimit]   {name}: configured {limiter.max_events} per "
               f"{limiter.window_seconds}s, effective ~{limiter.max_events * workers}")
-    print("[RateLimit] Move the windows to a shared store before relying on "
+    log.warning("[RateLimit] Move the windows to a shared store before relying on "
           "these numbers.")
 
 
@@ -177,7 +187,7 @@ def _client_address():
         # Once per process, to confirm on Render what arrives. Whether, never
         # which: no address is written to the log.
         _cf_header_logged = True
-        print(f"[rate-limit] CF-Connecting-IP present: {'yes' if cf else 'no'}; "
+        log.info(f"[rate-limit] CF-Connecting-IP present: {'yes' if cf else 'no'}; "
               f"differs from rightmost X-Forwarded-For: "
               f"{'yes' if cf and forwarded and cf != forwarded[-1] else 'no'}")
     # Safe to trust on Render: Cloudflare refuses a request that already
@@ -724,12 +734,34 @@ def storage_unreadable(exc):
     them as "Something went wrong" with nothing to say retrying is pointless.
     503, because it is the service that is unwell, not the request.
     """
-    print(f"[Storage] {exc}")
+    log.error(f"[Storage] {exc}")
     if request.path.startswith('/api/') or request.is_json:
         return jsonify({'success': False,
                         'message': 'The service is temporarily unavailable. '
                                    'Please try again later.'}), 503
     return 'The service is temporarily unavailable. Please try again later.', 503
+
+
+@app.errorhandler(500)
+def server_error(error):
+    """A crash, answered with a page the learner can act on.
+
+    Flask has already logged the traceback by the time this runs; this line
+    adds who was affected, by user id only, so a report from a participant
+    can be matched to the log.
+    """
+    original = getattr(error, 'original_exception', None) or error
+    log.error("[Error] 500 on %s %s for user %s: %s", request.method, request.path,
+              session.get('user_id') or '-', type(original).__name__)
+    message = ('Something went wrong on our side, and it has been logged. '
+               'Please try again in a moment.')
+    if request.path.startswith('/api/') or request.is_json:
+        return jsonify({'success': False, 'message': message}), 500
+    try:
+        return render_template('error.html'), 500
+    except Exception:
+        # The page itself failed, so the plain sentence has to do.
+        return message, 500
 
 
 @app.before_request
@@ -1331,6 +1363,9 @@ def login():
         address_key = f"address:{_client_address()}"
         for key in (account_key, address_key):
             if not login_limiter.check(key):
+                # Which limit, never which account or address.
+                log.warning("[Auth] login refused: too many failures for one %s",
+                            key.split(':', 1)[0])
                 return jsonify({
                     'success': False,
                     'message': 'Too many failed attempts. Please try again later.'
@@ -1407,6 +1442,7 @@ def register():
 
         address_key = f"address:{_client_address()}"
         if not register_limiter.record(address_key):
+            log.warning("[Auth] sign-up refused: too many from one address")
             return jsonify({
                 'success': False,
                 'message': 'Too many sign-ups from this address. Please try again later.'
@@ -1686,7 +1722,7 @@ def write_summary_in_background(user_id, attempt_id, facts):
     # Bounded, and it degrades by skipping rather than queueing: dropping the
     # rewrite costs only easier prose, because the plain summary is stored.
     if not _insight_slots.acquire(blocking=False):
-        print(f"[Summary] rewrite skipped for {attempt_id}: "
+        log.info(f"[Summary] rewrite skipped for {attempt_id}: "
               f"{config.INSIGHT_REFINE_MAX_INFLIGHT} already in flight")
         return
 
@@ -1698,7 +1734,7 @@ def write_summary_in_background(user_id, attempt_id, facts):
                                         {"text": text, "source": "model", "facts": facts})
         except Exception as exc:
             # Never surfaced to the learner: the plain summary stays.
-            print(f"[Summary] background rewrite failed for {attempt_id}: {exc}")
+            log.warning(f"[Summary] background rewrite failed for {attempt_id}: {exc}")
         finally:
             _insight_slots.release()
 
@@ -1709,7 +1745,7 @@ def write_summary_in_background(user_id, attempt_id, facts):
         # start must give it back, or a few failures would disable the rewrite
         # for the whole process.
         _insight_slots.release()
-        print(f"[Summary] could not start rewrite thread for {attempt_id}: {exc}")
+        log.warning(f"[Summary] could not start rewrite thread for {attempt_id}: {exc}")
 
 
 from backend.quiz.quiz_generator import quiz_gen
