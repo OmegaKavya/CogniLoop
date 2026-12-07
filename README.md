@@ -233,7 +233,10 @@ Without it they stop at `ModuleNotFoundError: No module named 'backend'`.
   shows what would be removed for one participant; `--confirm` removes it.
   Run with `DATABASE_URL` set to reach the live database.
 - `python3 scripts/update_project_stats.py` runs the suite and records the
-  floor of the passing count that the landing and About pages show.
+  figure the landing and About pages show: the total collected, less ten,
+  rounded down to a ten. The total includes the Postgres tests, which skip
+  without a test database and run in CI; the script refuses a run with any
+  failure.
 - `python3 scripts/train_models.py` fits BKT parameters from recorded responses.
   Fits that rest on a constraint boundary are rejected rather than deployed.
 - `PYTHONPATH=. python3 scripts/migrate_json_to_postgres.py` copies the JSON
