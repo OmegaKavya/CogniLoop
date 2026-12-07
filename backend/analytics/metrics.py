@@ -1,7 +1,9 @@
 import math
 from datetime import datetime
 
+from backend import config
 from backend.repositories.core_repositories import user_repo, quiz_repo, group_for
+from backend.version_archive import archived_participations
 
 class AnalyticsEngine:
     """Normalized learning gain per arm, measured on the probe quizzes only."""
@@ -35,7 +37,10 @@ class AnalyticsEngine:
         across topics, and each topic is reported on its own.
 
         `study_version` limits the report to one round: "v2", or "v1" for the
-        first round's records, which carry no tag.
+        first round's records, which carry no tag. A participant of an earlier
+        round who has since joined the current one has that round's records in
+        the version archive, under the account fields of the time; they are
+        read from there as a participation of their own.
         """
         users = user_repo.get_all()
         if not isinstance(users, list):
@@ -58,12 +63,16 @@ class AnalyticsEngine:
                 continue
             by_user.setdefault(str(attempt.get('user_id')), []).append(attempt)
 
+        participations = [(user, by_user.get(str(user.get('id')), []))
+                          for user in users if isinstance(user, dict)]
+        participations += archived_participations(config.VERSION_ARCHIVE_PATH, study_version)
+
         excluded = {"control": 0, "experimental": 0}
         undefined = {"control": 0, "experimental": 0}
         fallback = {"control": 0, "experimental": 0}  # units, not probes
 
-        for user in users:
-            if not isinstance(user, dict) or user.get('deleted'):
+        for user, attempts in participations:
+            if user.get('deleted'):
                 continue
             # Only participants who agreed to the research statement. Every
             # account created since sign-up required it has one; an account
@@ -85,7 +94,7 @@ class AnalyticsEngine:
             #
             # Pre and post are taken within one topic, never across topics.
             by_topic = {}
-            for attempt in by_user.get(str(uid), []):
+            for attempt in attempts:
                 by_topic.setdefault(attempt.get('topic_id', 'unknown'), []).append(attempt)
 
             for topic, topic_attempts in sorted(by_topic.items()):

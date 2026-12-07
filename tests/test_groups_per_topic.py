@@ -78,9 +78,10 @@ def _a(user_id, score, probe, topic, group, version="v2"):
             "study_version": version, "quiz_meta": {"probe": probe}}
 
 
-def _report(users, attempts, **kwargs):
+def _report(users, attempts, archive=None, **kwargs):
     with patch('backend.analytics.metrics.user_repo') as mu, \
-         patch('backend.analytics.metrics.quiz_repo') as mq:
+         patch('backend.analytics.metrics.quiz_repo') as mq, \
+         patch('backend.analytics.metrics.archived_participations', return_value=archive or []):
         mu.get_all.return_value = users
         mq.all_attempts.return_value = attempts
         return AnalyticsEngine().generate_experiment_report(**kwargs)
@@ -112,6 +113,21 @@ def test_the_report_can_be_limited_to_one_round():
     assert v1["control"]["user_count"] == 1 and v1["experimental"]["user_count"] == 0
     both = _report(users, attempts)
     assert both["control"]["user_count"] == 1 and both["experimental"]["user_count"] == 1
+
+
+def test_an_archived_participation_is_reported_with_its_own_round(tmp_path):
+    from backend.storage import open_store
+    from backend.version_archive import archived_participations
+    path = str(tmp_path / "archive.json")
+    open_store(path, default=dict).write({"u1": [{
+        "study_version": "v1", "account": {"consent_version": "old", "study_group": "control"},
+        "quiz_attempts": [_a("u1", 40, "pre", "qa", None, version=None),
+                          _a("u1", 70, "post", "qa", None, version=None)]}]})
+    # Back in the current round under the same id, with nothing yet.
+    users = [{"id": "u1", "consent_version": "v", "study_version": "v2"}]
+    for version, control in (("v1", 1), ("v2", 0)):
+        archive = archived_participations(path, version)
+        assert _report(users, [], archive=archive, study_version=version)["control"]["user_count"] == control
 
 
 def test_the_report_endpoint_rejects_an_unknown_round(client):

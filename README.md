@@ -112,7 +112,8 @@ The pilot asks whether difficulty that adapts to a learner helps them learn.
   with version 2. A version 1 participant who logs in again is asked to agree
   to the current consent statement and starts version 2 empty: their version 1
   data moves to an archive kept with that version's findings
-  (`backend/version_archive.py`), and the account is marked as used before.
+  (`backend/version_archive.py`) and still counts in the version 1 report,
+  and the account is marked as used before.
 
 ---
 

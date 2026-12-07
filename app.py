@@ -75,7 +75,7 @@ from backend.repositories.core_repositories import (
     user_repo, progress_repo, quiz_repo, video_repo, feedback_repo, QuizAttemptRepository,
     group_for, groups_label, groups_of, question_report_repo, summary_feedback_repo)
 from backend.storage import StorageCorrupted, transaction, open_store
-from backend.version_archive import renew_consent, version_of
+from backend.version_archive import archived_participations, renew_consent, version_of
 
 # The app reads the topic catalogue from the file; the database keeps a copy
 # that follows each deploy. A failure here is logged, never fatal: serving
@@ -848,6 +848,13 @@ def server_error(error):
         return message, 500
 
 
+def _needs_new_consent(user):
+    """True when a participant account has not agreed to the current
+    statement. The researcher's own accounts (ADMIN_EMAILS) never do."""
+    return (user.get('consent_version') != config.consent_version()
+            and str(user.get('email', '')).strip().lower() not in config.ADMIN_EMAILS)
+
+
 @app.before_request
 def resolve_session_user():
     """Tie the signed cookie back to a stored account on every request.
@@ -871,6 +878,11 @@ def resolve_session_user():
     # older cookie (another browser, or one taken from this one) stops working
     # instead of staying valid for the rest of its seven days.
     if int(session.get('epoch', 0)) != int(user.get('session_epoch', 0)):
+        session.clear()
+        return None
+    # A session opened before the consent statement changed ends here, so the
+    # participant signs in again and agrees to the current one (see login).
+    if _needs_new_consent(user):
         session.clear()
         return None
     # The arm is read from the stored account on every request and kept off
@@ -1472,8 +1484,7 @@ def login():
             # request as the password. The researcher's own accounts
             # (ADMIN_EMAILS) are not participants and are left out of every
             # analysis, so they sign in whatever they agreed to.
-            if (user.get('consent_version') != config.consent_version()
-                    and str(user.get('email', '')).strip().lower() not in config.ADMIN_EMAILS):
+            if _needs_new_consent(user):
                 if not (data.get('consent') is True
                         and data.get('consent_version') == config.consent_version()):
                     earlier = version_of(user) != config.STUDY_VERSION
@@ -1487,6 +1498,9 @@ def login():
                     }), 409
                 renew_consent(user['id'], _participant_stores())
                 user = user_repo.find_by_id(user['id'])
+                if user is None:
+                    # Deleted between the password check and the agreement.
+                    return jsonify({'success': False, 'message': 'Invalid credentials'})
             session['user_id'] = user['id']
             session['user_name'] = user['name']
             session['epoch'] = int(user.get('session_epoch', 0))
@@ -2578,6 +2592,13 @@ def research_analytics():
     attempts = [a for a in quiz_repo.all_attempts()
                 if str(a.get('user_id')) not in admins
                 and (not version or (a.get('study_version') or 'v1') == version)]
+    # An archived participation is grouped by the account it was recorded
+    # under, so its attempts carry a key of their own: the same person's
+    # current-version attempts are grouped by the live account.
+    for account, archived in archived_participations(config.VERSION_ARCHIVE_PATH, version):
+        key = f"{account['id']}/{account.get('study_version') or 'v1'}"
+        users[key] = account
+        attempts += [{**a, 'user_id': key} for a in archived]
     return jsonify({
         'success': True,
         'version': version or 'all',

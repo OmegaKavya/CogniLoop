@@ -11,6 +11,7 @@ from backend.bkt.bkt_engine import bkt_engine
 from backend.quiz.quiz_session import active_quiz_store
 from backend.repositories.core_repositories import feedback_repo, progress_repo, quiz_repo, user_repo
 from backend.storage import open_store
+from backend.version_archive import renew_consent
 
 
 def _account_with_data(client, **changes):
@@ -68,6 +69,12 @@ def test_an_earlier_version_account_starts_fresh_and_its_data_is_archived(client
     assert entry["user_progress"] and entry["bkt_states"] == {"qa": 0.4}
     assert len(entry["micro_patterns"]) == 1 and len(entry["feedback"]) == 1
 
+    # A second agreement, as from a double click, finds the account already
+    # moved and archives nothing more.
+    from app import _participant_stores
+    assert renew_consent(uid, _participant_stores()) is False
+    assert len(open_store(config.VERSION_ARCHIVE_PATH).read()[uid]) == 1
+
 
 def test_a_current_version_account_keeps_its_data_when_it_agrees_again(client):
     email, uid = _account_with_data(client)
@@ -76,3 +83,17 @@ def test_a_current_version_account_keeps_its_data_when_it_agrees_again(client):
     assert user["consent_version"] == config.consent_version() and user["study_group"] == "control"
     assert open_attempt_rows(quiz_repo.file_path).count_user(uid) == 1
     assert uid not in (open_store(config.VERSION_ARCHIVE_PATH).read() or {})
+
+
+def test_a_session_opened_before_the_statement_changed_is_ended(client):
+    email = f"renew-{uuid.uuid4().hex[:8]}@test.com"
+    client.post('/register', json={"consent": True, "consent_version": config.consent_version(),
+                                   "name": "R", "email": email, "password": "pw-test-pw"})
+    with client.session_transaction() as sess:
+        uid = sess['user_id']
+    user = user_repo.find_by_id(uid)
+    user["consent_version"] = "2025-01-01"
+    user_repo.save(uid, user)
+    client.get('/health')
+    with client.session_transaction() as sess:
+        assert 'user_id' not in sess

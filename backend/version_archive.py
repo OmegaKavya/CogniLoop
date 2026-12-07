@@ -42,23 +42,21 @@ def renew_consent(user_id, paths, now=None):
     and every name in LIST_DOCUMENTS and KEYED_DOCUMENTS. Returns True when the
     account came from an earlier study version and its data was archived.
     One transaction, so on Postgres the move happens entirely or not at all.
+
+    Whether to archive is decided on the row read under the users lock, so a
+    second agreement racing the first finds the account already moved to the
+    current version and changes only the consent fields.
     """
     uid = str(user_id)
     now = now or datetime.now(timezone.utc)
+    earlier = {}
     with transaction():
-        users_store = open_store(paths["users"], default=list)
-        users = users_store.read()
-        user = next((u for u in users if isinstance(u, dict) and str(u.get("id")) == uid), None)
-        if user is None:
-            return False
-        archiving = version_of(user) != config.STUDY_VERSION
-        if archiving:
-            _archive(uid, user, paths, now)
-
         def mutate(rows):
+            rows = rows if isinstance(rows, list) else []
             for row in rows:
                 if isinstance(row, dict) and str(row.get("id")) == uid:
-                    if archiving:
+                    if version_of(row) != config.STUDY_VERSION:
+                        earlier["user"] = dict(row)
                         for field in STUDY_FIELDS:
                             row.pop(field, None)
                         row["study_group"] = None
@@ -70,25 +68,43 @@ def renew_consent(user_id, paths, now=None):
                     row["consented_at"] = now.isoformat()
             return rows
 
-        users_store.update_replacing(mutate, default=list)
-    return archiving
+        open_store(paths["users"], default=list).update_replacing(mutate, default=list)
+        if "user" in earlier:
+            _archive(uid, earlier["user"], paths, now)
+    return "user" in earlier
+
+
+def archived_participations(path, version=None):
+    """[(account, attempts)] for each earlier-version participation kept in
+    the archive at `path`, limited to `version` when given. The account holds
+    the fields the attempts were recorded under, with the user's id."""
+    doc = open_store(path, default=dict).read()
+    out = []
+    for uid, entries in (doc.items() if isinstance(doc, dict) else ()):
+        for entry in (entries if isinstance(entries, list) else ()):
+            if not isinstance(entry, dict) or (version and entry.get("study_version") != version):
+                continue
+            account = {**(entry.get("account") or {}), "id": uid}
+            attempts = [a for a in entry.get("quiz_attempts") or [] if isinstance(a, dict)]
+            out.append((account, attempts))
+    return out
 
 
 def _archive(uid, user, paths, now):
+    # Everything is read and the archive written before anything is removed,
+    # so on file storage, where there is no transaction, a failure part way
+    # leaves a copy in both places rather than in neither.
+    rows = open_attempt_rows(paths["quiz_attempts"])
     entry = {
         "study_version": version_of(user),
         "archived_at": now.isoformat(),
         "account": {field: user[field] for field in STUDY_FIELDS if field in user},
+        "quiz_attempts": rows.query({"user_id": uid}),
     }
-    rows = open_attempt_rows(paths["quiz_attempts"])
-    entry["quiz_attempts"] = rows.query({"user_id": uid})
-    rows.delete_user(uid)
     for name in LIST_DOCUMENTS:
-        entry[name] = _take_from_list(paths[name], uid)
+        entry[name] = [r for r in _read(paths[name], list) if isinstance(r, dict) and str(r.get("user_id")) == uid]
     for name in KEYED_DOCUMENTS:
-        entry[name] = _take_by_key(paths[name], uid)
-    # A quiz opened under the earlier version is not carried over or kept.
-    _take_open_quizzes(paths["active_quizzes"], uid)
+        entry[name] = _read(paths[name], dict).get(uid)
 
     def add(doc):
         doc = doc if isinstance(doc, dict) else {}
@@ -97,35 +113,38 @@ def _archive(uid, user, paths, now):
 
     open_store(paths["archive"], default=dict).update_replacing(add, default=dict)
 
+    rows.delete_user(uid)
+    for name in LIST_DOCUMENTS:
+        _drop_from_list(paths[name], uid)
+    for name in KEYED_DOCUMENTS:
+        _drop_key(paths[name], uid)
+    # A quiz opened under the earlier version is not carried over or kept.
+    _drop_open_quizzes(paths["active_quizzes"], uid)
 
-def _take_from_list(path, uid):
-    taken = []
 
+def _read(path, kind):
+    value = open_store(path, default=kind).read()
+    return value if isinstance(value, kind) else kind()
+
+
+def _drop_from_list(path, uid):
     def mutate(rows):
         rows = rows if isinstance(rows, list) else []
-        kept = []
-        for row in rows:
-            (taken if isinstance(row, dict) and str(row.get("user_id")) == uid else kept).append(row)
-        return kept
+        return [r for r in rows if not (isinstance(r, dict) and str(r.get("user_id")) == uid)]
 
     open_store(path, default=list).update_replacing(mutate, default=list)
-    return taken
 
 
-def _take_by_key(path, uid):
-    taken = {}
-
+def _drop_key(path, uid):
     def mutate(doc):
         doc = doc if isinstance(doc, dict) else {}
-        if uid in doc:
-            taken["value"] = doc.pop(uid)
+        doc.pop(uid, None)
         return doc
 
     open_store(path, default=dict).update_replacing(mutate, default=dict)
-    return taken.get("value")
 
 
-def _take_open_quizzes(path, uid):
+def _drop_open_quizzes(path, uid):
     def mutate(doc):
         doc = doc if isinstance(doc, dict) else {}
         return {token: entry for token, entry in doc.items()

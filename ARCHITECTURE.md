@@ -97,8 +97,12 @@ flowchart LR
   earlier study version also starts the current one empty: in one transaction
   `backend/version_archive.py` moves its attempts, progress, mastery, behaviour
   log, feedback and study fields to `data/version_archive.json`, drops any open
-  quiz, and marks it as used before. `scripts/delete_participant.py` removes the
-  archive entry with everything else. Accounts on `ADMIN_EMAILS` are exempt from
+  quiz, and marks it as used before. The research report for that earlier
+  version reads the archive entry as a participation of its own, under the
+  account fields it was recorded with. A session opened before the statement
+  changed ends on its next request, so its holder signs in and agrees.
+  `scripts/delete_participant.py` removes the archive entry with everything
+  else. Accounts on `ADMIN_EMAILS` are exempt from
   the consent check: they are the researcher's, not participants', and every
   analysis leaves them out.
 - **Pages built from the stored state:** the dashboard derives the learner's
