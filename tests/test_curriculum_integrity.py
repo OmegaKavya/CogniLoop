@@ -160,3 +160,57 @@ class TestCatalogueMatchesTheCurriculum:
             assert topic.get("video_id") in served, (
                 f"{topic['id']}: catalogue video {topic.get('video_id')} is not "
                 f"one the learner watches ({sorted(served)})")
+
+
+class TestReasoningAnswersAreWorkedOut:
+    """Each Logical Reasoning checkpoint answer, found again from its
+    question: the series continued, the code applied, the seats tried."""
+
+    @staticmethod
+    def _answer(cp_id):
+        return TestAptitudeAnswersAreArithmeticallyCorrect._answer(cp_id)
+
+    def test_series(self):
+        terms = [5, 9, 17, 33]
+        assert all(b == 2 * a - 1 for a, b in zip(terms, terms[1:]))
+        assert self._answer("lr-cp1-1") == str(2 * 33 - 1)
+        terms = [2, 9, 4, 12, 6, 15]
+        assert terms[::2] == [2, 4, 6] and self._answer("lr-cp1-2") == "8"
+        assert [ord(c) - 64 for c in "DHLP"] == [4, 8, 12, 16]
+        assert self._answer("lr-cp1-3") == chr(64 + 20)
+
+    def test_codes(self):
+        shift = lambda word, n: "".join(chr((ord(c) - 65 + n) % 26 + 65) for c in word)
+        assert shift("PEN", 1) == "QFO" and self._answer("lr-cp2-1") == shift("INK", 1)
+        opposite = lambda word: "".join(chr(155 - ord(c)) for c in word)  # places add up to 27
+        assert opposite("BOX") == "YLC" and self._answer("lr-cp2-2") == opposite("CUP")
+        places = lambda word: "-".join(str(ord(c) - 64) for c in word)
+        assert places("CAB") == "3-1-2" and self._answer("lr-cp2-3") == places("FACE")
+
+    def test_relations(self):
+        assert self._answer("lr-cp3-1") == "Uncle"
+        assert self._answer("lr-cp3-2") == "Daughter"
+        # Q's gender is never given, so only the answer that does not assume one is right.
+        assert self._answer("lr-cp3-3") == "Grandchild"
+
+    def test_seats(self):
+        import itertools
+        rows = [r for r in itertools.permutations("ABCD")
+                if r[0] == "A" and r[1] == "C" and r[3] != "D"]
+        assert len(rows) == 1 and self._answer("lr-cp4-1") == rows[0][3]
+        clockwise = "ABCDE"
+        # Facing the centre, right is anticlockwise.
+        right_of_c = clockwise[(clockwise.index("C") - 1) % 5]
+        assert self._answer("lr-cp4-2") == right_of_c
+        rows = [r for r in itertools.permutations("ABCD")
+                if r.index("B") == r.index("A") + 2 and abs(r.index("C") - r.index("B")) != 1]
+        assert len(rows) == 1 and self._answer("lr-cp4-3") == rows[0][0]
+
+    def test_reasoning_is_wired_like_aptitude(self):
+        import json
+        videos = json.load(open("data/videos.json"))
+        lr = next(v for v in videos if v["id"] == "lr")
+        assert lr["video_id"] == SUBMODULE_DEFINITIONS["lr"][0]["video_id"]
+        assert "lr" in STATIC_CHEAT_SHEETS
+        from backend.quiz.revision import LR_LESSONS
+        assert [m["title"] for m in SUBMODULE_DEFINITIONS["lr"]] == LR_LESSONS

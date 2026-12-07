@@ -25,6 +25,28 @@ STATIC_CHEAT_SHEETS = {
             'Given a ratio and a total, find both parts in under ten seconds.'
         ]
     },
+    'lr': {
+        'title': 'Logical Reasoning Rapid Revision',
+        'estimated_minutes': 4,
+        'core': [
+            'Series: write the gaps between terms first; if the terms go up and down, split them into two series.',
+            'Letters: A = 1 to Z = 26. Remember EJOTY (5, 10, 15, 20, 25); opposite letters add up to 27.',
+            'Codes: write the word above its code and find each letter\'s shift.',
+            'Directions: right turns go clockwise from the way the person faces, not from the page.',
+            'Ranks: total = rank from one end + rank from the other end - 1.'
+        ],
+        'pitfalls': [
+            'Taking a gender from a name: only words such as he, son or sister fix it.',
+            'Using your own left and right instead of the seated person\'s.',
+            'Checking a rule on two terms and not on all of them.',
+            'Picking an odd one out by a property that also singles out another option.'
+        ],
+        'drills': [
+            'Name the alphabet place of five random letters, counting from EJOTY.',
+            'Say the opposite of five letters without counting from A.',
+            'Turn right, right, left from north in your head and name the direction.'
+        ]
+    },
     'os': {
         'title': 'Operating Systems Rapid Revision',
         'estimated_minutes': 5,
@@ -278,6 +300,162 @@ SUBMODULE_DEFINITIONS = {
                     "correct_index": 0,
                     "explanation": "If B takes x days, A takes x/2. Their combined rate is 2/x + 1/x = 3/x = 1/8, so x = 24 days.",
                     "hint": "Write each person's daily rate in terms of B's time, then add the rates."
+                }
+            ]
+        }
+    ],
+    # Logical Reasoning. One video per lesson, all from the same channel and
+    # series as Quantitative Aptitude's. Where a lesson teaches two kinds of
+    # question, the video covers the first and the lesson's notes
+    # (utils/lesson_notes.py) cover both. The checkpoints ask about what the
+    # video teaches, and each answer is recomputed in
+    # tests/test_curriculum_integrity.py.
+    'lr': [
+        {
+            "title": "Series and analogies",
+            "objective": "Find the rule behind a number or letter series from its gaps, split a series that goes up and down into two, and carry a rule across an analogy.",
+            "exam_angle": "Placement tip: write the gaps under the series before guessing. Most rules show up in the gaps, or in the gaps of the gaps.",
+            "video_id": "gXBuL_FyahE",
+            "start_sec": 0,
+            "end_sec": 3613,
+            "checkpoints": [
+                {
+                    "id": "lr-cp1-1",
+                    "trigger_pct": 25,
+                    "question": "Find the next term: 5, 9, 17, 33, ?",
+                    "options": ["65", "49", "57", "66"],
+                    "correct_index": 0,
+                    "explanation": "The gaps are 4, 8, 16, each double the one before, so the next gap is 32: 33 + 32 = 65. The same rule reads as x 2 - 1.",
+                    "hint": "Write the gaps between the terms and see how they grow."
+                },
+                {
+                    "id": "lr-cp1-2",
+                    "trigger_pct": 55,
+                    "question": "Find the next term: 2, 9, 4, 12, 6, 15, ?",
+                    "options": ["8", "18", "7", "10"],
+                    "correct_index": 0,
+                    "explanation": "The terms go up and down, so split them. Odd places: 2, 4, 6. Even places: 9, 12, 15. The next term is in an odd place: 8.",
+                    "hint": "Read every other term."
+                },
+                {
+                    "id": "lr-cp1-3",
+                    "trigger_pct": 85,
+                    "question": "Find the next letter: D, H, L, P, ?",
+                    "options": ["T", "S", "U", "R"],
+                    "correct_index": 0,
+                    "explanation": "D = 4, H = 8, L = 12, P = 16: each is 4 places on. 16 + 4 = 20, which is T.",
+                    "hint": "Turn each letter into its place in the alphabet."
+                }
+            ]
+        },
+        {
+            "title": "Coding and decoding",
+            "objective": "Work out how a code changes each letter, using shifts, opposite letters or alphabet places, and apply it to a new word.",
+            "exam_angle": "Placement tip: write the word above its code and check the shift on every letter, not just the first.",
+            "video_id": "wwN3mJ-b4FY",
+            "start_sec": 0,
+            "end_sec": 3530,
+            "checkpoints": [
+                {
+                    "id": "lr-cp2-1",
+                    "trigger_pct": 25,
+                    "question": "In a code, PEN is written as QFO. How is INK written in that code?",
+                    "options": ["JOL", "HMJ", "JOK", "KPM"],
+                    "correct_index": 0,
+                    "explanation": "P to Q, E to F, N to O: every letter moves one place on. I, N, K become J, O, L.",
+                    "hint": "Compare each letter of PEN with the letter under it."
+                },
+                {
+                    "id": "lr-cp2-2",
+                    "trigger_pct": 55,
+                    "question": "In a code, BOX is written as YLC. How is CUP written in that code?",
+                    "options": ["XFK", "DVQ", "XEK", "WFK"],
+                    "correct_index": 0,
+                    "explanation": "B and Y, O and L, X and C each add up to 27: every letter becomes its opposite. C, U, P become X, F, K.",
+                    "hint": "Add the alphabet places of each letter and its code."
+                },
+                {
+                    "id": "lr-cp2-3",
+                    "trigger_pct": 85,
+                    "question": "If CAB is coded 3-1-2, how is FACE coded?",
+                    "options": ["6-1-3-5", "5-1-3-6", "6-2-3-5", "7-1-3-5"],
+                    "correct_index": 0,
+                    "explanation": "Each letter is coded by its place in the alphabet: F = 6, A = 1, C = 3, E = 5.",
+                    "hint": "A is 1, B is 2, C is 3."
+                }
+            ]
+        },
+        {
+            "title": "Blood relations and directions",
+            "objective": "Draw a family from a chain of relations, fix genders only from the words, and track a walk through its turns.",
+            "exam_angle": "Placement tip: never take a gender from a name. If the answer depends on a gender the question does not give, look for the option that does not assume one.",
+            "video_id": "LRdLhfDupMU",
+            "start_sec": 0,
+            "end_sec": 2538,
+            "checkpoints": [
+                {
+                    "id": "lr-cp3-1",
+                    "trigger_pct": 25,
+                    "question": "Kiran's mother is Arjun's sister, and Arjun is a man. How is Arjun related to Kiran?",
+                    "options": ["Uncle", "Father", "Brother", "Grandfather"],
+                    "correct_index": 0,
+                    "explanation": "Arjun is the brother of Kiran's mother, so he is Kiran's maternal uncle.",
+                    "hint": "Start from Kiran's mother."
+                },
+                {
+                    "id": "lr-cp3-2",
+                    "trigger_pct": 55,
+                    "question": "Pointing to a woman, Vikram, a man, says: 'She is the daughter of my father's only son.' How is the woman related to Vikram?",
+                    "options": ["Daughter", "Sister", "Niece", "Cousin"],
+                    "correct_index": 0,
+                    "explanation": "Vikram is a man, so his father's only son is Vikram himself. She is his daughter.",
+                    "hint": "Who is the only son of Vikram's father?"
+                },
+                {
+                    "id": "lr-cp3-3",
+                    "trigger_pct": 85,
+                    "question": "P is Q's brother. R is P's father. S is R's mother. How is Q related to S?",
+                    "options": ["Grandchild", "Grandson", "Child", "Niece"],
+                    "correct_index": 0,
+                    "explanation": "R is the father of P and Q, and S is R's mother, so Q is S's grandchild. Nothing says whether Q is male or female, so Grandson cannot be told.",
+                    "hint": "Two generations separate Q from S. Is Q's gender given?"
+                }
+            ]
+        },
+        {
+            "title": "Seating and ranking arrangements",
+            "objective": "Place people in a row or round a table from their clues, read left and right from the seated person's view, and count ranks from both ends.",
+            "exam_angle": "Placement tip: draw the seats first and place the clue that fixes someone exactly. When a clue allows two places, keep both until another clue rules one out.",
+            "video_id": "GYe98jwCn7g",
+            "start_sec": 0,
+            "end_sec": 3486,
+            "checkpoints": [
+                {
+                    "id": "lr-cp4-1",
+                    "trigger_pct": 25,
+                    "question": "A, B, C and D sit in a row facing north. A is at the left end. C sits immediately to the right of A. D is not at the right end. Who is at the right end?",
+                    "options": ["B", "D", "C", "A"],
+                    "correct_index": 0,
+                    "explanation": "Number the seats 1 to 4 from the left. A is 1 and C is 2. D is not 4, so D is 3 and B is at the right end.",
+                    "hint": "Facing north, a person's right is your right as you look at the drawing."
+                },
+                {
+                    "id": "lr-cp4-2",
+                    "trigger_pct": 55,
+                    "question": "Five people sit round a circular table facing the centre. Going clockwise they are A, B, C, D and E. Who sits immediately to the right of C?",
+                    "options": ["B", "D", "A", "E"],
+                    "correct_index": 0,
+                    "explanation": "Facing the centre, a person's right is anticlockwise on the drawing. Anticlockwise from C is B.",
+                    "hint": "Imagine sitting in C's seat, facing the middle."
+                },
+                {
+                    "id": "lr-cp4-3",
+                    "trigger_pct": 85,
+                    "question": "A, B, C and D sit in a row facing north. B sits second to the right of A. C is not next to B. Who is at the left end?",
+                    "options": ["C", "A", "D", "B"],
+                    "correct_index": 0,
+                    "explanation": "B is two seats right of A, so A and B are in seats 1 and 3, or 2 and 4. In the first case C must take seat 2 or 4, both next to B, so it fails. So A is 2, B is 4, C is 1 and D is 3: C is at the left end.",
+                    "hint": "Try both places for A and B."
                 }
             ]
         }

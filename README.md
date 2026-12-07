@@ -37,9 +37,10 @@ at the Journal of Educational Data Mining.
 - **Writing questions.** Groq (`openai/gpt-oss-20b` by default) writes each
   quiz to a written definition of its level, with transcript passages
   retrieved through ChromaDB when a transcript is available. In the pilot no
-  model writes questions: every Quantitative Aptitude quiz comes from
-  hand-written, checked pools (easy 207, medium 300, hard 200), each key
-  recomputed by a test. Tested on 3 December 2026, this model's hard questions
+  model writes questions: every Quantitative Aptitude and Logical Reasoning
+  quiz comes from hand-written, checked pools (Quantitative Aptitude: easy
+  207, medium 300, hard 200; Logical Reasoning: easy 281, medium 427, hard
+  274, 272 of them drawn as figures), each key recomputed by a test. Tested on 3 December 2026, this model's hard questions
   were right but not hard, and a larger model's were hard but mostly wrong; in
   the first round its easy questions broke the level's rules and repeated
   across quizzes, and its medium questions were answered correctly only 24% of
@@ -78,7 +79,8 @@ The pilot asks whether difficulty that adapts to a learner helps them learn.
   balanced on ability as well as size.
 - **What is measured.** The first quiz on a topic (the First check) and the
   Final check the learner starts after three practice quizzes are two
-  matched hand-written forms for Quantitative Aptitude, running from easy to
+  matched hand-written forms per topic (Quantitative Aptitude and Logical
+  Reasoning), running from easy to
   hard, with no hints. Each participant gets one form first and the other
   last, each form comes first equally often, and the First check's answers
   are shown only after the Final check. Learning is the normalised change
@@ -117,26 +119,31 @@ For the system design, models, module boundaries and request pipelines, see
 The analysis of the estimator confound is written up as a manuscript. Its source is deliberately not tracked here, because similarity checkers crawl public repositories and the manuscript would match itself at submission. The code it refers to is public, which is what the reproducibility statement means.
 
 ### Curriculum
-CogniLoop structures its subjects into modular learning paths: **24 lessons**
-across five topics, totalling 14.9 hours of lecture video:
+CogniLoop structures its subjects into modular learning paths: **28 lessons**
+across six topics, totalling 18.5 hours of lecture video:
 
 1. **Operating Systems (OS)**, 4 lessons: Process & Thread Lifecycle / Virtual Memory & Page Replacement / Process Synchronisation & Semaphores / Disk Scheduling Algorithms
 2. **Data Structures (DS)**, 8 lessons: Complexity Analysis & Linear Structures / Stacks & Queues / Binary Search Trees & Traversals / Hashing & Hash Tables / Heaps & Priority Queues / Graphs: Representation & Traversal / Union-Find & Minimum Spanning Trees / Shortest Paths: Dijkstra's Algorithm
 3. **Database Management Systems (DBMS)**, 4 lessons: Relational Model, Keys & SQL Fundamentals / Normalisation & Database Design / Transactions, Concurrency & Recovery / Indexing with B-Trees and B+ Trees
 4. **Computer Networks (CN)**, 4 lessons: Network Architecture & Addressing / Transport Layer: TCP and UDP / Application Layer Protocols / Network Security & Cryptography
 5. **Quantitative Aptitude (QA)**, 4 lessons: Percentages / Ratio and Proportion / Speed, Distance and Time / Time and Work
+6. **Logical Reasoning (LR)**, 4 lessons: Series and analogies / Coding and decoding / Blood relations and directions / Seating and ranking arrangements
 
-Quantitative Aptitude requires no computer science background. It was added so
-that the system could be evaluated by people outside the discipline, and its
-content is shaped by its 90 second question timer (30 seconds for the other
-topics), which rules out the multi-minute problems the subject usually implies.
+Quantitative Aptitude and Logical Reasoning require no computer science
+background. They were added so that the system could be evaluated by people
+outside the discipline, and their content is shaped by their question timers
+(90 seconds for Quantitative Aptitude, 60 for Logical Reasoning, 30 for the
+other topics), which rule out the multi-minute problems these subjects usually
+imply. 272 of the 982 Logical Reasoning questions come with a figure
+(number grids, letter wheels, family trees, seating rows, shape analogies),
+drawn by the server in the page's own colours.
 
 Every lesson includes:
 - A lecture video, embedded with YouTube's privacy-enhanced player.
-- Three checkpoint questions, shown at 30%, 65% and 85% of the video.
+- Three checkpoint questions, shown at set points in the video.
 - An exam tip (GATE for the computer science topics, placement tests for
-  aptitude).
-- Study notes. For Quantitative Aptitude each lesson's notes explain its
+  aptitude and reasoning).
+- Study notes. For Quantitative Aptitude and Logical Reasoning each lesson's notes explain its
   ideas with step-by-step methods and worked examples, then list common
   mistakes and "check yourself" questions. The other topics' notes are built
   from the lesson's checkpoints and the topic's revision sheet.
