@@ -122,17 +122,17 @@ class TestLoginRequiresCurrentConsent:
         user_repo.save(user_id, user)
         return email
 
-    def test_an_account_without_recorded_consent_cannot_sign_in(self, client):
-        email = self._account(client, consent_version=None, consented_at=None)
-        res = client.post('/login', json={"email": email, "password": "pw-test-pw"})
-        assert res.status_code == 403
-        with client.session_transaction() as sess:
-            assert 'user_id' not in sess
-
-    def test_an_account_that_agreed_to_an_older_statement_cannot_sign_in(self, client):
-        email = self._account(client, consent_version="2025-01-01")
-        res = client.post('/login', json={"email": email, "password": "pw-test-pw"})
-        assert res.status_code == 403
+    def test_without_current_consent_the_statement_is_offered_and_nothing_signs_in(self, client):
+        for changes in ({"consent_version": None, "consented_at": None}, {"consent_version": "2025-01-01"}):
+            email = self._account(client, **changes)
+            for agreement in ({}, {"consent": True, "consent_version": "2025-01-01"},
+                              {"consent": "true", "consent_version": config.consent_version()}):
+                res = client.post('/login', json={"email": email, "password": "pw-test-pw", **agreement})
+                body = json.loads(res.data)
+                assert res.status_code == 409 and body["needs_consent"], (changes, agreement)
+                assert body["consent_version"] == config.consent_version()
+                with client.session_transaction() as sess:
+                    assert 'user_id' not in sess, (changes, agreement)
 
     def test_an_admin_signs_in_whatever_statement_it_agreed_to(self, client, monkeypatch):
         email = self._account(client, consent_version="2025-01-01")

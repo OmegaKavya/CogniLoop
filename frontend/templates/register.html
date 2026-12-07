@@ -15,23 +15,11 @@
     document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
   </script>
   <style>
-    .consent-box { margin: 4px 0 18px; padding: 14px 16px; border: 1px solid var(--border-card); border-radius: 10px;
-      background: var(--bg-page); font-size: 0.86rem; line-height: 1.5; color: var(--text-dark); }
-    .consent-box h3 { font-size: 0.95rem; margin: 0 0 6px; }
-    .consent-box p { margin: 0 0 8px; color: var(--text-light); }
-    .consent-box a { color: var(--primary); overflow-wrap: anywhere; }
-    .consent-box, .consent-check span { overflow-wrap: anywhere; min-width: 0; }
-    @media (max-width: 420px) {
-      .consent-box { padding: 12px; }
-      .form-card { padding-left: 18px !important; padding-right: 18px !important; }
-    }
     .before-q { border: 0; padding: 0; margin: 0 0 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
     .before-q legend { width: 100%; padding: 0; margin-bottom: 6px; font-weight: 600; font-size: 0.92rem; }
     .before-q legend span { font-weight: 400; color: var(--text-light); }
     .before-q label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
     .before-q input { accent-color: var(--primary); }
-    .consent-check { display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; font-weight: 600; cursor: pointer; }
-    .consent-check input { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; accent-color: var(--primary); }
   </style>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}" />
 </head>
@@ -72,24 +60,7 @@
                         </div>
                         <small id="pw-help" class="field-help">At least 8 characters. Use a password you do not use anywhere else.</small>
                     </div>
-                    <div class="consent-box" role="group" aria-labelledby="consent-title"
-                        data-consent-version="{{ consent_version }}">
-                        <h3 id="consent-title">Taking part in research</h3>
-                        <p>This is a research study, open to adults (18 or over). Your quiz answers, response times
-                            and scores may be used in my research, including in an academic paper, reported only as
-                            anonymous aggregates, never individually and never by name.</p>
-                        <p>To write the summary after each quiz and some worked solutions, your quiz questions, the
-                            options you picked and how many you got right are sent to an external AI provider
-                            ({{ ai_providers | join(', ') }}). Your name, email and account are never sent.</p>
-                        <p>You can stop at any time and ask for your data to be deleted, without giving a reason, by
-                            emailing <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>. Group-level
-                            statistics computed across everyone, which hold no name or id, cannot be undone.
-                            <a href="{{ url_for('privacy') }}" target="_blank" rel="noopener">Full details</a></p>
-                        <label class="consent-check" for="consent">
-                            <input type="checkbox" id="consent" required>
-                            <span>I am 18 or older, I have read this, and I agree to take part.</span>
-                        </label>
-                    </div>
+                    {% include "_consent_box.html" %}
                     <fieldset class="before-q">
                         <legend>Have you used CogniLoop before? <span>(optional)</span></legend>
                         <label><input type="radio" name="used_before" value="yes"> Yes</label>

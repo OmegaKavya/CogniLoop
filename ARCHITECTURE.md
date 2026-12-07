@@ -91,10 +91,16 @@ flowchart LR
   current `consent_version` (409 if the page was loaded under an older
   statement), and stores `consented_at` (UTC) and `consent_version` on the
   account. A second model provider, if configured, is part of the version.
-  Log-in refuses an account whose stored version is not the current one, so
-  changing the statement means asking existing participants to agree again.
-  Accounts on `ADMIN_EMAILS` are exempt: they are the researcher's, not
-  participants', and every analysis leaves them out.
+  Log-in signs in an account whose stored version is not the current one only
+  when the same request agrees to the current statement, which the log-in page
+  then shows; agreeing records the new version and time. An account from an
+  earlier study version also starts the current one empty: in one transaction
+  `backend/version_archive.py` moves its attempts, progress, mastery, behaviour
+  log, feedback and study fields to `data/version_archive.json`, drops any open
+  quiz, and marks it as used before. `scripts/delete_participant.py` removes the
+  archive entry with everything else. Accounts on `ADMIN_EMAILS` are exempt from
+  the consent check: they are the researcher's, not participants', and every
+  analysis leaves them out.
 - **Pages built from the stored state:** the dashboard derives the learner's
   focus topic and study-track position from their attempts; progress derives
   per-topic averages and the estimate after each quiz.

@@ -32,6 +32,7 @@ def docs(tmp_path, monkeypatch):
         "feedback": [{"user_id": "a1", "comments": "a"}, {"user_id": "b2", "comments": "b"}],
         "question_reports": [{"user_id": "a1", "reason": "wrong_key"}, {"user_id": "b2", "reason": "unclear"}],
         "summary_feedback": [{"user_id": "a1", "answer": "no"}, {"user_id": "b2", "answer": "yes"}],
+        "version_archive": {"a1": [{"study_version": "v1", "feedback": []}], "b2": [{"study_version": "v1"}]},
     }
     for name, path in paths.items():
         with open(path, "w") as fh:
@@ -49,7 +50,7 @@ def test_removes_one_participant_everywhere_and_no_one_else(docs):
     removed = dp.delete("a1")
     assert removed == {"quiz_attempts": 2, "micro_patterns": 1, "feedback": 1, "question_reports": 1,
                        "summary_feedback": 1, "screenshots": 0, "user_progress": 1, "bkt_states": 1, "active_quizzes": 1,
-                       "users": 1}
+                       "version_archive": 1, "users": 1}
     assert _load(docs["users"]) == [{"id": "b2", "email": "b@x.com"}]
     assert not any(v for v in dp.count_matches("a1").values())
     assert all(v == 1 for v in dp.count_matches("b2").values())
@@ -74,15 +75,20 @@ def test_a_failure_partway_leaves_the_participant_findable(docs):
     assert not any(v for v in dp.count_matches("a1").values())
 
 
-def test_a_screenshot_sent_with_feedback_is_emptied(docs):
+def test_a_screenshot_sent_with_feedback_is_emptied_live_or_archived(docs):
+    """One screenshot referenced from live feedback, one from feedback moved to
+    the archive when the participant returned for a later study version."""
     import os
-    shot = dp._screenshot_path("abc123abc123")
-    os.makedirs(os.path.dirname(shot), exist_ok=True)
-    with open(shot, "w") as fh:
-        json.dump({"user_id": "a1", "data": "AAAA"}, fh)
+    shots = [dp._screenshot_path(name) for name in ("abc123abc123", "def456def456")]
+    for shot in shots:
+        os.makedirs(os.path.dirname(shot), exist_ok=True)
+        with open(shot, "w") as fh:
+            json.dump({"user_id": "a1", "data": "AAAA"}, fh)
     rows = _load(docs["feedback"]) + [{"user_id": "a1", "screenshot": "abc123abc123"}]
     with open(docs["feedback"], "w") as fh:
         json.dump(rows, fh)
+    with open(docs["version_archive"], "w") as fh:
+        json.dump({"a1": [{"feedback": [{"user_id": "a1", "screenshot": "def456def456"}]}]}, fh)
     removed = dp.delete("a1")
-    assert removed["screenshots"] == 1
-    assert _load(shot) == {}
+    assert removed["screenshots"] == 2
+    assert all(_load(shot) == {} for shot in shots)

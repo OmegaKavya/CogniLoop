@@ -79,6 +79,9 @@ ACTIVE_QUIZ_PATH = _path("ACTIVE_QUIZ_PATH", "data/active_quizzes.json")
 FEEDBACK_PATH = _path("FEEDBACK_PATH", "data/feedback.json")
 QUESTION_REPORTS_PATH = _path("QUESTION_REPORTS_PATH", "data/question_reports.json")
 SUMMARY_FEEDBACK_PATH = _path("SUMMARY_FEEDBACK_PATH", "data/summary_feedback.json")
+# Earlier study versions' data for accounts that returned to a later version
+# (backend/version_archive.py).
+VERSION_ARCHIVE_PATH = _path("VERSION_ARCHIVE_PATH", "data/version_archive.json")
 
 # --- Access control --------------------------------------------------------
 
@@ -352,7 +355,7 @@ CHECK_QUIZ_AFTER_ATTEMPTS = env_int("CHECK_QUIZ_AFTER_ATTEMPTS", 4)
 # consent can be shown against the exact text they saw. Change this whenever
 # the statement on the sign-up page or /privacy changes in substance (for
 # example, a new AI provider), so later sign-ups are distinguishable.
-CONSENT_VERSION = "2026-12-07"
+CONSENT_VERSION = "2026-12-08"
 
 # Who participants are told to write to, on the sign-up page and /privacy.
 RESEARCH_CONTACT_EMAIL = os.environ.get("RESEARCH_CONTACT_EMAIL", "aggarwalkaavya23@gmail.com")

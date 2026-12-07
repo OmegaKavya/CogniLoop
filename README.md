@@ -109,7 +109,10 @@ The pilot asks whether difficulty that adapts to a learner helps them learn.
   (Track A) or two sessions (Track B), the second at least 48 hours after the
   First check, which the server enforces. Version 1 was a formative round of
   five participants; its records carry no version tag and are never pooled
-  with version 2.
+  with version 2. A version 1 participant who logs in again is asked to agree
+  to the current consent statement and starts version 2 empty: their version 1
+  data moves to an archive kept with that version's findings
+  (`backend/version_archive.py`), and the account is marked as used before.
 
 ---
 

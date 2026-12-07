@@ -15,6 +15,11 @@
     document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
   </script>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}" />
+  <style>
+    #renew-consent > p { margin: 8px 0 12px; font-size: 0.9rem; line-height: 1.5; }
+    #renew-consent > p a { color: var(--primary); }
+    #renew-intro:focus { outline: none; }
+  </style>
 </head>
 
 <body>
@@ -49,7 +54,17 @@
                         </div>
                     </div>
                     <label class="remember-me"><input type="checkbox" id="remember"> Keep me signed in on this device</label>
-                    <button type="submit" class="btn btn-primary">Log in</button>
+                    <div id="renew-consent" hidden>
+                        <p id="renew-intro" tabindex="-1">Our privacy notice and consent statement have changed since
+                            you last signed in. Please read the statement below and the
+                            <a href="{{ url_for('privacy') }}" target="_blank" rel="noopener">privacy notice</a>,
+                            and agree to continue.</p>
+                        <p id="renew-earlier" hidden>You took part in an earlier version of this study. Your answers
+                            from it stay with that version's findings and are not carried into this one, so you
+                            start this version from the beginning.</p>
+                        {% include "_consent_box.html" %}
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="login-button">Log in</button>
                 </form>
                 <div id="message" style="margin-top: 15px; text-align: center; font-size: 0.9rem;"></div>
                 <div class="auth-footer">
@@ -60,23 +75,43 @@
     </div>
 
     <script>
+        // The consent statement is part of the form only when the server asks
+        // for it, after the statement has changed since this account agreed.
+        const renew = document.getElementById('renew-consent');
+        const consentInput = document.getElementById('consent');
+        consentInput.required = false;
+
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
             const messageDiv = document.getElementById('message');
+            const payload = { email, password, remember: document.getElementById('remember').checked };
+            if (!renew.hidden) {
+                payload.consent = consentInput.checked;
+                payload.consent_version = renew.querySelector('.consent-box').dataset.consentVersion;
+            }
 
             try {
                 const response = await fetch('/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email, password,
-                        remember: document.getElementById('remember').checked })
+                    body: JSON.stringify(payload)
                 });
                 const result = await response.json();
 
                 if (result.success) {
                     window.location.href = '/dashboard';
+                } else if (result.needs_consent) {
+                    renew.querySelector('.consent-box').dataset.consentVersion = result.consent_version;
+                    document.getElementById('renew-earlier').hidden = !result.earlier_version;
+                    const first = renew.hidden;
+                    renew.hidden = false;
+                    consentInput.required = true;
+                    document.getElementById('login-button').textContent = 'Agree and log in';
+                    messageDiv.style.color = '';
+                    messageDiv.innerText = first ? '' : result.message;
+                    if (first) document.getElementById('renew-intro').focus();
                 } else {
                     messageDiv.style.color = '#e74c3c';
                     messageDiv.innerText = result.message;

@@ -88,9 +88,10 @@ read on.
 **2. Sign up.** Any email, never contacted or shared. **Use a throwaway
 password, not a real one.** The sign-up page shows the consent statement in
 short and asks you to tick a box agreeing to it. **If you took part in the
-first round,** sign up again with a different email address and answer **Yes**
-to "Have you used CogniLoop before?". Your old account will not sign in any
-more.
+first round,** log in with your old account instead. You will be asked to read
+the updated consent statement and agree to it. Your first-round answers stay
+with that round's findings and are not carried into this one, so you start
+from the beginning.
 
 **3. Open Quantitative Aptitude or Logical Reasoning.** Pick one and keep to
 it for all five quizzes, so your results can be compared. Quantitative

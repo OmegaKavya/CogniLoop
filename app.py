@@ -75,6 +75,7 @@ from backend.repositories.core_repositories import (
     user_repo, progress_repo, quiz_repo, video_repo, feedback_repo, QuizAttemptRepository,
     group_for, groups_label, groups_of, question_report_repo, summary_feedback_repo)
 from backend.storage import StorageCorrupted, transaction, open_store
+from backend.version_archive import renew_consent, version_of
 
 # The app reads the topic catalogue from the file; the database keeps a copy
 # that follows each deploy. A failure here is logged, never fatal: serving
@@ -737,6 +738,23 @@ def build_quiz_payload(user_id, topic_id, video, watch_time, study_group='experi
     quiz['question_count'] = question_count
 
     return quiz
+
+
+def _participant_stores():
+    """Where each document about a participant lives, read from the objects
+    that use them, so a test that redirects one redirects this too."""
+    return {
+        "users": user_repo.file_path,
+        "quiz_attempts": quiz_repo.file_path,
+        "active_quizzes": active_quiz_store.file_path,
+        "archive": config.VERSION_ARCHIVE_PATH,
+        "micro_patterns": mp_manager.storage_path,
+        "feedback": feedback_repo.file_path,
+        "question_reports": question_report_repo.file_path,
+        "summary_feedback": summary_feedback_repo.file_path,
+        "user_progress": progress_repo.file_path,
+        "bkt_states": bkt_engine.storage_path,
+    }
 
 
 def _is_admin(user_id):
@@ -1449,17 +1467,26 @@ def login():
             # account can still lack it: one created before consent was
             # recorded, or one that agreed to an older statement. Signing it in
             # would let it start quizzes, which sends answers to the AI
-            # provider, on terms the person never agreed to. The researcher's
-            # own accounts (ADMIN_EMAILS) are not participants and are left
-            # out of every analysis, so they sign in whatever they agreed to.
+            # provider, on terms the person never agreed to, so it signs in
+            # only by agreeing to the current statement, sent with the same
+            # request as the password. The researcher's own accounts
+            # (ADMIN_EMAILS) are not participants and are left out of every
+            # analysis, so they sign in whatever they agreed to.
             if (user.get('consent_version') != config.consent_version()
                     and str(user.get('email', '')).strip().lower() not in config.ADMIN_EMAILS):
-                return jsonify({
-                    'success': False,
-                    'message': ('The consent statement has changed since this account '
-                                f'was created. Please email {config.RESEARCH_CONTACT_EMAIL} '
-                                'and we will sort it out.'),
-                }), 403
+                if not (data.get('consent') is True
+                        and data.get('consent_version') == config.consent_version()):
+                    earlier = version_of(user) != config.STUDY_VERSION
+                    return jsonify({
+                        'success': False,
+                        'needs_consent': True,
+                        'consent_version': config.consent_version(),
+                        'earlier_version': earlier,
+                        'message': ('Our privacy notice and consent statement have changed. '
+                                    'Please read them and agree to continue.'),
+                    }), 409
+                renew_consent(user['id'], _participant_stores())
+                user = user_repo.find_by_id(user['id'])
             session['user_id'] = user['id']
             session['user_name'] = user['name']
             session['epoch'] = int(user.get('session_epoch', 0))
@@ -1480,7 +1507,9 @@ def login():
         # the response cannot be used to discover which emails are registered.
         return jsonify({'success': False, 'message': 'Invalid credentials'})
 
-    return render_template('login.html')
+    return render_template('login.html', consent_version=config.consent_version(),
+                           ai_providers=config.ai_providers(),
+                           contact_email=config.RESEARCH_CONTACT_EMAIL)
 
 @app.route('/register', methods=['GET', 'POST'])
 def register():

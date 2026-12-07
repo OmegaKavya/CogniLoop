@@ -24,6 +24,10 @@ What it removes, by document:
   question_reports  their reports on questions   matched on user_id
   summary_feedback  their answers on whether a   matched on user_id
                   review summary made sense
+  version_archive  their data from an earlier    keyed by user id
+                  study version, moved aside
+                  when they agreed to a later
+                  one (backend/version_archive.py)
 
 What it cannot remove, and why that is disclosed rather than hidden.
 
@@ -78,6 +82,7 @@ DOCUMENTS = {
     "feedback": "data/feedback.json",
     "question_reports": "data/question_reports.json",
     "summary_feedback": "data/summary_feedback.json",
+    "version_archive": "data/version_archive.json",
 }
 
 
@@ -121,7 +126,7 @@ def count_matches(uid):
         found[name] = sum(
             1 for f in rows if isinstance(f, dict) and str(f.get("user_id")) == uid
         ) if isinstance(rows, list) else 0
-    for name in ("user_progress", "bkt_states"):
+    for name in ("user_progress", "bkt_states", "version_archive"):
         doc = open_store(DOCUMENTS[name], default=dict).read()
         found[name] = 1 if isinstance(doc, dict) and uid in doc else 0
     # Keyed by the issued token, with the owner inside the value, so it is
@@ -176,7 +181,13 @@ def _delete(uid):
     # store cannot delete a document, so each is emptied: nothing of it is left.
     shots = 0
     feedback_rows = open_store(DOCUMENTS["feedback"], default=list).read() or []
-    for row in feedback_rows if isinstance(feedback_rows, list) else []:
+    feedback_rows = list(feedback_rows) if isinstance(feedback_rows, list) else []
+    # Feedback sent under an earlier study version is in the archive now.
+    archive = open_store(DOCUMENTS["version_archive"], default=dict).read() or {}
+    for entry in archive.get(uid, []) if isinstance(archive, dict) else []:
+        if isinstance(entry, dict):
+            feedback_rows += entry.get("feedback") or []
+    for row in feedback_rows:
         if isinstance(row, dict) and str(row.get("user_id")) == uid and row.get("screenshot"):
             open_store(_screenshot_path(row["screenshot"]), default=dict).write({})
             shots += 1
@@ -185,7 +196,7 @@ def _delete(uid):
     removed["question_reports"] = drop_from_list(DOCUMENTS["question_reports"], "user_id")
     removed["summary_feedback"] = drop_from_list(DOCUMENTS["summary_feedback"], "user_id")
 
-    for name in ("user_progress", "bkt_states"):
+    for name in ("user_progress", "bkt_states", "version_archive"):
         store = open_store(DOCUMENTS[name], default=dict)
         count = {"n": 0}
 
