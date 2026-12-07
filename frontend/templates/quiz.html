@@ -1246,6 +1246,16 @@
           event.preventDefault();
           event.returnValue = '';
       });
+      // Log out signs out before the page is left (static/js/security_guard.js),
+      // so the question is asked here, before it, instead of by the browser
+      // after it, when choosing to stay would leave a signed-out quiz.
+      window.cogniloopBeforeLogout = () => {
+          if (!quizRunning) return true;
+          if (!confirm('Your quiz is still running, and its clock keeps going while you are away. '
+                  + 'Log out anyway?')) return false;
+          quizRunning = false;
+          return true;
+      };
       // Back or forward can restore this page from the browser's cache with
       // a stale timer; load it afresh so it matches the server.
       window.addEventListener('pageshow', (event) => {

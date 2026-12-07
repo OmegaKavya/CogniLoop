@@ -12,20 +12,20 @@ LOGIN_PASSWORD_MAX = 1024
 # Something@domain.tld, with no spaces, one @ and no empty part between the
 # domain's dots: a shape check only. Whether the address works is not checked.
 _EMAIL_SHAPE = re.compile(r"[^@\s]+@[^@\s.]+(\.[^@\s.]+)+")
-# The only invisible format characters a name may hold: the zero-width
-# joiner and non-joiner, which some scripts, Devanagari among them, use in
-# ordinary names.
-_JOINERS = {"\u200c", "\u200d"}
+# Invisible characters refused in a name: the controls that change the
+# direction of the text after them (embeddings, overrides, isolates), the
+# zero-width space and the byte order mark. Other format characters stay
+# allowed: zero-width joiners, soft hyphens and the left-to-right and
+# right-to-left marks all turn up in ordinary names typed or pasted in
+# various scripts.
+_HIDDEN = set("\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069\u200b\ufeff")
 
 
 def _has_control_characters(text: str) -> bool:
-    """Control characters, line or paragraph breaks, and invisible format
-    characters other than the joiners. The format characters include the
-    ones that reverse the direction of the text after them, which would let a
-    name disguise itself and the text around it wherever it is shown."""
-    return any(unicodedata.category(c) in ("Cc", "Zl", "Zp")
-               or (unicodedata.category(c) == "Cf" and c not in _JOINERS)
-               for c in text)
+    """Control characters, line or paragraph breaks, and the hidden
+    characters in _HIDDEN, which could make a name disguise itself and the
+    text around it wherever it is shown."""
+    return any(unicodedata.category(c) in ("Cc", "Zl", "Zp") or c in _HIDDEN for c in text)
 
 
 def registration_problem(name: str, email: str, password: str):

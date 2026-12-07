@@ -38,7 +38,7 @@ def progress_by_type(topic_id, attempts):
     Empty for a topic without a question-type mapping.
     """
     if topic_id != "qa":
-        return {"sessions": [], "types": [], "weakest": None, "strongest": None}
+        return {"sessions": [], "types": [], "lowest": None, "weakest": None, "strongest": None}
     ordered = sorted((a for a in attempts or [] if a.get("topic_id") == topic_id),
                      key=lambda a: str(a.get("timestamp", "")))
     sessions, counts, lessons = [], {}, {}
@@ -79,9 +79,14 @@ def progress_by_type(topic_id, attempts):
     types.sort(key=lambda t: (t["pct"] if t["pct"] is not None else 101, -t["total"], t["name"]))
 
     rated = [t for t in types if t["total"] >= MIN_ANSWERS]
-    # A kind answered right every time is not weak, even if it is the lowest.
-    weakest = rated[0] if rated and rated[0]["pct"] < 100 else None
-    strongest = max(rated, key=lambda t: (t["pct"], t["total"])) if len(rated) >= 2 else None
+    # The lowest-rated kind, whatever its score: the lesson card before each
+    # practice quiz is chosen from it, a study rule kept as it was.
+    lowest = rated[0] if rated else None
+    # For the dashboard, a kind answered right every time is not weak.
+    weakest = lowest if lowest and lowest["right"] < lowest["total"] else None
+    strongest = (max(rated, key=lambda t: (t["pct"], t["total"]))
+                 if len(rated) >= 2 or (rated and weakest is None) else None)
     if strongest is weakest or (strongest and strongest["pct"] < STRONG_PCT):
         strongest = None
-    return {"sessions": sessions, "types": types, "weakest": weakest, "strongest": strongest}
+    return {"sessions": sessions, "types": types, "lowest": lowest,
+            "weakest": weakest, "strongest": strongest}

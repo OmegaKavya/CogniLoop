@@ -4,6 +4,7 @@ load_dotenv()
 from flask import Flask, render_template, request, redirect, url_for, session, jsonify, g, Response
 import base64
 import logging
+import math
 import sys
 import re
 import ipaddress
@@ -226,7 +227,7 @@ def build_review_rows(attempts, topic_map):
             "score": attempt.get("score", 0),
             "mastery": attempt.get("mastery", 0),
             "speed_label": attempt.get("adaptation", {}).get("speed_label", "Steady"),
-            "kind": names.get(attempt.get("attempt_id")),
+            "kind": name_of(attempt, names),
             "timestamp": attempt.get("timestamp", ""),
             "insight_summary": attempt.get("ai_insights", {}).get("summary", "No AI insight available yet.")
         })
@@ -371,7 +372,8 @@ def quiz_name(probe, practice_number=None, untimed=False):
 
 def quiz_names(attempts):
     """quiz_name for each attempt id, numbering practice quizzes per topic in
-    the order they were taken."""
+    the order they were taken. An attempt without an id is left out (see
+    name_of), so such attempts cannot overwrite each other's names."""
     names, counts = {}, {}
     for a in sorted(attempts, key=lambda x: x.get('timestamp', '')):
         probe = _probe_of(a)
@@ -379,16 +381,51 @@ def quiz_names(attempts):
         number = None
         if not probe and not untimed:
             number = counts[a.get('topic_id')] = counts.get(a.get('topic_id'), 0) + 1
-        names[a.get('attempt_id')] = quiz_name(probe, number, untimed)
+        if a.get('attempt_id'):
+            names[a['attempt_id']] = quiz_name(probe, number, untimed)
     return names
+
+
+def name_of(attempt, names):
+    """The attempt's name from quiz_names, or, without an id, its kind alone."""
+    return names.get(attempt.get('attempt_id')) or quiz_name(
+        _probe_of(attempt), None, bool((attempt.get('quiz_meta') or {}).get('untimed')))
+
+
+_limit_logged = {}
+_limit_logged_lock = threading.Lock()
+
+
+def log_limit_once(limiter, key, message, *args):
+    """Log that `key` has filled its limit, at most once per window. The
+    windows slide, so a key kept at its limit fills again each time its oldest
+    event expires; logging each time would add a line per allowed attempt."""
+    now = time.monotonic()
+    with _limit_logged_lock:
+        for k in [k for k, t in _limit_logged.items() if now - t >= limiter.window_seconds]:
+            del _limit_logged[k]
+        if key in _limit_logged:
+            return
+        _limit_logged[key] = now
+    log.warning(message, *args)
 
 
 def correct_answer_seconds(question_results):
     """Average seconds on the questions answered right, or None when none
     were. Shown as a plain figure so a learner can see whether they are
     getting faster at what they know; never read by any decision."""
-    times = [float(q.get('time_taken') or 0) for q in question_results or []
-             if q.get('is_correct')]
+    times = []
+    for q in question_results or []:
+        if not isinstance(q, dict) or not q.get('is_correct'):
+            continue
+        # Older stored answers were not normalised, so a time can be text or
+        # missing; such an answer is left out rather than breaking the page.
+        try:
+            seconds = float(q.get('time_taken'))
+        except (TypeError, ValueError):
+            continue
+        if math.isfinite(seconds) and seconds >= 0:
+            times.append(seconds)
     return round(sum(times) / len(times), 1) if times else None
 
 
@@ -840,6 +877,10 @@ def require_csrf_token():
     presented = request.headers.get(CSRF_HEADER, '') or request.form.get('csrf_token', '')
     if expected and secrets.compare_digest(str(expected), str(presented)):
         return None
+    # The no-JavaScript logout form with an old token: back to the logout
+    # page, which carries a fresh one, rather than a JSON error as a page.
+    if request.path == '/logout' and not request.is_json:
+        return redirect(url_for('logout'))
 
     return jsonify({
         'success': False,
@@ -1411,11 +1452,11 @@ def login():
 
         for key in (account_key, address_key):
             login_limiter.record(key)
-            # Logged once, as the limit fills, not on every refusal after it;
-            # which limit, never which account or address.
+            # Which limit, never which account or address.
             if not login_limiter.check(key):
-                log.warning("[Auth] login locked: too many failures for one %s",
-                            key.split(':', 1)[0])
+                log_limit_once(login_limiter, key,
+                               "[Auth] login locked: too many failures for one %s",
+                               key.split(':', 1)[0])
         # Deliberately identical for an unknown account and a wrong password, so
         # the response cannot be used to discover which emails are registered.
         return jsonify({'success': False, 'message': 'Invalid credentials'})
@@ -1464,9 +1505,9 @@ def register():
                 'success': False,
                 'message': 'Too many sign-ups from this address. Please try again later.'
             }), 429, {'Retry-After': str(register_limiter.retry_after(address_key))}
-        # Logged once, as the limit fills, not on every refusal after it.
         if not register_limiter.check(address_key):
-            log.warning("[Auth] sign-up limit reached for one address")
+            log_limit_once(register_limiter, address_key,
+                           "[Auth] sign-up limit reached for one address")
 
         def build_user(new_id, existing_users):
             return {
@@ -1612,14 +1653,17 @@ def progress_page():
     # Without question_results: this page shows scores and estimates, never
     # the questions themselves.
     user_attempts = quiz_repo.get_user_attempts(user_id, include_responses=False)
-    # Attempts stored before avg_time_correct existed: their answers are read
-    # once to work it out.
-    if any('avg_time_correct' not in a for a in user_attempts):
-        full = {a.get('attempt_id'): a for a in quiz_repo.get_user_attempts(user_id)}
-        for a in user_attempts:
-            if 'avg_time_correct' not in a:
-                a['avg_time_correct'] = correct_answer_seconds(
-                    (full.get(a.get('attempt_id')) or {}).get('question_results'))
+    # Attempts stored before avg_time_correct existed: worked out from their
+    # answers and stored, so this happens once per attempt. One without an id
+    # cannot be matched to its answers and shows no figure.
+    missing = [a for a in user_attempts if 'avg_time_correct' not in a and a.get('attempt_id')]
+    if missing:
+        full = {a.get('attempt_id'): a for a in quiz_repo.get_user_attempts(user_id)
+                if a.get('attempt_id')}
+        for a in missing:
+            a['avg_time_correct'] = correct_answer_seconds(
+                (full.get(a['attempt_id']) or {}).get('question_results'))
+            quiz_repo.set_correct_seconds(user_id, a['attempt_id'], a['avg_time_correct'])
     user_attempts.sort(key=lambda a: a.get('timestamp', ''))
     topic_map = {v['id']: v['title'] for v in video_repo.get_all_videos()}
     bkt_states = bkt_engine.get_all_states().get(user_id, {})
@@ -1633,7 +1677,7 @@ def progress_page():
             'attempt_id': a.get('attempt_id', ''),
             'timestamp': a.get('timestamp', ''),
             'topic_name': name,
-            'kind': names.get(a.get('attempt_id')),
+            'kind': name_of(a, names),
             'probe': _probe_of(a),
             'correct_seconds': a.get('avg_time_correct'),
             'score': float(a.get('score', 0) or 0),

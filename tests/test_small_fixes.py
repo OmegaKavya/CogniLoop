@@ -25,8 +25,11 @@ def test_a_get_to_logout_does_not_sign_out(client):
 
 def test_a_logout_post_without_the_token_is_refused(client):
     _sign_up(client, "forged-logout@test.invalid")
-    r = client.open('/logout', method='POST', headers={'X-CSRF-Token': 'wrong'})
+    r = client.open('/logout', method='POST', json={}, headers={'X-CSRF-Token': 'wrong'})
     assert r.status_code == 403
+    # A form with an old token goes back to the logout page for a fresh one.
+    r = client.open('/logout', method='POST', data={'csrf_token': 'stale'}, headers={'X-CSRF-Token': ''})
+    assert r.status_code == 302 and r.headers['Location'].endswith('/logout')
     with client.session_transaction() as sess:
         assert 'user_id' in sess
 
@@ -67,3 +70,23 @@ def test_the_sign_up_limit_is_logged_once(client, caplog):
             _sign_up(client, f"many{i}@test.invalid")
     assert caplog.text.count("sign-up limit reached for one address") == 1
 
+
+
+def test_one_wrong_answer_in_many_still_makes_a_kind_weak():
+    from backend.quiz.easy_pool import EASY_POOL
+    text = EASY_POOL["qa"][0]["text"]
+    results = [{"text": text, "is_correct": True}] * 199 + [{"text": text, "is_correct": False}]
+    result = progress_by_type("qa", [{"topic_id": "qa", "timestamp": "1", "question_results": results}])
+    assert result["types"][0]["pct"] == 100  # rounds to 100
+    assert result["weakest"] is not None
+
+
+def test_a_single_kind_always_right_shows_as_strongest_and_still_picks_the_lesson():
+    from backend.quiz.easy_pool import EASY_POOL
+    text = EASY_POOL["qa"][0]["text"]
+    attempts = [{"topic_id": "qa", "timestamp": "1",
+                 "question_results": [{"text": text, "is_correct": True}] * 3}]
+    result = progress_by_type("qa", attempts)
+    assert result["weakest"] is None and result["strongest"]["pct"] == 100
+    # The lesson card keeps choosing the lowest-rated kind, as the study always has.
+    assert result["lowest"] is result["types"][0]

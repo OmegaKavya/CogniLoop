@@ -25,7 +25,8 @@ def test_a_name_too_long_or_with_control_characters_is_refused(client, name):
     assert _stored("name@test.invalid") == []
 
 
-@pytest.mark.parametrize("name", ["A" * NAME_MAX, "José Núñez", "आशा राव", "क्‍ष"])
+@pytest.mark.parametrize("name", ["A" * NAME_MAX, "José Núñez", "आशा राव", "क्\u200dष",
+                                  "Anne\u00admarie", "\u200fسارا"])
 def test_ordinary_names_in_any_script_are_accepted(client, name):
     email = f"ok{len(name)}{abs(hash(name)) % 1000}@test.invalid"
     assert _register(client, name=name, email=email).get_json()["success"] is True

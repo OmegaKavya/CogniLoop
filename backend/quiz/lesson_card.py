@@ -18,9 +18,10 @@ def lesson_card(topic_id, attempts):
     if not notes or not attempts:
         return None
     family = lesson = None
-    weakest = progress_by_type(topic_id, attempts)["weakest"]
-    if weakest:
-        family, lesson = weakest["name"], weakest["lesson"]
+    # The lowest-rated kind even at 100%, as the study has always chosen it.
+    lowest = progress_by_type(topic_id, attempts)["lowest"]
+    if lowest:
+        family, lesson = lowest["name"], lowest["lesson"]
     else:
         last = sorted(attempts, key=lambda a: str(a.get("timestamp", "")))[-1]
         groups = [g for g in missed_by_lesson(topic_id, last.get("question_results") or [])

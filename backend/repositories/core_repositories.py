@@ -396,6 +396,10 @@ class QuizAttemptRepository:
         found, value = self._rows.update(user_id, attempt_id, change)
         return value if found else None
 
+    def set_correct_seconds(self, user_id, attempt_id, seconds):
+        """Store an older attempt's time per correct answer, worked out once."""
+        return _set_attempt_field(self, user_id, attempt_id, "avg_time_correct", seconds)
+
     def set_insights(self, user_id, attempt_id, insights):
         """Replace one attempt's ai_insights. Returns True if it was found."""
         return _set_attempt_field(self, user_id, attempt_id, "ai_insights", insights)

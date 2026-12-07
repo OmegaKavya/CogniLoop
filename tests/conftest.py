@@ -221,9 +221,10 @@ def fresh_time_cutoffs():
 def reset_rate_limiters():
     """Abuse limits are process-wide, so without this each test inherits the
     attempts made by every test before it."""
-    from app import ALL_LIMITERS
+    from app import ALL_LIMITERS, _limit_logged
     for limiter in ALL_LIMITERS.values():
         limiter.clear()
+    _limit_logged.clear()
     yield
 
 

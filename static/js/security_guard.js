@@ -81,6 +81,11 @@
             return;
         }
         event.preventDefault();
+        // A page with work in progress (a running quiz) asks first, so the
+        // learner is never signed out by a click they then take back.
+        if (typeof window.cogniloopBeforeLogout === 'function' && !window.cogniloopBeforeLogout()) {
+            return;
+        }
         window.fetch('/logout', { method: 'POST' }).then(function (response) {
             window.location.href = response.ok ? '/login' : '/logout';
         }, function () {
