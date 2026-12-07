@@ -221,9 +221,7 @@ export function start(canvas, books) {
   }
 
   let current = -1;
-  let heldSince = 0;
   function show(index) {
-    const now = performance.now();
     if (index >= books.length) {
       booklets.forEach((g, i) => {
         if (!g.visible) applyPose(g, POSE.right, POSE.right, 1);
@@ -232,7 +230,7 @@ export function start(canvas, books) {
     } else {
       booklets.forEach((g, i) => {
         if (i === index) {
-          applyPose(g, POSE.right, POSE.right, 1);
+          if (!g.visible) applyPose(g, POSE.right, POSE.right, 1);
           tweenTo(g, POSE.centre, ENTER_MS, easeOut, current >= 0 ? 180 : 0);
         } else if (g.visible) {
           tweenTo(g, POSE.left, EXIT_MS, easeInOut);
@@ -240,7 +238,6 @@ export function start(canvas, books) {
       });
     }
     current = index;
-    heldSince = now;
     loop();
   }
 
@@ -264,18 +261,19 @@ export function start(canvas, books) {
         applyPose(g, tw.from, tw.to, tw.ease(k));
         if (k >= 1) {
           g.userData.tween = null;
+          g.userData.heldSince = now;
           if (tw.to === POSE.left) g.visible = false;
         }
         moving = true;
       } else if (i === current && g.visible) {
         // The booklet on stage turns slowly and floats while it holds.
-        const held = (now - heldSince) / 1000;
+        const held = (now - (g.userData.heldSince || now)) / 1000;
         g.rotation.y = POSE.centre.r[1] + Math.min(1, held / 3) * 0.55;
         g.position.y = Math.sin(held * 1.6) * 0.05;
         moving = true;
       } else if (current >= books.length && g.visible) {
-        const held = (now - heldSince) / 1000;
-        g.position.y = g.userData.pose.p[1] + Math.sin(held * 1.2 + i) * 0.02;
+        const held = (now - (g.userData.heldSince || now)) / 1000;
+        g.position.y = g.userData.pose.p[1] + (Math.sin(held * 1.2 + i) - Math.sin(i)) * 0.02;
         moving = true;
       }
     });

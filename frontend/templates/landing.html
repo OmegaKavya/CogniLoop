@@ -120,15 +120,18 @@
       .lp-steps button.is-on::after { animation: lp-fill var(--lp-dur, 3600ms) linear forwards; }
       .lp-show.is-paused .lp-steps button.is-on::after { animation-play-state: paused; }
       @keyframes lp-fill { to { transform: scaleX(1); } }
+      .lp-controls { display: flex; align-items: center; gap: 14px; }
+      .lp-pause { border: 0; background: none; padding: 4px 2px; font: inherit; font-size: 14px; font-weight: 600; color: var(--lp-ink); cursor: pointer; }
+      .lp-show:not(.is-live) .lp-pause { display: none; }
       .lp-list { margin: 0; padding: 0; list-style: none; }
       .lp-show.is-live .lp-list { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
       .lp-show:not(.is-live) .lp-title, .lp-show:not(.is-live) .lp-steps { display: none; }
 
       /* The bank's topics, sliding past in a line. */
       .lp-marquee { overflow: hidden; border-bottom: 1px solid var(--lp-rule); padding: 30px 0; }
-      .lp-marquee__track { display: flex; gap: 64px; width: max-content; animation: lp-slide 46s linear infinite; }
+      .lp-marquee__track { display: flex; width: max-content; animation: lp-slide 46s linear infinite; }
       .lp-marquee span { font-family: var(--font-display); font-style: italic; font-size: clamp(30px, 4.4vw, 56px);
-        line-height: 1.1; white-space: nowrap; color: var(--lp-ink); }
+        line-height: 1.1; white-space: nowrap; color: var(--lp-ink); padding-right: 64px; }
       @keyframes lp-slide { to { transform: translateX(-50%); } }
 
       .lp-topics-section { padding: 72px 0; }
@@ -167,10 +170,12 @@
         .lp-logo__name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
       }
       @media (prefers-reduced-motion: reduce) {
-        .lp-marquee__track { animation: none; flex-wrap: wrap; width: auto; gap: 8px 40px; padding: 0 24px; }
+        .lp-marquee__track { animation: none; flex-wrap: wrap; width: auto; padding: 0 24px; }
+        .lp-marquee span[aria-hidden] { display: none; }
         .lp-title__line.is-in, .lp-title__line.is-out, .lp-fact.is-in { animation: none; }
         .lp-title__line.is-out { display: none; }
         .lp-steps button.is-on::after { animation: none; transform: scaleX(1); }
+        .lp-pause { display: none; }
         .lp-show, .lp-flat, .lp-btn { transition: none; }
       }
       .footer-author { color: inherit; text-decoration: none; border-bottom: 1px solid currentColor; }
@@ -217,7 +222,7 @@
             <div class="lp-bar">
                 <div class="lp-wrap lp-bar__inner">
                     <div>
-                        <p class="lp-fact" data-fact aria-live="polite">Five quizzes. About an hour.</p>
+                        <p class="lp-fact" data-fact>Five quizzes. About an hour.</p>
                         <ol class="lp-list" data-list>
                             <li data-name="Starting quiz" data-detail="10 questions" data-fact="10 questions. Where you begin." data-bg="#f6e3d8" data-bg-dark="#2b1e24" data-cover="#1a6b72">Starting quiz: 10 questions, to see where you begin.</li>
                             <li data-name="Practice 1" data-detail="8 questions" data-fact="8 questions, with a hint for each." data-bg="#dde8df" data-bg-dark="#1c2a22" data-cover="#b45309">Practice 1: 8 questions, with a hint for each.</li>
@@ -225,7 +230,8 @@
                             <li data-name="Practice 3" data-detail="8 questions" data-fact="8 questions. Then a review of every miss." data-bg="#e6e0f0" data-bg-dark="#231e33" data-cover="#6b2c5f">Practice 3: 8 questions, then a review of every miss.</li>
                             <li data-name="Final check" data-detail="10 questions" data-fact="10 questions. The same ideas, new numbers." data-bg="#efe5cf" data-bg-dark="#2c2618" data-cover="#2f5d3a">Final check: 10 questions on the same ideas, with new numbers.</li>
                         </ol>
-                        <ol class="lp-steps" data-steps aria-label="Go to a quiz"></ol>
+                        <div class="lp-controls"><ol class="lp-steps" data-steps aria-label="Go to a quiz"></ol>
+                        <button type="button" class="lp-pause" data-pause aria-pressed="false">Pause</button></div>
                     </div>
                     <a href="{{ url_for('register') }}" class="lp-btn lp-btn--big">Take part</a>
                 </div>
@@ -318,10 +324,20 @@
         el.style.fontSize = Math.min(100 * room / w, byHeight / 0.9) + 'px';
       }
 
-      var index = -1, timer = null, remaining = 0, startedAt = 0, onScreen = true;
+      var index = -1, timer = null, remaining = 0, startedAt = 0, onScreen = true, held = false;
+      var pauseBtn = show.querySelector('[data-pause]');
+      function hold(on) {
+        held = on;
+        pauseBtn.textContent = on ? 'Play' : 'Pause';
+        pauseBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        if (on) pause(); else if (onScreen && !document.hidden) resume();
+      }
+      pauseBtn.addEventListener('click', function () { hold(!held); });
       function paint(s) { show.style.setProperty('--lp-bg', dark() ? s.bgDark : s.bg); }
 
       function go(i, byHand) {
+        // A visitor who picks a quiz has stopped to look: autoplay waits for Play.
+        if (byHand && !held) hold(true);
         var s = scenes[i];
         index = i;
         paint(s);
@@ -351,7 +367,7 @@
       function schedule(ms) {
         clearTimeout(timer);
         remaining = ms;
-        if (reduce || !onScreen || document.hidden) return;
+        if (reduce || held || !onScreen || document.hidden) return;
         startedAt = Date.now();
         timer = setTimeout(function () { go((index + 1) % scenes.length); }, ms);
       }
@@ -361,11 +377,11 @@
       }
       function resume() {
         show.classList.remove('is-paused');
-        if (!timer && !reduce && index >= 0) { startedAt = Date.now(); timer = setTimeout(function () { go((index + 1) % scenes.length); }, remaining); }
+        if (!timer && !reduce && !held && index >= 0) { startedAt = Date.now(); timer = setTimeout(function () { go((index + 1) % scenes.length); }, remaining); }
       }
 
       new IntersectionObserver(function (e) {
-        onScreen = e[0].isIntersecting;
+        onScreen = e[0].intersectionRatio >= 0.35;
         if (onScreen && !document.hidden) resume(); else pause();
       }, { threshold: 0.35 }).observe(show);
       document.addEventListener('visibilitychange', function () { if (document.hidden) pause(); else if (onScreen) resume(); });
@@ -375,6 +391,8 @@
       window.addEventListener('lp-3d-ready', function () {
         if (index >= 0) window.dispatchEvent(new CustomEvent('lp-scene', { detail: { index: index } }));
       });
+
+      if (document.fonts) document.fonts.ready.then(function () { var l = titleBox.querySelector('.lp-title__line:not(.is-out)'); if (l) fitTitle(l); });
 
       // The first scene starts as the intro lifts.
       setTimeout(function () { go(0); }, Math.max(0, (window.__lpIntroMs || 0) - 500));
@@ -386,7 +404,8 @@
       var n = navigator, conn = n.connection || {};
       if (reduce || (n.hardwareConcurrency && n.hardwareConcurrency <= 4) || (n.deviceMemory && n.deviceMemory <= 2) || conn.saveData) return;
       function load() {
-        var fonts = document.fonts ? Promise.all([document.fonts.load('700 100px Literata'), document.fonts.load('600 40px "IBM Plex Sans"')]) : Promise.resolve();
+        var fonts = document.fonts ? Promise.all(['700 100px Literata', '600 40px Literata', '600 40px "IBM Plex Sans"', '500 40px "IBM Plex Sans"']
+          .map(function (f) { return document.fonts.load(f); })) : Promise.resolve();
         fonts.catch(function () {}).then(function () { return import(canvas.dataset.src); })
           .then(function (m) { m.start(canvas, items); }).catch(function () {});
       }
