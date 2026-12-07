@@ -44,9 +44,18 @@ flowchart LR
 
 ### Presentation (`frontend/templates/`, `static/`)
 - **Pages:** landing, sign-up (with the consent statement), log-in, privacy,
-  dashboard, lesson (video, checkpoints, study notes), quiz and results,
-  quiz review, progress, and a printable revision sheet
-  (`export_cheat_sheet.html`).
+  How CogniLoop works (`/about`), dashboard, lesson (video, checkpoints,
+  study notes), quiz and results, quiz review, progress, and a printable
+  revision sheet (`export_cheat_sheet.html`).
+- **Landing page:** a self-playing 3D sequence drawn with three.js
+  (`frontend/src/landing3d.js`). `scripts/build_landing3d.sh` bundles only the
+  parts of three.js the scene imports, at pinned versions, into
+  `static/js/landing3d.min.js`; rerun it after editing the source. The page is
+  usable while the sequence plays, the visitor can pause it, and under
+  reduced motion nothing animates.
+- **Question figures:** reasoning questions that need a picture carry a figure
+  spec, which `backend/quiz/figures.py` draws as inline SVG on the server, with
+  a text description for screen readers. The browser never receives the spec.
 - **Design system:** teal and amber on a light or dark surface, Literata for
   headings and IBM Plex Sans for text (`static/css/style.css`). Icons are
   Lucide (ISC licence) from one sprite, `static/icons/lucide.svg`, through the
@@ -69,6 +78,15 @@ flowchart LR
   stored account on each request. Logging out bumps the account's epoch, so
   every earlier copy of the cookie stops working. Request bodies are capped
   at 256 KB, and a quiz submission keeps only the four fields it uses.
+- **Input checks:** sign-up refuses a name over 80 characters or with
+  control characters, an email over 254 characters or not shaped like one,
+  and a password outside 8 to 128 characters (`registration_problem` in
+  `backend/auth/auth_service.py`). Log-in checks only lengths, so a password
+  set before the minimum existed still works.
+- **Logging:** one logger, `cogniloop`, writes to stdout at `LOG_LEVEL`
+  (default INFO). A crash is logged with the request path and user id only,
+  and answered with an error page the learner can act on; lockouts are logged
+  without the account or address.
 - **Consent:** registration requires an explicit `consent: true` and the
   current `consent_version` (409 if the page was loaded under an older
   statement), and stores `consented_at` (UTC) and `consent_version` on the
@@ -166,7 +184,7 @@ flowchart LR
 - `backend/quiz/summary.py`: the short summary at the top of the review page. Facts come from the learner's own answers (a real strength, at least half right; the kind that cost the most marks, with question numbers; one step from the written notes), and a plain version is stored with the attempt at once. After a practice quiz, a background thread (`app.write_summary_in_background`) asks the model to rewrite it from those facts only; a check rejects text naming a question or kind not in the facts, praise, or guesses at the learner's reasoning, and the plain version stays. Never rewritten after a First check.
 - `backend/analytics/metrics.py`: Computes each arm's normalised change from pre to post (Marx and Cummings, 2007): a gain divided by the room to gain, $\frac{\text{Post} - \text{Pre}}{100 - \text{Pre}}$, a loss by the room to lose, $\frac{\text{Post} - \text{Pre}}{\text{Pre}}$, so every participant lies in $[-1, 1]$ and one bad Final check cannot outweigh several gains. No change at 0 or 100 is undefined and counted as `gain_undefined`. Arms are compared with Welch's t-test, which does not assume equal variances.
   - **One unit per participant and topic.** Each topic a participant took both probes on counts once, in the group recorded on that topic's First check; arms are compared pooled across topics, each topic is also reported alone (`by_topic`), and `people_in_both_groups` counts those who contributed to each arm, whose units are not independent (the report says so beside the p-value). `?version=v2` or `v1` limits the report to one round of the pilot.
-  - **Pre and Post are probe quizzes, not practice quizzes.** The first quiz on a topic (pre) and the Final check the learner starts (post) are the same for both arms: for Quantitative Aptitude, two matched hand-written forms, each given first equally often; for other topics, generated with identical inputs (`app.PROBE_INPUTS`: medium difficulty, fixed mastery and profile). Practice quizzes differ by arm by design, so comparing first and last practice scores would measure which tier was served as much as what was learned, the difficulty confound in raw scores. Participants who never take the Final check are reported per arm as `without_check_quiz`, so differential drop-out is visible. The server records one Final check per topic, after the pre-test and three practice quizzes, and for a Track B participant (the track is chosen on the First check's Start card) practice 3 and the Final check open no earlier than `config.TRACK_B_GAP_HOURS` (48) after the First check; a pre-test or Final check not yet submitted is handed back unchanged on reload (and never evicted by the cap on open quizzes, and issued once even under simultaneous requests), so neither can be redrawn while it is open; one abandoned for over three hours expires. Practice quizzes avoid the questions of an open probe. The Final check avoids every question the learner has seen, the pre-test's first; a model quiz left short by that filter is topped up from the topic's authored bank, and a quiz drawn wholly or partly from the bank may repeat some seen questions. Each attempt records its `source` (form, model, mixed, fallback, or pool for a hard practice quiz from the written pool) and, on a probe, its `form`, and the report counts, per arm, the participants with a probe drawn from the bank (`participants_with_bank_probe`). A duplicate probe from a second tab is recorded as practice. Each attempt records the arm it was served under. Gains are reported pooled and split by the time between the two probes (same day, or across sessions), since the tester guide's one-sitting and two-week tracks measure different things. Each arm's mean score on each level of question (`by_level`: easy, medium, hard) on the written the First check and Final check is reported too, with its change.
+  - **Pre and Post are probe quizzes, not practice quizzes.** The first quiz on a topic (pre) and the Final check the learner starts (post) are the same for both arms: for Quantitative Aptitude, two matched hand-written forms, each given first equally often; for other topics, generated with identical inputs (`app.PROBE_INPUTS`: medium difficulty, fixed mastery and profile). Practice quizzes differ by arm by design, so comparing first and last practice scores would measure which tier was served as much as what was learned, the difficulty confound in raw scores. Participants who never take the Final check are reported per arm as `without_check_quiz`, so differential drop-out is visible. The server records one Final check per topic, after the pre-test and three practice quizzes, and for a Track B participant (the track is chosen on the First check's Start card) practice 3 and the Final check open no earlier than `config.TRACK_B_GAP_HOURS` (48) after the First check; a pre-test or Final check not yet submitted is handed back unchanged on reload (and never evicted by the cap on open quizzes, and issued once even under simultaneous requests), so neither can be redrawn while it is open; one abandoned for over three hours expires. Practice quizzes avoid the questions of an open probe. The Final check avoids every question the learner has seen, the pre-test's first; a model quiz left short by that filter is topped up from the topic's authored bank, and a quiz drawn wholly or partly from the bank may repeat some seen questions. Each attempt records its `source` (form, model, mixed, fallback, or pool for a hard practice quiz from the written pool) and, on a probe, its `form`, and the report counts, per arm, the participants with a probe drawn from the bank (`participants_with_bank_probe`). A duplicate probe from a second tab is recorded as practice. Each attempt records the arm it was served under. Gains are reported pooled and split by the time between the two probes (same day, or across sessions), since the tester guide's one-sitting and two-week tracks measure different things. Each arm's mean score on each level of question (`by_level`: easy, medium, hard) on the written First check and Final check is reported too, with its change.
 
 ### Repository & Persistence Layer (`backend/repositories/` & `data/`)
 - Implements the Repository Pattern over `backend/storage.py`, which holds a single advisory lock across each read-modify-write and swaps the file in with an atomic `os.replace`. Reading and writing under separate locks loses concurrent updates, which is what the earlier implementation did.

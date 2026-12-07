@@ -166,6 +166,10 @@ Every lesson includes:
 - **Progress:** the estimate after each quiz, per-topic averages, and every
   quiz with a link to its review.
 - **Lessons:** the video, the checkpoints and the study notes.
+- **Landing page:** a self-playing 3D sequence built with three.js. Rebuild
+  its bundle with `sh scripts/build_landing3d.sh` after editing
+  `frontend/src/landing3d.js`; it pins its tool versions and installs them in
+  a temporary folder, not the project.
 - Icons are [Lucide](https://lucide.dev) (ISC licence), served from one sprite,
   `static/icons/lucide.svg`. Light and dark themes follow the system setting
   and can be switched per browser.
@@ -206,6 +210,8 @@ deployment. The values that matter most:
 | `ADMIN_EMAILS` | unset | Comma-separated emails allowed to read `/api/research-analytics`. Empty denies everyone. |
 | `RESEARCH_CONTACT_EMAIL` | the author's | The address participants are told to write to on the sign-up page and `/privacy`. |
 | `LLM_FALLBACK_URL`, `LLM_FALLBACK_NAME` | unset | An optional second model provider, tried when the first fails or is rate limited. A different company's name is added to the consent text and changes the consent version, so earlier sign-up pages are refused; a second Groq model, on Groq's own server, changes neither (decided by the address, not the name). |
+| `PILOT_TOPICS` | `qa,lr` | Topics open to participants; admin accounts see every topic. Empty opens them all. |
+| `LOG_LEVEL` | `INFO` | Level of the `cogniloop` logger, which writes to stdout. Log lines carry user ids, never emails, names, addresses or answers. |
 | `DATABASE_URL` | unset | Postgres connection string. Set, documents are stored in Postgres; unset, they are JSON files under `data/`. Required in any deployment with an ephemeral filesystem, which is every free tier. Use the pooled endpoint. |
 
 ## Maintenance
@@ -227,7 +233,7 @@ Without it they stop at `ModuleNotFoundError: No module named 'backend'`.
   shows what would be removed for one participant; `--confirm` removes it.
   Run with `DATABASE_URL` set to reach the live database.
 - `python3 scripts/update_project_stats.py` runs the suite and records the
-  passing count shown on the landing page.
+  floor of the passing count that the landing and About pages show.
 - `python3 scripts/train_models.py` fits BKT parameters from recorded responses.
   Fits that rest on a constraint boundary are rejected rather than deployed.
 - `PYTHONPATH=. python3 scripts/migrate_json_to_postgres.py` copies the JSON
