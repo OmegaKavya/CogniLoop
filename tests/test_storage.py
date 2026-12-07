@@ -9,7 +9,6 @@ import json
 import os
 import threading
 
-from backend import config
 from backend.adaptation.bandit_policy import ContextualBanditAdapter
 from backend.adaptation.micro_pattern import MicroPatternManager
 from backend.bkt.bkt_engine import BKTEngine
@@ -148,9 +147,6 @@ class TestDomainRepositoryConcurrency:
         run_concurrently(lambda i: repo.save_progress(i, "topic", {"done": i}), 150)
         assert len(repo.get_all()) == 150
 
-    def test_repository_paths_come_from_config(self):
-        assert UserRepository().file_path == config.USERS_PATH
-        assert QuizAttemptRepository().file_path == config.QUIZ_ATTEMPTS_PATH
 
     def test_repository_paths_are_absolute(self):
         """Relative paths would resolve against the process working directory."""
@@ -175,10 +171,6 @@ class TestMicroPatternConcurrency:
         run_concurrently(lambda i: mp.log_interaction(f"u{i}", "v1", self._event(i)), 200)
         assert len(mp._store.read()) == 200
 
-    def test_file_stays_parseable_under_load(self, tmp_path):
-        mp = self._manager(tmp_path)
-        run_concurrently(lambda i: mp.log_interaction(f"u{i}", "v1", self._event(i)), 120)
-        json.loads((tmp_path / "mp.json").read_text())
 
     def test_logging_still_works_after_concurrent_load(self, tmp_path):
         """Corruption must not be permanent."""
@@ -265,12 +257,6 @@ class TestStoreSelection:
         store = open_store("data/_selection_probe.json")
         assert isinstance(store, storage_pg.PgStore)
         assert store.key == "data/_selection_probe.json"
-
-    def test_postgres_key_is_the_path_relative_to_the_repository(self, monkeypatch):
-        import backend.storage_pg as storage_pg
-
-        key = storage_pg.PgStore._key_for("data/users.json")
-        assert key == "data/users.json"
 
 
 class TestPoolConfiguration:

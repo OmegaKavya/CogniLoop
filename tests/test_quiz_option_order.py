@@ -32,19 +32,13 @@ class TestStaticPoolOptionOrder:
         share = max(positions.values()) / sum(positions.values())
         assert share < 0.45, f"answer concentrated at one position ({share:.0%})"
 
-    def test_answer_text_survives_shuffling(self):
+    def test_shuffling_keeps_the_answer_and_every_option_once(self):
         gen = offline_generator()
-        for _ in range(20):
-            quiz = gen.generate_quiz('dbms', 'DBMS', 'vid')
-            for q in quiz['questions']:
-                assert q['answer'] in q['options'], q['text'][:60]
-
-    def test_options_are_not_duplicated_or_dropped(self):
-        gen = offline_generator()
-        for _ in range(20):
-            for q in gen.generate_quiz('cn', 'Computer Networks', 'vid')['questions']:
-                assert len(q['options']) == len(set(q['options']))
-                assert len(q['options']) >= 2
+        for topic, title in (('dbms', 'DBMS'), ('cn', 'Computer Networks')):
+            for _ in range(20):
+                for q in gen.generate_quiz(topic, title, 'vid')['questions']:
+                    assert q['answer'] in q['options'], q['text'][:60]
+                    assert len(q['options']) == len(set(q['options'])) >= 2, q['text'][:60]
 
 
 class TestShuffleHelper:

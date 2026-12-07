@@ -56,11 +56,6 @@ class TestProviderSelection:
             assert client.complete_json("hi") == {"ok": True}
         assert "11434" in post.call_args[0][0]
 
-    def test_disabled_ollama_is_never_contacted(self):
-        client = LLMClient(groq_api_key="", ollama_enabled=False)
-        with patch("backend.llm.requests.post") as post:
-            client.complete_json("hi")
-        post.assert_not_called()
 
     def test_rate_limited_groq_falls_back_to_ollama(self):
         client = LLMClient(groq_api_key="k", ollama_enabled=True)

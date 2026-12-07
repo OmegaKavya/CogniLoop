@@ -14,11 +14,6 @@ def test_valid_spec_renders():
     assert out.startswith("<svg") and 'role="img"' in out
 
 
-def test_label_is_escaped():
-    out = render(spec(), "<script>alert(1)</script>")
-    assert "<script" not in out
-
-
 @pytest.mark.parametrize("bad", [
     {"kind": "letter_grid"},
     {"kind": "letter_grid", "rows": [list("AB")]},

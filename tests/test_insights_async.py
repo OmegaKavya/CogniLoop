@@ -21,7 +21,9 @@ def _results(correct=False):
 
 
 class TestRequestPathDoesNotCallTheModel:
-    def test_use_model_false_never_touches_the_client(self):
+    def test_use_model_false_never_touches_the_client_and_gives_real_advice(self):
+        """Not a placeholder: the attempt is usable even if the model never
+        answers, which is what makes deferring it safe."""
         engine = QuizInsightsEngine()
         engine.client = MagicMock()
         out = engine.generate_insights("OS", 40, 0.4, _results(), topic_id="os",
@@ -29,14 +31,6 @@ class TestRequestPathDoesNotCallTheModel:
         engine.client.complete_json.assert_not_called()
         assert out["summary"]
         assert out["focus_concepts"]
-
-    def test_deterministic_advice_is_real_content(self):
-        """Not a placeholder: the attempt is usable even if the model never
-        answers, which is what makes deferring it safe."""
-        engine = QuizInsightsEngine()
-        engine.client = MagicMock()
-        out = engine.generate_insights("OS", 40, 0.4, _results(), topic_id="os",
-                                       use_model=False)
         assert len(out["cheat_sheet"]) >= 1
         assert "diagnoses" in out
 

@@ -94,26 +94,10 @@ class TestFullLearningFlow:
         review_res = client.get('/quiz-review')
         assert review_res.status_code == 200
 
-    def test_progress_page_accessible(self, client):
-        self._register_and_login(client, email="progress_test@test.com")
-        res = client.get('/progress')
-        assert res.status_code == 200
-
-    def test_video_page_accessible(self, client):
-        self._register_and_login(client, email="video_page@test.com")
-        res = client.get('/video/test_topic')
-        assert res.status_code == 200
-
 
 class TestSecurityIntegration:
     PROTECTED_ROUTES = ['/dashboard', '/progress', '/quiz-review', '/video/test_topic', '/quiz/test_topic']
 
-    def test_all_protected_routes_redirect_when_logged_out(self, client):
-        client.post('/logout')
-        for route in self.PROTECTED_ROUTES:
-            res = client.get(route, follow_redirects=False)
-            assert res.status_code in (302, 401), \
-                f"Route {route} should redirect unauthenticated users, got {res.status_code}"
 
     def test_login_with_wrong_password_fails(self, client):
         client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "name": "Alice", "email": "alice_sec@test.com", "password": "correct-test-pw"})

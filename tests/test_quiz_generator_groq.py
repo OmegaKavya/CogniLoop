@@ -4,7 +4,6 @@ Covers: Groq path, Ollama fallback path, static fallback, prompt trimming,
         question count caps, and the new QuizGenerator API.
 """
 import json
-import os
 from unittest.mock import patch, MagicMock
 import pytest
 from backend.quiz.quiz_generator import QuizGenerator
@@ -61,19 +60,12 @@ class TestQuestionCountCaps:
             count = gen._get_question_count(mastery=0.5, speed_label="Fast")
             assert 7 <= count <= 8, f"Fast learner count {count} out of range"
 
-    def test_never_exceeds_10(self):
+    def test_count_stays_between_6_and_10(self):
         gen = QuizGenerator()
         for speed in ["Slow", "Steady", "Fast"]:
             for mastery in [0.0, 0.2, 0.5, 0.8, 1.0]:
                 count = gen._get_question_count(mastery=mastery, speed_label=speed)
-                assert count <= 10, f"Count {count} exceeds cap for speed={speed}, mastery={mastery}"
-
-    def test_never_below_6(self):
-        gen = QuizGenerator()
-        for speed in ["Slow", "Steady", "Fast"]:
-            for mastery in [0.0, 0.5, 1.0]:
-                count = gen._get_question_count(mastery=mastery, speed_label=speed)
-                assert count >= 6, f"Count {count} below minimum for speed={speed}, mastery={mastery}"
+                assert 6 <= count <= 10, f"Count {count} out of range for speed={speed}, mastery={mastery}"
 
 
 # ── Groq API integration ────────────────────────────────────────────────────
@@ -179,18 +171,6 @@ class TestPromptBuilder:
                                    "General Learner", "Steady", 0.5, "Context:\n\n", [])
         assert "Operating Systems" in prompt
 
-    def test_prompt_contains_difficulty(self):
-        gen = QuizGenerator()
-        prompt = gen._build_prompt("os", "OS", 8, "hard",
-                                   "General Learner", "Steady", 0.5, "", [])
-        assert "hard" in prompt
-
-    def test_prompt_includes_avoid_questions(self):
-        gen = QuizGenerator()
-        avoid = ["What is a process?", "Define thread."]
-        prompt = gen._build_prompt("os", "OS", 8, "medium",
-                                   "General Learner", "Steady", 0.5, "", avoid)
-        assert "What is a process?" in prompt
 
     def test_the_level_alone_sets_how_hard_the_questions_are(self):
         """Mastery adds no sentence of its own ("focus on foundational

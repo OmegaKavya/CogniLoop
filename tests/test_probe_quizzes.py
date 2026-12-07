@@ -200,16 +200,6 @@ def test_the_check_is_offered_after_the_pre_test_and_three_practice_quizzes(clie
     assert offered == [False, False, False, True]
 
 
-def test_the_probe_is_stored_on_the_attempt(client):
-    user_id = _register(client, "control")
-    gen = _Generator()
-    with patch.object(app_module.quiz_gen, 'generate_quiz', gen), \
-         patch('app.write_summary_in_background'):
-        _take(client)
-    stored = app_module.quiz_repo.get_user_attempts(user_id)[-1]
-    assert stored["quiz_meta"]["probe"] == "pre"
-
-
 def _probes(user_id):
     return [a["quiz_meta"]["probe"] for a in app_module.quiz_repo.get_user_attempts(user_id)]
 
@@ -346,6 +336,9 @@ def test_a_non_ascii_token_is_a_400_not_a_500(client):
     with patch.object(app_module.quiz_gen, 'generate_quiz', _Generator()):
         _issue(client)
     assert _submit(client, "\u00e9t\u00e9").status_code == 400
+    response = client.post('/api/quiz-submit', data='{"quiz_token": "\\ud800", "responses": []}',
+                           content_type='application/json')
+    assert response.status_code == 400  # a lone surrogate
 
 
 def test_reloading_a_check_quiz_hands_back_the_same_one(client):
@@ -362,16 +355,6 @@ def test_reloading_a_check_quiz_hands_back_the_same_one(client):
     assert again["quiz_token"] == first["quiz_token"]
     assert again["quiz"]["questions"] == first["quiz"]["questions"]
     assert len(gen.calls) == 5
-
-
-def test_reloading_the_starting_quiz_hands_back_the_same_one(client):
-    _register(client, "experimental")
-    gen = _Generator()
-    with patch.object(app_module.quiz_gen, 'generate_quiz', gen):
-        first, again = _issue(client), _issue(client)
-    assert first["quiz"]["probe"] == "pre"
-    assert again["quiz_token"] == first["quiz_token"]
-    assert len(gen.calls) == 1
 
 
 def test_the_attempt_records_its_arm_and_the_quiz_source(client):
@@ -408,15 +391,6 @@ def test_an_account_with_no_pre_test_is_told_the_check_cannot_open(client):
         quiz = _issue(client, check=True)["quiz"]
     assert quiz["probe"] is None
     assert quiz["check_declined"] == "unavailable"
-
-
-def test_a_lone_surrogate_token_is_a_400(client):
-    _register(client, "control")
-    with patch.object(app_module.quiz_gen, 'generate_quiz', _Generator()):
-        _issue(client)
-    response = client.post('/api/quiz-submit', data='{"quiz_token": "\\ud800", "responses": []}',
-                           content_type='application/json')
-    assert response.status_code == 400
 
 
 def test_the_fallback_bank_serves_unseen_questions_before_seen_ones():

@@ -25,11 +25,10 @@ def test_a_name_too_long_or_with_control_characters_is_refused(client, name):
     assert _stored("name@test.invalid") == []
 
 
-@pytest.mark.parametrize("name", ["A" * NAME_MAX, "José Núñez", "आशा राव", "क्\u200dष",
-                                  "Anne\u00admarie", "\u200fسارا"])
-def test_ordinary_names_in_any_script_are_accepted(client, name):
-    email = f"ok{len(name)}{abs(hash(name)) % 1000}@test.invalid"
-    assert _register(client, name=name, email=email).get_json()["success"] is True
+def test_ordinary_names_in_any_script_are_accepted(client):
+    for n, name in enumerate(["A" * NAME_MAX, "José Núñez", "आशा राव", "क्\u200dष",
+                              "Anne\u00admarie", "\u200fسارا"]):
+        assert _register(client, name=name, email=f"ok{n}@test.invalid").get_json()["success"] is True, name
 
 
 @pytest.mark.parametrize("email", ["a", "a@b", "a b@c.d", "a@@b.c", "@b.c",
@@ -68,12 +67,12 @@ def test_an_account_with_a_short_password_from_before_the_minimum_can_still_sign
     assert r.get_json()["success"] is True
 
 
-@pytest.mark.parametrize("email", ["a@b..c", "a@.b.c", "a@b.c."])
-def test_an_email_with_an_empty_domain_part_is_refused(client, email):
-    assert _register(client, email=email).status_code == 400
+def test_an_email_with_an_empty_domain_part_is_refused(client):
+    for email in ("a@b..c", "a@.b.c", "a@b.c."):
+        assert _register(client, email=email).status_code == 400, email
 
 
-@pytest.mark.parametrize("name", ["Asha‮oaR", "Asha⁦Rao", "Asha​Rao"])
-def test_a_name_with_hidden_direction_or_format_characters_is_refused(client, name):
-    r = _register(client, name=name, email="bidi@test.invalid")
-    assert r.status_code == 400 and _stored("bidi@test.invalid") == []
+def test_a_name_with_hidden_direction_or_format_characters_is_refused(client):
+    for name in ("Asha\u202eoaR", "Asha\u2066Rao", "Asha\u200bRao"):
+        r = _register(client, name=name, email="bidi@test.invalid")
+        assert r.status_code == 400 and _stored("bidi@test.invalid") == [], repr(name)

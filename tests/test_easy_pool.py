@@ -386,18 +386,6 @@ def test_an_easy_quantitative_aptitude_quiz_comes_from_the_pool_without_a_model_
     assert POOL[2].get("id") is None and POOL[2]["options"][0] == POOL[2]["answer"]
 
 
-def test_seven_easy_quizzes_never_repeat_a_question():
-    """The pool is sized so a learner held at easy does not see a repeat."""
-    gen = QuizGenerator(client=None)
-    seen = []
-    for _ in range(7):
-        quiz = gen._from_pool("qa", POOL, "easy", 8, seen)
-        texts = [q["text"] for q in quiz["questions"]]
-        assert not set(texts) & set(seen)
-        seen += texts
-    assert len(set(seen)) == 56
-
-
 def test_twenty_five_easy_quizzes_never_repeat_a_question():
     """The pool allows 25 full 8-question easy quizzes without repeats."""
     gen = QuizGenerator(client=None)

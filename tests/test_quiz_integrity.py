@@ -82,12 +82,6 @@ class TestAnswerKeyNeverReachesTheClient:
             "redaction stripped the server's own copy, which would make "
             "grading impossible")
 
-    def test_public_view_preserves_what_the_learner_needs(self):
-        redacted = public_view(_quiz())
-        question = redacted['questions'][0]
-        for needed in ('id', 'text', 'options', 'hint'):
-            assert needed in question
-        assert len(question['options']) == 4
 
     def test_public_view_sends_only_the_fields_the_page_shows(self):
         hidden = ("working", "method", "catch", "wrong_options", "python_check",

@@ -14,63 +14,40 @@ import pytest
 from backend.storage_pg import PgStore
 
 
-class TestTemporaryPathsAreRefused:
-    def test_a_tmp_path_raises(self):
-        with tempfile.TemporaryDirectory() as directory:
+def test_every_temporary_path_is_refused(tmp_path):
+    # /tmp, /private/tmp and /var/tmp are listed because gettempdir() alone
+    # returns only the per-user $TMPDIR on macOS; /dev/shm and /run/shm are
+    # tmpfs on Linux, which is what this deploys to. tmp_path is the exact
+    # shape the suite produces.
+    paths = ["/tmp/users.json", "/private/tmp/users.json", "/var/tmp/users.json",
+             "/dev/shm/users.json", "/run/shm/users.json",
+             os.path.join(tempfile.gettempdir(), "users.json"), str(tmp_path / "attempts.json")]
+    with tempfile.TemporaryDirectory() as directory:
+        paths.append(os.path.join(directory, "users.json"))
+        for path in paths:
             with pytest.raises(ValueError, match="temporary path"):
-                PgStore._key_for(os.path.join(directory, "users.json"))
-
-    def test_pytest_tmp_path_raises(self, tmp_path):
-        """The exact shape the suite produces, via the tmp_path fixture."""
-        with pytest.raises(ValueError, match="temporary path"):
-            PgStore._key_for(str(tmp_path / "attempts.json"))
-
-    def test_the_message_says_what_to_do(self, tmp_path):
-        with pytest.raises(ValueError) as caught:
-            PgStore._key_for(str(tmp_path / "x.json"))
-        message = str(caught.value)
-        assert "DATABASE_URL" in message, "must name the variable to unset"
-        assert str(tmp_path) in message, "must name the offending path"
+                PgStore._key_for(path)
 
 
-class TestEveryTempRootIsCovered:
-    """`gettempdir()` alone returns only the per-user $TMPDIR on macOS, so
-    /tmp, /private/tmp and /var/tmp are listed explicitly."""
-
-    @pytest.mark.parametrize("path", [
-        "/tmp/users.json",
-        "/private/tmp/users.json",
-        "/var/tmp/users.json",
-        # tmpfs on Linux, which is what this deploys to. gettempdir() does not
-        # return it.
-        "/dev/shm/users.json",
-        "/run/shm/users.json",
-    ])
-    def test_system_temp_roots_are_refused(self, path):
-        with pytest.raises(ValueError, match="temporary path"):
-            PgStore._key_for(path)
-
-    def test_the_per_user_tmpdir_is_refused(self):
-        with pytest.raises(ValueError, match="temporary path"):
-            PgStore._key_for(os.path.join(tempfile.gettempdir(), "users.json"))
+def test_the_message_says_what_to_do(tmp_path):
+    with pytest.raises(ValueError) as caught:
+        PgStore._key_for(str(tmp_path / "x.json"))
+    message = str(caught.value)
+    assert "DATABASE_URL" in message, "must name the variable to unset"
+    assert str(tmp_path) in message, "must name the offending path"
 
 
-class TestLegitimatePathsStillWork:
-    def test_project_relative_path(self):
-        assert PgStore._key_for("data/users.json") == "data/users.json"
-
-    def test_project_relative_path_is_normalised(self):
-        assert PgStore._key_for("./data/users.json") == "data/users.json"
-
-    def test_absolute_path_inside_the_project(self):
-        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        assert PgStore._key_for(os.path.join(root, "data", "users.json")) == "data/users.json"
-
-    def test_deliberate_absolute_path_outside_the_project(self):
-        """config.py's data paths are env-overridable, so a deployment may put
-        them somewhere deliberate. Only the temp case is never legitimate."""
-        assert PgStore._key_for("/srv/cogniloop/users.json") == "/srv/cogniloop/users.json"
-
-    def test_the_tests_own_namespace(self):
-        """What the Postgres integration tests use; must not be refused."""
-        assert PgStore._key_for("tests/_pg_abc123_store.json") == "tests/_pg_abc123_store.json"
+def test_legitimate_paths_keep_their_key():
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    cases = {
+        "data/users.json": "data/users.json",
+        "./data/users.json": "data/users.json",
+        os.path.join(root, "data", "users.json"): "data/users.json",
+        # config.py's data paths are env-overridable, so a deployment may put
+        # them somewhere deliberate. Only the temp case is never legitimate.
+        "/srv/cogniloop/users.json": "/srv/cogniloop/users.json",
+        # What the Postgres integration tests use.
+        "tests/_pg_abc123_store.json": "tests/_pg_abc123_store.json",
+    }
+    for path, key in cases.items():
+        assert PgStore._key_for(path) == key, path

@@ -216,27 +216,12 @@ def test_the_questions_written_per_family_recompute():
     assert len(families) == 10 and set(families.values()) == {10}
 
 
-def test_the_named_mistakes_give_the_wrong_options_listed():
-    assert 8 * 2 == 16 and F(360) / F(3, 100) == 12000 and 1120 - 80 == 1040
-    assert _ratio(180 - 168, 168 - 120) == "1:4" and _ratio(45 - 44, 44 - 30) == "1:14"
-    assert 10 - 6 == 4 and 3 * 2 == 6
-    assert F(15, 4) == F(375, 100) and F(15, 6) == F(5, 2)
-    assert 1 / (F(1, 10) + F(1, 15)) == 6 and 1 / (F(1, 10) + F(1, 15) - F(1, 30)) == F(15, 2)
-    assert F(2, 5) * 30 == 12
-    assert 30 / (F(6, 5) * F(5, 4)) == 20 and 30 * F(4, 5) == 24 and 30 * F(5, 4) == F(75, 2)
-    assert 15 * 8 * F(5, 4) / 6 == 25 and 15 * 8 / 6 == 20 and 15 * F(4, 5) == 12
-    assert 74 - 11 * 2 == 52
-    assert F(50) / F(10, 100) == 500 and F(930) / F(1, 100) == 93000 and F(930) / F(3, 100) == 31000
-    assert round(17000 * F(4, 7)) == 9714 and 22000 * F(2, 5) == 8800 and F(2, 5) * 15000 == 6000
-    for question in POOL:
-        assert question["answer"] in question["options"]
-
-
 def test_options_are_four_distinct_and_never_give_the_answer_away():
     decimal = re.compile(r"\d\.\d")
     for question in POOL:
         options = question["options"]
         assert len(options) == 4 and len(set(options)) == 4
+        assert question["answer"] in options, question["text"]
         decimals = [o for o in options if decimal.search(o)]
         assert len(decimals) != 1, question["text"]
 

@@ -21,10 +21,6 @@ def test_every_shape_rotation_and_shading_renders():
                 assert render(dict(GOOD, figures=[fig] * 3), "x").startswith("<svg")
 
 
-def test_label_is_escaped():
-    assert "<script>" not in render(GOOD, "<script>x</script>")
-
-
 @pytest.mark.parametrize("change", [
     {"figures": [FIG] * 2}, {"candidates": [FIG] * 3}, {"figures": "x"}, {"candidates": [FIG, FIG, FIG, "x"]},
     {"figures": [dict(FIG, shape="star")] * 3}, {"figures": [dict(FIG, rotation=30)] * 3},

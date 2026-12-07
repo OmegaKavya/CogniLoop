@@ -9,7 +9,6 @@ The arithmetic checks recompute each answer from its premise rather than
 asserting the stored index, so the test fails if the stored answer is wrong
 rather than agreeing with it.
 """
-import pytest
 
 from utils.constants import SUBMODULE_DEFINITIONS, STATIC_CHEAT_SHEETS
 
@@ -20,27 +19,25 @@ ALL_MODULES = [(topic, module)
 
 
 class TestEveryCheckpointIsWellFormed:
-    @pytest.mark.parametrize("topic,module", ALL_MODULES,
-                             ids=[f"{t}-{m['title'][:18]}" for t, m in ALL_MODULES])
-    def test_checkpoint_structure(self, topic, module):
-        for cp in module["checkpoints"]:
-            assert cp["options"], f"{cp['id']} has no options"
-            assert 0 <= cp["correct_index"] < len(cp["options"]), \
-                f"{cp['id']} correct_index points outside its options"
-            assert len(set(cp["options"])) == len(cp["options"]), \
-                f"{cp['id']} has a duplicate option, so two answers are 'correct'"
-            assert cp["question"].strip(), f"{cp['id']} has an empty question"
-            assert cp["explanation"].strip(), f"{cp['id']} has no explanation"
-            for option in cp["options"]:
-                assert option.strip(), f"{cp['id']} has a blank option"
+    def test_checkpoint_structure(self):
+        for topic, module in ALL_MODULES:
+            for cp in module["checkpoints"]:
+                assert cp["options"], f"{cp['id']} has no options"
+                assert 0 <= cp["correct_index"] < len(cp["options"]), \
+                    f"{cp['id']} correct_index points outside its options"
+                assert len(set(cp["options"])) == len(cp["options"]), \
+                    f"{cp['id']} has a duplicate option, so two answers are 'correct'"
+                assert cp["question"].strip(), f"{cp['id']} has an empty question"
+                assert cp["explanation"].strip(), f"{cp['id']} has no explanation"
+                for option in cp["options"]:
+                    assert option.strip(), f"{cp['id']} has a blank option"
 
-    @pytest.mark.parametrize("topic,module", ALL_MODULES,
-                             ids=[f"{t}-{m['title'][:18]}" for t, m in ALL_MODULES])
-    def test_playback_window_is_sane(self, topic, module):
-        assert module["start_sec"] >= 0
-        assert module["end_sec"] > module["start_sec"], \
-            f"{module['title']} ends before it starts"
-        assert module["video_id"], f"{module['title']} has no video"
+    def test_playback_window_is_sane(self):
+        for topic, module in ALL_MODULES:
+            where = f"{topic}/{module['title']}"
+            assert module["start_sec"] >= 0, where
+            assert module["end_sec"] > module["start_sec"], f"{where} ends before it starts"
+            assert module["video_id"], f"{where} has no video"
 
     def test_checkpoint_ids_are_unique_across_the_curriculum(self):
         ids = [cp["id"] for _, m in ALL_MODULES for cp in m["checkpoints"]]

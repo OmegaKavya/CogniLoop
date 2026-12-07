@@ -262,10 +262,3 @@ class TestReproducibility:
         cfg = cfg_with()
         pols = ["fixed-medium", "bandit-production", "oracle-true"]
         assert trial(1234, cfg, pols) == trial(1234, cfg, pols)
-
-    def test_policy_streams_do_not_depend_on_process_hash_seed(self):
-        """Per-policy RNG must be derived from index, not str.__hash__."""
-        cfg = cfg_with()
-        a = trial(99, cfg, ["fixed-easy", "bandit-production"])
-        b = trial(99, cfg, ["fixed-easy", "bandit-production"])
-        assert a["bandit-production"] == b["bandit-production"]

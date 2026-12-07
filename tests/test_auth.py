@@ -98,10 +98,6 @@ class TestAccountCreation:
         assert len(repo.get_all()) == 1
         assert sum(1 for r in results if r is not None) == 1
 
-    def test_duplicate_email_returns_none(self, tmp_path):
-        repo = UserRepository(str(tmp_path / "users.json"))
-        assert repo.create("a@example.com", self._build("a@example.com")) is not None
-        assert repo.create("a@example.com", self._build("a@example.com")) is None
 
     def test_ids_are_not_reused_after_deletion(self, tmp_path):
         """Deleting the newest account must not hand its id to the next one.

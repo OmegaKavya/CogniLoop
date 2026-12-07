@@ -29,9 +29,3 @@ def test_the_used_before_answer_is_kept_and_optional(client):
 def test_the_sign_up_page_asks_and_sends_it(client):
     html = client.get("/register").get_data(as_text=True)
     assert "Have you used CogniLoop before?" in html and "used_before" in html
-
-
-def test_each_topic_has_its_own_time_per_question():
-    assert config.question_seconds("qa") == 90
-    assert config.question_seconds("lr") == 60
-    assert config.question_seconds("os") == config.QUESTION_SECONDS

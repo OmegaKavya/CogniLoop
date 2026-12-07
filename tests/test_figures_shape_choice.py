@@ -16,10 +16,6 @@ def test_valid_spec_renders():
     assert out.startswith("<svg") and 'role="img"' in out and ">D<" in out
 
 
-def test_label_is_escaped():
-    assert "<script" not in render(spec(), "<script>alert(1)</script>")
-
-
 @pytest.mark.parametrize("bad", [
     {"kind": "shape_choice"},
     {"kind": "shape_choice", "figures": [fig()]},

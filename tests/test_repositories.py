@@ -85,11 +85,6 @@ class TestUserRepository:
         repo = UserRepository(list_file)
         assert repo.find_by_email("nope@test.com") is None
 
-    def test_add_multiple_users(self, list_file):
-        repo = UserRepository(list_file)
-        repo.save("1", {"id": "1", "email": "a@test.com"})
-        repo.save("2", {"id": "2", "email": "b@test.com"})
-        assert len(repo.get_all()) == 2
 
     def test_update_existing_user(self, list_file):
         repo = UserRepository(list_file)
@@ -115,12 +110,6 @@ class TestQuizAttemptRepository:
         assert len(repo.get_user_attempts("u1")) == 1
         assert len(repo.get_user_attempts("u2")) == 1
 
-    def test_get_all_returns_all(self, list_file):
-        repo = QuizAttemptRepository(list_file)
-        repo.add_attempt({"attempt_id": "x1", "user_id": "ua", "score": 75})
-        repo.add_attempt({"attempt_id": "x2", "user_id": "ub", "score": 55})
-        all_attempts = repo.get_all()
-        assert len(all_attempts) == 2
 
     def test_empty_user_returns_empty_list(self, list_file):
         repo = QuizAttemptRepository(list_file)

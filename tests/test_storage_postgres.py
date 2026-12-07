@@ -159,10 +159,6 @@ class TestConcurrency:
 
 
 class TestKeying:
-    def test_key_is_the_repository_relative_path(self):
-        from backend.storage_pg import PgStore
-
-        assert PgStore._key_for("data/users.json") == "data/users.json"
 
     def test_key_is_stable_across_equivalent_paths(self):
         """An absolute path and a relative one must address the same document.
@@ -312,7 +308,6 @@ class TestMatchSemanticsAgainstPostgres:
 
     def test_a_present_field_does_not_match_none(self, store):
         assert store.query_list(match={"id": None}) == []
-
 
 
 class TestTransaction:

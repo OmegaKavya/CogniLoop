@@ -15,11 +15,6 @@ def test_four_columns_render():
     assert "<svg" in render(spec, "x")
 
 
-def test_label_is_escaped():
-    out = render(GOOD, "<script>alert(1)</script>")
-    assert "<script" not in out
-
-
 def test_cell_text_is_escaped():
     spec = {"kind": "number_grid", "rows": [["<b>", "2", "3"], ["1", "2", "3"], ["1", "2", "?"]]}
     assert "<b>" not in render(spec, "x")

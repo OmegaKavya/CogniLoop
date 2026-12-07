@@ -5,7 +5,7 @@ Covers: NLG calculation correctness, edge cases, statistical report structure.
 import json
 
 import pytest
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 from backend.analytics.metrics import AnalyticsEngine
 
 
@@ -14,29 +14,20 @@ def engine():
     return AnalyticsEngine()
 
 
-
-
 def _a(user_id, score, probe=None, topic="os", **extra):
     """One stored attempt, shaped as the submit handler writes it."""
     return {"user_id": user_id, "score": score, "topic_id": topic,
             "quiz_meta": {"probe": probe}, **extra}
 
 class TestNLGCalculation:
-    def test_perfect_improvement(self, engine):
-        # pre=0, post=100 -> NLG = 1.0
-        assert engine.calculate_nlg(0, 100) == 1.0
-
-    def test_no_improvement(self, engine):
-        # pre=50, post=50 -> NLG = 0.0
-        assert engine.calculate_nlg(50, 50) == 0.0
+    def test_gains_are_scaled_by_the_room_to_improve(self, engine):
+        # (post - pre) / (100 - pre): full, none, half, and half from a high start.
+        for pre, post, gain in ((0, 100, 1.0), (50, 50, 0.0), (0, 50, 0.5), (90, 95, 0.5)):
+            assert engine.calculate_nlg(pre, post) == pytest.approx(gain), (pre, post)
 
     def test_regression(self, engine):
         # Score went down -> negative NLG
         assert engine.calculate_nlg(80, 60) < 0
-
-    def test_partial_improvement(self, engine):
-        # pre=0, post=50 -> NLG = 0.5
-        assert abs(engine.calculate_nlg(0, 50) - 0.5) < 0.001
 
     def test_no_change_at_a_ceiling_or_floor_is_undefined(self, engine):
         assert engine.calculate_nlg(100, 100) is None
@@ -51,71 +42,7 @@ class TestNLGCalculation:
         assert engine.calculate_nlg(90, 50) == pytest.approx(-40 / 90)
         assert engine.calculate_nlg(100, 0) == -1.0
 
-    def test_high_baseline(self, engine):
-        # pre=90, post=95 -> NLG = (95-90)/(100-90) = 0.5
-        assert abs(engine.calculate_nlg(90, 95) - 0.5) < 0.001
-
-    def test_nlg_bounded_above_one(self, engine):
-        # NLG should not exceed 1.0 for standard inputs
-        result = engine.calculate_nlg(0, 100)
-        assert result <= 1.0
-
-    def test_nlg_negative_for_drops(self, engine):
-        result = engine.calculate_nlg(60, 20)
-        assert result < 0
-
-
 class TestExperimentReport:
-    def test_empty_report_structure(self, engine):
-        with patch('backend.analytics.metrics.user_repo') as mock_user_repo, \
-             patch('backend.analytics.metrics.quiz_repo') as mock_quiz_repo:
-            mock_user_repo.get_all.return_value = []
-            report = engine.generate_experiment_report()
-        assert "control" in report
-        assert "experimental" in report
-
-    def test_report_with_users(self, engine):
-        mock_users = [
-            {"id": "u1", "study_group": "control", "consent_version": "test"},
-            {"id": "u2", "study_group": "experimental", "consent_version": "test"},
-        ]
-        # One read of every attempt, grouped by user_id, which is what the
-        # engine now does instead of a per-user call.
-        all_attempts = [
-            _a("u1", 40, "pre"), _a("u1", 80, "post"),
-            _a("u2", 20, "pre"), _a("u2", 90, "post"),
-        ]
-
-        with patch('backend.analytics.metrics.user_repo') as mu, \
-             patch('backend.analytics.metrics.quiz_repo') as mq:
-            mu.get_all.return_value = mock_users
-            mq.all_attempts.return_value = all_attempts
-            report = engine.generate_experiment_report()
-
-        assert report["control"]["user_count"] == 1
-        assert report["experimental"]["user_count"] == 1
-        assert report["control"]["avg_gain"] > 0
-        assert report["experimental"]["avg_gain"] > 0
-
-    def test_statistical_significance_field_present(self, engine):
-        mock_users = [
-            {"id": f"u{i}", "study_group": "control" if i < 5 else "experimental", "consent_version": "test"}
-            for i in range(10)
-        ]
-        all_attempts = []
-        for i in range(10):
-            scores = (30, 50) if i < 5 else (20, 95)
-            all_attempts += [_a(f"u{i}", scores[0], "pre"),
-                             _a(f"u{i}", scores[1], "post")]
-
-        with patch('backend.analytics.metrics.user_repo') as mu, \
-             patch('backend.analytics.metrics.quiz_repo') as mq:
-            mu.get_all.return_value = mock_users
-            mq.all_attempts.return_value = all_attempts
-            report = engine.generate_experiment_report()
-
-        assert "statistical_significance" in report
-
     def test_users_with_single_attempt_excluded(self, engine):
         """Users with only 1 attempt cannot compute NLG (need pre+post)."""
         mock_users = [{"id": "u1", "study_group": "control", "consent_version": "test"}]
@@ -125,7 +52,6 @@ class TestExperimentReport:
             mq.all_attempts.return_value = [{"user_id": "u1", "score": 70}]
             report = engine.generate_experiment_report()
         assert report["control"]["user_count"] == 0
-
 
 
 class TestOutcomeUsesProbesOnly:

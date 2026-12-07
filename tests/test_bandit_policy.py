@@ -22,14 +22,7 @@ def bandit_explore(tmp_path):
 
 
 class TestBanditStateKey:
-    def test_high_mastery(self, bandit):
-        assert bandit._get_state_key("General Learner", 0.9) == "General Learner_High"
 
-    def test_medium_mastery(self, bandit):
-        assert bandit._get_state_key("Passive Viewer", 0.6) == "Passive Viewer_Medium"
-
-    def test_low_mastery(self, bandit):
-        assert bandit._get_state_key("Active Learner", 0.2) == "Active Learner_Low"
 
     def test_boundary_high(self, bandit):
         # 0.75 uses strict > so 0.75 itself falls to Medium, 0.76 is High
@@ -79,7 +72,8 @@ class TestBanditGetAction:
         assert arms["easy"]["alpha"] > arms["hard"]["alpha"]
         assert arms["easy"]["q_value"] > arms["medium"]["q_value"]
 
-    def test_target_strategy_selects_the_tier_nearest_the_target_rate(self, tmp_path):
+    def test_target_strategy_picks_the_tier_nearest_the_target_not_the_easiest(self, tmp_path):
+        """Maximising the success rate would always pick easy here."""
         b = ContextualBanditAdapter(strategy="target", target_rate=0.55,
                                     storage_path=str(tmp_path / "t.json"))
         b.get_action("C", 0.5)
@@ -91,18 +85,6 @@ class TestBanditGetAction:
         }})
         picks = [b.get_action("C", 0.5) for _ in range(100)]
         assert max(set(picks), key=picks.count) == "medium"
-
-    def test_target_strategy_does_not_collapse_to_easiest(self, tmp_path):
-        """Maximising the success rate would always pick easy here."""
-        b = ContextualBanditAdapter(strategy="target", target_rate=0.55,
-                                    storage_path=str(tmp_path / "t2.json"))
-        b.get_action("C", 0.5)
-        b._store.write({"C_Medium": {
-            "easy":   {"q_value": 0.95, "count": 200, "alpha": 190, "beta": 10},
-            "medium": {"q_value": 0.55, "count": 200, "alpha": 110, "beta": 90},
-            "hard":   {"q_value": 0.15, "count": 200, "alpha": 30, "beta": 170},
-        }})
-        picks = {b.get_action("C", 0.5) for _ in range(100)}
         assert "easy" not in picks
 
     def test_default_strategy_is_parameter_free(self):

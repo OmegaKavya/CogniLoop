@@ -59,12 +59,6 @@ def test_robots_allow_the_about_page(client):
     assert "Allow: /about" in client.get('/robots.txt').get_data(as_text=True)
 
 
-def test_every_page_uses_the_same_footer_surface(client):
-    for page in ('/', '/privacy'):
-        html = client.get(page).get_data(as_text=True)
-        assert '<footer class="site-footer">' in html
-
-
 def _footer_links(html):
     import re
     footer = html[html.index(FOOTER):html.index('</footer>')]

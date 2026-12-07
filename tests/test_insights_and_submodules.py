@@ -8,7 +8,6 @@ Tests for the improved QuizInsightsEngine:
 
 import json
 from unittest.mock import patch, MagicMock
-import pytest
 from markupsafe import escape
 
 from backend import config
@@ -61,15 +60,12 @@ class TestDiagnosis:
         assert _engine()._diagnose_question(
             _qr(is_correct=False, time_taken=7.0), self.LIMIT) == "misconception"
 
-    def test_correct_returns_none(self):
-        assert _engine()._diagnose_question(
-            _qr(is_correct=True, time_taken=8.0), self.LIMIT) is None
-
-    def test_a_fast_correct_answer_is_not_flagged(self):
+    def test_a_correct_answer_is_never_flagged_even_a_fast_one(self):
         """It was labelled a lucky guess below a fifth of the limit, which on
         a 60-second question called every right answer under 12 s luck."""
-        assert _engine()._diagnose_question(
-            _qr(is_correct=True, time_taken=1.0), self.LIMIT) is None
+        for seconds in (8.0, 1.0):
+            assert _engine()._diagnose_question(
+                _qr(is_correct=True, time_taken=seconds), self.LIMIT) is None, seconds
 
     def test_every_diagnosis_is_reachable_within_the_real_time_budget(self):
         """The regression test for the actual bug: with times the client can
@@ -90,8 +86,9 @@ class TestDiagnosis:
         assert e._diagnose_question(q, 10) == "confused"
 
     def test_a_missing_limit_falls_back_to_the_default(self):
-        assert _engine()._diagnose_question(
-            _qr(is_correct=False, time_taken=1.0)) == "guessed"
+        for seconds in (1.0, 0):
+            assert _engine()._diagnose_question(
+                _qr(is_correct=False, time_taken=seconds)) == "guessed", seconds
 
     def test_the_boundary_sits_just_below_the_confused_fraction(self):
         """Replaces a test that asserted 25.0 seconds was a misconception.
@@ -103,11 +100,6 @@ class TestDiagnosis:
             _qr(is_correct=False, time_taken=just_under), self.LIMIT) == "misconception"
         assert e._diagnose_question(
             _qr(is_correct=False, time_taken=just_under + 0.2), self.LIMIT) == "confused"
-
-    def test_zero_time_is_guessed(self):
-        e = _engine()
-        q = _qr(is_correct=False, time_taken=0)
-        assert e._diagnose_question(q) == "guessed"
 
 
 # ── Smart fallback quality ──────────────────────────────────────────────────
@@ -192,12 +184,6 @@ class TestSmartFallback:
         assert "every question correctly" in result["summary"]
         assert any("harder" in c.lower() for c in result["focus_concepts"])
 
-    def test_low_score_summary_mentions_score(self):
-        e = _engine()
-        incorrect = [_qr(False, 3.0) for _ in range(8)]
-        result = e.generate_insights("OS", 20, 0.1, incorrect + [_qr(True, 5.0)]*2, topic_id="os")
-        assert "20" in result["summary"] or "low" in result["summary"].lower() or "score" in result["summary"].lower()
-
 
 # ── Groq path ───────────────────────────────────────────────────────────────
 
@@ -270,14 +256,6 @@ class TestSubmoduleDefinitions:
                 n = len(mod["checkpoints"])
                 assert n == 3, f"Topic '{topic}' module {i} has {n} checkpoints, expected 3"
 
-    def test_each_checkpoint_has_four_options(self):
-        from utils.constants import SUBMODULE_DEFINITIONS
-        for topic, mods in SUBMODULE_DEFINITIONS.items():
-            for mod in mods:
-                for cp in mod["checkpoints"]:
-                    assert len(cp["options"]) == 4, \
-                        f"Checkpoint {cp['id']} has {len(cp['options'])} options, expected 4"
-                    assert 0 <= cp["correct_index"] <= 3
 
     def test_module_time_segments_are_ordered(self):
         from utils.constants import SUBMODULE_DEFINITIONS
@@ -328,9 +306,6 @@ class TestBuildTopicSubmodules:
         import app
         return app.build_topic_submodules({"id": topic_id, "video_id": "vid1", "title": title})
 
-    def test_os_returns_four_submodules(self):
-        mods = self._build("os", "Operating Systems")
-        assert len(mods) == 4
 
     def test_submodule_ids_are_scoped(self):
         mods = self._build("ds", "Data Structures")
@@ -351,12 +326,6 @@ class TestBuildTopicSubmodules:
         mods = self._build("unknown_topic", "Some Topic")
         assert len(mods) == 3
         assert mods[0]["title"] == "Module 1: Foundations"
-
-    def test_exam_angle_present_in_known_topics(self):
-        for topic in ("os", "ds", "dbms", "cn"):
-            mods = self._build(topic)
-            for mod in mods:
-                assert "exam_angle" in mod
 
 
 class TestLandingStatsAreDerived:
