@@ -134,6 +134,12 @@ class TestLoginRequiresCurrentConsent:
         res = client.post('/login', json={"email": email, "password": "pw-test-pw"})
         assert res.status_code == 403
 
+    def test_an_admin_signs_in_whatever_statement_it_agreed_to(self, client, monkeypatch):
+        email = self._account(client, consent_version="2025-01-01")
+        monkeypatch.setattr(config, "ADMIN_EMAILS", frozenset({email}))
+        res = client.post('/login', json={"email": email.upper(), "password": "pw-test-pw"})
+        assert res.status_code == 200 and json.loads(res.data)['success']
+
     def test_a_consented_account_signs_in(self, client):
         email = self._account(client)
         res = client.post('/login', json={"email": email, "password": "pw-test-pw"})

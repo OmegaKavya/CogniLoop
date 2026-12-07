@@ -1449,8 +1449,11 @@ def login():
             # account can still lack it: one created before consent was
             # recorded, or one that agreed to an older statement. Signing it in
             # would let it start quizzes, which sends answers to the AI
-            # provider, on terms the person never agreed to.
-            if user.get('consent_version') != config.consent_version():
+            # provider, on terms the person never agreed to. The researcher's
+            # own accounts (ADMIN_EMAILS) are not participants and are left
+            # out of every analysis, so they sign in whatever they agreed to.
+            if (user.get('consent_version') != config.consent_version()
+                    and str(user.get('email', '')).strip().lower() not in config.ADMIN_EMAILS):
                 return jsonify({
                     'success': False,
                     'message': ('The consent statement has changed since this account '

@@ -93,6 +93,8 @@ flowchart LR
   account. A second model provider, if configured, is part of the version.
   Log-in refuses an account whose stored version is not the current one, so
   changing the statement means asking existing participants to agree again.
+  Accounts on `ADMIN_EMAILS` are exempt: they are the researcher's, not
+  participants', and every analysis leaves them out.
 - **Pages built from the stored state:** the dashboard derives the learner's
   focus topic and study-track position from their attempts; progress derives
   per-topic averages and the estimate after each quiz.
