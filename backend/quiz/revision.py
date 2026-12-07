@@ -138,6 +138,11 @@ _FAMILY_SECTIONS = {
     "Ages": [3], "Averages": [3],
     "Speed, distance and time": [0, 1],
     "Time and work": [0, 1],
+    # Logical Reasoning: one section per family, in each lesson's own order.
+    "Number series": [0], "Letter series": [1], "Analogies": [2], "Odd one out": [3],
+    "Letter coding": [0], "Number coding": [1],
+    "Blood relations": [0], "Direction sense": [1],
+    "Ranking and order": [0], "Seating arrangement": [1],
 }
 
 
