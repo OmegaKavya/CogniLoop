@@ -1204,7 +1204,8 @@
               <div class="question-card active" data-q-id="${escapeHtml(question.id)}">
                   <span style="color: var(--text-light); font-size: 0.9rem;">Question ${index + 1} of ${quizQuestions.length}</span>
                   <h2 style="margin: 15px 0 25px;">${escapeHtml(question.text)}</h2>
-                  ${question.figure_svg ? `<div class="q-figure-wrap">${question.figure_svg}</div>` : ''}
+                  ${question.figure_svg ? `<div class="q-figure-wrap">${question.figure_svg}</div>`
+                    : question.figure_alt ? `<div class="q-figure-wrap"><p class="q-figure-alt">${escapeHtml(question.figure_alt)}</p></div>` : ''}
                   ${question.options.map((opt, i) => `
                       <div class="option" role="radio" tabindex="0" aria-checked="false"
                            data-index="${i + 1}"

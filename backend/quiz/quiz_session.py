@@ -45,7 +45,7 @@ import secrets
 import time
 
 from backend import config
-from backend.quiz.figures import figure_markup
+from backend.quiz.figures import figure_markup, seen_key
 from backend.storage import open_store
 
 
@@ -341,7 +341,8 @@ class ActiveQuizStore:
         }
 
     def held_probe_questions(self, user_id, topic_id, now=None):
-        """Question texts of this learner's open probes on a topic.
+        """The seen_key of each question in this learner's open probes on a
+        topic: its text, plus its figure if it has one.
 
         A practice quiz avoids these: one taken while a check quiz was open
         could otherwise teach, with answers on its results page, the very
@@ -349,7 +350,7 @@ class ActiveQuizStore:
         """
         now = time.time() if now is None else now
         return [
-            q.get("text") for entry in (self._store.read() or {}).values()
+            seen_key(q) for entry in (self._store.read() or {}).values()
             if isinstance(entry, dict)
             and str(entry.get("user_id")) == str(user_id)
             and now - entry.get("issued_at", 0) < self.ttl_seconds

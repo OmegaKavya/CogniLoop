@@ -268,7 +268,7 @@
           {% for m in block.missed %}
           <li>
             <p class="sheet-q"><b>Q{{ m.number }}.</b> {{ m.text }}</p>
-            {% if m.figure %}<div class="sheet-fig">{{ m|figure_svg }}</div>{% endif %}
+            {% if m.figure %}{% set drawn = m|figure_svg %}<div class="sheet-fig">{% if drawn %}{{ drawn }}{% else %}<p class="q-figure-alt">{{ m.figure_alt }}</p>{% endif %}</div>{% endif %}
             <p class="sheet-a">Your answer: <span class="sheet-yours">{{ m.selected if m.selected else 'None' }}</span>{% if m.correct %} · Correct: <span class="sheet-key">{{ m.correct }}</span>{% endif %}</p>
             {% if m.why %}<p class="sheet-why">{{ m.why }}</p>{% endif %}
           </li>

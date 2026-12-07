@@ -59,7 +59,7 @@ def test_an_unknown_kind_is_refused():
     assert figure_markup({"figure": {"kind": "nope"}}) == ""
 
 
-def test_the_review_page_draws_the_figure_from_the_stored_attempt(client):
+def _review_page(client, question):
     from backend.quiz.quiz_session import active_quiz_store
     email = f"fig-{uuid.uuid4().hex[:8]}@test.com"
     client.post('/register', json={"consent": True, "consent_version": config.consent_version(),
@@ -67,13 +67,24 @@ def test_the_review_page_draws_the_figure_from_the_stored_attempt(client):
     with client.session_transaction() as sess:
         user_id = sess['user_id']
     quiz = {"topic_id": "qa", "difficulty": "medium", "question_time_seconds": 90,
-            "questions": [_question()]}
+            "questions": [question]}
     token = active_quiz_store.issue(user_id, quiz)
     with patch('app.write_summary_in_background'):
         body = client.post('/api/quiz-submit', json={"quiz_token": token, "responses": [
             {"question_id": 1, "selected_answer": "11", "time_taken": 20}]}).get_json()
-    html = client.get(f"/quiz-review/{body['attempt_id']}").get_data(as_text=True)
+    return client.get(f"/quiz-review/{body['attempt_id']}").get_data(as_text=True)
+
+
+def test_the_review_page_draws_the_figure_from_the_stored_attempt(client):
+    html = _review_page(client, _question())
     assert 'class="q-figure-wrap"' in html and '<svg class="q-figure"' in html
+
+
+def test_the_review_page_describes_a_figure_it_cannot_draw(client):
+    broken = _question(figure={"kind": "number_figure", "shape": "star", "panels": []})
+    html = _review_page(client, broken)
+    assert '<svg class="q-figure"' not in html
+    assert f'<p class="q-figure-alt">{ALT}</p>' in html
 
 
 def test_the_revision_sheet_keeps_a_missed_questions_figure():
@@ -84,3 +95,18 @@ def test_the_revision_sheet_keeps_a_missed_questions_figure():
     entry = sheet[0]["missed"][0]
     assert sheet[0]["lesson"] == "Series and analogies"
     assert entry["figure"] == FIGURE and entry["figure_alt"] == ALT
+
+
+def test_probe_exclusions_tell_figure_questions_apart(monkeypatch, tmp_path):
+    """Figure questions share their wording, so a form's or an open probe's
+    question must be excluded as itself, not as every question with its text."""
+    from backend.quiz import probe_sets
+    from backend.quiz.figures import seen_key
+    from backend.quiz.quiz_session import ActiveQuizStore
+    question = _question()
+    monkeypatch.setitem(probe_sets.PROBE_FORMS, "figtest", {"A": [question]})
+    assert probe_sets.probe_texts("figtest") == [seen_key(question)] != [question["text"]]
+
+    store = ActiveQuizStore(file_path=str(tmp_path / "active.json"))
+    store.issue("u1", {"topic_id": "lr", "probe": "post", "questions": [question]})
+    assert store.held_probe_questions("u1", "lr") == [seen_key(question)]

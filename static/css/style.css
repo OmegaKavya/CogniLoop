@@ -1727,3 +1727,8 @@ html, body { overflow-anchor: none; }
     display: block;
     margin: 0 auto;
 }
+/* A figure that could not be drawn is replaced by its text description. */
+.q-figure-alt {
+    margin: 0;
+    font-style: italic;
+}

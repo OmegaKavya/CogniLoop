@@ -480,7 +480,7 @@
               {% if q.used_hint %}<span class="rv-aside">{{ icon('lightbulb') }} Hint used</span>{% endif %}
             </div>
             <p class="rv-q__text">{{ q.text }}</p>
-            {% if q.figure %}<div class="q-figure-wrap">{{ q|figure_svg }}</div>{% endif %}
+            {% if q.figure %}{% set drawn = q|figure_svg %}<div class="q-figure-wrap">{% if drawn %}{{ drawn }}{% else %}<p class="q-figure-alt">{{ q.figure_alt }}</p>{% endif %}</div>{% endif %}
             <dl class="rv-q__answers">
               <div class="rv-ans rv-ans--yours"><dt>Your answer</dt><dd>{{ q.selected_answer if q.selected_answer else 'None' }}</dd></div>
               {% if not is_ok and not hold_answers %}

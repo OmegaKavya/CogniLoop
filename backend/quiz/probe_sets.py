@@ -20,6 +20,8 @@ the analysis, and is shown to the participant only after their check quiz, so
 the starting quiz cannot teach the check quiz's matching item.
 """
 
+from backend.quiz.figures import seen_key
+
 PROBE_FORMS = {
     "qa": {
         "A": [
@@ -178,6 +180,7 @@ def probe_form(topic_id, form):
 
 
 def probe_texts(topic_id):
-    """Every question text in a topic's forms, so practice can avoid them."""
+    """The seen_key of every question in a topic's forms, so practice can
+    avoid them: its text, plus its figure if it has one."""
     forms = PROBE_FORMS.get(topic_id) or {}
-    return [q["text"] for items in forms.values() for q in items]
+    return [seen_key(q) for items in forms.values() for q in items]
