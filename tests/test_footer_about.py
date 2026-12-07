@@ -26,11 +26,19 @@ def test_public_pages_carry_the_footer_without_signed_in_links(client):
 def test_signed_in_pages_carry_the_footer_with_feedback(client):
     _register(client)
     with patch.object(app_module.video_repo, 'get_all_videos', return_value=VIDEOS):
-        for path in ('/dashboard', '/progress', '/feedback', '/video/qa', '/quiz/qa'):
+        for path in ('/dashboard', '/progress', '/feedback', '/video/qa'):
             res = client.get(path)
             html = res.get_data(as_text=True)
             assert res.status_code == 200, path
             assert html.count(FOOTER) == 1 and "Send feedback" in html, path
+
+
+def test_the_quiz_page_has_no_footer(client):
+    _register(client)
+    with patch.object(app_module.video_repo, 'get_all_videos', return_value=VIDEOS):
+        res = client.get('/quiz/qa')
+    assert res.status_code == 200
+    assert FOOTER not in res.get_data(as_text=True)
 
 
 def test_the_footer_describes_the_study_as_it_runs():
