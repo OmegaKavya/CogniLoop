@@ -122,5 +122,5 @@ def test_robots_allows_only_the_public_pages(client):
 
 def test_landing_share_card_is_absolute_and_exists(client):
     page = client.get('/').get_data(as_text=True)
-    assert 'og:image" content="https://cogniloop-2svo.onrender.com/static/cogniloop-card-v2.png"' in page
-    assert client.get('/static/cogniloop-card-v2.png').status_code == 200
+    assert 'og:image" content="https://cogniloop-2svo.onrender.com/static/cogniloop-card-v3.png"' in page
+    assert client.get('/static/cogniloop-card-v3.png').status_code == 200
