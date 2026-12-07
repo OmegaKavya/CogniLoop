@@ -40,6 +40,7 @@
       body.lp {
         --lp-paper: #f8fafc; --lp-ink: #1c1917; --lp-ink-2: #57534e; --lp-rule: #e2e8f0;
         --lp-teal: #1a6b72; --lp-teal-ink: #ffffff; --lp-raised: #ffffff;
+        --lp-intro-bg: #f6e3d8; --lp-intro-ink: #1c1917; --lp-intro-line: #1a6b72;
         --lp-out: cubic-bezier(0.23, 1, 0.32, 1); --lp-in-out: cubic-bezier(0.77, 0, 0.175, 1);
         background: var(--lp-paper); color: var(--lp-ink);
         font-family: var(--font-body); font-size: 16px; line-height: 1.6; margin: 0; overflow-x: clip;
@@ -47,6 +48,7 @@
       [data-theme="dark"] body.lp {
         --lp-paper: #0f172a; --lp-ink: #f8fafc; --lp-ink-2: #cbd5e1; --lp-rule: #334155;
         --lp-teal: #5eb3ba; --lp-teal-ink: #0f172a; --lp-raised: #1e293b;
+        --lp-intro-bg: #2b1e24; --lp-intro-ink: #f6e3d8; --lp-intro-line: #5eb3ba;
       }
       .lp-wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
       .lp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -64,14 +66,14 @@
          screen, then the overlay lifts away. */
       .lp-intro-layer { display: none; }
       .lp-intro .lp-intro-layer { display: flex; position: fixed; inset: 0; z-index: 50; pointer-events: none;
-        background: #0f172a; color: #f8fafc; flex-direction: column; align-items: center; justify-content: center;
-        animation: lp-lift 760ms var(--lp-in-out) 2350ms forwards; }
-      .lp-intro-layer svg { width: min(34vw, 300px); overflow: visible; animation: lp-mark-out 520ms var(--lp-in-out) 1050ms forwards; }
-      .lp-intro-layer path { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round;
-        stroke-dasharray: 1; stroke-dashoffset: 1; animation: lp-draw 1100ms var(--lp-in-out) 120ms forwards; }
+        background: var(--lp-intro-bg); color: var(--lp-intro-ink); flex-direction: column; align-items: center; justify-content: center;
+        animation: lp-lift 800ms var(--lp-in-out) 3500ms forwards; }
+      .lp-intro-layer svg { width: min(64vw, 620px); overflow: visible; animation: lp-mark-out 560ms var(--lp-in-out) 2150ms forwards; }
+      .lp-intro-layer path { fill: none; stroke: var(--lp-intro-line); stroke-width: 2.6; stroke-linecap: round;
+        stroke-dasharray: 1; stroke-dashoffset: 1; animation: lp-draw 1900ms var(--lp-in-out) 150ms forwards; }
       .lp-intro-word { position: absolute; overflow: hidden; line-height: 1; }
       .lp-intro-word span { display: block; font-family: var(--font-display); font-weight: 700; letter-spacing: -0.04em;
-        font-size: 19vw; transform: translateY(105%); animation: lp-word-in 700ms var(--lp-out) 1250ms forwards; }
+        font-size: 19vw; transform: translateY(105%); animation: lp-word-in 760ms var(--lp-out) 2350ms forwards; }
       @keyframes lp-draw { to { stroke-dashoffset: 0; } }
       @keyframes lp-mark-out { to { opacity: 0; transform: scale(.7); } }
       @keyframes lp-word-in { to { transform: none; } }
@@ -224,11 +226,11 @@
                     <div>
                         <p class="lp-fact" data-fact>Five quizzes. About an hour.</p>
                         <ol class="lp-list" data-list>
-                            <li data-name="Starting quiz" data-detail="10 questions" data-fact="10 questions. Where you begin." data-bg="#f6e3d8" data-bg-dark="#2b1e24" data-cover="#1a6b72">Starting quiz: 10 questions, to see where you begin.</li>
-                            <li data-name="Practice 1" data-detail="8 questions" data-fact="8 questions, with a hint for each." data-bg="#dde8df" data-bg-dark="#1c2a22" data-cover="#b45309">Practice 1: 8 questions, with a hint for each.</li>
-                            <li data-name="Practice 2" data-detail="8 questions" data-fact="8 questions. The kinds you missed come back." data-bg="#d8e6ee" data-bg-dark="#172631" data-cover="#1e3a8a">Practice 2: 8 questions. The kinds you missed come back.</li>
-                            <li data-name="Practice 3" data-detail="8 questions" data-fact="8 questions. Then a review of every miss." data-bg="#e6e0f0" data-bg-dark="#231e33" data-cover="#6b2c5f">Practice 3: 8 questions, then a review of every miss.</li>
-                            <li data-name="Final check" data-detail="10 questions" data-fact="10 questions. The same ideas, new numbers." data-bg="#efe5cf" data-bg-dark="#2c2618" data-cover="#2f5d3a">Final check: 10 questions on the same ideas, with new numbers.</li>
+                            <li data-name="Starting quiz" data-detail="10 questions" data-fact="10 questions to see where you start." data-bg="#f6e3d8" data-bg-dark="#2b1e24" data-cover="#1a6b72">Starting quiz: 10 questions to see where you start.</li>
+                            <li data-name="Practice 1" data-detail="8 questions" data-fact="8 questions, each with a hint." data-bg="#dde8df" data-bg-dark="#1c2a22" data-cover="#b45309">Practice 1: 8 questions, each with a hint.</li>
+                            <li data-name="Practice 2" data-detail="8 questions" data-fact="8 questions, bringing back the kinds you missed." data-bg="#d8e6ee" data-bg-dark="#172631" data-cover="#1e3a8a">Practice 2: 8 questions, bringing back the kinds you missed.</li>
+                            <li data-name="Practice 3" data-detail="8 questions" data-fact="8 questions, and a review of every miss after it." data-bg="#e6e0f0" data-bg-dark="#231e33" data-cover="#6b2c5f">Practice 3: 8 questions, and a review of every miss after it.</li>
+                            <li data-name="Final check" data-detail="10 questions" data-fact="10 questions on the same ideas as the first, with new numbers." data-bg="#efe5cf" data-bg-dark="#2c2618" data-cover="#2f5d3a">Final check: 10 questions on the same ideas, with new numbers.</li>
                         </ol>
                         <div class="lp-controls"><ol class="lp-steps" data-steps aria-label="Go to a quiz"></ol>
                         <button type="button" class="lp-pause" data-pause aria-pressed="false">Pause</button></div>
@@ -281,8 +283,8 @@
     // Drop the intro layer once it has lifted away.
     (function () {
       var root = document.documentElement, layer = document.querySelector('.lp-intro-layer');
-      window.__lpIntroMs = root.classList.contains('lp-intro') ? 2900 : 0;
-      if (window.__lpIntroMs) setTimeout(function () { root.classList.remove('lp-intro'); if (layer) layer.remove(); }, 3200);
+      window.__lpIntroMs = root.classList.contains('lp-intro') ? 4100 : 0;
+      if (window.__lpIntroMs) setTimeout(function () { root.classList.remove('lp-intro'); if (layer) layer.remove(); }, 4400);
     })();
 
     // The show's timeline. Five scenes, one per quiz, then the five together.
