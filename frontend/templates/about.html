@@ -50,7 +50,7 @@
 
     <main class="about animate-fade">
         <h1>How CogniLoop works</h1>
-        <p class="lede">CogniLoop is practice for the Quantitative Aptitude section of campus placement tests. It is
+        <p class="lede">CogniLoop is practice for the Quantitative Aptitude and Logical Reasoning sections of campus recruitment tests. It is
             also a research study, asking one question: do quizzes that adapt their difficulty to you help you learn
             more than quizzes that stay at one level?</p>
 
@@ -58,7 +58,8 @@
         <ol>
             <li><b>Take the First check.</b> Ten questions, with no hints, to measure where you begin.</li>
             <li><b>Learn and practise.</b> The topic has a video and lesson notes with worked examples. Then come
-                three practice quizzes, with {{ question_seconds }} seconds and a hint for each question.</li>
+                three practice quizzes, with a hint for each question and {{ question_seconds.qa }} seconds for it in
+                Quantitative Aptitude, {{ question_seconds.lr }} in Logical Reasoning.</li>
             <li><b>Take the Final check.</b> Ten questions on the same ideas as the First check, with new
                 numbers. The change between the two is what the study measures.</li>
         </ol>

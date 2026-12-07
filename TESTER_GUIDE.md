@@ -92,10 +92,12 @@ first round,** sign up again with a different email address and answer **Yes**
 to "Have you used CogniLoop before?". Your old account will not sign in any
 more.
 
-**3. Open Quantitative Aptitude.** It is the only topic open for now, so that
-everyone's results can be compared: percentages, ratios, speed and distance,
-time and work. It needs no background, though the hardest questions are
-genuinely hard.
+**3. Open Quantitative Aptitude or Logical Reasoning.** Pick one and keep to
+it for all five quizzes, so your results can be compared. Quantitative
+Aptitude covers percentages, ratios, speed and distance, and time and work.
+Logical Reasoning covers series, coding, blood relations and directions, and
+seating and ranking. Neither needs any background, though the hardest
+questions are genuinely hard.
 
 ---
 
@@ -103,7 +105,8 @@ genuinely hard.
 
 There are five quizzes: a **First check**, three **practice quizzes** and a
 **Final check**. The First check and the Final check are 10 questions each;
-each practice quiz is 8. You get 90 seconds a question.
+each practice quiz is 8. You get 90 seconds a question in Quantitative
+Aptitude and 60 in Logical Reasoning.
 
 - Each quiz opens with a **Start** button, and the timer starts when you press
   it. After that, leaving or refreshing the page does not pause it: you come

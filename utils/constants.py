@@ -125,7 +125,7 @@ STATIC_CHEAT_SHEETS = {
             'Subnetting partitions address space for scalable routing and control.'
         ],
         'pitfalls': [
-            'Mixing OSI conceptual layers with exact protocol placement.',
+            'Mixing OSI conceptual layers with the exact layer each protocol sits in.',
             'Confusing flow control with congestion control.',
             'Ignoring handshake/teardown sequence in TCP questions.'
         ],
@@ -158,7 +158,7 @@ SUBMODULE_DEFINITIONS = {
         {
             "title": "Percentages",
             "objective": "Convert between fractions and percentages, compute percentage change, and spot where successive changes do not cancel.",
-            "exam_angle": "Placement tip: successive percentage change is the single most common trap - a rise then an equal fall never returns to the original value.",
+            "exam_angle": "Exam tip: successive percentage change is the single most common trap - a rise then an equal fall never returns to the original value.",
             "video_id": "RWdNhJWwzSs",
             "start_sec": 0,
             "end_sec": 3106,
@@ -195,7 +195,7 @@ SUBMODULE_DEFINITIONS = {
         {
             "title": "Ratio and Proportion",
             "objective": "Split a total in a given ratio, chain two ratios into one, and recover a quantity from a known part.",
-            "exam_angle": "Placement tip: a ratio names PARTS, not amounts. 2:3 means five parts in total, which is where most errors start.",
+            "exam_angle": "Exam tip: a ratio names PARTS, not amounts. 2:3 means five parts in total, which is where most errors start.",
             "video_id": "jfoJBivWlnQ",
             "start_sec": 0,
             "end_sec": 3511,
@@ -232,7 +232,7 @@ SUBMODULE_DEFINITIONS = {
         {
             "title": "Speed, Distance and Time",
             "objective": "Apply speed = distance / time, convert units reliably, and handle average speed over equal distances.",
-            "exam_angle": "Placement tip: average speed over equal distances is NOT the average of the two speeds - it is the harmonic mean, 2ab/(a+b).",
+            "exam_angle": "Exam tip: average speed over equal distances is NOT the average of the two speeds - it is the harmonic mean, 2ab/(a+b).",
             "video_id": "jzNxXm5twx4",
             "start_sec": 0,
             "end_sec": 2502,
@@ -269,7 +269,7 @@ SUBMODULE_DEFINITIONS = {
         {
             "title": "Time and Work",
             "objective": "Turn 'days to finish' into work per day, combine workers, and scale a job across a different number of people.",
-            "exam_angle": "Placement tip: never add days. Convert each worker to a rate (1/days), add the rates, then invert.",
+            "exam_angle": "Exam tip: never add days. Convert each worker to a rate (1/days), add the rates, then invert.",
             "video_id": "KE7tQf9spPg",
             "start_sec": 0,
             "end_sec": 2595,
@@ -314,7 +314,7 @@ SUBMODULE_DEFINITIONS = {
         {
             "title": "Series and analogies",
             "objective": "Find the rule behind a number or letter series from its gaps, split a series that goes up and down into two, and carry a rule across an analogy.",
-            "exam_angle": "Placement tip: write the gaps under the series before guessing. Most rules show up in the gaps, or in the gaps of the gaps.",
+            "exam_angle": "Exam tip: write the gaps under the series before guessing. Most rules show up in the gaps, or in the gaps of the gaps.",
             "video_id": "gXBuL_FyahE",
             "start_sec": 0,
             "end_sec": 3613,
@@ -351,7 +351,7 @@ SUBMODULE_DEFINITIONS = {
         {
             "title": "Coding and decoding",
             "objective": "Work out how a code changes each letter, using shifts, opposite letters or alphabet places, and apply it to a new word.",
-            "exam_angle": "Placement tip: write the word above its code and check the shift on every letter, not just the first.",
+            "exam_angle": "Exam tip: write the word above its code and check the shift on every letter, not just the first.",
             "video_id": "wwN3mJ-b4FY",
             "start_sec": 0,
             "end_sec": 3530,
@@ -388,7 +388,7 @@ SUBMODULE_DEFINITIONS = {
         {
             "title": "Blood relations and directions",
             "objective": "Draw a family from a chain of relations, fix genders only from the words, and track a walk through its turns.",
-            "exam_angle": "Placement tip: never take a gender from a name. If the answer depends on a gender the question does not give, look for the option that does not assume one.",
+            "exam_angle": "Exam tip: never take a gender from a name. If the answer depends on a gender the question does not give, look for the option that does not assume one.",
             "video_id": "LRdLhfDupMU",
             "start_sec": 0,
             "end_sec": 2538,
@@ -425,7 +425,7 @@ SUBMODULE_DEFINITIONS = {
         {
             "title": "Seating and ranking arrangements",
             "objective": "Place people in a row or round a table from their clues, read left and right from the seated person's view, and count ranks from both ends.",
-            "exam_angle": "Placement tip: draw the seats first and place the clue that fixes someone exactly. When a clue allows two places, keep both until another clue rules one out.",
+            "exam_angle": "Exam tip: draw the seats first and place the clue that fixes someone exactly. When a clue allows two places, keep both until another clue rules one out.",
             "video_id": "GYe98jwCn7g",
             "start_sec": 0,
             "end_sec": 3486,

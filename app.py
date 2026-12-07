@@ -1026,7 +1026,7 @@ def footer_context():
 @app.route('/about')
 def about():
     # Public, like the privacy page: it explains the study before sign-up.
-    return render_template('about.html', question_seconds=config.TOPIC_QUESTION_SECONDS["qa"],
+    return render_template('about.html', question_seconds=config.TOPIC_QUESTION_SECONDS,
                            gap_hours=config.TRACK_B_GAP_HOURS,
                            tests_passing=curriculum_stats.test_count())
 

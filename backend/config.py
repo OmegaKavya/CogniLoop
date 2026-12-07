@@ -126,8 +126,8 @@ SPEED_SLOW_FRACTION = env_float("SPEED_SLOW_FRACTION", 25 / 30)
 #
 # Quantitative Aptitude gets 90 s: at 60 s one starting-quiz answer in five
 # ran out of time and correct answers took up to 51 s. Logical Reasoning gets
-# 60 s, about what placement reasoning sections allow (AMCAT about 60, TCS NQT
-# about 75).
+# 60 s, about what recruitment tests' reasoning sections allow (AMCAT about
+# 60, TCS NQT about 75).
 QUESTION_SECONDS = env_int("QUESTION_SECONDS", 30)
 TOPIC_QUESTION_SECONDS = {
     "qa": env_int("QA_QUESTION_SECONDS", 90),

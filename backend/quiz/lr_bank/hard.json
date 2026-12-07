@@ -4079,7 +4079,7 @@
   ],
   "answer": "B",
   "hint": "Once E (seat 1) is forced outward and A (seat 0) faces inward, who must the second adjacent outward friend be?",
-  "method": "Pin E outward from D's placement, then use A facing inward to force D as the adjacent outward partner.",
+  "method": "Pin E outward from D's seat, then use A facing inward to force D as the adjacent outward partner.",
   "catch": "C forgets D shares the outward pair with E and counts three seats clockwise from D instead of counter-clockwise.",
   "wrong_options": {
    "C": "treating D as facing inward and counting clockwise from seat 2 to seat 5",
@@ -4123,7 +4123,7 @@
   ],
   "answer": "Aarav",
   "hint": "With seat 5 outward and seats 0, 4 and 6 inward, which seats inside {1, 2, 3} can hold two non-adjacent outward friends?",
-  "method": "Lock outward seats at 1, 3 and 5 from non-adjacent placement once Diya (5) is outward and Aarav (0) is inward.",
+  "method": "Lock outward seats at 1, 3 and 5 from the clue that they are not adjacent, once Diya (5) is outward and Aarav (0) is inward.",
   "catch": "Meera treats Rohan (seat 3) as facing the centre, counting clockwise to seat 6 instead of counter-clockwise to Aarav.",
   "wrong_options": {
    "Meera": "treating Rohan as facing inward instead of outward",

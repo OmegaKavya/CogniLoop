@@ -307,16 +307,16 @@ class TestSubmoduleDefinitions:
     def test_exam_angles_name_an_exam_context(self):
         """Every exam angle must tie the module to a real exam setting.
 
-        GATE is a computer science exam, and Quantitative Aptitude is a
-        placement-test subject, so its angles say "Placement tip". Either
-        context is accepted, case-insensitively.
+        GATE is a computer science exam; the aptitude and reasoning lessons
+        give an "Exam tip". Either context is accepted, case-insensitively.
         """
         from utils.constants import SUBMODULE_DEFINITIONS
         for topic, mods in SUBMODULE_DEFINITIONS.items():
             for mod in mods:
                 if mod["exam_angle"]:
                     angle = mod["exam_angle"].lower()
-                    assert any(word in angle for word in ("gate", "placement", "tip")), \
+                    assert "placement" not in angle, mod["exam_angle"]
+                    assert any(word in angle for word in ("gate", "exam tip")), \
                         (f"Exam angle for '{topic}' module '{mod['title']}' names no "
                          f"exam context: {mod['exam_angle'][:60]}")
 
@@ -405,6 +405,7 @@ class TestLandingStatsAreDerived:
             html = client.get('/').data.decode()
         assert 'Data Structures' in html and 'Opens after the study' in html
         assert 'placement' not in html.lower()
+        assert 'placement' not in client.get('/about').data.decode().lower()
         tests = curriculum_stats.test_count()
         if tests:
             assert f'{tests}+ automated tests' in html

@@ -141,8 +141,8 @@ drawn by the server in the page's own colours.
 Every lesson includes:
 - A lecture video, embedded with YouTube's privacy-enhanced player.
 - Three checkpoint questions, shown at set points in the video.
-- An exam tip (GATE for the computer science topics, placement tests for
-  aptitude and reasoning).
+- An exam tip (GATE for the computer science topics, recruitment aptitude
+  tests for aptitude and reasoning).
 - Study notes. For Quantitative Aptitude and Logical Reasoning each lesson's notes explain its
   ideas with step-by-step methods and worked examples, then list common
   mistakes and "check yourself" questions. The other topics' notes are built
