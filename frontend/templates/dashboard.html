@@ -323,7 +323,11 @@
     <section class="section" id="topics" aria-labelledby="topics-h">
       <div class="section-head"><h2 id="topics-h">Topics</h2><span>{{ topics|length }} available</span></div>
       {% if pilot_only %}
+      {% if topics|length > 1 %}
+      <p class="one-topic">While the pilot runs, only these topics are open, so everyone's results can be compared. Pick one and stay with it. The others open afterwards.</p>
+      {% else %}
       <p class="one-topic">While the pilot runs, only this topic is open, so everyone's results can be compared. The others open afterwards.</p>
+      {% endif %}
       {% else %}
       <p class="one-topic">Stay with one topic. Switching restarts the estimate from zero.</p>
       {% endif %}

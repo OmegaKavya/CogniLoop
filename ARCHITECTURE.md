@@ -204,12 +204,12 @@ element as the most recent attempt.
 ### A. Watching a lesson
 1. The player sends timestamp events to `POST /api/video-track`.
 2. The server records watch progress and the pause, rewind and skip pattern,
-   and the page shows checkpoint questions at 30%, 65% and 85% of the video.
+   and the page shows checkpoint questions at set points in the video.
 3. With a fitted K-Means model, the pattern sets the learner's type for later
    quizzes; without one, nothing downstream changes.
 
 ### B. Building a quiz (`GET /api/quiz-data/<topic_id>`)
-1. While the pilot runs, only the topics in `PILOT_TOPICS` (default `qa`) are
+1. While the pilot runs, only the topics in `PILOT_TOPICS` (default `qa,lr`) are
    open to participants: the dashboard lists only those, and the quiz and
    video pages and this endpoint refuse the rest (403 here). Admin accounts
    see every topic; setting `PILOT_TOPICS` empty opens all of them.

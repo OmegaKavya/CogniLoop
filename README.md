@@ -40,7 +40,7 @@ at the Journal of Educational Data Mining.
   model writes questions: every Quantitative Aptitude and Logical Reasoning
   quiz comes from hand-written, checked pools (Quantitative Aptitude: easy
   207, medium 300, hard 200; Logical Reasoning: easy 281, medium 427, hard
-  274, 272 of them drawn as figures), each key recomputed by a test. Tested on 3 December 2026, this model's hard questions
+  272, with 272 questions drawn as figures), each key recomputed by a test. Tested on 3 December 2026, this model's hard questions
   were right but not hard, and a larger model's were hard but mostly wrong; in
   the first round its easy questions broke the level's rules and repeated
   across quizzes, and its medium questions were answered correctly only 24% of
@@ -134,7 +134,7 @@ background. They were added so that the system could be evaluated by people
 outside the discipline, and their content is shaped by their question timers
 (90 seconds for Quantitative Aptitude, 60 for Logical Reasoning, 30 for the
 other topics), which rule out the multi-minute problems these subjects usually
-imply. 272 of the 982 Logical Reasoning questions come with a figure
+imply. 272 of the 980 Logical Reasoning questions come with a figure
 (number grids, letter wheels, family trees, seating rows, shape analogies),
 drawn by the server in the page's own colours.
 

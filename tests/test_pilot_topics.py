@@ -1,8 +1,8 @@
-"""During the pilot only Quantitative Aptitude is open to participants.
+"""During the pilot only the topics in PILOT_TOPICS are open to participants.
 
-The study compares the two groups on that topic's matched starting and check
-quizzes, so a participant who works on another topic gives data that cannot be
-compared. Admin accounts still see every topic.
+The study compares the two groups on a topic's matched starting and check
+quizzes, so a participant who works on a topic without them gives data that
+cannot be compared. Admin accounts still see every topic.
 """
 import uuid
 from unittest.mock import patch
@@ -65,3 +65,22 @@ def test_an_empty_setting_opens_every_topic(pilot):
         page = pilot.get('/dashboard').get_data(as_text=True)
         assert 'Data Structures' in page
         assert pilot.get('/quiz/ds').status_code == 200
+
+
+def test_both_written_topics_open_by_default_and_the_notice_says_so(client):
+    import importlib
+    import os
+    saved = os.environ.pop("PILOT_TOPICS", None)
+    try:
+        assert importlib.reload(config).PILOT_TOPICS == frozenset({"qa", "lr"})
+    finally:
+        if saved is not None:
+            os.environ["PILOT_TOPICS"] = saved
+        importlib.reload(config)
+    topics = TOPICS + [{'id': 'lr', 'title': 'Logical Reasoning', 'video_id': 'v3'}]
+    with patch.object(config, 'PILOT_TOPICS', frozenset({'qa', 'lr'})), \
+            patch.object(video_repo, 'get_all_videos', return_value=topics):
+        _register(client)
+        page = client.get('/dashboard').get_data(as_text=True)
+    assert 'only these topics are open' in page and 'Pick one and stay with it' in page
+    assert 'Data Structures' not in page

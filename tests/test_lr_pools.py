@@ -90,6 +90,13 @@ def test_no_two_questions_in_a_pool_are_the_same_question():
         assert len(keys) == len(set(keys)), level
 
 
+def test_no_question_is_served_at_two_levels():
+    levels = [{" ".join(seen_key(q).lower().split()) for q in pool} for pool in POOLS.values()]
+    for a in range(3):
+        for b in range(a + 1, 3):
+            assert not levels[a] & levels[b], sorted(levels[a] & levels[b])[:2]
+
+
 def test_the_forms_are_matched_and_recomputed():
     for form in ("A", "B"):
         items = probe_form("lr", form)
@@ -129,3 +136,21 @@ def test_seeing_one_figure_question_does_not_hide_the_others_with_the_same_words
                                          len(grids), [seen_key(grids[0])])
     assert len(picked) == len(grids)
     assert seen_key(picked[-1]) == seen_key(grids[0])  # the seen one comes last
+
+
+def test_a_reasoning_check_keeps_each_questions_family_for_its_lesson():
+    from app import build_written_probe
+    quiz = build_written_probe("lr", "pre", [])
+    assert [q["family"] for q in quiz["questions"]] == [i["family"] for i in probe_form("lr", quiz["form"])]
+    missed = [dict(q, is_correct=False) for q in quiz["questions"]]
+    assert all(g["lesson_index"] is not None for g in missed_by_lesson("lr", missed))
+
+
+def test_a_reasoning_summary_may_name_the_lesson_that_contains_a_kind():
+    from backend.quiz.summary import plain_summary, summary_facts, validate_summary
+    for family in ("Number series", "Direction sense"):
+        results = [{"family": family, "is_correct": False}, {"family": family, "is_correct": True}]
+        facts = summary_facts("lr", results, [])
+        assert validate_summary(plain_summary(facts), facts) is None, family
+        # A kind that the facts do not hold is still refused.
+        assert validate_summary("You lost marks on analogies in Q1.", facts) is not None

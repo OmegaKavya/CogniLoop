@@ -83,12 +83,13 @@ SUMMARY_FEEDBACK_PATH = _path("SUMMARY_FEEDBACK_PATH", "data/summary_feedback.js
 # --- Access control --------------------------------------------------------
 
 # Topics open to participants while the pilot runs, as comma-separated topic
-# ids; set it empty to open every topic. The study compares groups on
-# Quantitative Aptitude's matched starting and check quizzes, so a participant
-# on another topic cannot be compared. Admin accounts see every topic.
+# ids; set it empty to open every topic. The study compares groups on each
+# topic's matched starting and check quizzes, which only Quantitative Aptitude
+# and Logical Reasoning have, so a participant on another topic cannot be
+# compared. Admin accounts see every topic.
 PILOT_TOPICS = frozenset(
     topic.strip().lower()
-    for topic in os.environ.get("PILOT_TOPICS", "qa").split(",")
+    for topic in os.environ.get("PILOT_TOPICS", "qa,lr").split(",")
     if topic.strip()
 )
 

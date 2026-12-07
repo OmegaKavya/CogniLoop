@@ -554,6 +554,11 @@ def build_written_probe(topic_id, probe, user_topic_attempts, user_id=None):
             'id': idx, 'text': item['text'], 'options': list(item['options']),
             'answer': item['answer'], 'level': item['level'], 'note': item['note'],
         })
+        # A reasoning question is placed in its lesson by its family alone,
+        # so a form item keeps its label, and its figure if it has one.
+        for key in ('family', 'figure', 'figure_alt'):
+            if item.get(key):
+                normalized[key] = item[key]
         random.shuffle(normalized['options'])
         questions.append(normalized)
     return {'topic_id': topic_id, 'difficulty': PROBE_INPUTS['difficulty'],

@@ -77,7 +77,7 @@ def plain_summary(facts):
 
 def model_prompt(facts):
     return (
-        "Write a short summary for a learner who has just finished a maths practice quiz. "
+        "Write a short summary for a learner who has just finished a practice quiz. "
         "Use only the facts in the JSON below. Write 2 to 4 sentences, addressed to the learner as "
         "\"you\", plain and specific: say the strength if there is one, what cost the most marks "
         "(name the question numbers), and the one step to practise. Do not praise or encourage, "
@@ -99,7 +99,11 @@ def validate_summary(text, facts):
     for n in re.findall(r"\bQ(?:uestion)?\s*(\d+)\b", text, re.I):
         if int(n) not in allowed:
             return f"names Q{n}, which is not in the facts"
-    named = {k for k in ALL_KINDS if re.search(r"\b" + re.escape(k) + r"\b", text, re.I)}
+    # A lesson's name may contain a kind ("Series and analogies" holds
+    # "Analogies"), so the lesson the facts point to is taken out first.
+    lesson = (facts.get("main_cost") or {}).get("lesson")
+    scanned = re.sub(re.escape(lesson), " ", text, flags=re.I) if lesson else text
+    named = {k for k in ALL_KINDS if re.search(r"\b" + re.escape(k) + r"\b", scanned, re.I)}
     # The kinds in the facts, and the lesson whose notes it points to
     # ("Percentages" is both a lesson and a kind of question).
     known = {(facts.get("strength") or {}).get("kind"), (facts.get("main_cost") or {}).get("kind"),

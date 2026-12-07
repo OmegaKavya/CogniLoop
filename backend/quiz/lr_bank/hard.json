@@ -2134,28 +2134,6 @@
   "check": "(lambda a, g1, g2: chr(a) + chr(a + g1) + chr(a + g1 + g2))(ord('J') + 3, 5, 6)"
  },
  {
-  "text": "Find the next letter in the series: A, B, C, E, H, M, ?",
-  "options": [
-   "S",
-   "T",
-   "U",
-   "V"
-  ],
-  "answer": "U",
-  "hint": "Write the alphabet numbers for A, B, C, E, H and M.",
-  "method": "Convert irregular single-letter sequences into numbers 1-26 and check Fibonacci-style sums.",
-  "catch": "S adds +6 after +5 (13 + 6 = 19) instead of adding the previous two step sizes 3 + 5 = 8.",
-  "wrong_options": {
-   "S": "advancing the difference from +5 to +6 instead of Fibonacci +8",
-   "T": "adding +7 to M (13 + 7 = 20) instead of +8",
-   "V": "adding +9 to M instead of 8 + 13 = 21"
-  },
-  "family": "Letter series",
-  "seconds_to_solve": 35,
-  "explanation": "Converting letters to alphabet positions gives 1, 2, 3, 5, 8, 13. Differences 1, 1, 2, 3, 5 follow Fibonacci, so the next position is 8 + 13 = 21, which is U.",
-  "check": "chr(64 + sum((ord(c) - 64 for c in ('H', 'M'))))"
- },
- {
   "text": "Find the next term in the series: 1A1, 2D8, 3I27, 4P64, ?",
   "options": [
    "5W125",
@@ -2242,28 +2220,6 @@
   "seconds_to_solve": 50,
   "explanation": "Adjacent step sizes double after subtracting 1, giving +2, +3, +5, +9, +17 (equivalently skipping 1, 2, 4, 8, 16 letters). From U (21), adding 17 gives 38, which wraps modulo 26 to 12 = L.",
   "check": "chr(64 + ((ord('U') - 64 + 17 - 1) % 26 + 1))"
- },
- {
-  "text": "Find the next pair in the series: AB, CE, FI, JN, ?",
-  "options": [
-   "OS",
-   "OT",
-   "PT",
-   "PU"
-  ],
-  "answer": "OT",
-  "hint": "Compare the end of each pair with the start of the next, then measure the internal jump.",
-  "method": "Check both the bridge between adjacent pairs and the growing internal span inside each pair.",
-  "catch": "OS repeats the previous internal gap +4 (O + 4 = S) instead of growing it to +5.",
-  "wrong_options": {
-   "OS": "repeating internal gap +4 instead of growing to +5",
-   "PU": "starting 2 letters after N and stepping +5",
-   "PT": "stepping +2 from N to P while ending at T"
-  },
-  "family": "Letter series",
-  "seconds_to_solve": 40,
-  "explanation": "Each pair starts one letter after the previous pair ended (B->C, E->F, I->J, N->O), and the internal gap grows +1, +2, +3, +4, +5. From O (15), adding 5 gives T (20): OT.",
-  "check": "(lambda s: chr(s) + chr(s + 5))(ord('JN'[1]) + 1)"
  },
  {
   "text": "Find the next group in the series: AMZ, BOY, DSW, GYT, ?",
