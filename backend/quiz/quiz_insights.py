@@ -41,6 +41,16 @@ def _practice_links(topic_id, topic_name, advanced=False):
             {"title": "Aptitude practice by topic - IndiaBix",
              "url": "https://www.indiabix.com/aptitude/questions-and-answers/"},
         ]
+    if topic_id == "lr":
+        # IndiaBix files series, blood relations, directions and seating under
+        # verbal reasoning, and number series, analogies and odd one out under
+        # logical reasoning.
+        return [
+            {"title": "Series, blood relations, directions and seating - IndiaBix",
+             "url": "https://www.indiabix.com/verbal-reasoning/questions-and-answers/"},
+            {"title": "Number series, analogies and odd one out - IndiaBix",
+             "url": "https://www.indiabix.com/logical-reasoning/questions-and-answers/"},
+        ]
     # Fixed and checked addresses, not slugs guessed from the topic name, which
     # can be 404s. Checked by tests/test_quiz_insights_links.py.
     gate = f"https://www.geeksforgeeks.org/gate-cs-notes-gq/?q={topic_name.replace(' ', '+')}"

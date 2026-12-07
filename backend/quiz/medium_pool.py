@@ -4003,3 +4003,8 @@ MOVED_TO_EASY = [
         "check": "f'{int(Fraction(1, Fraction(1, 10) - Fraction(1, 15)))} hours'",
     },
 ]
+
+# Logical Reasoning's written questions (backend/quiz/lr_pools.py).
+from backend.quiz.lr_pools import LR_MEDIUM  # noqa: E402
+
+MEDIUM_POOL["lr"] = [dict(q) for q in LR_MEDIUM]

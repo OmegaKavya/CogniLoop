@@ -164,6 +164,13 @@ PROBE_FORMS = {
     },
 }
 
+# Logical Reasoning's two forms, matched item by item in the same way: 2 easy,
+# 4 medium, 4 hard, each item one of the kinds the practice pools leave out
+# (backend/quiz/lr_pools.py).
+from backend.quiz.lr_pools import LR_FORMS  # noqa: E402
+
+PROBE_FORMS["lr"] = LR_FORMS
+
 
 def probe_form(topic_id, form):
     """The questions of one form, or None when the topic has no written forms."""

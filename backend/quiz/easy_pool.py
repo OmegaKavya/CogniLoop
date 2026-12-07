@@ -1405,3 +1405,8 @@ attach_notes(EASY_POOL["qa"])
 from backend.quiz.medium_pool import MOVED_TO_EASY  # noqa: E402
 
 EASY_POOL["qa"].extend(dict(q) for q in MOVED_TO_EASY)
+
+# Logical Reasoning's written questions (backend/quiz/lr_pools.py).
+from backend.quiz.lr_pools import LR_EASY  # noqa: E402
+
+EASY_POOL["lr"] = [dict(q) for q in LR_EASY]

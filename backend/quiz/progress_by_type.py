@@ -11,7 +11,7 @@ Built from the learner's own answers and nothing else; no model is involved.
 """
 from datetime import datetime
 
-from backend.quiz.revision import family_of
+from backend.quiz.revision import TOPIC_LESSONS, family_of
 
 SESSION_GAP_HOURS = 6
 MIN_ANSWERS = 3  # answers on a kind before it can be called weakest or strongest
@@ -37,7 +37,7 @@ def progress_by_type(topic_id, attempts):
     latest session can be compared with the ones before, else None.
     Empty for a topic without a question-type mapping.
     """
-    if topic_id != "qa":
+    if topic_id not in TOPIC_LESSONS:
         return {"sessions": [], "types": [], "lowest": None, "weakest": None, "strongest": None}
     ordered = sorted((a for a in attempts or [] if a.get("topic_id") == topic_id),
                      key=lambda a: str(a.get("timestamp", "")))
@@ -51,7 +51,7 @@ def progress_by_type(topic_id, attempts):
         previous = when or previous
         session = len(sessions) - 1
         for q in attempt.get("question_results") or []:
-            found = family_of(q)
+            found = family_of(q, topic_id)
             if not found:
                 continue
             lessons[found[0]] = found[1]

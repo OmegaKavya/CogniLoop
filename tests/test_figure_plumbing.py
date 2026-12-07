@@ -75,3 +75,12 @@ def test_the_review_page_draws_the_figure_from_the_stored_attempt(client):
     html = client.get(f"/quiz-review/{body['attempt_id']}").get_data(as_text=True)
     assert 'class="q-figure-wrap"' in html and '<svg class="q-figure"' in html
 
+
+def test_the_revision_sheet_keeps_a_missed_questions_figure():
+    from backend.quiz.revision import revision_sheet
+    missed = dict(_question(), family="Number series", is_correct=False, selected_answer="11",
+                  correct_answer="12")
+    sheet = revision_sheet("lr", [missed])
+    entry = sheet[0]["missed"][0]
+    assert sheet[0]["lesson"] == "Series and analogies"
+    assert entry["figure"] == FIGURE and entry["figure_alt"] == ALT

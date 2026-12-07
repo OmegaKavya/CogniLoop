@@ -1,0 +1,286 @@
+{
+ "A": [
+  {
+   "level": "easy",
+   "family": "Number series",
+   "text": "Find the next term: 3, 5, 9, 15, 23, ?",
+   "options": [
+    "31",
+    "32",
+    "33",
+    "35"
+   ],
+   "answer": "33",
+   "note": "The differences are 2, 4, 6, 8, so the next difference is 10 and the term is 33. 31 repeats the last difference 8, 32 adds 9 (rising by 1), and 35 adds 12 (rising twice).",
+   "python_check": "str([3,5,9,15,23][-1]+([3,5,9,15,23][-1]-[3,5,9,15,23][-2])+2)"
+  },
+  {
+   "level": "easy",
+   "family": "Letter coding",
+   "text": "In a code, LAMP is written as MCPT. How is TIDE written in the same code?",
+   "options": [
+    "UKGI",
+    "UJEF",
+    "SGAA",
+    "TJFH"
+   ],
+   "answer": "UKGI",
+   "note": "LAMP to MCPT moves the letters forward by 1, 2, 3, 4. Applying that to TIDE gives UKGI. UJEF moves every letter by 1, SGAA moves backward, and TJFH starts the shifts at 0.",
+   "python_check": "''.join(chr((ord(c)-65+i+1)%26+65) for i,c in enumerate('TIDE'))"
+  },
+  {
+   "level": "medium",
+   "family": "Analogies",
+   "text": "7 : 56 :: 11 : ?",
+   "options": [
+    "132",
+    "121",
+    "110",
+    "143"
+   ],
+   "answer": "132",
+   "note": "7 times the next number up (8) is 56, so 11 times 12 is 132. 121 squares the number, 110 uses the number below, and 143 uses 13 (two steps up).",
+   "python_check": "str(11*(11+56//7-7))"
+  },
+  {
+   "level": "medium",
+   "family": "Odd one out",
+   "text": "Three of these letter groups have equal gaps between their letters. Which group does not?",
+   "options": [
+    "CFIL",
+    "BDFH",
+    "MPSV",
+    "GJMQ"
+   ],
+   "answer": "GJMQ",
+   "note": "Each group has its own gap: CFIL and MPSV step by 3, BDFH by 2, but GJMQ steps 3, 3 and then 4. CFIL, BDFH and MPSV are picked by comparing gaps across groups instead of within each group.",
+   "python_check": "next(g for g in ['CFIL', 'BDFH', 'MPSV', 'GJMQ'] if len({ord(b) - ord(a) for a, b in zip(g, g[1:])}) > 1)"
+  },
+  {
+   "level": "medium",
+   "family": "Direction sense",
+   "text": "Ravi walks 20 m north, turns right and walks 9 m, turns right and walks 8 m, then turns right and walks 4 m. How far is he from his starting point?",
+   "options": [
+    "13 m",
+    "17 m",
+    "12 m",
+    "41 m"
+   ],
+   "answer": "13 m",
+   "note": "He ends 12 m north and 5 m east of the start, so the distance is 13 m (5-12-13). 17 m adds 12 and 5, 12 m ignores the sideways part, and 41 m is the total walked.",
+   "python_check": "str(int(math.hypot(20-8,9-4)))+' m'"
+  },
+  {
+   "level": "medium",
+   "family": "Ranking and order",
+   "text": "In a row, Mohan is 8th from the left and Sohan is 12th from the right. After they swap places, Mohan is 20th from the left. How many people are in the row?",
+   "options": [
+    "31",
+    "32",
+    "39",
+    "19"
+   ],
+   "answer": "31",
+   "note": "Mohan now stands where Sohan did, so Sohan's old place is 20th from the left and 12th from the right: 20 + 12 - 1 = 31. 32 forgets to subtract 1, 39 adds the 8, and 19 ignores the swap.",
+   "python_check": "str(20+12-1)"
+  },
+  {
+   "level": "hard",
+   "family": "Blood relations",
+   "text": "A + B means A is the father of B. A - B means A is the mother of B. A x B means A is the brother of B. A / B means A is the sister of B. In P x Q + R - S / T, how is P related to T?",
+   "options": [
+    "Granduncle",
+    "Grandfather",
+    "Uncle",
+    "Great-granduncle"
+   ],
+   "answer": "Granduncle",
+   "note": "P is Q's brother, Q is R's father, R is S's mother and S is T's sibling, so Q is T's maternal grandfather and P is his brother. Grandfather confuses P with Q, Uncle drops a generation, and Great-granduncle adds one.",
+   "python_check": "(lambda ops: ('great-'*(sum({'+':1,'-':1,'x':0,'/':0}[o] for o in ops)-2)+'grand'+('uncle' if ops[0] in '+x' else 'aunt')).capitalize())('x+-/')"
+  },
+  {
+   "level": "hard",
+   "family": "Seating arrangement",
+   "text": "Six friends, Aman, Bela, Chirag, Divya, Esha and Farhan, sit around a circular table facing the centre. Esha sits second to the right of Chirag. Bela sits immediately to the left of Chirag. Aman sits second to the left of Farhan and immediately to the left of Esha. Aman does not sit next to Bela. Who sits opposite Chirag?",
+   "options": [
+    "Farhan",
+    "Divya",
+    "Esha",
+    "Bela"
+   ],
+   "answer": "Farhan",
+   "note": "The only arrangement clockwise from Aman is Aman, Chirag, Bela, Divya, Farhan, Esha, so Farhan faces Chirag. Divya and Esha sit next to the right seat (a miscount across the table), and Bela is Chirag's own neighbour.",
+   "python_check": "(lambda r: r[0] if len(r)==1 else None)([S[(S.index('Chirag')+3)%6] for p in itertools.permutations(['Bela', 'Chirag', 'Divya', 'Esha', 'Farhan']) for S in [('Aman',)+p] if (S.index('Esha')-S.index('Chirag'))%6==4 and (S.index('Bela')-S.index('Chirag'))%6==1 and (S.index('Aman')-S.index('Farhan'))%6==2 and (S.index('Aman')-S.index('Esha'))%6==1 and (S.index('Aman')-S.index('Bela'))%6 not in (1,5)])"
+  },
+  {
+   "level": "hard",
+   "family": "Letter series",
+   "text": "Find the next letter: C, X, E, V, H, S, L, O, ?",
+   "options": [
+    "Q",
+    "P",
+    "R",
+    "J"
+   ],
+   "answer": "Q",
+   "note": "Two series alternate: C, E, H, L rises by 2, 3, 4, so the next step is 5 and gives Q; X, V, S, O falls by 2, 3, 4. P repeats the last step of 4, R adds 6, and J continues the falling series instead of the rising one.",
+   "python_check": "chr(ord('L') + (ord('L') - ord('H')) + 1)"
+  },
+  {
+   "level": "hard",
+   "family": "Number coding",
+   "text": "If SKIP is coded 19-16-9-11 and TRAY is coded 20-9-1-2, how is HINT coded?",
+   "options": [
+    "8-18-14-7",
+    "8-9-14-20",
+    "8-18-14-20",
+    "8-17-14-6"
+   ],
+   "answer": "8-18-14-7",
+   "note": "Letters in odd places keep their alphabet position; letters in even places are counted from Z (27 minus the position). HINT gives 8, 27 - 9 = 18, 14, 27 - 20 = 7. 8-9-14-20 uses plain positions, 8-18-14-20 reverses only the second letter, and 8-17-14-6 counts from Z as 26 minus the position.",
+   "python_check": "'-'.join(str(ord(c) - 64 if i % 2 == 0 else 27 - (ord(c) - 64)) for i, c in enumerate('HINT'))"
+  }
+ ],
+ "B": [
+  {
+   "level": "easy",
+   "family": "Number series",
+   "text": "Find the next term: 4, 7, 13, 22, 34, ?",
+   "options": [
+    "49",
+    "46",
+    "47",
+    "52"
+   ],
+   "answer": "49",
+   "note": "The differences are 3, 6, 9, 12, so the next difference is 15 and the term is 49. 46 repeats the last difference 12, 47 adds 13 (rising by 1), and 52 adds 18 (rising twice).",
+   "python_check": "str([4,7,13,22,34][-1]+([4,7,13,22,34][-1]-[4,7,13,22,34][-2])+3)"
+  },
+  {
+   "level": "easy",
+   "family": "Letter coding",
+   "text": "In a code, BAND is written as CCQH. How is ROPE written in the same code?",
+   "options": [
+    "SQSI",
+    "SPQF",
+    "QMMA",
+    "RPRH"
+   ],
+   "answer": "SQSI",
+   "note": "BAND to CCQH moves the letters forward by 1, 2, 3, 4. Applying that to ROPE gives SQSI. SPQF moves every letter by 1, QMMA moves backward, and RPRH starts the shifts at 0.",
+   "python_check": "''.join(chr((ord(c)-65+i+1)%26+65) for i,c in enumerate('ROPE'))"
+  },
+  {
+   "level": "medium",
+   "family": "Analogies",
+   "text": "8 : 72 :: 12 : ?",
+   "options": [
+    "156",
+    "144",
+    "132",
+    "168"
+   ],
+   "answer": "156",
+   "note": "8 times the next number up (9) is 72, so 12 times 13 is 156. 144 squares the number, 132 uses the number below, and 168 uses 14 (two steps up).",
+   "python_check": "str(12*(12+72//8-8))"
+  },
+  {
+   "level": "medium",
+   "family": "Odd one out",
+   "text": "In three of these letter groups the gaps between the letters are all equal. Which group is the odd one out?",
+   "options": [
+    "DGJM",
+    "KMOQ",
+    "NQTW",
+    "EHKO"
+   ],
+   "answer": "EHKO",
+   "note": "Each group has its own gap: DGJM and NQTW step by 3, KMOQ by 2, but EHKO steps 3, 3 and then 4. DGJM, KMOQ and NQTW are picked by comparing gaps across groups instead of within each group.",
+   "python_check": "next(g for g in ['DGJM', 'KMOQ', 'NQTW', 'EHKO'] if len({ord(b) - ord(a) for a, b in zip(g, g[1:])}) > 1)"
+  },
+  {
+   "level": "medium",
+   "family": "Direction sense",
+   "text": "Anita walks 25 m north, turns left and walks 20 m, turns left and walks 10 m, then turns left and walks 12 m. How far is she from her starting point?",
+   "options": [
+    "17 m",
+    "23 m",
+    "15 m",
+    "67 m"
+   ],
+   "answer": "17 m",
+   "note": "She ends 15 m north and 8 m west of the start, so the distance is 17 m (8-15-17). 23 m adds 15 and 8, 15 m ignores the sideways part, and 67 m is the total walked.",
+   "python_check": "str(int(math.hypot(25-10,20-12)))+' m'"
+  },
+  {
+   "level": "medium",
+   "family": "Ranking and order",
+   "text": "In a row, Deepa is 9th from the left and Geeta is 14th from the right. After they swap places, Geeta is 18th from the right. How many people are in the row?",
+   "options": [
+    "26",
+    "27",
+    "40",
+    "22"
+   ],
+   "answer": "26",
+   "note": "Geeta now stands where Deepa did, so Deepa's old place is 9th from the left and 18th from the right: 9 + 18 - 1 = 26. 27 forgets to subtract 1, 40 adds the 14, and 22 ignores the swap.",
+   "python_check": "str(9+18-1)"
+  },
+  {
+   "level": "hard",
+   "family": "Blood relations",
+   "text": "A + B means A is the father of B. A - B means A is the mother of B. A x B means A is the brother of B. A / B means A is the sister of B. In D / E + F x G - H, how is D related to H?",
+   "options": [
+    "Grandaunt",
+    "Grandmother",
+    "Aunt",
+    "Great-grandaunt"
+   ],
+   "answer": "Grandaunt",
+   "note": "D is E's sister, E is F's father, F is G's brother and G is H's mother, so E is H's maternal grandfather and D is his sister. Grandmother confuses D with the parent line, Aunt drops a generation, and Great-grandaunt adds one.",
+   "python_check": "(lambda ops: ('great-'*(sum({'+':1,'-':1,'x':0,'/':0}[o] for o in ops)-2)+'grand'+('uncle' if ops[0] in '+x' else 'aunt')).capitalize())('/+x-')"
+  },
+  {
+   "level": "hard",
+   "family": "Seating arrangement",
+   "text": "Six friends, Karan, Lata, Mohit, Nisha, Omkar and Pooja, sit around a circular table facing the centre. Mohit does not sit next to Nisha. Karan sits second to the left of Mohit. Omkar sits second to the right of Lata. Nisha sits immediately to the left of Pooja. Lata sits immediately to the left of Mohit. Who sits opposite Nisha?",
+   "options": [
+    "Lata",
+    "Karan",
+    "Mohit",
+    "Pooja"
+   ],
+   "answer": "Lata",
+   "note": "The only arrangement clockwise from Karan is Karan, Pooja, Nisha, Omkar, Mohit, Lata, so Lata faces Nisha. Karan and Mohit are Lata's neighbours (a miscount across the table), and Pooja is Nisha's own neighbour.",
+   "python_check": "(lambda r: r[0] if len(r)==1 else None)([S[(S.index('Nisha')+3)%6] for p in itertools.permutations(['Lata', 'Mohit', 'Nisha', 'Omkar', 'Pooja']) for S in [('Karan',)+p] if (S.index('Mohit')-S.index('Nisha'))%6 not in (1,5) and (S.index('Karan')-S.index('Mohit'))%6==2 and (S.index('Lata')-S.index('Omkar'))%6==2 and (S.index('Nisha')-S.index('Pooja'))%6==1 and (S.index('Lata')-S.index('Mohit'))%6==1])"
+  },
+  {
+   "level": "hard",
+   "family": "Letter series",
+   "text": "Find the next letter: F, Z, H, W, K, S, O, N, ?",
+   "options": [
+    "T",
+    "S",
+    "U",
+    "H"
+   ],
+   "answer": "T",
+   "note": "Two series alternate: F, H, K, O rises by 2, 3, 4, so the next step is 5 and gives T; Z, W, S, N falls by 3, 4, 5. S repeats the last step of 4, U adds 6, and H continues the falling series instead of the rising one.",
+   "python_check": "chr(ord('O') + (ord('O') - ord('K')) + 1)"
+  },
+  {
+   "level": "hard",
+   "family": "Number coding",
+   "text": "If GAME is coded 20-1-14-5 and FLAT is coded 21-12-26-20, how is GOLD coded?",
+   "options": [
+    "20-15-15-4",
+    "7-15-12-4",
+    "7-12-12-23",
+    "19-15-14-4"
+   ],
+   "answer": "20-15-15-4",
+   "note": "Letters in odd places are counted from Z (27 minus the position); letters in even places keep their alphabet position. GOLD gives 27 - 7 = 20, 15, 27 - 12 = 15, 4. 7-15-12-4 uses plain positions, 7-12-12-23 reverses the even places instead, and 19-15-14-4 counts from Z as 26 minus the position.",
+   "python_check": "'-'.join(str(27 - (ord(c) - 64) if i % 2 == 0 else ord(c) - 64) for i, c in enumerate('GOLD'))"
+  }
+ ]
+}

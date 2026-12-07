@@ -1,0 +1,4659 @@
+[
+ {
+  "text": "In a code, WORLD is written as WOILD. How is PARTY written in that code?",
+  "options": [
+   "YTRAP",
+   "ZUSBQ",
+   "BGIZK",
+   "KZIGB"
+  ],
+  "answer": "BGIZK",
+  "hint": "Compare the example's letters with its code, first for a change of order, then for the shift of each letter.",
+  "method": "Find the reordering and the shift from the example, then apply both (reverse them when decoding).",
+  "catch": "KZIGB is tempting and comes from applying the shift but leaving the letters in their original order.",
+  "wrong_options": {
+   "KZIGB": "applying the shift but leaving the letters in their original order",
+   "YTRAP": "reordering the letters but forgetting to shift them",
+   "ZUSBQ": "moving each letter one place on in the alphabet instead of taking its opposite"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 40,
+  "explanation": "From the example, the rule is: the word is reversed, then each letter becomes its opposite (A<->Z, B<->Y). For PARTY, the reordering gives YTRAP and the second step gives BGIZK.",
+  "check": "(lambda w: ''.join(chr((25-(ord(c)-65)+(0))%26+65) for c in w[::-1]))('PARTY')"
+ },
+ {
+  "text": "In a certain code language, MARKET is written as UFLQZL. Which word is written as VKZQ in that code?",
+  "options": [
+   "UJAR",
+   "QZKV",
+   "RAJU",
+   "PYLW"
+  ],
+  "answer": "RAJU",
+  "hint": "Compare the example's letters with its code, first for a change of order, then for the shift of each letter.",
+  "method": "Find the reordering and the shift from the example, then apply both (reverse them when decoding).",
+  "catch": "UJAR is tempting and comes from undoing the shift but forgetting to undo the reordering.",
+  "wrong_options": {
+   "UJAR": "undoing the shift but forgetting to undo the reordering",
+   "QZKV": "undoing the reordering but forgetting to undo the shift",
+   "PYLW": "undoing the two steps in the wrong order"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 50,
+  "explanation": "From the example, the rule is: the word is reversed, then letters in the first half move 1 forward and letters in the second half move 1 back. Undoing the steps in reverse order on VKZQ gives RAJU.",
+  "check": "(lambda w: (lambda s: ''.join(chr((ord(c)-65+(-1 if i<len(s)//2 else 1))%26+65) for i,c in enumerate(s)))(w)[::-1])('VKZQ')"
+ },
+ {
+  "text": "In a certain code, WINDOW is written as KYFLUM. How is DEVIKA written in that code?",
+  "options": [
+   "GFKTYI",
+   "GFGXYI",
+   "FGXGIY",
+   "EDIVAK"
+  ],
+  "answer": "GFKTYI",
+  "hint": "Compare the example's letters with its code, first for a change of order, then for the shift of each letter.",
+  "method": "Find the reordering and the shift from the example, then apply both (reverse them when decoding).",
+  "catch": "FGXGIY is tempting and comes from applying the shift but leaving the letters in their original order.",
+  "wrong_options": {
+   "FGXGIY": "applying the shift but leaving the letters in their original order",
+   "EDIVAK": "reordering the letters but forgetting to shift them",
+   "GFGXYI": "doing the two steps in the opposite order"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 40,
+  "explanation": "From the example, the rule is: the letters are swapped in pairs (1st with 2nd, 3rd with 4th), then letters in the first half move 2 forward and letters in the second half move 2 back. For DEVIKA, the reordering gives EDIVAK and the second step gives GFKTYI.",
+  "check": "(lambda w: (lambda s: ''.join(chr((ord(c)-65+(2 if i<len(s)//2 else -2))%26+65) for i,c in enumerate(s)))((lambda s: ''.join(s[i+1]+s[i] if i+1<len(s) else s[i] for i in range(0,len(s),2)))(w)))('DEVIKA')"
+ },
+ {
+  "text": "In a certain code language, MONKEY is written as NMJDXL. How is STONE written in that code?",
+  "options": [
+   "TONES",
+   "UPOFT",
+   "SNMDR",
+   "RSNMD"
+  ],
+  "answer": "SNMDR",
+  "hint": "Compare the example's letters with its code, first for a change of order, then for the shift of each letter.",
+  "method": "Find the reordering and the shift from the example, then apply both (reverse them when decoding).",
+  "catch": "RSNMD is tempting and comes from applying the shift but leaving the letters in their original order.",
+  "wrong_options": {
+   "RSNMD": "applying the shift but leaving the letters in their original order",
+   "TONES": "reordering the letters but forgetting to shift them",
+   "UPOFT": "moving the letters in the opposite direction"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 40,
+  "explanation": "From the example, the rule is: the first letter moves to the end, then each letter moves 1 back. For STONE, the reordering gives TONES and the second step gives SNMDR.",
+  "check": "(lambda w: ''.join(chr((ord(c)-65+(-1))%26+65) for c in (lambda s: s[1:]+s[:1])(w)))('STONE')"
+ },
+ {
+  "text": "In a certain code language, MONKEY is written as MPLZDL. How is FLOWER written in that code?",
+  "options": [
+   "PKGQFV",
+   "OLFREW",
+   "NMESDX",
+   "EMNXDS"
+  ],
+  "answer": "NMESDX",
+  "hint": "Compare the example's letters with its code, first for a change of order, then for the shift of each letter.",
+  "method": "Find the reordering and the shift from the example, then apply both (reverse them when decoding).",
+  "catch": "EMNXDS is tempting and comes from applying the shift but leaving the letters in their original order.",
+  "wrong_options": {
+   "EMNXDS": "applying the shift but leaving the letters in their original order",
+   "OLFREW": "reordering the letters but forgetting to shift them",
+   "PKGQFV": "moving the letters in the opposite direction"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 40,
+  "explanation": "From the example, the rule is: each half of the word is reversed, then letters in odd places move 1 back and letters in even places move 1 forward. For FLOWER, the reordering gives OLFREW and the second step gives NMESDX.",
+  "check": "(lambda w: (lambda s: ''.join(chr((ord(c)-65+(-1 if i%2==0 else 1))%26+65) for i,c in enumerate(s)))((lambda s: s[:len(s)//2][::-1]+s[len(s)//2:][::-1])(w)))('FLOWER')"
+ },
+ {
+  "text": "In a certain code, BRIDGE is written as SAEHFF. How is RAJU written in that code?",
+  "options": [
+   "ARUJ",
+   "BQVI",
+   "SZKT",
+   "ZSTK"
+  ],
+  "answer": "BQVI",
+  "hint": "Compare the example's letters with its code, first for a change of order, then for the shift of each letter.",
+  "method": "Find the reordering and the shift from the example, then apply both (reverse them when decoding).",
+  "catch": "SZKT is tempting and comes from applying the shift but leaving the letters in their original order.",
+  "wrong_options": {
+   "SZKT": "applying the shift but leaving the letters in their original order",
+   "ARUJ": "reordering the letters but forgetting to shift them",
+   "ZSTK": "doing the two steps in the opposite order"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 40,
+  "explanation": "From the example, the rule is: the letters are swapped in pairs (1st with 2nd, 3rd with 4th), then letters in odd places move 1 forward and letters in even places move 1 back. For RAJU, the reordering gives ARUJ and the second step gives BQVI.",
+  "check": "(lambda w: (lambda s: ''.join(chr((ord(c)-65+(1 if i%2==0 else -1))%26+65) for i,c in enumerate(s)))((lambda s: ''.join(s[i+1]+s[i] if i+1<len(s) else s[i] for i in range(0,len(s),2)))(w)))('RAJU')"
+ },
+ {
+  "text": "In a certain code, ORANGE is written as SZOFFN. How is MONKEY written in that code?",
+  "options": [
+   "PMLDZL",
+   "NNOJFX",
+   "NOJFXN",
+   "ONKEYM"
+  ],
+  "answer": "PMLDZL",
+  "hint": "Compare the example's letters with its code, first for a change of order, then for the shift of each letter.",
+  "method": "Find the reordering and the shift from the example, then apply both (reverse them when decoding).",
+  "catch": "NNOJFX is tempting and comes from applying the shift but leaving the letters in their original order.",
+  "wrong_options": {
+   "NNOJFX": "applying the shift but leaving the letters in their original order",
+   "ONKEYM": "reordering the letters but forgetting to shift them",
+   "NOJFXN": "doing the two steps in the opposite order"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 40,
+  "explanation": "From the example, the rule is: the first letter moves to the end, then letters in odd places move 1 forward and letters in even places move 1 back. For MONKEY, the reordering gives ONKEYM and the second step gives PMLDZL.",
+  "check": "(lambda w: (lambda s: ''.join(chr((ord(c)-65+(1 if i%2==0 else -1))%26+65) for i,c in enumerate(s)))((lambda s: s[1:]+s[:1])(w)))('MONKEY')"
+ },
+ {
+  "text": "In a code, SILVER is written as QRJKUF. How is BREAD written in that code?",
+  "options": [
+   "DBREA",
+   "AQFBC",
+   "ECSDZ",
+   "CAQFB"
+  ],
+  "answer": "CAQFB",
+  "hint": "Compare the example's letters with its code, first for a change of order, then for the shift of each letter.",
+  "method": "Find the reordering and the shift from the example, then apply both (reverse them when decoding).",
+  "catch": "AQFBC is tempting and comes from applying the shift but leaving the letters in their original order.",
+  "wrong_options": {
+   "AQFBC": "applying the shift but leaving the letters in their original order",
+   "DBREA": "reordering the letters but forgetting to shift them",
+   "ECSDZ": "moving the letters in the opposite direction"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 40,
+  "explanation": "From the example, the rule is: the last letter moves to the front, then vowels move 1 forward and consonants move 1 back. For BREAD, the reordering gives DBREA and the second step gives CAQFB.",
+  "check": "(lambda w: ''.join(chr((ord(c)-65+(1 if c in 'AEIOU' else -1))%26+65) for c in (lambda s: s[-1:]+s[:-1])(w)))('BREAD')"
+ },
+ {
+  "text": "In a code, PENCIL is written as NCPAKN. How is MONKEY written in that code?",
+  "options": [
+   "AMPIGK",
+   "OMPIGW",
+   "WMPIGO",
+   "YONKEM"
+  ],
+  "answer": "AMPIGK",
+  "hint": "Compare the example's letters with its code, first for a change of order, then for the shift of each letter.",
+  "method": "Find the reordering and the shift from the example, then apply both (reverse them when decoding).",
+  "catch": "OMPIGW is tempting and comes from applying the shift but leaving the letters in their original order.",
+  "wrong_options": {
+   "OMPIGW": "applying the shift but leaving the letters in their original order",
+   "YONKEM": "reordering the letters but forgetting to shift them",
+   "WMPIGO": "doing the two steps in the opposite order"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 40,
+  "explanation": "From the example, the rule is: the first and last letters swap places, then letters in odd places move 2 forward and letters in even places move 2 back. For MONKEY, the reordering gives YONKEM and the second step gives AMPIGK.",
+  "check": "(lambda w: (lambda s: ''.join(chr((ord(c)-65+(2 if i%2==0 else -2))%26+65) for i,c in enumerate(s)))((lambda s: s[-1]+s[1:-1]+s[0])(w)))('MONKEY')"
+ },
+ {
+  "text": "In a certain code, HAMMER is coded as 14 and SILVER as 5. How is MARKET written in that code?",
+  "options": [
+   "68",
+   "32",
+   "4",
+   "36"
+  ],
+  "answer": "4",
+  "hint": "Write the alphabet position of each letter in an example word and see how its code is built from them.",
+  "method": "Test simple rules on the examples using alphabet positions, then apply the one that fits every example.",
+  "catch": "68 is tempting and comes from adding the two halves.",
+  "wrong_options": {
+   "68": "adding the two halves",
+   "36": "taking the second half only",
+   "32": "taking the first half only"
+  },
+  "family": "Number coding",
+  "seconds_to_solve": 40,
+  "explanation": "From the examples, the rule is to subtract the sum of the first half's positions from the sum of the second half's. For MARKET: second half 11 + 5 + 20 = 36, first half 13 + 1 + 18 = 32, which gives 4.",
+  "check": "str((lambda w: sum([ord(c)-64 for c in w][len(w)//2:])-sum([ord(c)-64 for c in w][:len(w)//2]))('MARKET'))"
+ },
+ {
+  "text": "In a certain code, CAP is coded as 122 and GITA as 142. How is KAVI written in that code?",
+  "options": [
+   "122",
+   "86",
+   "130",
+   "65"
+  ],
+  "answer": "130",
+  "hint": "Write the alphabet position of each letter in an example word and see how its code is built from them.",
+  "method": "Test simple rules on the examples using alphabet positions, then apply the one that fits every example.",
+  "catch": "86 is tempting and comes from counting from A and doubling.",
+  "wrong_options": {
+   "86": "counting from A and doubling",
+   "65": "counting from Z but forgetting to double",
+   "122": "counting Z as 0 so each value is one less"
+  },
+  "family": "Number coding",
+  "seconds_to_solve": 40,
+  "explanation": "From the examples, the rule is to count the alphabet backwards from Z (Z = 1, A = 26), add the values and double. For KAVI: backward values 16 + 26 + 5 + 18 = 65, doubled, which gives 130.",
+  "check": "str((lambda w: 2*sum(27-p for p in [ord(c)-64 for c in w]))('KAVI'))"
+ },
+ {
+  "text": "In a certain code, COFFEE is coded as 72 and MAN as 39. How is RADAR written in that code?",
+  "options": [
+   "17",
+   "68",
+   "85",
+   "95"
+  ],
+  "answer": "85",
+  "hint": "Write the alphabet position of each letter in an example word and see how its code is built from them.",
+  "method": "Test simple rules on the examples using alphabet positions, then apply the one that fits every example.",
+  "catch": "17 is tempting and comes from giving the difference without multiplying.",
+  "wrong_options": {
+   "17": "giving the difference without multiplying",
+   "95": "adding the largest and smallest before multiplying",
+   "68": "multiplying by one less than the letter count"
+  },
+  "family": "Number coding",
+  "seconds_to_solve": 40,
+  "explanation": "From the examples, the rule is to take the largest position minus the smallest, then multiply by the number of letters. For RADAR: largest 18, smallest 1, difference 17, times 5, which gives 85.",
+  "check": "str((lambda w: (max([ord(c)-64 for c in w])-min([ord(c)-64 for c in w]))*len(w))('RADAR'))"
+ },
+ {
+  "text": "In a certain code, CAKE is coded as 18 and MEERA as 38. How is CANDLE written in that code?",
+  "options": [
+   "13",
+   "2",
+   "40",
+   "39"
+  ],
+  "answer": "40",
+  "hint": "Write the alphabet position of each letter in an example word and see how its code is built from them.",
+  "method": "Test simple rules on the examples using alphabet positions, then apply the one that fits every example.",
+  "catch": "39 is tempting and comes from adding all the positions.",
+  "wrong_options": {
+   "39": "adding all the positions",
+   "2": "taking only the gap between the first and last letters",
+   "13": "taking only the largest gap"
+  },
+  "family": "Number coding",
+  "seconds_to_solve": 40,
+  "explanation": "From the examples, the rule is to add the differences between the positions of neighbouring letters, ignoring sign. For CANDLE: gaps 2 + 13 + 10 + 8 + 7, which gives 40.",
+  "check": "str((lambda w: sum(abs(a-b) for a,b in zip([ord(c)-64 for c in w],[ord(c)-64 for c in w][1:])))('CANDLE'))"
+ },
+ {
+  "text": "In a code language, KNIFE is coded as 31 and CANDLE as 25. How is CAR written in that code?",
+  "options": [
+   "4",
+   "22",
+   "19",
+   "21"
+  ],
+  "answer": "4",
+  "hint": "Write the alphabet position of each letter in an example word and see how its code is built from them.",
+  "method": "Test simple rules on the examples using alphabet positions, then apply the one that fits every example.",
+  "catch": "22 is tempting and comes from giving the full sum.",
+  "wrong_options": {
+   "22": "giving the full sum",
+   "21": "subtracting the smallest position",
+   "19": "subtracting the first position"
+  },
+  "family": "Number coding",
+  "seconds_to_solve": 40,
+  "explanation": "From the examples, the rule is to add the positions, then subtract the largest position. For CAR: 3 + 1 + 18 = 22, minus largest 18, which gives 4.",
+  "check": "str((lambda w: sum([ord(c)-64 for c in w])-max([ord(c)-64 for c in w]))('CAR'))"
+ },
+ {
+  "text": "Starting at the Cinema, Arjun walks 1 block west, turns left and walks 2 blocks, turns left and walks 2 blocks, then turns left and walks 1 block. Where does Arjun end up?",
+  "options": [
+   "Park",
+   "Hospital",
+   "Library",
+   "Market"
+  ],
+  "answer": "Market",
+  "hint": "Find which way north points on the map, then follow each leg from the starting place.",
+  "method": "Fix north from the arrow, track east and north for each leg, then find the place at that crossing.",
+  "catch": "The Hospital comes from turning the wrong way at turn 3.",
+  "wrong_options": {
+   "Hospital": "turning the wrong way at turn 3",
+   "Library": "counting one block too many on leg 2",
+   "Park": "counting one block too many on leg 1"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 55,
+  "explanation": "Take north as the arrow points. From the Cinema the walk goes 1 west, 2 south, 2 east, 1 north, which reaches the Market.",
+  "check": "(lambda e: str(next(n for n, (c, r) in {'Temple': (1, 1), 'Bank': (1, 2), 'Library': (0, 2), 'Hospital': (0, 1), 'School': (0, 4), 'Cinema': (1, 4), 'Market': (0, 3), 'Park': (1, 3), 'Station': (3, 4)}.items() if (c * -1 + r * 0 - -1, c * 0 - r * -1 - 4) == e[1:])))(list(itertools.accumulate([(0, 1), (-1, 2), (-1, 2), (-1, 1)], lambda s, t: ((s[0] + t[0]) % 4, s[1] + t[1] * [0, 1, 0, -1][(s[0] + t[0]) % 4], s[2] + t[1] * [1, 0, -1, 0][(s[0] + t[0]) % 4]), initial=(3, 0, 0)))[-1])",
+  "figure": {
+   "kind": "block_map",
+   "cols": 4,
+   "rows": 5,
+   "north": 180,
+   "places": [
+    {
+     "name": "Temple",
+     "col": 1,
+     "row": 1
+    },
+    {
+     "name": "Bank",
+     "col": 1,
+     "row": 2
+    },
+    {
+     "name": "Library",
+     "col": 0,
+     "row": 2
+    },
+    {
+     "name": "Hospital",
+     "col": 0,
+     "row": 1
+    },
+    {
+     "name": "School",
+     "col": 0,
+     "row": 4
+    },
+    {
+     "name": "Cinema",
+     "col": 1,
+     "row": 4
+    },
+    {
+     "name": "Market",
+     "col": 0,
+     "row": 3
+    },
+    {
+     "name": "Park",
+     "col": 1,
+     "row": 3
+    },
+    {
+     "name": "Station",
+     "col": 3,
+     "row": 4
+    }
+   ]
+  },
+  "figure_alt": "A town map: 4 vertical streets and 5 horizontal streets one block apart, places at the crossings. The north arrow points down the page. Temple at street 2 from the left, row 2 from the top; Bank at street 2 from the left, row 3 from the top; Library at street 1 from the left, row 3 from the top; Hospital at street 1 from the left, row 2 from the top; School at street 1 from the left, row 5 from the top; Cinema at street 2 from the left, row 5 from the top; Market at street 1 from the left, row 4 from the top; Park at street 2 from the left, row 4 from the top; Station at street 4 from the left, row 5 from the top."
+ },
+ {
+  "text": "Starting at the School, Anjali walks 1 block north, turns left and walks 1 block, turns left and walks 2 blocks, then turns left and walks 2 blocks. Where does Anjali end up?",
+  "options": [
+   "Library",
+   "Park",
+   "Cinema",
+   "Temple"
+  ],
+  "answer": "Library",
+  "hint": "Find which way north points on the map, then follow each leg from the starting place.",
+  "method": "Fix north from the arrow, track east and north for each leg, then find the place at that crossing.",
+  "catch": "The Cinema comes from counting one block too many on leg 4.",
+  "wrong_options": {
+   "Cinema": "counting one block too many on leg 4",
+   "Temple": "counting one block too many on leg 3",
+   "Park": "counting one block too many on leg 1"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 55,
+  "explanation": "Take north as the arrow points. From the School the walk goes 1 north, 1 west, 2 south, 2 east, which reaches the Library.",
+  "check": "(lambda e: str(next(n for n, (c, r) in {'Cinema': (1, 4), 'Park': (2, 3), 'School': (2, 2), 'Temple': (0, 3), 'Bank': (2, 4), 'Library': (1, 3)}.items() if (c * 0 + r * 1 - 2, c * 1 - r * 0 - 2) == e[1:])))(list(itertools.accumulate([(0, 1), (-1, 1), (-1, 2), (-1, 2)], lambda s, t: ((s[0] + t[0]) % 4, s[1] + t[1] * [0, 1, 0, -1][(s[0] + t[0]) % 4], s[2] + t[1] * [1, 0, -1, 0][(s[0] + t[0]) % 4]), initial=(0, 0, 0)))[-1])",
+  "figure": {
+   "kind": "block_map",
+   "cols": 4,
+   "rows": 5,
+   "north": 90,
+   "places": [
+    {
+     "name": "Cinema",
+     "col": 1,
+     "row": 4
+    },
+    {
+     "name": "Park",
+     "col": 2,
+     "row": 3
+    },
+    {
+     "name": "School",
+     "col": 2,
+     "row": 2
+    },
+    {
+     "name": "Temple",
+     "col": 0,
+     "row": 3
+    },
+    {
+     "name": "Bank",
+     "col": 2,
+     "row": 4
+    },
+    {
+     "name": "Library",
+     "col": 1,
+     "row": 3
+    }
+   ]
+  },
+  "figure_alt": "A town map: 4 vertical streets and 5 horizontal streets one block apart, places at the crossings. The north arrow points to the right. Cinema at street 2 from the left, row 5 from the top; Park at street 3 from the left, row 4 from the top; School at street 3 from the left, row 3 from the top; Temple at street 1 from the left, row 4 from the top; Bank at street 3 from the left, row 5 from the top; Library at street 2 from the left, row 4 from the top."
+ },
+ {
+  "text": "Starting at the Library, Ravi walks 2 blocks east, turns right and walks 1 block, turns right and walks 1 block, then turns right and walks 1 block. Where does Ravi end up?",
+  "options": [
+   "Hospital",
+   "Library",
+   "Station",
+   "School"
+  ],
+  "answer": "Hospital",
+  "hint": "Find which way north points on the map, then follow each leg from the starting place.",
+  "method": "Fix north from the arrow, track east and north for each leg, then find the place at that crossing.",
+  "catch": "The School comes from reading north as the top of the page.",
+  "wrong_options": {
+   "School": "reading north as the top of the page",
+   "Station": "turning the wrong way at turn 3",
+   "Library": "counting one block too few on leg 1"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 55,
+  "explanation": "Take north as the arrow points. From the Library the walk goes 2 east, 1 south, 1 west, 1 north, which reaches the Hospital.",
+  "check": "(lambda e: str(next(n for n, (c, r) in {'Station': (1, 2), 'Library': (2, 4), 'Market': (2, 0), 'Cinema': (3, 1), 'Bank': (1, 1), 'Hospital': (1, 4), 'School': (3, 4)}.items() if (c * -1 + r * 0 - -2, c * 0 - r * -1 - 4) == e[1:])))(list(itertools.accumulate([(0, 2), (1, 1), (1, 1), (1, 1)], lambda s, t: ((s[0] + t[0]) % 4, s[1] + t[1] * [0, 1, 0, -1][(s[0] + t[0]) % 4], s[2] + t[1] * [1, 0, -1, 0][(s[0] + t[0]) % 4]), initial=(1, 0, 0)))[-1])",
+  "figure": {
+   "kind": "block_map",
+   "cols": 4,
+   "rows": 5,
+   "north": 180,
+   "places": [
+    {
+     "name": "Station",
+     "col": 1,
+     "row": 2
+    },
+    {
+     "name": "Library",
+     "col": 2,
+     "row": 4
+    },
+    {
+     "name": "Market",
+     "col": 2,
+     "row": 0
+    },
+    {
+     "name": "Cinema",
+     "col": 3,
+     "row": 1
+    },
+    {
+     "name": "Bank",
+     "col": 1,
+     "row": 1
+    },
+    {
+     "name": "Hospital",
+     "col": 1,
+     "row": 4
+    },
+    {
+     "name": "School",
+     "col": 3,
+     "row": 4
+    }
+   ]
+  },
+  "figure_alt": "A town map: 4 vertical streets and 5 horizontal streets one block apart, places at the crossings. The north arrow points down the page. Station at street 2 from the left, row 3 from the top; Library at street 3 from the left, row 5 from the top; Market at street 3 from the left, row 1 from the top; Cinema at street 4 from the left, row 2 from the top; Bank at street 2 from the left, row 2 from the top; Hospital at street 2 from the left, row 5 from the top; School at street 4 from the left, row 5 from the top."
+ },
+ {
+  "text": "Starting at the Cinema, Imran walks 2 blocks north, turns left and walks 1 block, turns left and walks 2 blocks, then turns right and walks 1 block. Where does Imran end up?",
+  "options": [
+   "School",
+   "Temple",
+   "Library",
+   "Market"
+  ],
+  "answer": "Temple",
+  "hint": "Find which way north points on the map, then follow each leg from the starting place.",
+  "method": "Fix north from the arrow, track east and north for each leg, then find the place at that crossing.",
+  "catch": "The School comes from counting one block too many on leg 2.",
+  "wrong_options": {
+   "School": "counting one block too many on leg 2",
+   "Market": "counting one block too many on leg 1",
+   "Library": "counting one block too few on leg 1"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 55,
+  "explanation": "Take north as the arrow points. From the Cinema the walk goes 2 north, 1 west, 2 south, 1 west, which reaches the Temple.",
+  "check": "(lambda e: str(next(n for n, (c, r) in {'Library': (3, 2), 'School': (2, 3), 'Temple': (2, 2), 'Park': (3, 3), 'Station': (3, 1), 'Bank': (1, 0), 'Cinema': (2, 0), 'Market': (1, 2)}.items() if (c * 0 + r * -1 - 0, c * -1 - r * 0 - -2) == e[1:])))(list(itertools.accumulate([(0, 2), (-1, 1), (-1, 2), (1, 1)], lambda s, t: ((s[0] + t[0]) % 4, s[1] + t[1] * [0, 1, 0, -1][(s[0] + t[0]) % 4], s[2] + t[1] * [1, 0, -1, 0][(s[0] + t[0]) % 4]), initial=(0, 0, 0)))[-1])",
+  "figure": {
+   "kind": "block_map",
+   "cols": 4,
+   "rows": 4,
+   "north": 270,
+   "places": [
+    {
+     "name": "Library",
+     "col": 3,
+     "row": 2
+    },
+    {
+     "name": "School",
+     "col": 2,
+     "row": 3
+    },
+    {
+     "name": "Temple",
+     "col": 2,
+     "row": 2
+    },
+    {
+     "name": "Park",
+     "col": 3,
+     "row": 3
+    },
+    {
+     "name": "Station",
+     "col": 3,
+     "row": 1
+    },
+    {
+     "name": "Bank",
+     "col": 1,
+     "row": 0
+    },
+    {
+     "name": "Cinema",
+     "col": 2,
+     "row": 0
+    },
+    {
+     "name": "Market",
+     "col": 1,
+     "row": 2
+    }
+   ]
+  },
+  "figure_alt": "A town map: 4 vertical streets and 4 horizontal streets one block apart, places at the crossings. The north arrow points to the left. Library at street 4 from the left, row 3 from the top; School at street 3 from the left, row 4 from the top; Temple at street 3 from the left, row 3 from the top; Park at street 4 from the left, row 4 from the top; Station at street 4 from the left, row 2 from the top; Bank at street 2 from the left, row 1 from the top; Cinema at street 3 from the left, row 1 from the top; Market at street 2 from the left, row 3 from the top."
+ },
+ {
+  "text": "Starting at the Cinema, Imran walks 2 blocks south, turns left and walks 2 blocks, turns left and walks 2 blocks, then turns left and walks 3 blocks. Where does Imran end up?",
+  "options": [
+   "Cinema",
+   "School",
+   "Library",
+   "Park"
+  ],
+  "answer": "Library",
+  "hint": "Find which way north points on the map, then follow each leg from the starting place.",
+  "method": "Fix north from the arrow, track east and north for each leg, then find the place at that crossing.",
+  "catch": "The Park comes from reading north as the top of the page.",
+  "wrong_options": {
+   "Park": "reading north as the top of the page",
+   "School": "counting one block too many on leg 1",
+   "Cinema": "counting one block too many on leg 2"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 55,
+  "explanation": "Take north as the arrow points. From the Cinema the walk goes 2 south, 2 east, 2 north, 3 west, which reaches the Library.",
+  "check": "(lambda e: str(next(n for n, (c, r) in {'Library': (3, 0), 'Market': (1, 0), 'Bank': (0, 2), 'School': (2, 0), 'Station': (3, 3), 'Temple': (1, 3), 'Hospital': (0, 3), 'Cinema': (3, 1), 'Park': (2, 1)}.items() if (c * 0 + r * 1 - 1, c * 1 - r * 0 - 3) == e[1:])))(list(itertools.accumulate([(0, 2), (-1, 2), (-1, 2), (-1, 3)], lambda s, t: ((s[0] + t[0]) % 4, s[1] + t[1] * [0, 1, 0, -1][(s[0] + t[0]) % 4], s[2] + t[1] * [1, 0, -1, 0][(s[0] + t[0]) % 4]), initial=(2, 0, 0)))[-1])",
+  "figure": {
+   "kind": "block_map",
+   "cols": 4,
+   "rows": 4,
+   "north": 90,
+   "places": [
+    {
+     "name": "Library",
+     "col": 3,
+     "row": 0
+    },
+    {
+     "name": "Market",
+     "col": 1,
+     "row": 0
+    },
+    {
+     "name": "Bank",
+     "col": 0,
+     "row": 2
+    },
+    {
+     "name": "School",
+     "col": 2,
+     "row": 0
+    },
+    {
+     "name": "Station",
+     "col": 3,
+     "row": 3
+    },
+    {
+     "name": "Temple",
+     "col": 1,
+     "row": 3
+    },
+    {
+     "name": "Hospital",
+     "col": 0,
+     "row": 3
+    },
+    {
+     "name": "Cinema",
+     "col": 3,
+     "row": 1
+    },
+    {
+     "name": "Park",
+     "col": 2,
+     "row": 1
+    }
+   ]
+  },
+  "figure_alt": "A town map: 4 vertical streets and 4 horizontal streets one block apart, places at the crossings. The north arrow points to the right. Library at street 4 from the left, row 1 from the top; Market at street 2 from the left, row 1 from the top; Bank at street 1 from the left, row 3 from the top; School at street 3 from the left, row 1 from the top; Station at street 4 from the left, row 4 from the top; Temple at street 2 from the left, row 4 from the top; Hospital at street 1 from the left, row 4 from the top; Cinema at street 4 from the left, row 2 from the top; Park at street 3 from the left, row 2 from the top."
+ },
+ {
+  "text": "Starting at the Temple, Rohit walks 1 block east, turns left and walks 2 blocks, then turns left and walks 1 block. Where does Rohit end up?",
+  "options": [
+   "Cinema",
+   "Park",
+   "Library",
+   "School"
+  ],
+  "answer": "Cinema",
+  "hint": "Find which way north points on the map, then follow each leg from the starting place.",
+  "method": "Fix north from the arrow, track east and north for each leg, then find the place at that crossing.",
+  "catch": "The Park comes from counting one block too few on leg 2.",
+  "wrong_options": {
+   "Park": "counting one block too few on leg 2",
+   "Library": "turning the wrong way at turn 2",
+   "School": "counting one block too many on leg 3"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 55,
+  "explanation": "Take north as the arrow points. From the Temple the walk goes 1 east, 2 north, 1 west, which reaches the Cinema.",
+  "check": "(lambda e: str(next(n for n, (c, r) in {'Temple': (1, 1), 'Library': (3, 3), 'School': (3, 0), 'Park': (2, 1), 'Cinema': (3, 1), 'Station': (0, 3)}.items() if (c * 0 + r * 1 - 1, c * 1 - r * 0 - 1) == e[1:])))(list(itertools.accumulate([(0, 1), (-1, 2), (-1, 1)], lambda s, t: ((s[0] + t[0]) % 4, s[1] + t[1] * [0, 1, 0, -1][(s[0] + t[0]) % 4], s[2] + t[1] * [1, 0, -1, 0][(s[0] + t[0]) % 4]), initial=(1, 0, 0)))[-1])",
+  "figure": {
+   "kind": "block_map",
+   "cols": 4,
+   "rows": 4,
+   "north": 90,
+   "places": [
+    {
+     "name": "Temple",
+     "col": 1,
+     "row": 1
+    },
+    {
+     "name": "Library",
+     "col": 3,
+     "row": 3
+    },
+    {
+     "name": "School",
+     "col": 3,
+     "row": 0
+    },
+    {
+     "name": "Park",
+     "col": 2,
+     "row": 1
+    },
+    {
+     "name": "Cinema",
+     "col": 3,
+     "row": 1
+    },
+    {
+     "name": "Station",
+     "col": 0,
+     "row": 3
+    }
+   ]
+  },
+  "figure_alt": "A town map: 4 vertical streets and 4 horizontal streets one block apart, places at the crossings. The north arrow points to the right. Temple at street 2 from the left, row 2 from the top; Library at street 4 from the left, row 4 from the top; School at street 4 from the left, row 1 from the top; Park at street 3 from the left, row 2 from the top; Cinema at street 4 from the left, row 2 from the top; Station at street 1 from the left, row 4 from the top."
+ },
+ {
+  "text": "Starting at the Library, Farah walks 3 blocks south, turns right and walks 2 blocks, then turns right and walks 1 block. Where does Farah end up?",
+  "options": [
+   "Station",
+   "Market",
+   "School",
+   "Hospital"
+  ],
+  "answer": "Market",
+  "hint": "Find which way north points on the map, then follow each leg from the starting place.",
+  "method": "Fix north from the arrow, track east and north for each leg, then find the place at that crossing.",
+  "catch": "The Hospital comes from counting one block too few on leg 2.",
+  "wrong_options": {
+   "Hospital": "counting one block too few on leg 2",
+   "School": "turning the wrong way at turn 2",
+   "Station": "counting one block too few on leg 1"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 55,
+  "explanation": "Take north as the arrow points. From the Library the walk goes 3 south, 2 west, 1 north, which reaches the Market.",
+  "check": "(lambda e: str(next(n for n, (c, r) in {'Hospital': (2, 2), 'Temple': (2, 1), 'Library': (1, 4), 'School': (3, 0), 'Park': (1, 1), 'Station': (3, 3), 'Market': (3, 2)}.items() if (c * -1 + r * 0 - -1, c * 0 - r * -1 - 4) == e[1:])))(list(itertools.accumulate([(0, 3), (1, 2), (1, 1)], lambda s, t: ((s[0] + t[0]) % 4, s[1] + t[1] * [0, 1, 0, -1][(s[0] + t[0]) % 4], s[2] + t[1] * [1, 0, -1, 0][(s[0] + t[0]) % 4]), initial=(2, 0, 0)))[-1])",
+  "figure": {
+   "kind": "block_map",
+   "cols": 4,
+   "rows": 5,
+   "north": 180,
+   "places": [
+    {
+     "name": "Hospital",
+     "col": 2,
+     "row": 2
+    },
+    {
+     "name": "Temple",
+     "col": 2,
+     "row": 1
+    },
+    {
+     "name": "Library",
+     "col": 1,
+     "row": 4
+    },
+    {
+     "name": "School",
+     "col": 3,
+     "row": 0
+    },
+    {
+     "name": "Park",
+     "col": 1,
+     "row": 1
+    },
+    {
+     "name": "Station",
+     "col": 3,
+     "row": 3
+    },
+    {
+     "name": "Market",
+     "col": 3,
+     "row": 2
+    }
+   ]
+  },
+  "figure_alt": "A town map: 4 vertical streets and 5 horizontal streets one block apart, places at the crossings. The north arrow points down the page. Hospital at street 3 from the left, row 3 from the top; Temple at street 3 from the left, row 2 from the top; Library at street 2 from the left, row 5 from the top; School at street 4 from the left, row 1 from the top; Park at street 2 from the left, row 2 from the top; Station at street 4 from the left, row 4 from the top; Market at street 4 from the left, row 3 from the top."
+ },
+ {
+  "text": "Starting at the School, Rohit walks 2 blocks north, turns right and walks 1 block, then turns right and walks 1 block. Where does Rohit end up?",
+  "options": [
+   "Park",
+   "Market",
+   "Library",
+   "Temple"
+  ],
+  "answer": "Park",
+  "hint": "Find which way north points on the map, then follow each leg from the starting place.",
+  "method": "Fix north from the arrow, track east and north for each leg, then find the place at that crossing.",
+  "catch": "The Market comes from counting one block too few on leg 1.",
+  "wrong_options": {
+   "Market": "counting one block too few on leg 1",
+   "Library": "turning the wrong way at every turn",
+   "Temple": "turning the wrong way at turn 1"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 55,
+  "explanation": "Take north as the arrow points. From the School the walk goes 2 north, 1 east, 1 south, which reaches the Park.",
+  "check": "(lambda e: str(next(n for n, (c, r) in {'Library': (2, 1), 'Temple': (2, 3), 'School': (1, 0), 'Station': (1, 1), 'Market': (0, 0), 'Hospital': (3, 0), 'Bank': (3, 1), 'Park': (0, 1)}.items() if (c * -1 + r * 0 - -1, c * 0 - r * -1 - 0) == e[1:])))(list(itertools.accumulate([(0, 2), (1, 1), (1, 1)], lambda s, t: ((s[0] + t[0]) % 4, s[1] + t[1] * [0, 1, 0, -1][(s[0] + t[0]) % 4], s[2] + t[1] * [1, 0, -1, 0][(s[0] + t[0]) % 4]), initial=(0, 0, 0)))[-1])",
+  "figure": {
+   "kind": "block_map",
+   "cols": 4,
+   "rows": 4,
+   "north": 180,
+   "places": [
+    {
+     "name": "Library",
+     "col": 2,
+     "row": 1
+    },
+    {
+     "name": "Temple",
+     "col": 2,
+     "row": 3
+    },
+    {
+     "name": "School",
+     "col": 1,
+     "row": 0
+    },
+    {
+     "name": "Station",
+     "col": 1,
+     "row": 1
+    },
+    {
+     "name": "Market",
+     "col": 0,
+     "row": 0
+    },
+    {
+     "name": "Hospital",
+     "col": 3,
+     "row": 0
+    },
+    {
+     "name": "Bank",
+     "col": 3,
+     "row": 1
+    },
+    {
+     "name": "Park",
+     "col": 0,
+     "row": 1
+    }
+   ]
+  },
+  "figure_alt": "A town map: 4 vertical streets and 4 horizontal streets one block apart, places at the crossings. The north arrow points down the page. Library at street 3 from the left, row 2 from the top; Temple at street 3 from the left, row 4 from the top; School at street 2 from the left, row 1 from the top; Station at street 2 from the left, row 2 from the top; Market at street 1 from the left, row 1 from the top; Hospital at street 4 from the left, row 1 from the top; Bank at street 4 from the left, row 2 from the top; Park at street 1 from the left, row 2 from the top."
+ },
+ {
+  "text": "Starting at the Station, Rohit walks 2 blocks east, turns left and walks 2 blocks, then turns right and walks 2 blocks. In which direction is the Park from where Rohit stops?",
+  "options": [
+   "South",
+   "North-east",
+   "West",
+   "North"
+  ],
+  "answer": "West",
+  "hint": "Locate where the walk ends on the map first, then look at the target from there.",
+  "method": "Fix north from the arrow, find where the walk ends on the map, then compare with the target.",
+  "catch": "South comes from reading north as the top of the page.",
+  "wrong_options": {
+   "South": "reading north as the top of the page",
+   "North": "turning the wrong way at every turn",
+   "North-east": "turning the wrong way at turn 1"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 55,
+  "explanation": "Take north as the arrow points. The walk from the Station goes 2 east, 2 north, 2 east. From that crossing the Park lies to the west.",
+  "check": "(lambda e: {(0, 1): 'North', (1, 1): 'North-east', (1, 0): 'East', (1, -1): 'South-east', (0, -1): 'South', (-1, -1): 'South-west', (-1, 0): 'West', (-1, 1): 'North-west'}[((((2 - 0) * 0 + (3 - 0) * 1 - e[1]) > 0) - (((2 - 0) * 0 + (3 - 0) * 1 - e[1]) < 0), (((2 - 0) * 1 - (3 - 0) * 0 - e[2]) > 0) - (((2 - 0) * 1 - (3 - 0) * 0 - e[2]) < 0))])(list(itertools.accumulate([(0, 2), (-1, 2), (1, 2)], lambda s, t: ((s[0] + t[0]) % 4, s[1] + t[1] * [0, 1, 0, -1][(s[0] + t[0]) % 4], s[2] + t[1] * [1, 0, -1, 0][(s[0] + t[0]) % 4]), initial=(1, 0, 0)))[-1])",
+  "figure": {
+   "kind": "block_map",
+   "cols": 4,
+   "rows": 5,
+   "north": 90,
+   "places": [
+    {
+     "name": "Cinema",
+     "col": 1,
+     "row": 2
+    },
+    {
+     "name": "Station",
+     "col": 0,
+     "row": 0
+    },
+    {
+     "name": "Park",
+     "col": 2,
+     "row": 3
+    },
+    {
+     "name": "Temple",
+     "col": 3,
+     "row": 3
+    },
+    {
+     "name": "Library",
+     "col": 3,
+     "row": 2
+    },
+    {
+     "name": "School",
+     "col": 2,
+     "row": 2
+    },
+    {
+     "name": "Market",
+     "col": 0,
+     "row": 3
+    },
+    {
+     "name": "Hospital",
+     "col": 0,
+     "row": 1
+    },
+    {
+     "name": "Bank",
+     "col": 3,
+     "row": 4
+    }
+   ]
+  },
+  "figure_alt": "A town map: 4 vertical streets and 5 horizontal streets one block apart, places at the crossings. The north arrow points to the right. Cinema at street 2 from the left, row 3 from the top; Station at street 1 from the left, row 1 from the top; Park at street 3 from the left, row 4 from the top; Temple at street 4 from the left, row 4 from the top; Library at street 4 from the left, row 3 from the top; School at street 3 from the left, row 3 from the top; Market at street 1 from the left, row 4 from the top; Hospital at street 1 from the left, row 2 from the top; Bank at street 4 from the left, row 5 from the top."
+ },
+ {
+  "text": "Starting at the Station, Meera walks 2 blocks north, turns left and walks 3 blocks, then turns left and walks 1 block. In which direction is the Temple from where Meera stops?",
+  "options": [
+   "West",
+   "South",
+   "South-west",
+   "East"
+  ],
+  "answer": "South",
+  "hint": "Locate where the walk ends on the map first, then look at the target from there.",
+  "method": "Fix north from the arrow, find where the walk ends on the map, then compare with the target.",
+  "catch": "East comes from reading north as the top of the page.",
+  "wrong_options": {
+   "East": "reading north as the top of the page",
+   "West": "turning the wrong way at every turn",
+   "South-west": "turning the wrong way at turn 1"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 55,
+  "explanation": "Take north as the arrow points. The walk from the Station goes 2 north, 3 west, 1 south. From that crossing the Temple lies to the south.",
+  "check": "(lambda e: {(0, 1): 'North', (1, 1): 'North-east', (1, 0): 'East', (1, -1): 'South-east', (0, -1): 'South', (-1, -1): 'South-west', (-1, 0): 'West', (-1, 1): 'North-west'}[((((3 - 0) * -1 + (1 - 2) * 0 - e[1]) > 0) - (((3 - 0) * -1 + (1 - 2) * 0 - e[1]) < 0), (((3 - 0) * 0 - (1 - 2) * -1 - e[2]) > 0) - (((3 - 0) * 0 - (1 - 2) * -1 - e[2]) < 0))])(list(itertools.accumulate([(0, 2), (-1, 3), (-1, 1)], lambda s, t: ((s[0] + t[0]) % 4, s[1] + t[1] * [0, 1, 0, -1][(s[0] + t[0]) % 4], s[2] + t[1] * [1, 0, -1, 0][(s[0] + t[0]) % 4]), initial=(0, 0, 0)))[-1])",
+  "figure": {
+   "kind": "block_map",
+   "cols": 4,
+   "rows": 5,
+   "north": 180,
+   "places": [
+    {
+     "name": "Hospital",
+     "col": 2,
+     "row": 3
+    },
+    {
+     "name": "Station",
+     "col": 0,
+     "row": 2
+    },
+    {
+     "name": "Bank",
+     "col": 3,
+     "row": 4
+    },
+    {
+     "name": "Market",
+     "col": 0,
+     "row": 3
+    },
+    {
+     "name": "Park",
+     "col": 1,
+     "row": 2
+    },
+    {
+     "name": "Temple",
+     "col": 3,
+     "row": 1
+    }
+   ]
+  },
+  "figure_alt": "A town map: 4 vertical streets and 5 horizontal streets one block apart, places at the crossings. The north arrow points down the page. Hospital at street 3 from the left, row 4 from the top; Station at street 1 from the left, row 3 from the top; Bank at street 4 from the left, row 5 from the top; Market at street 1 from the left, row 4 from the top; Park at street 2 from the left, row 3 from the top; Temple at street 4 from the left, row 2 from the top."
+ },
+ {
+  "text": "Starting at the Library, Divya walks 2 blocks west, turns left and walks 2 blocks, then turns left and walks 2 blocks. In which direction is the Market from where Divya stops?",
+  "options": [
+   "North-east",
+   "North-west",
+   "South-east",
+   "South"
+  ],
+  "answer": "North-west",
+  "hint": "Locate where the walk ends on the map first, then look at the target from there.",
+  "method": "Fix north from the arrow, find where the walk ends on the map, then compare with the target.",
+  "catch": "North-east comes from reading north as the top of the page.",
+  "wrong_options": {
+   "North-east": "reading north as the top of the page",
+   "South": "turning the wrong way at every turn",
+   "South-east": "turning the wrong way at turn 1"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 55,
+  "explanation": "Take north as the arrow points. The walk from the Library goes 2 west, 2 south, 2 east. From that crossing the Market lies to the north-west.",
+  "check": "(lambda e: {(0, 1): 'North', (1, 1): 'North-east', (1, 0): 'East', (1, -1): 'South-east', (0, -1): 'South', (-1, -1): 'South-west', (-1, 0): 'West', (-1, 1): 'North-west'}[((((2 - 1) * 0 + (2 - 1) * -1 - e[1]) > 0) - (((2 - 1) * 0 + (2 - 1) * -1 - e[1]) < 0), (((2 - 1) * -1 - (2 - 1) * 0 - e[2]) > 0) - (((2 - 1) * -1 - (2 - 1) * 0 - e[2]) < 0))])(list(itertools.accumulate([(0, 2), (-1, 2), (-1, 2)], lambda s, t: ((s[0] + t[0]) % 4, s[1] + t[1] * [0, 1, 0, -1][(s[0] + t[0]) % 4], s[2] + t[1] * [1, 0, -1, 0][(s[0] + t[0]) % 4]), initial=(3, 0, 0)))[-1])",
+  "figure": {
+   "kind": "block_map",
+   "cols": 4,
+   "rows": 5,
+   "north": 270,
+   "places": [
+    {
+     "name": "Library",
+     "col": 1,
+     "row": 1
+    },
+    {
+     "name": "Station",
+     "col": 3,
+     "row": 1
+    },
+    {
+     "name": "Cinema",
+     "col": 0,
+     "row": 1
+    },
+    {
+     "name": "Hospital",
+     "col": 0,
+     "row": 4
+    },
+    {
+     "name": "Bank",
+     "col": 3,
+     "row": 2
+    },
+    {
+     "name": "Market",
+     "col": 2,
+     "row": 2
+    },
+    {
+     "name": "Temple",
+     "col": 1,
+     "row": 4
+    }
+   ]
+  },
+  "figure_alt": "A town map: 4 vertical streets and 5 horizontal streets one block apart, places at the crossings. The north arrow points to the left. Library at street 2 from the left, row 2 from the top; Station at street 4 from the left, row 2 from the top; Cinema at street 1 from the left, row 2 from the top; Hospital at street 1 from the left, row 5 from the top; Bank at street 4 from the left, row 3 from the top; Market at street 3 from the left, row 3 from the top; Temple at street 2 from the left, row 5 from the top."
+ },
+ {
+  "text": "Anita is the wife of Amit, but she is not in the figure. Look at the family tree. How is Asha related to Anita?",
+  "options": [
+   "Nephew",
+   "Sister",
+   "Niece",
+   "Granddaughter"
+  ],
+  "answer": "Niece",
+  "hint": "Find Anita on the tree and walk to Asha one link at a time.",
+  "method": "Go from the second person to the first one link at a time, then name the final relation.",
+  "catch": "Granddaughter comes from going one generation too low.",
+  "wrong_options": {
+   "Granddaughter": "going one generation too low",
+   "Nephew": "giving the relation for the opposite gender",
+   "Sister": "going one generation too high"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 55,
+  "explanation": "Starting from Anita: Amit is the husband of Anita, Ravi is the father of Amit, Geeta is the daughter of Ravi, Asha is the daughter of Geeta. So Asha is the niece of Anita.",
+  "check": "(lambda par, sp, sx, x, y, T: (lambda nb: (lambda ex: sorted({T[s][sx[p[-1]] == 'F'] for L in itertools.accumulate(range(4), lambda L, _: ex(L), initial=[([y], '')]) for p, s in L if p[-1] == x and s in T})[0])(lambda L: [(p + [n], s + k) for p, s in L for k in 'PCS' for n in nb(p[-1], k) if n not in p]))(lambda a, k: list(par.get(a, ())) if k == 'P' else ([c for c, ps in par.items() if a in ps] if k == 'C' else ([sp[a]] if a in sp else []))))({'Amit': ('Ravi', 'Sita'), 'Asha': ('Dev', 'Geeta'), 'Geeta': ('Ravi', 'Sita'), 'Lata': ('Dev', 'Geeta'), 'Neha': ('Dev', 'Geeta')}, {'Amit': 'Anita', 'Anita': 'Amit', 'Dev': 'Geeta', 'Geeta': 'Dev', 'Ravi': 'Sita', 'Sita': 'Ravi'}, {'Amit': 'M', 'Anita': 'F', 'Asha': 'F', 'Dev': 'M', 'Geeta': 'F', 'Lata': 'F', 'Neha': 'F', 'Ravi': 'M', 'Sita': 'F'}, 'Asha', 'Anita', {'P': ('Father', 'Mother'), 'C': ('Son', 'Daughter'), 'S': ('Husband', 'Wife'), 'PP': ('Grandfather', 'Grandmother'), 'CC': ('Grandson', 'Granddaughter'), 'PC': ('Brother', 'Sister'), 'PPC': ('Uncle', 'Aunt'), 'PPCS': ('Uncle', 'Aunt'), 'PCC': ('Nephew', 'Niece'), 'SPCC': ('Nephew', 'Niece'), 'PCS': ('Brother-in-law', 'Sister-in-law'), 'SPC': ('Brother-in-law', 'Sister-in-law'), 'SP': ('Father-in-law', 'Mother-in-law'), 'CS': ('Son-in-law', 'Daughter-in-law'), 'PPCC': ('Cousin', 'Cousin')})",
+  "figure": {
+   "kind": "family_tree",
+   "people": [
+    {
+     "id": "Dev",
+     "name": "Dev",
+     "sex": "M",
+     "row": 1,
+     "col": 0.5
+    },
+    {
+     "id": "Geeta",
+     "name": "Geeta",
+     "sex": "F",
+     "row": 1,
+     "col": 1.5
+    },
+    {
+     "id": "Neha",
+     "name": "Neha",
+     "sex": "F",
+     "row": 2,
+     "col": 0.0
+    },
+    {
+     "id": "Asha",
+     "name": "Asha",
+     "sex": "F",
+     "row": 2,
+     "col": 1.0
+    },
+    {
+     "id": "Lata",
+     "name": "Lata",
+     "sex": "F",
+     "row": 2,
+     "col": 2.0
+    },
+    {
+     "id": "Amit",
+     "name": "Amit",
+     "sex": "M",
+     "row": 1,
+     "col": 3.2
+    },
+    {
+     "id": "Ravi",
+     "name": "Ravi",
+     "sex": "M",
+     "row": 0,
+     "col": 1.1
+    },
+    {
+     "id": "Sita",
+     "name": "Sita",
+     "sex": "F",
+     "row": 0,
+     "col": 2.1
+    }
+   ],
+   "couples": [
+    {
+     "a": "Ravi",
+     "b": "Sita",
+     "children": [
+      "Geeta",
+      "Amit"
+     ]
+    },
+    {
+     "a": "Dev",
+     "b": "Geeta",
+     "children": [
+      "Neha",
+      "Asha",
+      "Lata"
+     ]
+    }
+   ]
+  },
+  "figure_alt": "A family tree. Men are squares, women are circles, a double line joins a married couple and a line from the couple goes down to their children. Ravi (man) is married to Sita (woman); their children are Geeta (woman), Amit (man). Dev (man) is married to Geeta (woman); their children are Neha (woman), Asha (woman), Lata (woman). Anita is the wife of Amit, but she is not in the figure."
+ },
+ {
+  "text": "Vivek is the husband of Isha, but he is not in the figure. Look at the family tree. How is Vivek related to Geeta?",
+  "options": [
+   "Brother",
+   "Aunt",
+   "Uncle",
+   "Niece"
+  ],
+  "answer": "Uncle",
+  "hint": "Find Geeta on the tree and walk to Vivek one link at a time.",
+  "method": "Go from the second person to the first one link at a time, then name the final relation.",
+  "catch": "Niece comes from reading the relation the wrong way round, from Geeta to Vivek.",
+  "wrong_options": {
+   "Niece": "reading the relation the wrong way round, from Geeta to Vivek",
+   "Brother": "going one generation too low",
+   "Aunt": "giving the relation for the opposite gender"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 55,
+  "explanation": "Starting from Geeta: Tara is the mother of Geeta, Vijay is the father of Tara, Isha is the daughter of Vijay, Vivek is the husband of Isha. So Vivek is the uncle of Geeta.",
+  "check": "(lambda par, sp, sx, x, y, T: (lambda nb: (lambda ex: sorted({T[s][sx[p[-1]] == 'F'] for L in itertools.accumulate(range(4), lambda L, _: ex(L), initial=[([y], '')]) for p, s in L if p[-1] == x and s in T})[0])(lambda L: [(p + [n], s + k) for p, s in L for k in 'PCS' for n in nb(p[-1], k) if n not in p]))(lambda a, k: list(par.get(a, ())) if k == 'P' else ([c for c, ps in par.items() if a in ps] if k == 'C' else ([sp[a]] if a in sp else []))))({'Geeta': ('Yash', 'Tara'), 'Harsh': ('Yash', 'Tara'), 'Isha': ('Vijay', 'Neha'), 'Rahul': ('Yash', 'Tara'), 'Tara': ('Vijay', 'Neha')}, {'Isha': 'Vivek', 'Neha': 'Vijay', 'Tara': 'Yash', 'Vijay': 'Neha', 'Vivek': 'Isha', 'Yash': 'Tara'}, {'Geeta': 'F', 'Harsh': 'M', 'Isha': 'F', 'Neha': 'F', 'Rahul': 'M', 'Tara': 'F', 'Vijay': 'M', 'Vivek': 'M', 'Yash': 'M'}, 'Vivek', 'Geeta', {'P': ('Father', 'Mother'), 'C': ('Son', 'Daughter'), 'S': ('Husband', 'Wife'), 'PP': ('Grandfather', 'Grandmother'), 'CC': ('Grandson', 'Granddaughter'), 'PC': ('Brother', 'Sister'), 'PPC': ('Uncle', 'Aunt'), 'PPCS': ('Uncle', 'Aunt'), 'PCC': ('Nephew', 'Niece'), 'SPCC': ('Nephew', 'Niece'), 'PCS': ('Brother-in-law', 'Sister-in-law'), 'SPC': ('Brother-in-law', 'Sister-in-law'), 'SP': ('Father-in-law', 'Mother-in-law'), 'CS': ('Son-in-law', 'Daughter-in-law'), 'PPCC': ('Cousin', 'Cousin')})",
+  "figure": {
+   "kind": "family_tree",
+   "people": [
+    {
+     "id": "Yash",
+     "name": "Yash",
+     "sex": "M",
+     "row": 1,
+     "col": 0.5
+    },
+    {
+     "id": "Tara",
+     "name": "Tara",
+     "sex": "F",
+     "row": 1,
+     "col": 1.5
+    },
+    {
+     "id": "Geeta",
+     "name": "Geeta",
+     "sex": "F",
+     "row": 2,
+     "col": 0.0
+    },
+    {
+     "id": "Rahul",
+     "name": "Rahul",
+     "sex": "M",
+     "row": 2,
+     "col": 1.0
+    },
+    {
+     "id": "Harsh",
+     "name": "Harsh",
+     "sex": "M",
+     "row": 2,
+     "col": 2.0
+    },
+    {
+     "id": "Isha",
+     "name": "Isha",
+     "sex": "F",
+     "row": 1,
+     "col": 3.2
+    },
+    {
+     "id": "Vijay",
+     "name": "Vijay",
+     "sex": "M",
+     "row": 0,
+     "col": 1.1
+    },
+    {
+     "id": "Neha",
+     "name": "Neha",
+     "sex": "F",
+     "row": 0,
+     "col": 2.1
+    }
+   ],
+   "couples": [
+    {
+     "a": "Vijay",
+     "b": "Neha",
+     "children": [
+      "Tara",
+      "Isha"
+     ]
+    },
+    {
+     "a": "Yash",
+     "b": "Tara",
+     "children": [
+      "Geeta",
+      "Rahul",
+      "Harsh"
+     ]
+    }
+   ]
+  },
+  "figure_alt": "A family tree. Men are squares, women are circles, a double line joins a married couple and a line from the couple goes down to their children. Vijay (man) is married to Neha (woman); their children are Tara (woman), Isha (woman). Yash (man) is married to Tara (woman); their children are Geeta (woman), Rahul (man), Harsh (man). Vivek is the husband of Isha, but he is not in the figure."
+ },
+ {
+  "text": "Geeta is the wife of Manoj, but she is not in the figure. Look at the family tree. How is Pooja related to Geeta?",
+  "options": [
+   "Nephew",
+   "Niece",
+   "Aunt",
+   "Granddaughter"
+  ],
+  "answer": "Niece",
+  "hint": "Find Geeta on the tree and walk to Pooja one link at a time.",
+  "method": "Go from the second person to the first one link at a time, then name the final relation.",
+  "catch": "Nephew comes from giving the relation for the opposite gender.",
+  "wrong_options": {
+   "Nephew": "giving the relation for the opposite gender",
+   "Granddaughter": "going one generation too low",
+   "Aunt": "reading the relation the wrong way round, from Geeta to Pooja"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 55,
+  "explanation": "Starting from Geeta: Manoj is the husband of Geeta, Arjun is the father of Manoj, Asha is the daughter of Arjun, Pooja is the daughter of Asha. So Pooja is the niece of Geeta.",
+  "check": "(lambda par, sp, sx, x, y, T: (lambda nb: (lambda ex: sorted({T[s][sx[p[-1]] == 'F'] for L in itertools.accumulate(range(4), lambda L, _: ex(L), initial=[([y], '')]) for p, s in L if p[-1] == x and s in T})[0])(lambda L: [(p + [n], s + k) for p, s in L for k in 'PCS' for n in nb(p[-1], k) if n not in p]))(lambda a, k: list(par.get(a, ())) if k == 'P' else ([c for c, ps in par.items() if a in ps] if k == 'C' else ([sp[a]] if a in sp else []))))({'Asha': ('Arjun', 'Anita'), 'Manoj': ('Arjun', 'Anita'), 'Pooja': ('Kiran', 'Asha')}, {'Anita': 'Arjun', 'Arjun': 'Anita', 'Asha': 'Kiran', 'Geeta': 'Manoj', 'Kiran': 'Asha', 'Manoj': 'Geeta'}, {'Anita': 'F', 'Arjun': 'M', 'Asha': 'F', 'Geeta': 'F', 'Kiran': 'M', 'Manoj': 'M', 'Pooja': 'F'}, 'Pooja', 'Geeta', {'P': ('Father', 'Mother'), 'C': ('Son', 'Daughter'), 'S': ('Husband', 'Wife'), 'PP': ('Grandfather', 'Grandmother'), 'CC': ('Grandson', 'Granddaughter'), 'PC': ('Brother', 'Sister'), 'PPC': ('Uncle', 'Aunt'), 'PPCS': ('Uncle', 'Aunt'), 'PCC': ('Nephew', 'Niece'), 'SPCC': ('Nephew', 'Niece'), 'PCS': ('Brother-in-law', 'Sister-in-law'), 'SPC': ('Brother-in-law', 'Sister-in-law'), 'SP': ('Father-in-law', 'Mother-in-law'), 'CS': ('Son-in-law', 'Daughter-in-law'), 'PPCC': ('Cousin', 'Cousin')})",
+  "figure": {
+   "kind": "family_tree",
+   "people": [
+    {
+     "id": "Kiran",
+     "name": "Kiran",
+     "sex": "M",
+     "row": 1,
+     "col": 0.0
+    },
+    {
+     "id": "Asha",
+     "name": "Asha",
+     "sex": "F",
+     "row": 1,
+     "col": 1.0
+    },
+    {
+     "id": "Pooja",
+     "name": "Pooja",
+     "sex": "F",
+     "row": 2,
+     "col": 0.5
+    },
+    {
+     "id": "Manoj",
+     "name": "Manoj",
+     "sex": "M",
+     "row": 1,
+     "col": 2.2
+    },
+    {
+     "id": "Arjun",
+     "name": "Arjun",
+     "sex": "M",
+     "row": 0,
+     "col": 0.6
+    },
+    {
+     "id": "Anita",
+     "name": "Anita",
+     "sex": "F",
+     "row": 0,
+     "col": 1.6
+    }
+   ],
+   "couples": [
+    {
+     "a": "Arjun",
+     "b": "Anita",
+     "children": [
+      "Asha",
+      "Manoj"
+     ]
+    },
+    {
+     "a": "Kiran",
+     "b": "Asha",
+     "children": [
+      "Pooja"
+     ]
+    }
+   ]
+  },
+  "figure_alt": "A family tree. Men are squares, women are circles, a double line joins a married couple and a line from the couple goes down to their children. Arjun (man) is married to Anita (woman); their children are Asha (woman), Manoj (man). Kiran (man) is married to Asha (woman); their children are Pooja (woman). Geeta is the wife of Manoj, but she is not in the figure."
+ },
+ {
+  "text": "Seema is the wife of Dev, but she is not in the figure. Look at the family tree. How is Manoj related to Seema?",
+  "options": [
+   "Grandson",
+   "Niece",
+   "Nephew",
+   "Aunt"
+  ],
+  "answer": "Nephew",
+  "hint": "Find Seema on the tree and walk to Manoj one link at a time.",
+  "method": "Go from the second person to the first one link at a time, then name the final relation.",
+  "catch": "Niece comes from giving the relation for the opposite gender.",
+  "wrong_options": {
+   "Niece": "giving the relation for the opposite gender",
+   "Aunt": "reading the relation the wrong way round, from Seema to Manoj",
+   "Grandson": "going one generation too low"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 55,
+  "explanation": "Starting from Seema: Dev is the husband of Seema, Rahul is the father of Dev, Amit is the son of Rahul, Manoj is the son of Amit. So Manoj is the nephew of Seema.",
+  "check": "(lambda par, sp, sx, x, y, T: (lambda nb: (lambda ex: sorted({T[s][sx[p[-1]] == 'F'] for L in itertools.accumulate(range(4), lambda L, _: ex(L), initial=[([y], '')]) for p, s in L if p[-1] == x and s in T})[0])(lambda L: [(p + [n], s + k) for p, s in L for k in 'PCS' for n in nb(p[-1], k) if n not in p]))(lambda a, k: list(par.get(a, ())) if k == 'P' else ([c for c, ps in par.items() if a in ps] if k == 'C' else ([sp[a]] if a in sp else []))))({'Amit': ('Rahul', 'Asha'), 'Arjun': ('Amit', 'Nisha'), 'Dev': ('Rahul', 'Asha'), 'Manoj': ('Amit', 'Nisha'), 'Tara': ('Amit', 'Nisha')}, {'Amit': 'Nisha', 'Asha': 'Rahul', 'Dev': 'Seema', 'Nisha': 'Amit', 'Rahul': 'Asha', 'Seema': 'Dev'}, {'Amit': 'M', 'Arjun': 'M', 'Asha': 'F', 'Dev': 'M', 'Manoj': 'M', 'Nisha': 'F', 'Rahul': 'M', 'Seema': 'F', 'Tara': 'F'}, 'Manoj', 'Seema', {'P': ('Father', 'Mother'), 'C': ('Son', 'Daughter'), 'S': ('Husband', 'Wife'), 'PP': ('Grandfather', 'Grandmother'), 'CC': ('Grandson', 'Granddaughter'), 'PC': ('Brother', 'Sister'), 'PPC': ('Uncle', 'Aunt'), 'PPCS': ('Uncle', 'Aunt'), 'PCC': ('Nephew', 'Niece'), 'SPCC': ('Nephew', 'Niece'), 'PCS': ('Brother-in-law', 'Sister-in-law'), 'SPC': ('Brother-in-law', 'Sister-in-law'), 'SP': ('Father-in-law', 'Mother-in-law'), 'CS': ('Son-in-law', 'Daughter-in-law'), 'PPCC': ('Cousin', 'Cousin')})",
+  "figure": {
+   "kind": "family_tree",
+   "people": [
+    {
+     "id": "Amit",
+     "name": "Amit",
+     "sex": "M",
+     "row": 1,
+     "col": 0.5
+    },
+    {
+     "id": "Nisha",
+     "name": "Nisha",
+     "sex": "F",
+     "row": 1,
+     "col": 1.5
+    },
+    {
+     "id": "Tara",
+     "name": "Tara",
+     "sex": "F",
+     "row": 2,
+     "col": 0.0
+    },
+    {
+     "id": "Manoj",
+     "name": "Manoj",
+     "sex": "M",
+     "row": 2,
+     "col": 1.0
+    },
+    {
+     "id": "Arjun",
+     "name": "Arjun",
+     "sex": "M",
+     "row": 2,
+     "col": 2.0
+    },
+    {
+     "id": "Dev",
+     "name": "Dev",
+     "sex": "M",
+     "row": 1,
+     "col": 3.2
+    },
+    {
+     "id": "Rahul",
+     "name": "Rahul",
+     "sex": "M",
+     "row": 0,
+     "col": 1.1
+    },
+    {
+     "id": "Asha",
+     "name": "Asha",
+     "sex": "F",
+     "row": 0,
+     "col": 2.1
+    }
+   ],
+   "couples": [
+    {
+     "a": "Rahul",
+     "b": "Asha",
+     "children": [
+      "Amit",
+      "Dev"
+     ]
+    },
+    {
+     "a": "Amit",
+     "b": "Nisha",
+     "children": [
+      "Tara",
+      "Manoj",
+      "Arjun"
+     ]
+    }
+   ]
+  },
+  "figure_alt": "A family tree. Men are squares, women are circles, a double line joins a married couple and a line from the couple goes down to their children. Rahul (man) is married to Asha (woman); their children are Amit (man), Dev (man). Amit (man) is married to Nisha (woman); their children are Tara (woman), Manoj (man), Arjun (man). Seema is the wife of Dev, but she is not in the figure."
+ },
+ {
+  "text": "Geeta is the wife of Manoj, but she is not in the figure. Look at the family tree. How is Geeta related to Pooja?",
+  "options": [
+   "Aunt",
+   "Sister",
+   "Grandmother",
+   "Niece"
+  ],
+  "answer": "Aunt",
+  "hint": "Find Pooja on the tree and walk to Geeta one link at a time.",
+  "method": "Go from the second person to the first one link at a time, then name the final relation.",
+  "catch": "Sister comes from going one generation too low.",
+  "wrong_options": {
+   "Sister": "going one generation too low",
+   "Grandmother": "going one generation too high",
+   "Niece": "reading the relation the wrong way round, from Pooja to Geeta"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 55,
+  "explanation": "Starting from Pooja: Asha is the mother of Pooja, Arjun is the father of Asha, Manoj is the son of Arjun, Geeta is the wife of Manoj. So Geeta is the aunt of Pooja.",
+  "check": "(lambda par, sp, sx, x, y, T: (lambda nb: (lambda ex: sorted({T[s][sx[p[-1]] == 'F'] for L in itertools.accumulate(range(4), lambda L, _: ex(L), initial=[([y], '')]) for p, s in L if p[-1] == x and s in T})[0])(lambda L: [(p + [n], s + k) for p, s in L for k in 'PCS' for n in nb(p[-1], k) if n not in p]))(lambda a, k: list(par.get(a, ())) if k == 'P' else ([c for c, ps in par.items() if a in ps] if k == 'C' else ([sp[a]] if a in sp else []))))({'Asha': ('Arjun', 'Anita'), 'Manoj': ('Arjun', 'Anita'), 'Pooja': ('Kiran', 'Asha')}, {'Anita': 'Arjun', 'Arjun': 'Anita', 'Asha': 'Kiran', 'Geeta': 'Manoj', 'Kiran': 'Asha', 'Manoj': 'Geeta'}, {'Anita': 'F', 'Arjun': 'M', 'Asha': 'F', 'Geeta': 'F', 'Kiran': 'M', 'Manoj': 'M', 'Pooja': 'F'}, 'Geeta', 'Pooja', {'P': ('Father', 'Mother'), 'C': ('Son', 'Daughter'), 'S': ('Husband', 'Wife'), 'PP': ('Grandfather', 'Grandmother'), 'CC': ('Grandson', 'Granddaughter'), 'PC': ('Brother', 'Sister'), 'PPC': ('Uncle', 'Aunt'), 'PPCS': ('Uncle', 'Aunt'), 'PCC': ('Nephew', 'Niece'), 'SPCC': ('Nephew', 'Niece'), 'PCS': ('Brother-in-law', 'Sister-in-law'), 'SPC': ('Brother-in-law', 'Sister-in-law'), 'SP': ('Father-in-law', 'Mother-in-law'), 'CS': ('Son-in-law', 'Daughter-in-law'), 'PPCC': ('Cousin', 'Cousin')})",
+  "figure": {
+   "kind": "family_tree",
+   "people": [
+    {
+     "id": "Kiran",
+     "name": "Kiran",
+     "sex": "M",
+     "row": 1,
+     "col": 0.0
+    },
+    {
+     "id": "Asha",
+     "name": "Asha",
+     "sex": "F",
+     "row": 1,
+     "col": 1.0
+    },
+    {
+     "id": "Pooja",
+     "name": "Pooja",
+     "sex": "F",
+     "row": 2,
+     "col": 0.5
+    },
+    {
+     "id": "Manoj",
+     "name": "Manoj",
+     "sex": "M",
+     "row": 1,
+     "col": 2.2
+    },
+    {
+     "id": "Arjun",
+     "name": "Arjun",
+     "sex": "M",
+     "row": 0,
+     "col": 0.6
+    },
+    {
+     "id": "Anita",
+     "name": "Anita",
+     "sex": "F",
+     "row": 0,
+     "col": 1.6
+    }
+   ],
+   "couples": [
+    {
+     "a": "Arjun",
+     "b": "Anita",
+     "children": [
+      "Asha",
+      "Manoj"
+     ]
+    },
+    {
+     "a": "Kiran",
+     "b": "Asha",
+     "children": [
+      "Pooja"
+     ]
+    }
+   ]
+  },
+  "figure_alt": "A family tree. Men are squares, women are circles, a double line joins a married couple and a line from the couple goes down to their children. Arjun (man) is married to Anita (woman); their children are Asha (woman), Manoj (man). Kiran (man) is married to Asha (woman); their children are Pooja (woman). Geeta is the wife of Manoj, but she is not in the figure."
+ },
+ {
+  "text": "Karan is the husband of Priya, but he is not in the figure. Look at the family tree. How is Karan related to Dev?",
+  "options": [
+   "Brother",
+   "Uncle",
+   "Aunt",
+   "Grandfather"
+  ],
+  "answer": "Uncle",
+  "hint": "Find Dev on the tree and walk to Karan one link at a time.",
+  "method": "Go from the second person to the first one link at a time, then name the final relation.",
+  "catch": "Grandfather comes from going one generation too high.",
+  "wrong_options": {
+   "Grandfather": "going one generation too high",
+   "Aunt": "giving the relation for the opposite gender",
+   "Brother": "going one generation too low"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 55,
+  "explanation": "Starting from Dev: Mala is the mother of Dev, Amit is the father of Mala, Priya is the daughter of Amit, Karan is the husband of Priya. So Karan is the uncle of Dev.",
+  "check": "(lambda par, sp, sx, x, y, T: (lambda nb: (lambda ex: sorted({T[s][sx[p[-1]] == 'F'] for L in itertools.accumulate(range(4), lambda L, _: ex(L), initial=[([y], '')]) for p, s in L if p[-1] == x and s in T})[0])(lambda L: [(p + [n], s + k) for p, s in L for k in 'PCS' for n in nb(p[-1], k) if n not in p]))(lambda a, k: list(par.get(a, ())) if k == 'P' else ([c for c, ps in par.items() if a in ps] if k == 'C' else ([sp[a]] if a in sp else []))))({'Dev': ('Yash', 'Mala'), 'Mala': ('Amit', 'Swati'), 'Priya': ('Amit', 'Swati'), 'Tarun': ('Yash', 'Mala'), 'Varun': ('Yash', 'Mala')}, {'Amit': 'Swati', 'Karan': 'Priya', 'Mala': 'Yash', 'Priya': 'Karan', 'Swati': 'Amit', 'Yash': 'Mala'}, {'Amit': 'M', 'Dev': 'M', 'Karan': 'M', 'Mala': 'F', 'Priya': 'F', 'Swati': 'F', 'Tarun': 'M', 'Varun': 'M', 'Yash': 'M'}, 'Karan', 'Dev', {'P': ('Father', 'Mother'), 'C': ('Son', 'Daughter'), 'S': ('Husband', 'Wife'), 'PP': ('Grandfather', 'Grandmother'), 'CC': ('Grandson', 'Granddaughter'), 'PC': ('Brother', 'Sister'), 'PPC': ('Uncle', 'Aunt'), 'PPCS': ('Uncle', 'Aunt'), 'PCC': ('Nephew', 'Niece'), 'SPCC': ('Nephew', 'Niece'), 'PCS': ('Brother-in-law', 'Sister-in-law'), 'SPC': ('Brother-in-law', 'Sister-in-law'), 'SP': ('Father-in-law', 'Mother-in-law'), 'CS': ('Son-in-law', 'Daughter-in-law'), 'PPCC': ('Cousin', 'Cousin')})",
+  "figure": {
+   "kind": "family_tree",
+   "people": [
+    {
+     "id": "Priya",
+     "name": "Priya",
+     "sex": "F",
+     "row": 1,
+     "col": 0.0
+    },
+    {
+     "id": "Yash",
+     "name": "Yash",
+     "sex": "M",
+     "row": 1,
+     "col": 1.7
+    },
+    {
+     "id": "Mala",
+     "name": "Mala",
+     "sex": "F",
+     "row": 1,
+     "col": 2.7
+    },
+    {
+     "id": "Dev",
+     "name": "Dev",
+     "sex": "M",
+     "row": 2,
+     "col": 1.2
+    },
+    {
+     "id": "Varun",
+     "name": "Varun",
+     "sex": "M",
+     "row": 2,
+     "col": 2.2
+    },
+    {
+     "id": "Tarun",
+     "name": "Tarun",
+     "sex": "M",
+     "row": 2,
+     "col": 3.2
+    },
+    {
+     "id": "Amit",
+     "name": "Amit",
+     "sex": "M",
+     "row": 0,
+     "col": 1.1
+    },
+    {
+     "id": "Swati",
+     "name": "Swati",
+     "sex": "F",
+     "row": 0,
+     "col": 2.1
+    }
+   ],
+   "couples": [
+    {
+     "a": "Amit",
+     "b": "Swati",
+     "children": [
+      "Priya",
+      "Mala"
+     ]
+    },
+    {
+     "a": "Yash",
+     "b": "Mala",
+     "children": [
+      "Dev",
+      "Varun",
+      "Tarun"
+     ]
+    }
+   ]
+  },
+  "figure_alt": "A family tree. Men are squares, women are circles, a double line joins a married couple and a line from the couple goes down to their children. Amit (man) is married to Swati (woman); their children are Priya (woman), Mala (woman). Yash (man) is married to Mala (woman); their children are Dev (man), Varun (man), Tarun (man). Karan is the husband of Priya, but he is not in the figure."
+ },
+ {
+  "text": "Nisha is the wife of Kiran, but she is not in the figure. Look at the family tree. How is Nitin related to Nisha?",
+  "options": [
+   "Grandson",
+   "Nephew",
+   "Niece",
+   "Brother"
+  ],
+  "answer": "Nephew",
+  "hint": "Find Nisha on the tree and walk to Nitin one link at a time.",
+  "method": "Go from the second person to the first one link at a time, then name the final relation.",
+  "catch": "Brother comes from going one generation too high.",
+  "wrong_options": {
+   "Brother": "going one generation too high",
+   "Grandson": "going one generation too low",
+   "Niece": "giving the relation for the opposite gender"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 55,
+  "explanation": "Starting from Nisha: Kiran is the husband of Nisha, Varun is the father of Kiran, Rohan is the son of Varun, Nitin is the son of Rohan. So Nitin is the nephew of Nisha.",
+  "check": "(lambda par, sp, sx, x, y, T: (lambda nb: (lambda ex: sorted({T[s][sx[p[-1]] == 'F'] for L in itertools.accumulate(range(4), lambda L, _: ex(L), initial=[([y], '')]) for p, s in L if p[-1] == x and s in T})[0])(lambda L: [(p + [n], s + k) for p, s in L for k in 'PCS' for n in nb(p[-1], k) if n not in p]))(lambda a, k: list(par.get(a, ())) if k == 'P' else ([c for c, ps in par.items() if a in ps] if k == 'C' else ([sp[a]] if a in sp else []))))({'Kiran': ('Varun', 'Anita'), 'Nitin': ('Rohan', 'Pooja'), 'Rohan': ('Varun', 'Anita')}, {'Anita': 'Varun', 'Kiran': 'Nisha', 'Nisha': 'Kiran', 'Pooja': 'Rohan', 'Rohan': 'Pooja', 'Varun': 'Anita'}, {'Anita': 'F', 'Kiran': 'M', 'Nisha': 'F', 'Nitin': 'M', 'Pooja': 'F', 'Rohan': 'M', 'Varun': 'M'}, 'Nitin', 'Nisha', {'P': ('Father', 'Mother'), 'C': ('Son', 'Daughter'), 'S': ('Husband', 'Wife'), 'PP': ('Grandfather', 'Grandmother'), 'CC': ('Grandson', 'Granddaughter'), 'PC': ('Brother', 'Sister'), 'PPC': ('Uncle', 'Aunt'), 'PPCS': ('Uncle', 'Aunt'), 'PCC': ('Nephew', 'Niece'), 'SPCC': ('Nephew', 'Niece'), 'PCS': ('Brother-in-law', 'Sister-in-law'), 'SPC': ('Brother-in-law', 'Sister-in-law'), 'SP': ('Father-in-law', 'Mother-in-law'), 'CS': ('Son-in-law', 'Daughter-in-law'), 'PPCC': ('Cousin', 'Cousin')})",
+  "figure": {
+   "kind": "family_tree",
+   "people": [
+    {
+     "id": "Kiran",
+     "name": "Kiran",
+     "sex": "M",
+     "row": 1,
+     "col": 0.0
+    },
+    {
+     "id": "Rohan",
+     "name": "Rohan",
+     "sex": "M",
+     "row": 1,
+     "col": 1.2
+    },
+    {
+     "id": "Pooja",
+     "name": "Pooja",
+     "sex": "F",
+     "row": 1,
+     "col": 2.2
+    },
+    {
+     "id": "Nitin",
+     "name": "Nitin",
+     "sex": "M",
+     "row": 2,
+     "col": 1.7
+    },
+    {
+     "id": "Varun",
+     "name": "Varun",
+     "sex": "M",
+     "row": 0,
+     "col": 0.6
+    },
+    {
+     "id": "Anita",
+     "name": "Anita",
+     "sex": "F",
+     "row": 0,
+     "col": 1.6
+    }
+   ],
+   "couples": [
+    {
+     "a": "Varun",
+     "b": "Anita",
+     "children": [
+      "Kiran",
+      "Rohan"
+     ]
+    },
+    {
+     "a": "Rohan",
+     "b": "Pooja",
+     "children": [
+      "Nitin"
+     ]
+    }
+   ]
+  },
+  "figure_alt": "A family tree. Men are squares, women are circles, a double line joins a married couple and a line from the couple goes down to their children. Varun (man) is married to Anita (woman); their children are Kiran (man), Rohan (man). Rohan (man) is married to Pooja (woman); their children are Nitin (man). Nisha is the wife of Kiran, but she is not in the figure."
+ },
+ {
+  "text": "Yash is the husband of Priya, but he is not in the figure. Look at the family tree. How is Geeta related to Yash?",
+  "options": [
+   "Sister",
+   "Nephew",
+   "Niece",
+   "Granddaughter"
+  ],
+  "answer": "Niece",
+  "hint": "Find Yash on the tree and walk to Geeta one link at a time.",
+  "method": "Go from the second person to the first one link at a time, then name the final relation.",
+  "catch": "Nephew comes from giving the relation for the opposite gender.",
+  "wrong_options": {
+   "Nephew": "giving the relation for the opposite gender",
+   "Granddaughter": "going one generation too low",
+   "Sister": "going one generation too high"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 55,
+  "explanation": "Starting from Yash: Priya is the wife of Yash, Ajay is the father of Priya, Rohan is the son of Ajay, Geeta is the daughter of Rohan. So Geeta is the niece of Yash.",
+  "check": "(lambda par, sp, sx, x, y, T: (lambda nb: (lambda ex: sorted({T[s][sx[p[-1]] == 'F'] for L in itertools.accumulate(range(4), lambda L, _: ex(L), initial=[([y], '')]) for p, s in L if p[-1] == x and s in T})[0])(lambda L: [(p + [n], s + k) for p, s in L for k in 'PCS' for n in nb(p[-1], k) if n not in p]))(lambda a, k: list(par.get(a, ())) if k == 'P' else ([c for c, ps in par.items() if a in ps] if k == 'C' else ([sp[a]] if a in sp else []))))({'Geeta': ('Rohan', 'Tara'), 'Pooja': ('Rohan', 'Tara'), 'Priya': ('Ajay', 'Rekha'), 'Rohan': ('Ajay', 'Rekha'), 'Tarun': ('Rohan', 'Tara')}, {'Ajay': 'Rekha', 'Priya': 'Yash', 'Rekha': 'Ajay', 'Rohan': 'Tara', 'Tara': 'Rohan', 'Yash': 'Priya'}, {'Ajay': 'M', 'Geeta': 'F', 'Pooja': 'F', 'Priya': 'F', 'Rekha': 'F', 'Rohan': 'M', 'Tara': 'F', 'Tarun': 'M', 'Yash': 'M'}, 'Geeta', 'Yash', {'P': ('Father', 'Mother'), 'C': ('Son', 'Daughter'), 'S': ('Husband', 'Wife'), 'PP': ('Grandfather', 'Grandmother'), 'CC': ('Grandson', 'Granddaughter'), 'PC': ('Brother', 'Sister'), 'PPC': ('Uncle', 'Aunt'), 'PPCS': ('Uncle', 'Aunt'), 'PCC': ('Nephew', 'Niece'), 'SPCC': ('Nephew', 'Niece'), 'PCS': ('Brother-in-law', 'Sister-in-law'), 'SPC': ('Brother-in-law', 'Sister-in-law'), 'SP': ('Father-in-law', 'Mother-in-law'), 'CS': ('Son-in-law', 'Daughter-in-law'), 'PPCC': ('Cousin', 'Cousin')})",
+  "figure": {
+   "kind": "family_tree",
+   "people": [
+    {
+     "id": "Priya",
+     "name": "Priya",
+     "sex": "F",
+     "row": 1,
+     "col": 0.0
+    },
+    {
+     "id": "Rohan",
+     "name": "Rohan",
+     "sex": "M",
+     "row": 1,
+     "col": 1.7
+    },
+    {
+     "id": "Tara",
+     "name": "Tara",
+     "sex": "F",
+     "row": 1,
+     "col": 2.7
+    },
+    {
+     "id": "Geeta",
+     "name": "Geeta",
+     "sex": "F",
+     "row": 2,
+     "col": 1.2
+    },
+    {
+     "id": "Tarun",
+     "name": "Tarun",
+     "sex": "M",
+     "row": 2,
+     "col": 2.2
+    },
+    {
+     "id": "Pooja",
+     "name": "Pooja",
+     "sex": "F",
+     "row": 2,
+     "col": 3.2
+    },
+    {
+     "id": "Ajay",
+     "name": "Ajay",
+     "sex": "M",
+     "row": 0,
+     "col": 1.1
+    },
+    {
+     "id": "Rekha",
+     "name": "Rekha",
+     "sex": "F",
+     "row": 0,
+     "col": 2.1
+    }
+   ],
+   "couples": [
+    {
+     "a": "Ajay",
+     "b": "Rekha",
+     "children": [
+      "Priya",
+      "Rohan"
+     ]
+    },
+    {
+     "a": "Rohan",
+     "b": "Tara",
+     "children": [
+      "Geeta",
+      "Tarun",
+      "Pooja"
+     ]
+    }
+   ]
+  },
+  "figure_alt": "A family tree. Men are squares, women are circles, a double line joins a married couple and a line from the couple goes down to their children. Ajay (man) is married to Rekha (woman); their children are Priya (woman), Rohan (man). Rohan (man) is married to Tara (woman); their children are Geeta (woman), Tarun (man), Pooja (woman). Yash is the husband of Priya, but he is not in the figure."
+ },
+ {
+  "text": "Each letter is coded by its row number and then its column number, two digits per letter. Rows are counted from the bottom (the bottom row is row 1), ignoring the printed row numbers; columns from the left. How is RAIN coded?",
+  "options": [
+   "44 45 31 44",
+   "45 53 12 43",
+   "14 35 41 34",
+   "54 35 21 34"
+  ],
+  "answer": "54 35 21 34",
+  "hint": "Find the first letter and read its row number from the edge.",
+  "method": "Locate each letter, then write its row number then its column number.",
+  "catch": "45 53 12 43 comes from writing the column number before the row number.",
+  "wrong_options": {
+   "45 53 12 43": "writing the column number before the row number",
+   "14 35 41 34": "counting the rows from the top instead of the bottom",
+   "44 45 31 44": "reading each row number one too far along"
+  },
+  "family": "Number coding",
+  "seconds_to_solve": 45,
+  "explanation": "Find each letter in the grid: R: row 1, column 4 A: row 3, column 5 I: row 4, column 1 N: row 3, column 4. Writing the row then the column gives 54 35 21 34.",
+  "check": "(lambda G: ' '.join(str(len(G) - r) + str(c + 1) for ch in 'RAIN' for r in range(len(G)) for c in range(len(G[0])) if G[r][c] == ch))(['MFPRK', 'HBSWQ', 'VZTNA', 'IYGLU', 'ODECX'])",
+  "figure": {
+   "kind": "letter_grid",
+   "rows": [
+    [
+     "M",
+     "F",
+     "P",
+     "R",
+     "K"
+    ],
+    [
+     "H",
+     "B",
+     "S",
+     "W",
+     "Q"
+    ],
+    [
+     "V",
+     "Z",
+     "T",
+     "N",
+     "A"
+    ],
+    [
+     "I",
+     "Y",
+     "G",
+     "L",
+     "U"
+    ],
+    [
+     "O",
+     "D",
+     "E",
+     "C",
+     "X"
+    ]
+   ]
+  },
+  "figure_alt": "A grid of letters with 5 rows and 5 columns. Rows are numbered 1 to 5 from the top down the left edge and columns 1 to 5 from the left along the top. Row 1: M F P R K. Row 2: H B S W Q. Row 3: V Z T N A. Row 4: I Y G L U. Row 5: O D E C X."
+ },
+ {
+  "text": "Each letter is coded by its column number and then its row number, two digits per letter. Rows are counted from the bottom (the bottom row is row 1), ignoring the printed row numbers; columns from the left. How is WIND coded?",
+  "options": [
+   "31 64 51 21",
+   "32 63 52 22",
+   "34 61 54 24",
+   "13 46 15 12"
+  ],
+  "answer": "31 64 51 21",
+  "hint": "Find the first letter and read its column number from the edge.",
+  "method": "Locate each letter, then write its column number then its row number.",
+  "catch": "13 46 15 12 comes from writing the row number before the column number.",
+  "wrong_options": {
+   "13 46 15 12": "writing the row number before the column number",
+   "34 61 54 24": "counting the rows from the top instead of the bottom",
+   "32 63 52 22": "reading each row number one too far along"
+  },
+  "family": "Number coding",
+  "seconds_to_solve": 45,
+  "explanation": "Find each letter in the grid: W: row 4, column 3 I: row 1, column 6 N: row 4, column 5 D: row 4, column 2. Writing the column then the row gives 31 64 51 21.",
+  "check": "(lambda G: ' '.join(str(c + 1) + str(len(G) - r) for ch in 'WIND' for r in range(len(G)) for c in range(len(G[0])) if G[r][c] == ch))(['ZYARTI', 'VSOBPG', 'MCLKFX', 'HDWUNE'])",
+  "figure": {
+   "kind": "letter_grid",
+   "rows": [
+    [
+     "Z",
+     "Y",
+     "A",
+     "R",
+     "T",
+     "I"
+    ],
+    [
+     "V",
+     "S",
+     "O",
+     "B",
+     "P",
+     "G"
+    ],
+    [
+     "M",
+     "C",
+     "L",
+     "K",
+     "F",
+     "X"
+    ],
+    [
+     "H",
+     "D",
+     "W",
+     "U",
+     "N",
+     "E"
+    ]
+   ]
+  },
+  "figure_alt": "A grid of letters with 4 rows and 6 columns. Rows are numbered 1 to 4 from the top down the left edge and columns 1 to 6 from the left along the top. Row 1: Z Y A R T I. Row 2: V S O B P G. Row 3: M C L K F X. Row 4: H D W U N E."
+ },
+ {
+  "text": "Each letter is coded by its row number and then its column number, two digits per letter. Rows are counted from the bottom (the bottom row is row 1), ignoring the printed row numbers; columns from the left. Which letters stand for the code 33 43 41?",
+  "options": [
+   "WIE",
+   "WYS",
+   "WTP",
+   "YUV"
+  ],
+  "answer": "WYS",
+  "hint": "Split the code into pairs and take the first pair's row number.",
+  "method": "Split the code into pairs, then read the row and column of each pair in the grid.",
+  "catch": "WIE comes from reading the column number as the row number.",
+  "wrong_options": {
+   "WIE": "reading the column number as the row number",
+   "WTP": "counting the rows from the top instead of the bottom",
+   "YUV": "reading each row number one too far along"
+  },
+  "family": "Number coding",
+  "seconds_to_solve": 55,
+  "explanation": "Read each pair as row then column: 33 is W, 43 is Y, 41 is S. The letters are WYS.",
+  "check": "(lambda G: ''.join(G[len(G) - row][col - 1] for row, col in [(int(t[0]), int(t[1])) for t in '33 43 41'.split()]))(['VGUZH', 'SMYNF', 'RLWIX', 'PQTCK', 'BODEA'])",
+  "figure": {
+   "kind": "letter_grid",
+   "rows": [
+    [
+     "V",
+     "G",
+     "U",
+     "Z",
+     "H"
+    ],
+    [
+     "S",
+     "M",
+     "Y",
+     "N",
+     "F"
+    ],
+    [
+     "R",
+     "L",
+     "W",
+     "I",
+     "X"
+    ],
+    [
+     "P",
+     "Q",
+     "T",
+     "C",
+     "K"
+    ],
+    [
+     "B",
+     "O",
+     "D",
+     "E",
+     "A"
+    ]
+   ]
+  },
+  "figure_alt": "A grid of letters with 5 rows and 5 columns. Rows are numbered 1 to 5 from the top down the left edge and columns 1 to 5 from the left along the top. Row 1: V G U Z H. Row 2: S M Y N F. Row 3: R L W I X. Row 4: P Q T C K. Row 5: B O D E A."
+ },
+ {
+  "text": "Each letter is coded by its column number and then its row number, two digits per letter. Rows are counted from the bottom (the bottom row is row 1), ignoring the printed row numbers; columns from the left. Which letters stand for the code 53 45 44 41?",
+  "options": [
+   "ZQDE",
+   "FDQV",
+   "TZQG",
+   "FVED"
+  ],
+  "answer": "FDQV",
+  "hint": "Split the code into pairs and take the first pair's column number.",
+  "method": "Split the code into pairs, then read the column and row of each pair in the grid.",
+  "catch": "TZQG comes from reading the row number as the column number.",
+  "wrong_options": {
+   "TZQG": "reading the row number as the column number",
+   "FVED": "counting the rows from the top instead of the bottom",
+   "ZQDE": "reading each row number one too far along"
+  },
+  "family": "Number coding",
+  "seconds_to_solve": 55,
+  "explanation": "Read each pair as column then row: 53 is F, 45 is D, 44 is Q, 41 is V. The letters are FDQV.",
+  "check": "(lambda G: ''.join(G[len(G) - row][col - 1] for row, col in [(int(t[1]), int(t[0])) for t in '53 45 44 41'.split()]))(['HYTDO', 'GURQZ', 'NPACF', 'MWSEB', 'XILVK'])",
+  "figure": {
+   "kind": "letter_grid",
+   "rows": [
+    [
+     "H",
+     "Y",
+     "T",
+     "D",
+     "O"
+    ],
+    [
+     "G",
+     "U",
+     "R",
+     "Q",
+     "Z"
+    ],
+    [
+     "N",
+     "P",
+     "A",
+     "C",
+     "F"
+    ],
+    [
+     "M",
+     "W",
+     "S",
+     "E",
+     "B"
+    ],
+    [
+     "X",
+     "I",
+     "L",
+     "V",
+     "K"
+    ]
+   ]
+  },
+  "figure_alt": "A grid of letters with 5 rows and 5 columns. Rows are numbered 1 to 5 from the top down the left edge and columns 1 to 5 from the left along the top. Row 1: H Y T D O. Row 2: G U R Q Z. Row 3: N P A C F. Row 4: M W S E B. Row 5: X I L V K."
+ },
+ {
+  "text": "In the grid, each letter of a word was replaced by the letter diagonally down and to its right. Wrapping round works on both edges: past the bottom row go to the top, past the last column go to the first. The coded word is MAAB. What is the second letter of the original word?",
+  "options": [
+   "U",
+   "O",
+   "A",
+   "K"
+  ],
+  "answer": "O",
+  "hint": "Find the second coded letter in the grid, then move the opposite way to the coding.",
+  "method": "To decode, find the coded letter and move one cell the opposite way, wrapping at the edge.",
+  "catch": "K comes from moving the coding way instead of undoing it.",
+  "wrong_options": {
+   "K": "moving the coding way instead of undoing it",
+   "A": "stopping at the edge instead of wrapping round",
+   "U": "undoing a different direction: moving down and left not down and right"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 55,
+  "explanation": "Decoding goes the opposite way. A is found in the grid; the letter that moved onto it came from the cell back along the direction, which is O.",
+  "check": "(lambda G, W, k: ''.join(G[(r - 1) % len(G)][(c - 1) % len(G[0])] for ch in W for r in range(len(G)) for c in range(len(G[0])) if G[r][c] == ch)[k - 1])(['CKEWR', 'VLBZH', 'SPNMF', 'YUDQO', 'AXITG'], 'MAAB', 2)",
+  "figure": {
+   "kind": "letter_grid",
+   "rows": [
+    [
+     "C",
+     "K",
+     "E",
+     "W",
+     "R"
+    ],
+    [
+     "V",
+     "L",
+     "B",
+     "Z",
+     "H"
+    ],
+    [
+     "S",
+     "P",
+     "N",
+     "M",
+     "F"
+    ],
+    [
+     "Y",
+     "U",
+     "D",
+     "Q",
+     "O"
+    ],
+    [
+     "A",
+     "X",
+     "I",
+     "T",
+     "G"
+    ]
+   ]
+  },
+  "figure_alt": "A grid of letters with 5 rows and 5 columns. Rows are numbered 1 to 5 from the top down the left edge and columns 1 to 5 from the left along the top. Row 1: C K E W R. Row 2: V L B Z H. Row 3: S P N M F. Row 4: Y U D Q O. Row 5: A X I T G."
+ },
+ {
+  "text": "In the grid, each letter of a word was replaced by the letter diagonally down and to its right. Wrapping round works on both edges: past the bottom row go to the top, past the last column go to the first. The coded word is RBGQL. What is the first letter of the original word?",
+  "options": [
+   "C",
+   "F",
+   "R",
+   "L"
+  ],
+  "answer": "C",
+  "hint": "Find the first coded letter in the grid, then move the opposite way to the coding.",
+  "method": "To decode, find the coded letter and move one cell the opposite way, wrapping at the edge.",
+  "catch": "L comes from moving the coding way instead of undoing it.",
+  "wrong_options": {
+   "L": "moving the coding way instead of undoing it",
+   "R": "stopping at the edge instead of wrapping round",
+   "F": "undoing a different direction: moving down and left not down and right"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 55,
+  "explanation": "Decoding goes the opposite way. R is found in the grid; the letter that moved onto it came from the cell back along the direction, which is C.",
+  "check": "(lambda G, W, k: ''.join(G[(r - 1) % len(G)][(c - 1) % len(G[0])] for ch in W for r in range(len(G)) for c in range(len(G[0])) if G[r][c] == ch)[k - 1])(['WUIRV', 'KXEQL', 'ZOYST', 'PDANH', 'BMCGF'], 'RBGQL', 1)",
+  "figure": {
+   "kind": "letter_grid",
+   "rows": [
+    [
+     "W",
+     "U",
+     "I",
+     "R",
+     "V"
+    ],
+    [
+     "K",
+     "X",
+     "E",
+     "Q",
+     "L"
+    ],
+    [
+     "Z",
+     "O",
+     "Y",
+     "S",
+     "T"
+    ],
+    [
+     "P",
+     "D",
+     "A",
+     "N",
+     "H"
+    ],
+    [
+     "B",
+     "M",
+     "C",
+     "G",
+     "F"
+    ]
+   ]
+  },
+  "figure_alt": "A grid of letters with 5 rows and 5 columns. Rows are numbered 1 to 5 from the top down the left edge and columns 1 to 5 from the left along the top. Row 1: W U I R V. Row 2: K X E Q L. Row 3: Z O Y S T. Row 4: P D A N H. Row 5: B M C G F."
+ },
+ {
+  "text": "In the grid, each letter of a word was replaced by the letter diagonally down and to its right. Wrapping round works on both edges: past the bottom row go to the top, past the last column go to the first. The coded word is ATHW. What is the second letter of the original word?",
+  "options": [
+   "O",
+   "T",
+   "H",
+   "B"
+  ],
+  "answer": "O",
+  "hint": "Find the second coded letter in the grid, then move the opposite way to the coding.",
+  "method": "To decode, find the coded letter and move one cell the opposite way, wrapping at the edge.",
+  "catch": "B comes from moving the coding way instead of undoing it.",
+  "wrong_options": {
+   "B": "moving the coding way instead of undoing it",
+   "T": "stopping at the edge instead of wrapping round",
+   "H": "undoing a different direction: moving down and left not down and right"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 55,
+  "explanation": "Decoding goes the opposite way. T is found in the grid; the letter that moved onto it came from the cell back along the direction, which is O.",
+  "check": "(lambda G, W, k: ''.join(G[(r - 1) % len(G)][(c - 1) % len(G[0])] for ch in W for r in range(len(G)) for c in range(len(G[0])) if G[r][c] == ch)[k - 1])(['RYENAT', 'BIFDUP', 'KSCVWL', 'HXMGOZ'], 'ATHW', 2)",
+  "figure": {
+   "kind": "letter_grid",
+   "rows": [
+    [
+     "R",
+     "Y",
+     "E",
+     "N",
+     "A",
+     "T"
+    ],
+    [
+     "B",
+     "I",
+     "F",
+     "D",
+     "U",
+     "P"
+    ],
+    [
+     "K",
+     "S",
+     "C",
+     "V",
+     "W",
+     "L"
+    ],
+    [
+     "H",
+     "X",
+     "M",
+     "G",
+     "O",
+     "Z"
+    ]
+   ]
+  },
+  "figure_alt": "A grid of letters with 4 rows and 6 columns. Rows are numbered 1 to 4 from the top down the left edge and columns 1 to 6 from the left along the top. Row 1: R Y E N A T. Row 2: B I F D U P. Row 3: K S C V W L. Row 4: H X M G O Z."
+ },
+ {
+  "text": "In the grid, each letter of a word is replaced by the letter diagonally down and to its right. Wrapping round works on both edges: past the bottom row go to the top, past the last column go to the first. How is HOUSE coded?",
+  "options": [
+   "MDBXK",
+   "QVZDP",
+   "LFRUS",
+   "QVUSP"
+  ],
+  "answer": "QVZDP",
+  "hint": "Find the first letter in the grid and look at its neighbour in the stated direction.",
+  "method": "Find each letter in the grid, then move one cell in the stated direction, wrapping at the edge.",
+  "catch": "MDBXK comes from moving up and left instead of down and right.",
+  "wrong_options": {
+   "MDBXK": "moving up and left instead of down and right",
+   "QVUSP": "stopping at the edge instead of wrapping round",
+   "LFRUS": "moving down and left instead of down and right"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 55,
+  "explanation": "Find each letter and take its neighbour: H becomes Q, O becomes V, U becomes Z, S becomes D, E becomes P. The code is QVZDP.",
+  "check": "(lambda G: ''.join(G[(r + 1) % len(G)][(c + 1) % len(G[0])] for ch in 'HOUSE' for r in range(len(G)) for c in range(len(G[0])) if G[r][c] == ch))(['YDTGU', 'ZIORC', 'KFWVM', 'HEANX', 'SQPBL'])",
+  "figure": {
+   "kind": "letter_grid",
+   "rows": [
+    [
+     "Y",
+     "D",
+     "T",
+     "G",
+     "U"
+    ],
+    [
+     "Z",
+     "I",
+     "O",
+     "R",
+     "C"
+    ],
+    [
+     "K",
+     "F",
+     "W",
+     "V",
+     "M"
+    ],
+    [
+     "H",
+     "E",
+     "A",
+     "N",
+     "X"
+    ],
+    [
+     "S",
+     "Q",
+     "P",
+     "B",
+     "L"
+    ]
+   ]
+  },
+  "figure_alt": "A grid of letters with 5 rows and 5 columns. Rows are numbered 1 to 5 from the top down the left edge and columns 1 to 5 from the left along the top. Row 1: Y D T G U. Row 2: Z I O R C. Row 3: K F W V M. Row 4: H E A N X. Row 5: S Q P B L."
+ },
+ {
+  "text": "In the grid, each letter of a word is replaced by the letter diagonally down and to its right. Wrapping round works on both edges: past the bottom row go to the top, past the last column go to the first. How is MILK coded?",
+  "options": [
+   "LHYO",
+   "KFOY",
+   "BIUM",
+   "BXUM"
+  ],
+  "answer": "BXUM",
+  "hint": "Find the first letter in the grid and look at its neighbour in the stated direction.",
+  "method": "Find each letter in the grid, then move one cell in the stated direction, wrapping at the edge.",
+  "catch": "KFOY comes from moving up and left instead of down and right.",
+  "wrong_options": {
+   "KFOY": "moving up and left instead of down and right",
+   "BIUM": "stopping at the edge instead of wrapping round",
+   "LHYO": "moving down and left instead of down and right"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 55,
+  "explanation": "Find each letter and take its neighbour: M becomes B, I becomes X, L becomes U, K becomes M. The code is BXUM.",
+  "check": "(lambda G: ''.join(G[(r + 1) % len(G)][(c + 1) % len(G[0])] for ch in 'MILK' for r in range(len(G)) for c in range(len(G[0])) if G[r][c] == ch))(['KVGESI', 'XMPNHO', 'LZBTDC', 'AUWRFY'])",
+  "figure": {
+   "kind": "letter_grid",
+   "rows": [
+    [
+     "K",
+     "V",
+     "G",
+     "E",
+     "S",
+     "I"
+    ],
+    [
+     "X",
+     "M",
+     "P",
+     "N",
+     "H",
+     "O"
+    ],
+    [
+     "L",
+     "Z",
+     "B",
+     "T",
+     "D",
+     "C"
+    ],
+    [
+     "A",
+     "U",
+     "W",
+     "R",
+     "F",
+     "Y"
+    ]
+   ]
+  },
+  "figure_alt": "A grid of letters with 4 rows and 6 columns. Rows are numbered 1 to 4 from the top down the left edge and columns 1 to 6 from the left along the top. Row 1: K V G E S I. Row 2: X M P N H O. Row 3: L Z B T D C. Row 4: A U W R F Y."
+ },
+ {
+  "text": "Start at the arrow and read clockwise round the wheel. Each letter is 1 to 12 places after the one before it in the alphabet, wrapping from Z to A, and the skips follow a pattern. Which letter replaces the question mark?",
+  "options": [
+   "R",
+   "P",
+   "T",
+   "Q"
+  ],
+  "answer": "Q",
+  "hint": "Find which way round the wheel makes every step go forward in the alphabet, then work out the skip.",
+  "method": "Find the step between neighbouring letters from the arrow, then apply the pattern to the gap.",
+  "catch": "T comes from counting round the wheel anticlockwise from the start instead of clockwise.",
+  "wrong_options": {
+   "T": "counting round the wheel anticlockwise from the start instead of clockwise",
+   "P": "counting one place too few in the skip",
+   "R": "counting one place too many in the skip"
+  },
+  "family": "Letter series",
+  "seconds_to_solve": 55,
+  "explanation": "Reading clockwise from the arrow the letters are M, N, P, ?, S, T, V, W, a pattern of two alternating skips (skips 1, 2, 1 and on). The skip into the missing letter is 1, so P moves on to Q.",
+  "check": "next(chr(65 + (ord(R[0]) - 65 + sum(P[:3])) % 26) for R in [['M', 'N', 'P', '?', 'S', 'T', 'V', 'W']] for P in itertools.chain(([s] * 7 for s in range(1, 13)), ([s + d * k for k in range(7)] for s in range(1, 13) for d in (1, 2)), ([a if k % 2 == 0 else b for k in range(7)] for a in range(1, 13) for b in range(1, 13) if a != b)) if max(P) <= 12 and all(c == '?' or (ord(R[0]) - 65 + sum(P[:k])) % 26 == ord(c) - 65 for k, c in enumerate(R)))",
+  "figure": {
+   "kind": "letter_wheel",
+   "letters": [
+    "?",
+    "S",
+    "T",
+    "V",
+    "W",
+    "M",
+    "N",
+    "P"
+   ],
+   "start": 5
+  },
+  "figure_alt": "A wheel of 8 equal sectors. Going clockwise from the top the sectors hold: 1: ?, 2: S, 3: T, 4: V, 5: W, 6: M, 7: N, 8: P. An arrow marks sector 6, the start."
+ },
+ {
+  "text": "Start at the arrow and read clockwise round the wheel. Each letter is 1 to 12 places after the one before it in the alphabet, wrapping from Z to A, and the skips follow a pattern. Which letter replaces the question mark?",
+  "options": [
+   "T",
+   "S",
+   "Y",
+   "U"
+  ],
+  "answer": "T",
+  "hint": "Find which way round the wheel makes every step go forward in the alphabet, then work out the skip.",
+  "method": "Find the step between neighbouring letters from the arrow, then apply the pattern to the gap.",
+  "catch": "Y comes from counting round the wheel anticlockwise from the start instead of clockwise.",
+  "wrong_options": {
+   "Y": "counting round the wheel anticlockwise from the start instead of clockwise",
+   "U": "counting one place too many in the skip",
+   "S": "counting one place too few in the skip"
+  },
+  "family": "Letter series",
+  "seconds_to_solve": 55,
+  "explanation": "Reading clockwise from the arrow the letters are O, R, ?, W, Y, B, a pattern of two alternating skips (skips 3, 2, 3 and on). The skip into the missing letter is 2, so R moves on to T.",
+  "check": "next(chr(65 + (ord(R[0]) - 65 + sum(P[:2])) % 26) for R in [['O', 'R', '?', 'W', 'Y', 'B']] for P in itertools.chain(([s] * 5 for s in range(1, 13)), ([s + d * k for k in range(5)] for s in range(1, 13) for d in (1, 2)), ([a if k % 2 == 0 else b for k in range(5)] for a in range(1, 13) for b in range(1, 13) if a != b)) if max(P) <= 12 and all(c == '?' or (ord(R[0]) - 65 + sum(P[:k])) % 26 == ord(c) - 65 for k, c in enumerate(R)))",
+  "figure": {
+   "kind": "letter_wheel",
+   "letters": [
+    "B",
+    "O",
+    "R",
+    "?",
+    "W",
+    "Y"
+   ],
+   "start": 1
+  },
+  "figure_alt": "A wheel of 6 equal sectors. Going clockwise from the top the sectors hold: 1: B, 2: O, 3: R, 4: ?, 5: W, 6: Y. An arrow marks sector 2, the start."
+ },
+ {
+  "text": "Start at the arrow and read clockwise round the wheel. Each letter is 1 to 12 places after the one before it in the alphabet, wrapping from Z to A, and the skips follow a pattern. Which letter replaces the question mark?",
+  "options": [
+   "A",
+   "V",
+   "W",
+   "U"
+  ],
+  "answer": "V",
+  "hint": "Find which way round the wheel makes every step go forward in the alphabet, then work out the skip.",
+  "method": "Find the step between neighbouring letters from the arrow, then apply the pattern to the gap.",
+  "catch": "A comes from counting round the wheel anticlockwise from the start instead of clockwise.",
+  "wrong_options": {
+   "A": "counting round the wheel anticlockwise from the start instead of clockwise",
+   "W": "counting one place too many in the skip",
+   "U": "counting one place too few in the skip"
+  },
+  "family": "Letter series",
+  "seconds_to_solve": 55,
+  "explanation": "Reading clockwise from the arrow the letters are Y, A, F, H, M, O, T, ?, a pattern of two alternating skips (skips 2, 5, 2 and on). The skip into the missing letter is 2, so T moves on to V.",
+  "check": "next(chr(65 + (ord(R[0]) - 65 + sum(P[:7])) % 26) for R in [['Y', 'A', 'F', 'H', 'M', 'O', 'T', '?']] for P in itertools.chain(([s] * 7 for s in range(1, 13)), ([s + d * k for k in range(7)] for s in range(1, 13) for d in (1, 2)), ([a if k % 2 == 0 else b for k in range(7)] for a in range(1, 13) for b in range(1, 13) if a != b)) if max(P) <= 12 and all(c == '?' or (ord(R[0]) - 65 + sum(P[:k])) % 26 == ord(c) - 65 for k, c in enumerate(R)))",
+  "figure": {
+   "kind": "letter_wheel",
+   "letters": [
+    "T",
+    "?",
+    "Y",
+    "A",
+    "F",
+    "H",
+    "M",
+    "O"
+   ],
+   "start": 2
+  },
+  "figure_alt": "A wheel of 8 equal sectors. Going clockwise from the top the sectors hold: 1: T, 2: ?, 3: Y, 4: A, 5: F, 6: H, 7: M, 8: O. An arrow marks sector 3, the start."
+ },
+ {
+  "text": "Start at the arrow and read clockwise round the wheel. Each letter is 1 to 12 places after the one before it in the alphabet, wrapping from Z to A, and the skips follow a pattern. Which letter replaces the question mark?",
+  "options": [
+   "M",
+   "K",
+   "T",
+   "L"
+  ],
+  "answer": "L",
+  "hint": "Find which way round the wheel makes every step go forward in the alphabet, then work out the skip.",
+  "method": "Find the step between neighbouring letters from the arrow, then apply the pattern to the gap.",
+  "catch": "T comes from counting round the wheel anticlockwise from the start instead of clockwise.",
+  "wrong_options": {
+   "T": "counting round the wheel anticlockwise from the start instead of clockwise",
+   "M": "counting one place too many in the skip",
+   "K": "counting one place too few in the skip"
+  },
+  "family": "Letter series",
+  "seconds_to_solve": 55,
+  "explanation": "Reading clockwise from the arrow the letters are Q, R, T, W, A, F, ?, S, a pattern of a skip growing by 1 (skips 1, 2, 3 and on). The skip into the missing letter is 6, so F moves on to L.",
+  "check": "next(chr(65 + (ord(R[0]) - 65 + sum(P[:6])) % 26) for R in [['Q', 'R', 'T', 'W', 'A', 'F', '?', 'S']] for P in itertools.chain(([s] * 7 for s in range(1, 13)), ([s + d * k for k in range(7)] for s in range(1, 13) for d in (1, 2)), ([a if k % 2 == 0 else b for k in range(7)] for a in range(1, 13) for b in range(1, 13) if a != b)) if max(P) <= 12 and all(c == '?' or (ord(R[0]) - 65 + sum(P[:k])) % 26 == ord(c) - 65 for k, c in enumerate(R)))",
+  "figure": {
+   "kind": "letter_wheel",
+   "letters": [
+    "T",
+    "W",
+    "A",
+    "F",
+    "?",
+    "S",
+    "Q",
+    "R"
+   ],
+   "start": 6
+  },
+  "figure_alt": "A wheel of 8 equal sectors. Going clockwise from the top the sectors hold: 1: T, 2: W, 3: A, 4: F, 5: ?, 6: S, 7: Q, 8: R. An arrow marks sector 7, the start."
+ },
+ {
+  "text": "Start at the arrow and read clockwise round the wheel. Each letter is 1 to 12 places after the one before it in the alphabet, wrapping from Z to A, and the skips follow a pattern. Which letter replaces the question mark?",
+  "options": [
+   "O",
+   "N",
+   "P",
+   "G"
+  ],
+  "answer": "O",
+  "hint": "Find which way round the wheel makes every step go forward in the alphabet, then work out the skip.",
+  "method": "Find the step between neighbouring letters from the arrow, then apply the pattern to the gap.",
+  "catch": "G comes from counting round the wheel anticlockwise from the start instead of clockwise.",
+  "wrong_options": {
+   "G": "counting round the wheel anticlockwise from the start instead of clockwise",
+   "P": "counting one place too many in the skip",
+   "N": "counting one place too few in the skip"
+  },
+  "family": "Letter series",
+  "seconds_to_solve": 55,
+  "explanation": "Reading clockwise from the arrow the letters are M, ?, R, V, A, G, a pattern of a skip growing by 1 (skips 2, 3, 4 and on). The skip into the missing letter is 2, so M moves on to O.",
+  "check": "next(chr(65 + (ord(R[0]) - 65 + sum(P[:1])) % 26) for R in [['M', '?', 'R', 'V', 'A', 'G']] for P in itertools.chain(([s] * 5 for s in range(1, 13)), ([s + d * k for k in range(5)] for s in range(1, 13) for d in (1, 2)), ([a if k % 2 == 0 else b for k in range(5)] for a in range(1, 13) for b in range(1, 13) if a != b)) if max(P) <= 12 and all(c == '?' or (ord(R[0]) - 65 + sum(P[:k])) % 26 == ord(c) - 65 for k, c in enumerate(R)))",
+  "figure": {
+   "kind": "letter_wheel",
+   "letters": [
+    "?",
+    "R",
+    "V",
+    "A",
+    "G",
+    "M"
+   ],
+   "start": 5
+  },
+  "figure_alt": "A wheel of 6 equal sectors. Going clockwise from the top the sectors hold: 1: ?, 2: R, 3: V, 4: A, 5: G, 6: M. An arrow marks sector 6, the start."
+ },
+ {
+  "text": "Start at the arrow and read clockwise round the wheel. Each letter is 1 to 12 places after the one before it in the alphabet, wrapping from Z to A, and the skips follow a pattern. Which letter replaces the question mark?",
+  "options": [
+   "K",
+   "J",
+   "I",
+   "P"
+  ],
+  "answer": "J",
+  "hint": "Find which way round the wheel makes every step go forward in the alphabet, then work out the skip.",
+  "method": "Find the step between neighbouring letters from the arrow, then apply the pattern to the gap.",
+  "catch": "P comes from counting round the wheel anticlockwise from the start instead of clockwise.",
+  "wrong_options": {
+   "P": "counting round the wheel anticlockwise from the start instead of clockwise",
+   "I": "counting one place too few in the skip",
+   "K": "counting one place too many in the skip"
+  },
+  "family": "Letter series",
+  "seconds_to_solve": 55,
+  "explanation": "Reading clockwise from the arrow the letters are G, ?, O, V, E, P, a pattern of a skip growing by 2 (skips 3, 5, 7 and on). The skip into the missing letter is 3, so G moves on to J.",
+  "check": "next(chr(65 + (ord(R[0]) - 65 + sum(P[:1])) % 26) for R in [['G', '?', 'O', 'V', 'E', 'P']] for P in itertools.chain(([s] * 5 for s in range(1, 13)), ([s + d * k for k in range(5)] for s in range(1, 13) for d in (1, 2)), ([a if k % 2 == 0 else b for k in range(5)] for a in range(1, 13) for b in range(1, 13) if a != b)) if max(P) <= 12 and all(c == '?' or (ord(R[0]) - 65 + sum(P[:k])) % 26 == ord(c) - 65 for k, c in enumerate(R)))",
+  "figure": {
+   "kind": "letter_wheel",
+   "letters": [
+    "?",
+    "O",
+    "V",
+    "E",
+    "P",
+    "G"
+   ],
+   "start": 5
+  },
+  "figure_alt": "A wheel of 6 equal sectors. Going clockwise from the top the sectors hold: 1: ?, 2: O, 3: V, 4: E, 5: P, 6: G. An arrow marks sector 6, the start."
+ },
+ {
+  "text": "The same rule turns the corner numbers of each triangle into the number in its middle. Which number replaces the question mark?",
+  "options": [
+   "42",
+   "225",
+   "80",
+   "93"
+  ],
+  "answer": "225",
+  "hint": "Try a rule on the first triangle, then check it on the second before using it.",
+  "method": "Test one rule on every complete figure before using it on the incomplete one.",
+  "catch": "93 comes from adding the squares of the corners, which does not fit the complete figures.",
+  "wrong_options": {
+   "93": "applying a rule found from one figure only: adding the squares of the corners",
+   "80": "applying a rule found from one figure only: multiplying the three corners",
+   "42": "applying a rule found from one figure only: multiplying the top two corners and adding the third"
+  },
+  "family": "Number series",
+  "seconds_to_solve": 50,
+  "explanation": "In the first triangle, squaring the sum of the corners gives 289; the second agrees (324). Doing the same with 5, 8, 2 gives 225.",
+  "check": "str((lambda a, b, c: (a + b + c) ** 2)(5, 8, 2))",
+  "figure": {
+   "kind": "number_figure",
+   "shape": "triangle",
+   "panels": [
+    {
+     "corners": [
+      "5",
+      "9",
+      "3"
+     ],
+     "centre": "289"
+    },
+    {
+     "corners": [
+      "9",
+      "3",
+      "6"
+     ],
+     "centre": "324"
+    },
+    {
+     "corners": [
+      "5",
+      "8",
+      "2"
+     ],
+     "centre": "?"
+    }
+   ]
+  },
+  "figure_alt": "Three triangles, numbers at the corners (top, lower right, lower left) and one in the middle. First: corners 5, 9, 3, middle 289. Second: corners 9, 3, 6, middle 324. Third: corners 5, 8, 2, middle ?."
+ },
+ {
+  "text": "The same rule turns the corner numbers of each triangle into the number in its middle. Which number replaces the question mark?",
+  "options": [
+   "80",
+   "324",
+   "101",
+   "29"
+  ],
+  "answer": "324",
+  "hint": "Try a rule on the first triangle, then check it on the second before using it.",
+  "method": "Test one rule on every complete figure before using it on the incomplete one.",
+  "catch": "101 comes from adding the products of each pair of corners, which does not fit the complete figures.",
+  "wrong_options": {
+   "101": "applying a rule found from one figure only: adding the products of each pair of corners",
+   "29": "applying a rule found from one figure only: multiplying the top two corners and adding the third",
+   "80": "applying a rule found from one figure only: adding the top two corners and multiplying by the third"
+  },
+  "family": "Number series",
+  "seconds_to_solve": 50,
+  "explanation": "In the first triangle, squaring the sum of the corners gives 121; the second agrees (256). Doing the same with 3, 7, 8 gives 324.",
+  "check": "str((lambda a, b, c: (a + b + c) ** 2)(3, 7, 8))",
+  "figure": {
+   "kind": "number_figure",
+   "shape": "triangle",
+   "panels": [
+    {
+     "corners": [
+      "6",
+      "3",
+      "2"
+     ],
+     "centre": "121"
+    },
+    {
+     "corners": [
+      "4",
+      "9",
+      "3"
+     ],
+     "centre": "256"
+    },
+    {
+     "corners": [
+      "3",
+      "7",
+      "8"
+     ],
+     "centre": "?"
+    }
+   ]
+  },
+  "figure_alt": "Three triangles, numbers at the corners (top, lower right, lower left) and one in the middle. First: corners 6, 3, 2, middle 121. Second: corners 4, 9, 3, middle 256. Third: corners 3, 7, 8, middle ?."
+ },
+ {
+  "text": "The same rule turns the corner numbers of each triangle into the number in its middle. Which number replaces the question mark?",
+  "options": [
+   "120",
+   "19",
+   "98",
+   "256"
+  ],
+  "answer": "98",
+  "hint": "Try a rule on the first triangle, then check it on the second before using it.",
+  "method": "Test one rule on every complete figure before using it on the incomplete one.",
+  "catch": "120 comes from multiplying the three corners, which does not fit the complete figures.",
+  "wrong_options": {
+   "120": "applying a rule found from one figure only: multiplying the three corners",
+   "256": "applying a rule found from one figure only: squaring the sum of the corners",
+   "19": "applying a rule found from one figure only: multiplying the top two corners and subtracting the third"
+  },
+  "family": "Number series",
+  "seconds_to_solve": 50,
+  "explanation": "In the first triangle, adding the squares of the corners gives 105; the second agrees (62). Doing the same with 3, 8, 5 gives 98.",
+  "check": "str((lambda a, b, c: a * a + b * b + c * c)(3, 8, 5))",
+  "figure": {
+   "kind": "number_figure",
+   "shape": "triangle",
+   "panels": [
+    {
+     "corners": [
+      "8",
+      "5",
+      "4"
+     ],
+     "centre": "105"
+    },
+    {
+     "corners": [
+      "3",
+      "2",
+      "7"
+     ],
+     "centre": "62"
+    },
+    {
+     "corners": [
+      "3",
+      "8",
+      "5"
+     ],
+     "centre": "?"
+    }
+   ]
+  },
+  "figure_alt": "Three triangles, numbers at the corners (top, lower right, lower left) and one in the middle. First: corners 8, 5, 4, middle 105. Second: corners 3, 2, 7, middle 62. Third: corners 3, 8, 5, middle ?."
+ },
+ {
+  "text": "The same rule turns the corner numbers of each triangle into the number in its middle. Which number replaces the question mark?",
+  "options": [
+   "36",
+   "105",
+   "34",
+   "289"
+  ],
+  "answer": "105",
+  "hint": "Try a rule on the first triangle, then check it on the second before using it.",
+  "method": "Test one rule on every complete figure before using it on the incomplete one.",
+  "catch": "34 comes from doubling the sum of the corners, which does not fit the complete figures.",
+  "wrong_options": {
+   "34": "applying a rule found from one figure only: doubling the sum of the corners",
+   "289": "applying a rule found from one figure only: squaring the sum of the corners",
+   "36": "applying a rule found from one figure only: multiplying the top two corners and subtracting the third"
+  },
+  "family": "Number series",
+  "seconds_to_solve": 50,
+  "explanation": "In the first triangle, adding the squares of the corners gives 129; the second agrees (129). Doing the same with 8, 5, 4 gives 105.",
+  "check": "str((lambda a, b, c: a * a + b * b + c * c)(8, 5, 4))",
+  "figure": {
+   "kind": "number_figure",
+   "shape": "triangle",
+   "panels": [
+    {
+     "corners": [
+      "8",
+      "4",
+      "7"
+     ],
+     "centre": "129"
+    },
+    {
+     "corners": [
+      "7",
+      "8",
+      "4"
+     ],
+     "centre": "129"
+    },
+    {
+     "corners": [
+      "8",
+      "5",
+      "4"
+     ],
+     "centre": "?"
+    }
+   ]
+  },
+  "figure_alt": "Three triangles, numbers at the corners (top, lower right, lower left) and one in the middle. First: corners 8, 4, 7, middle 129. Second: corners 7, 8, 4, middle 129. Third: corners 8, 5, 4, middle ?."
+ },
+ {
+  "text": "The same rule turns the corner numbers of each triangle into the number in its middle. Which number replaces the question mark?",
+  "options": [
+   "46",
+   "26",
+   "48",
+   "13"
+  ],
+  "answer": "46",
+  "hint": "Try a rule on the first triangle, then check it on the second before using it.",
+  "method": "Test one rule on every complete figure before using it on the incomplete one.",
+  "catch": "48 comes from multiplying the three corners, which does not fit the complete figures.",
+  "wrong_options": {
+   "48": "applying a rule found from one figure only: multiplying the three corners",
+   "13": "applying a rule found from one figure only: adding the three corners",
+   "26": "applying a rule found from one figure only: doubling the sum of the corners"
+  },
+  "family": "Number series",
+  "seconds_to_solve": 50,
+  "explanation": "In the first triangle, adding the products of each pair of corners gives 68; the second agrees (87). Doing the same with 8, 2, 3 gives 46.",
+  "check": "str((lambda a, b, c: a * b + b * c + c * a)(8, 2, 3))",
+  "figure": {
+   "kind": "number_figure",
+   "shape": "triangle",
+   "panels": [
+    {
+     "corners": [
+      "4",
+      "3",
+      "8"
+     ],
+     "centre": "68"
+    },
+    {
+     "corners": [
+      "9",
+      "5",
+      "3"
+     ],
+     "centre": "87"
+    },
+    {
+     "corners": [
+      "8",
+      "2",
+      "3"
+     ],
+     "centre": "?"
+    }
+   ]
+  },
+  "figure_alt": "Three triangles, numbers at the corners (top, lower right, lower left) and one in the middle. First: corners 4, 3, 8, middle 68. Second: corners 9, 5, 3, middle 87. Third: corners 8, 2, 3, middle ?."
+ },
+ {
+  "text": "The same rule turns the corner numbers of each triangle into the number in its middle. Which number replaces the question mark?",
+  "options": [
+   "41",
+   "441",
+   "23",
+   "140"
+  ],
+  "answer": "140",
+  "hint": "Try a rule on the first triangle, then check it on the second before using it.",
+  "method": "Test one rule on every complete figure before using it on the incomplete one.",
+  "catch": "23 comes from multiplying the top two corners and subtracting the third, which does not fit the complete figures.",
+  "wrong_options": {
+   "23": "applying a rule found from one figure only: multiplying the top two corners and subtracting the third",
+   "441": "applying a rule found from one figure only: squaring the sum of the corners",
+   "41": "applying a rule found from one figure only: multiplying the top two corners and adding the third"
+  },
+  "family": "Number series",
+  "seconds_to_solve": 50,
+  "explanation": "In the first triangle, adding the products of each pair of corners gives 123; the second agrees (46). Doing the same with 4, 8, 9 gives 140.",
+  "check": "str((lambda a, b, c: a * b + b * c + c * a)(4, 8, 9))",
+  "figure": {
+   "kind": "number_figure",
+   "shape": "triangle",
+   "panels": [
+    {
+     "corners": [
+      "8",
+      "3",
+      "9"
+     ],
+     "centre": "123"
+    },
+    {
+     "corners": [
+      "3",
+      "2",
+      "8"
+     ],
+     "centre": "46"
+    },
+    {
+     "corners": [
+      "4",
+      "8",
+      "9"
+     ],
+     "centre": "?"
+    }
+   ]
+  },
+  "figure_alt": "Three triangles, numbers at the corners (top, lower right, lower left) and one in the middle. First: corners 8, 3, 9, middle 123. Second: corners 3, 2, 8, middle 46. Third: corners 4, 8, 9, middle ?."
+ },
+ {
+  "text": "The same rule turns the corner numbers of each square into the number in its middle. Which number replaces the question mark?",
+  "options": [
+   "16",
+   "63",
+   "4",
+   "34"
+  ],
+  "answer": "63",
+  "hint": "Try a rule on the first square, then check it on the second before using it.",
+  "method": "Test one rule on every complete figure before using it on the incomplete one.",
+  "catch": "4 comes from doubling the gap between the two diagonal sums, which does not fit the complete figures.",
+  "wrong_options": {
+   "4": "applying a rule found from one figure only: doubling the gap between the two diagonal sums",
+   "16": "applying a rule found from one figure only: adding the four corners",
+   "34": "applying a rule found from one figure only: multiplying the top pair and the bottom pair and adding"
+  },
+  "family": "Number series",
+  "seconds_to_solve": 50,
+  "explanation": "In the first square, adding opposite corners and multiplying the two sums gives 99; the second agrees (54). Doing the same with 3, 2, 4, 7 gives 63.",
+  "check": "str((lambda a, b, c, d: (a + c) * (b + d))(3, 2, 4, 7))",
+  "figure": {
+   "kind": "number_figure",
+   "shape": "square",
+   "panels": [
+    {
+     "corners": [
+      "5",
+      "7",
+      "6",
+      "2"
+     ],
+     "centre": "99"
+    },
+    {
+     "corners": [
+      "4",
+      "3",
+      "2",
+      "6"
+     ],
+     "centre": "54"
+    },
+    {
+     "corners": [
+      "3",
+      "2",
+      "4",
+      "7"
+     ],
+     "centre": "?"
+    }
+   ]
+  },
+  "figure_alt": "Three squares, numbers at the corners (top left, top right, bottom right, bottom left) and one in the middle. First: corners 5, 7, 6, 2, middle 99. Second: corners 4, 3, 2, 6, middle 54. Third: corners 3, 2, 4, 7, middle ?."
+ },
+ {
+  "text": "The same rule turns the corner numbers of each square into the number in its middle. Which number replaces the question mark?",
+  "options": [
+   "8",
+   "26",
+   "78",
+   "165"
+  ],
+  "answer": "165",
+  "hint": "Try a rule on the first square, then check it on the second before using it.",
+  "method": "Test one rule on every complete figure before using it on the incomplete one.",
+  "catch": "8 comes from doubling the gap between the two diagonal sums, which does not fit the complete figures.",
+  "wrong_options": {
+   "8": "applying a rule found from one figure only: doubling the gap between the two diagonal sums",
+   "78": "applying a rule found from one figure only: multiplying opposite corners and adding the products",
+   "26": "applying a rule found from one figure only: adding the four corners"
+  },
+  "family": "Number series",
+  "seconds_to_solve": 50,
+  "explanation": "In the first square, adding opposite corners and multiplying the two sums gives 60; the second agrees (195). Doing the same with 6, 3, 9, 8 gives 165.",
+  "check": "str((lambda a, b, c, d: (a + c) * (b + d))(6, 3, 9, 8))",
+  "figure": {
+   "kind": "number_figure",
+   "shape": "square",
+   "panels": [
+    {
+     "corners": [
+      "5",
+      "3",
+      "7",
+      "2"
+     ],
+     "centre": "60"
+    },
+    {
+     "corners": [
+      "6",
+      "5",
+      "9",
+      "8"
+     ],
+     "centre": "195"
+    },
+    {
+     "corners": [
+      "6",
+      "3",
+      "9",
+      "8"
+     ],
+     "centre": "?"
+    }
+   ]
+  },
+  "figure_alt": "Three squares, numbers at the corners (top left, top right, bottom right, bottom left) and one in the middle. First: corners 5, 3, 7, 2, middle 60. Second: corners 6, 5, 9, 8, middle 195. Third: corners 6, 3, 9, 8, middle ?."
+ },
+ {
+  "text": "One hidden rule works the same way along every complete row, or along every complete column, of the grid. Which number replaces the question mark?",
+  "options": [
+   "5",
+   "19",
+   "21",
+   "25"
+  ],
+  "answer": "25",
+  "hint": "Try a rule along the rows, then along the columns, and keep the one that fits every complete line.",
+  "method": "Test a rule on each complete row and each complete column; keep the direction where it fits every one.",
+  "catch": "5 comes from applying the rival rule of making the line add up to another line's total, which does not fit the complete lines.",
+  "wrong_options": {
+   "5": "applying the rival rule of making the line add up to another line's total",
+   "19": "applying the rival rule of adding the first number to the square of the second",
+   "21": "applying the rival rule of multiplying the first number by the sum of the first two"
+  },
+  "family": "Number series",
+  "seconds_to_solve": 55,
+  "explanation": "Reading along the columns, the third number is the sum of the squares of the first two: the column 2, 2, 8 fits. The column with the question mark therefore needs 25.",
+  "check": "str(next(v for v in range(1, 1000) if all((lambda a, b, c: c-(a*a+b*b))(*L) == 0 for L in [[3, 4, v], [2, 2, 8], [1, 3, 10]])))",
+  "figure": {
+   "kind": "number_grid",
+   "rows": [
+    [
+     "3",
+     "2",
+     "1"
+    ],
+    [
+     "4",
+     "2",
+     "3"
+    ],
+    [
+     "?",
+     "8",
+     "10"
+    ]
+   ]
+  },
+  "figure_alt": "A grid of 3 rows and 3 columns of numbers, one cell hidden as a question mark. Row 1: 3, 2, 1. Row 2: 4, 2, 3. Row 3: ?, 8, 10."
+ },
+ {
+  "text": "One hidden rule works the same way along every complete row, or along every complete column, of the grid. Which number replaces the question mark?",
+  "options": [
+   "14",
+   "28",
+   "4",
+   "19"
+  ],
+  "answer": "4",
+  "hint": "Try a rule along the rows, then along the columns, and keep the one that fits every complete line.",
+  "method": "Test a rule on each complete row and each complete column; keep the direction where it fits every one.",
+  "catch": "14 comes from applying the rival rule of taking the middle as the mean of its neighbours, which does not fit the complete lines.",
+  "wrong_options": {
+   "14": "applying the rival rule of taking the middle as the mean of its neighbours",
+   "19": "applying the rival rule of doubling the first number and adding the second",
+   "28": "applying the rival rule of taking the gap between the first two numbers"
+  },
+  "family": "Number series",
+  "seconds_to_solve": 55,
+  "explanation": "Reading along the columns, the third number is the sum of the squares of the first two: the column 1, 3, 10 fits. The column with the question mark therefore needs 4.",
+  "check": "str(next(v for v in range(1, 1000) if all((lambda a, b, c: c-(a*a+b*b))(*L) == 0 for L in [[1, 3, 10], [3, 3, 18], [4, 2, 20], [3, v, 25]])))",
+  "figure": {
+   "kind": "number_grid",
+   "rows": [
+    [
+     "1",
+     "3",
+     "4",
+     "3"
+    ],
+    [
+     "3",
+     "3",
+     "2",
+     "?"
+    ],
+    [
+     "10",
+     "18",
+     "20",
+     "25"
+    ]
+   ]
+  },
+  "figure_alt": "A grid of 3 rows and 4 columns of numbers, one cell hidden as a question mark. Row 1: 1, 3, 4, 3. Row 2: 3, 3, 2, ?. Row 3: 10, 18, 20, 25."
+ },
+ {
+  "text": "One hidden rule works the same way along every complete row, or along every complete column, of the grid. Which number replaces the question mark?",
+  "options": [
+   "10",
+   "2",
+   "14",
+   "4"
+  ],
+  "answer": "10",
+  "hint": "Try a rule along the rows, then along the columns, and keep the one that fits every complete line.",
+  "method": "Test a rule on each complete row and each complete column; keep the direction where it fits every one.",
+  "catch": "14 comes from applying the rival rule of making the line add up to another line's total, which does not fit the complete lines.",
+  "wrong_options": {
+   "14": "applying the rival rule of making the line add up to another line's total",
+   "2": "applying the rival rule of squaring the first number and subtracting the second",
+   "4": "applying the rival rule of subtracting the second number from the first"
+  },
+  "family": "Number series",
+  "seconds_to_solve": 55,
+  "explanation": "Reading along the columns, every line has the same product: 15 and 2 and 1 give a product of 30. The column with the question mark must also give 30, so the missing number is 10.",
+  "check": "str(next(v for v in range(1, 1000) if len({(lambda a, b, c: a*b*c)(*L) for L in [[15, 2, 1], [v, 3, 1], [1, 3, 10]]}) == 1))",
+  "figure": {
+   "kind": "number_grid",
+   "rows": [
+    [
+     "15",
+     "?",
+     "1"
+    ],
+    [
+     "2",
+     "3",
+     "3"
+    ],
+    [
+     "1",
+     "1",
+     "10"
+    ]
+   ]
+  },
+  "figure_alt": "A grid of 3 rows and 3 columns of numbers, one cell hidden as a question mark. Row 1: 15, ?, 1. Row 2: 2, 3, 3. Row 3: 1, 1, 10."
+ },
+ {
+  "text": "One hidden rule works the same way along every complete row, or along every complete column, of the grid. Which number replaces the question mark?",
+  "options": [
+   "4",
+   "12",
+   "40",
+   "9"
+  ],
+  "answer": "4",
+  "hint": "Try a rule along the rows, then along the columns, and keep the one that fits every complete line.",
+  "method": "Test a rule on each complete row and each complete column; keep the direction where it fits every one.",
+  "catch": "40 comes from reading the right rule down the rows instead of along the columns, which does not fit the complete lines.",
+  "wrong_options": {
+   "40": "reading the right rule down the rows instead of along the columns",
+   "9": "applying the rival rule of making the line add up to another line's total",
+   "12": "applying the rival rule of doubling the sum of the first two numbers"
+  },
+  "family": "Number series",
+  "seconds_to_solve": 55,
+  "explanation": "Reading along the columns, the third number is the first times the sum of the first two: the column 4, 5, 36 fits. The column with the question mark therefore needs 4.",
+  "check": "str(next(v for v in range(1, 1000) if all((lambda a, b, c: c-a*(a+b))(*L) == 0 for L in [[4, 5, 36], [2, 3, 10], [4, v, 32]])))",
+  "figure": {
+   "kind": "number_grid",
+   "rows": [
+    [
+     "4",
+     "2",
+     "4"
+    ],
+    [
+     "5",
+     "3",
+     "?"
+    ],
+    [
+     "36",
+     "10",
+     "32"
+    ]
+   ]
+  },
+  "figure_alt": "A grid of 3 rows and 3 columns of numbers, one cell hidden as a question mark. Row 1: 4, 2, 4. Row 2: 5, 3, ?. Row 3: 36, 10, 32."
+ },
+ {
+  "text": "One hidden rule works the same way along every complete row, or along every complete column, of the grid. Which number replaces the question mark?",
+  "options": [
+   "9",
+   "81",
+   "33",
+   "16"
+  ],
+  "answer": "81",
+  "hint": "Try a rule along the rows, then along the columns, and keep the one that fits every complete line.",
+  "method": "Test a rule on each complete row and each complete column; keep the direction where it fits every one.",
+  "catch": "33 comes from applying the rival rule of making the line add up to another line's total, which does not fit the complete lines.",
+  "wrong_options": {
+   "33": "applying the rival rule of making the line add up to another line's total",
+   "16": "applying the rival rule of making the line's product match another line's product",
+   "9": "applying the rival rule of taking the middle as the mean of its neighbours"
+  },
+  "family": "Number series",
+  "seconds_to_solve": 55,
+  "explanation": "Reading along the columns, the third number is the square of the sum of the first two: the column 2, 4, 36 fits. The column with the question mark therefore needs 81.",
+  "check": "str(next(v for v in range(1, 1000) if all((lambda a, b, c: c-(a+b)**2)(*L) == 0 for L in [[2, 4, 36], [3, 6, v], [4, 4, 64]])))",
+  "figure": {
+   "kind": "number_grid",
+   "rows": [
+    [
+     "2",
+     "3",
+     "4"
+    ],
+    [
+     "4",
+     "6",
+     "4"
+    ],
+    [
+     "36",
+     "?",
+     "64"
+    ]
+   ]
+  },
+  "figure_alt": "A grid of 3 rows and 3 columns of numbers, one cell hidden as a question mark. Row 1: 2, 3, 4. Row 2: 4, 6, 4. Row 3: 36, ?, 64."
+ },
+ {
+  "text": "One hidden rule works the same way along every complete row, or along every complete column, of the grid. Which number replaces the question mark?",
+  "options": [
+   "3",
+   "11",
+   "9",
+   "1"
+  ],
+  "answer": "3",
+  "hint": "Try a rule along the rows, then along the columns, and keep the one that fits every complete line.",
+  "method": "Test a rule on each complete row and each complete column; keep the direction where it fits every one.",
+  "catch": "11 comes from applying the rival rule of making the line's product match another line's product, which does not fit the complete lines.",
+  "wrong_options": {
+   "11": "applying the rival rule of making the line's product match another line's product",
+   "1": "applying the rival rule of adding the first two numbers",
+   "9": "applying the rival rule of taking the gap between the first two numbers"
+  },
+  "family": "Number series",
+  "seconds_to_solve": 55,
+  "explanation": "Reading along the columns, the third number is the product of the first two minus their sum: the column 5, 4, 11 fits. The column with the question mark therefore needs 3.",
+  "check": "str(next(v for v in range(1, 1000) if all((lambda a, b, c: c-(a*b-a-b))(*L) == 0 for L in [[5, 4, 11], [v, 4, 5], [4, 4, 8]])))",
+  "figure": {
+   "kind": "number_grid",
+   "rows": [
+    [
+     "5",
+     "?",
+     "4"
+    ],
+    [
+     "4",
+     "4",
+     "4"
+    ],
+    [
+     "11",
+     "5",
+     "8"
+    ]
+   ]
+  },
+  "figure_alt": "A grid of 3 rows and 3 columns of numbers, one cell hidden as a question mark. Row 1: 5, ?, 4. Row 2: 4, 4, 4. Row 3: 11, 5, 8."
+ },
+ {
+  "text": "In a queue, Meena is 12th from the front and 12th from the back. The figure shows where Asha stands. What is Asha's rank from the back?",
+  "options": [
+   "22",
+   "4",
+   "20",
+   "19"
+  ],
+  "answer": "20",
+  "hint": "First find the total from the two ranks in the text.",
+  "method": "Total = rank from one end + rank from the other - 1; then rank = total - (people on the near side + 1) + 1.",
+  "catch": "22 comes from adding 1 instead of subtracting 1 to find the total.",
+  "wrong_options": {
+   "22": "adding 1 instead of subtracting 1 to find the total",
+   "19": "forgetting to count the person asked about",
+   "4": "reading the rank from the other end"
+  },
+  "family": "Ranking and order",
+  "seconds_to_solve": 55,
+  "explanation": "The row holds 12 + 12 - 1 = 23 people. Asha is 4th from the known end, so the rank from the other end is 23 - 4 + 1 = 20.",
+  "check": "str((lambda s, v: 12 + 12 - 1 - sum(s[v:]) + 1)([0, 1, 3], 1))",
+  "figure": {
+   "kind": "queue",
+   "front": "right",
+   "items": [
+    {
+     "count": "?"
+    },
+    {
+     "name": "Asha"
+    },
+    {
+     "count": 3
+    }
+   ]
+  },
+  "figure_alt": "A row of people drawn left to right: a box 'hidden number of people', Asha, a box '3 people'. An arrow marks the right end as the front and the other end as the back."
+ },
+ {
+  "text": "In a queue, Meena is 5th from the front and 6th from the back. The figure shows where Hari stands. What is Hari's rank from the back?",
+  "options": [
+   "3",
+   "7",
+   "4",
+   "6"
+  ],
+  "answer": "4",
+  "hint": "First find the total from the two ranks in the text.",
+  "method": "Total = rank from one end + rank from the other - 1; then rank = total - (people on the near side + 1) + 1.",
+  "catch": "3 comes from forgetting to count the person asked about.",
+  "wrong_options": {
+   "3": "forgetting to count the person asked about",
+   "6": "adding 1 instead of subtracting 1 to find the total",
+   "7": "reading the rank from the other end"
+  },
+  "family": "Ranking and order",
+  "seconds_to_solve": 55,
+  "explanation": "The row holds 5 + 6 - 1 = 10 people. Hari is 7th from the known end, so the rank from the other end is 10 - 7 + 1 = 4.",
+  "check": "str((lambda s, v: 5 + 6 - 1 - sum(s[v:]) + 1)([0, 1, 5, 1], 1))",
+  "figure": {
+   "kind": "queue",
+   "front": "right",
+   "items": [
+    {
+     "count": "?"
+    },
+    {
+     "name": "Hari"
+    },
+    {
+     "count": 5
+    },
+    {
+     "name": "Sita"
+    }
+   ]
+  },
+  "figure_alt": "A row of people drawn left to right: a box 'hidden number of people', Hari, a box '5 people', Sita. An arrow marks the right end as the front and the other end as the back."
+ },
+ {
+  "text": "In a queue, Meena is 5th from the front and 13th from the back. The figure shows where Tara stands. What is Tara's rank from the back?",
+  "options": [
+   "11",
+   "8",
+   "16",
+   "9"
+  ],
+  "answer": "9",
+  "hint": "First find the total from the two ranks in the text.",
+  "method": "Total = rank from one end + rank from the other - 1; then rank = total - (people on the near side + 1) + 1.",
+  "catch": "11 comes from adding 1 instead of subtracting 1 to find the total.",
+  "wrong_options": {
+   "11": "adding 1 instead of subtracting 1 to find the total",
+   "8": "forgetting to count the person asked about",
+   "16": "counting the known box as one person"
+  },
+  "family": "Ranking and order",
+  "seconds_to_solve": 55,
+  "explanation": "The row holds 5 + 13 - 1 = 17 people. Tara is 9th from the known end, so the rank from the other end is 17 - 9 + 1 = 9.",
+  "check": "str((lambda s, v: 5 + 13 - 1 - sum(s[:v + 1]) + 1)([8, 1, 0], 1))",
+  "figure": {
+   "kind": "queue",
+   "front": "left",
+   "items": [
+    {
+     "count": 8
+    },
+    {
+     "name": "Tara"
+    },
+    {
+     "count": "?"
+    }
+   ]
+  },
+  "figure_alt": "A row of people drawn left to right: a box '8 people', Tara, a box 'hidden number of people'. An arrow marks the left end as the front and the other end as the back."
+ },
+ {
+  "text": "Meena is 11th from the right end and 5th from the left end of a queue. The figure shows where Bina stands. What is Bina's rank from the back?",
+  "options": [
+   "14",
+   "7",
+   "6",
+   "9"
+  ],
+  "answer": "7",
+  "hint": "First find the total from the two ranks in the text.",
+  "method": "Total = rank from one end + rank from the other - 1; then rank = total - (people on the near side + 1) + 1.",
+  "catch": "14 comes from counting the known box as one person.",
+  "wrong_options": {
+   "14": "counting the known box as one person",
+   "6": "forgetting to count the person asked about",
+   "9": "reading the rank from the other end"
+  },
+  "family": "Ranking and order",
+  "seconds_to_solve": 55,
+  "explanation": "The row holds 11 + 5 - 1 = 15 people. Bina is 9th from the known end, so the rank from the other end is 15 - 9 + 1 = 7.",
+  "check": "str((lambda s, v: 11 + 5 - 1 - sum(s[v:]) + 1)([0, 1, 8], 1))",
+  "figure": {
+   "kind": "queue",
+   "front": "right",
+   "items": [
+    {
+     "count": "?"
+    },
+    {
+     "name": "Bina"
+    },
+    {
+     "count": 8
+    }
+   ]
+  },
+  "figure_alt": "A row of people drawn left to right: a box 'hidden number of people', Bina, a box '8 people'. An arrow marks the right end as the front and the other end as the back."
+ },
+ {
+  "text": "Meena is 6th from the left end and 13th from the right end of a queue. The figure shows where Veer stands. What is Veer's rank from the back?",
+  "options": [
+   "16",
+   "13",
+   "11",
+   "10"
+  ],
+  "answer": "11",
+  "hint": "First find the total from the two ranks in the text.",
+  "method": "Total = rank from one end + rank from the other - 1; then rank = total - (people on the near side + 1) + 1.",
+  "catch": "13 comes from adding 1 instead of subtracting 1 to find the total.",
+  "wrong_options": {
+   "13": "adding 1 instead of subtracting 1 to find the total",
+   "10": "forgetting to count the person asked about",
+   "16": "counting the known box as one person"
+  },
+  "family": "Ranking and order",
+  "seconds_to_solve": 55,
+  "explanation": "The row holds 6 + 13 - 1 = 18 people. Veer is 8th from the known end, so the rank from the other end is 18 - 8 + 1 = 11.",
+  "check": "str((lambda s, v: 6 + 13 - 1 - sum(s[v:]) + 1)([0, 1, 6, 1], 1))",
+  "figure": {
+   "kind": "queue",
+   "front": "right",
+   "items": [
+    {
+     "count": "?"
+    },
+    {
+     "name": "Veer"
+    },
+    {
+     "count": 6
+    },
+    {
+     "name": "Esha"
+    }
+   ]
+  },
+  "figure_alt": "A row of people drawn left to right: a box 'hidden number of people', Veer, a box '6 people', Esha. An arrow marks the right end as the front and the other end as the back."
+ },
+ {
+  "text": "Meena is 13th from the left end and 5th from the right end of a queue. The figure shows where Anil stands. What is Anil's rank from the front?",
+  "options": [
+   "7",
+   "15",
+   "11",
+   "10"
+  ],
+  "answer": "11",
+  "hint": "First find the total from the two ranks in the text.",
+  "method": "Total = rank from one end + rank from the other - 1; then rank = total - (people on the near side + 1) + 1.",
+  "catch": "10 comes from forgetting to count the person asked about.",
+  "wrong_options": {
+   "10": "forgetting to count the person asked about",
+   "7": "reading the rank from the other end",
+   "15": "counting the known box as one person"
+  },
+  "family": "Ranking and order",
+  "seconds_to_solve": 55,
+  "explanation": "The row holds 13 + 5 - 1 = 17 people. Anil is 7th from the known end, so the rank from the other end is 17 - 7 + 1 = 11.",
+  "check": "str((lambda s, v: 13 + 5 - 1 - sum(s[:v + 1]) + 1)([1, 5, 1, 0], 2))",
+  "figure": {
+   "kind": "queue",
+   "front": "right",
+   "items": [
+    {
+     "name": "Mira"
+    },
+    {
+     "count": 5
+    },
+    {
+     "name": "Anil"
+    },
+    {
+     "count": "?"
+    }
+   ]
+  },
+  "figure_alt": "A row of people drawn left to right: Mira, a box '5 people', Anil, a box 'hidden number of people'. An arrow marks the right end as the front and the other end as the back."
+ },
+ {
+  "text": "Meena is 11th from the left end and 10th from the right end of a queue. The figure shows where Asha stands. What is Asha's rank from the front?",
+  "options": [
+   "13",
+   "19",
+   "16",
+   "14"
+  ],
+  "answer": "14",
+  "hint": "First find the total from the two ranks in the text.",
+  "method": "Total = rank from one end + rank from the other - 1; then rank = total - (people on the near side + 1) + 1.",
+  "catch": "16 comes from adding 1 instead of subtracting 1 to find the total.",
+  "wrong_options": {
+   "16": "adding 1 instead of subtracting 1 to find the total",
+   "19": "counting the known box as one person",
+   "13": "forgetting to count the person asked about"
+  },
+  "family": "Ranking and order",
+  "seconds_to_solve": 55,
+  "explanation": "The row holds 11 + 10 - 1 = 20 people. Asha is 7th from the known end, so the rank from the other end is 20 - 7 + 1 = 14.",
+  "check": "str((lambda s, v: 11 + 10 - 1 - sum(s[:v + 1]) + 1)([6, 1, 0], 1))",
+  "figure": {
+   "kind": "queue",
+   "front": "right",
+   "items": [
+    {
+     "count": 6
+    },
+    {
+     "name": "Asha"
+    },
+    {
+     "count": "?"
+    }
+   ]
+  },
+  "figure_alt": "A row of people drawn left to right: a box '6 people', Asha, a box 'hidden number of people'. An arrow marks the right end as the front and the other end as the back."
+ },
+ {
+  "text": "Asha, Dev, Manu, Mira, Omar, Ravi and Veer sit in the chairs shown. Veer and Mira sit next to each other. Asha sits immediately between Dev and Manu. Mira sits immediately to the left of Dev. Veer sits immediately to the right of Ravi. Who sits in the seat marked ?",
+  "options": [
+   "Omar",
+   "Asha",
+   "Manu",
+   "Ravi"
+  ],
+  "answer": "Manu",
+  "hint": "Start from the names already shown and the clue that touches one of them.",
+  "method": "Place the fixed names, then use each clue to narrow down the seats until one arrangement remains.",
+  "catch": "Ravi comes from taking left and right from the page instead of from the people, who face south.",
+  "wrong_options": {
+   "Ravi": "taking left and right from the page instead of from the people, who face south",
+   "Omar": "miscounting one seat to the left of the marked chair",
+   "Asha": "miscounting one seat to the right of the marked chair"
+  },
+  "family": "Seating arrangement",
+  "seconds_to_solve": 55,
+  "explanation": "Only one arrangement fits every clue and the names shown; it puts Manu in the marked seat.",
+  "check": "(lambda s: s[0][0] if len(s) == 1 else None)([p for p in itertools.permutations(['Manu', 'Asha', 'Dev', 'Omar', 'Veer', 'Ravi', 'Mira']) if all(p[i] == nm for i, nm in [(6, 'Omar')]) and (lambda pos: all((c[0] == 'D' and pos[c[1]] - pos[c[2]] == c[3]) or (c[0] == 'N' and abs(pos[c[1]] - pos[c[2]]) == 1) or (c[0] == 'E' and pos[c[1]] == c[2]) or (c[0] == 'X' and 0 < pos[c[1]] < 6) or (c[0] == 'M' and 2 * pos[c[1]] == pos[c[2]] + pos[c[3]] and abs(pos[c[2]] - pos[c[3]]) == 2) for c in [('N', 'Veer', 'Mira'), ('M', 'Asha', 'Dev', 'Manu'), ('D', 'Mira', 'Dev', -1), ('D', 'Veer', 'Ravi', 1)]))({nm: i for i, nm in enumerate(p[::-1])})])",
+  "figure": {
+   "kind": "seat_row",
+   "layout": "row",
+   "seats": 7,
+   "names": {
+    "6": "Omar"
+   },
+   "mark": 0,
+   "facing": "south"
+  },
+  "figure_alt": "A row of 7 chairs seen from above, North at the top of the page, listed from the left of the page. Everyone faces south (the arrows point down). seat 1: marked with a question mark; seat 2: empty; seat 3: empty; seat 4: empty; seat 5: empty; seat 6: empty; seat 7: Omar."
+ },
+ {
+  "text": "Dev, Gita, Jiya, Neha, Raj, Sita and Uma sit in the chairs shown. Uma sits second to the left of Sita. Dev sits second to the right of Sita. Gita sits second to the left of Neha. Jiya sits at the right end. Who sits in the seat marked ?",
+  "options": [
+   "Raj",
+   "Sita",
+   "Uma",
+   "Gita"
+  ],
+  "answer": "Gita",
+  "hint": "Start from the names already shown and the clue that touches one of them.",
+  "method": "Place the fixed names, then use each clue to narrow down the seats until one arrangement remains.",
+  "catch": "Raj comes from taking left and right from the page instead of from the people, who face south.",
+  "wrong_options": {
+   "Raj": "taking left and right from the page instead of from the people, who face south",
+   "Sita": "miscounting one seat to the left of the marked chair",
+   "Uma": "miscounting one seat to the right of the marked chair"
+  },
+  "family": "Seating arrangement",
+  "seconds_to_solve": 55,
+  "explanation": "Only one arrangement fits every clue and the names shown; it puts Gita in the marked seat.",
+  "check": "(lambda s: s[0][4] if len(s) == 1 else None)([p for p in itertools.permutations(['Dev', 'Neha', 'Raj', 'Gita', 'Jiya', 'Sita', 'Uma']) if all(p[i] == nm for i, nm in [(2, 'Neha'), (3, 'Sita')]) and (lambda pos: all((c[0] == 'D' and pos[c[1]] - pos[c[2]] == c[3]) or (c[0] == 'N' and abs(pos[c[1]] - pos[c[2]]) == 1) or (c[0] == 'E' and pos[c[1]] == c[2]) or (c[0] == 'X' and 0 < pos[c[1]] < 6) or (c[0] == 'M' and 2 * pos[c[1]] == pos[c[2]] + pos[c[3]] and abs(pos[c[2]] - pos[c[3]]) == 2) for c in [('D', 'Uma', 'Sita', -2), ('D', 'Dev', 'Sita', 2), ('D', 'Gita', 'Neha', -2), ('E', 'Jiya', 6)]))({nm: i for i, nm in enumerate(p[::-1])})])",
+  "figure": {
+   "kind": "seat_row",
+   "layout": "row",
+   "seats": 7,
+   "names": {
+    "2": "Neha",
+    "3": "Sita"
+   },
+   "mark": 4,
+   "facing": "south"
+  },
+  "figure_alt": "A row of 7 chairs seen from above, North at the top of the page, listed from the left of the page. Everyone faces south (the arrows point down). seat 1: empty; seat 2: empty; seat 3: Neha; seat 4: Sita; seat 5: marked with a question mark; seat 6: empty; seat 7: empty."
+ },
+ {
+  "text": "Asha, Hari, Isha, Lata, Ravi, Sita and Veer sit in the chairs shown. Sita sits second to the left of Asha. Ravi sits immediately between Veer and Hari. Ravi sits second to the right of Lata. Lata sits third to the left of Hari. Who sits immediately to the left of Ravi?",
+  "options": [
+   "Veer",
+   "Lata",
+   "Hari",
+   "Ravi"
+  ],
+  "answer": "Veer",
+  "hint": "Fix which way the people face before reading left and right.",
+  "method": "Place the fixed names, narrow with each clue, then read the neighbour from the people's own left or right.",
+  "catch": "Hari comes from taking left and right from the page instead of from the people, who face south.",
+  "wrong_options": {
+   "Hari": "taking left and right from the page instead of from the people, who face south",
+   "Lata": "skipping one person and naming the one two seats away",
+   "Ravi": "naming the person the question asks about"
+  },
+  "family": "Seating arrangement",
+  "seconds_to_solve": 55,
+  "explanation": "Only one arrangement fits every clue and the names shown; in it Veer sits immediately to the left of Ravi.",
+  "check": "(lambda s: s[0][s[0].index('Ravi') + 1] if len(s) == 1 else None)([p for p in itertools.permutations(['Ravi', 'Lata', 'Hari', 'Sita', 'Asha', 'Veer', 'Isha']) if all(p[i] == nm for i, nm in [(6, 'Sita')]) and (lambda pos: all((c[0] == 'D' and pos[c[1]] - pos[c[2]] == c[3]) or (c[0] == 'N' and abs(pos[c[1]] - pos[c[2]]) == 1) or (c[0] == 'E' and pos[c[1]] == c[2]) or (c[0] == 'X' and 0 < pos[c[1]] < 6) or (c[0] == 'M' and 2 * pos[c[1]] == pos[c[2]] + pos[c[3]] and abs(pos[c[2]] - pos[c[3]]) == 2) for c in [('D', 'Sita', 'Asha', -2), ('M', 'Ravi', 'Veer', 'Hari'), ('D', 'Ravi', 'Lata', 2), ('D', 'Lata', 'Hari', -3)]))({nm: i for i, nm in enumerate(p[::-1])})])",
+  "figure": {
+   "kind": "seat_row",
+   "layout": "row",
+   "seats": 7,
+   "names": {
+    "6": "Sita"
+   },
+   "mark": null,
+   "facing": "south"
+  },
+  "figure_alt": "A row of 7 chairs seen from above, North at the top of the page, listed from the left of the page. Everyone faces south (the arrows point down). seat 1: empty; seat 2: empty; seat 3: empty; seat 4: empty; seat 5: empty; seat 6: empty; seat 7: Sita."
+ },
+ {
+  "text": "Esha, Hari, Isha, Jiya, Raj, Sita and Zoya sit in the chairs shown. Raj sits immediately to the left of Esha. Raj sits immediately to the right of Zoya. Esha and Hari sit next to each other. Isha does not sit at either end. Who sits in the seat marked ?",
+  "options": [
+   "Hari",
+   "Raj",
+   "Isha",
+   "Zoya"
+  ],
+  "answer": "Zoya",
+  "hint": "Start from the names already shown and the clue that touches one of them.",
+  "method": "Place the fixed names, then use each clue to narrow down the seats until one arrangement remains.",
+  "catch": "Hari comes from taking left and right from the page instead of from the people, who face south.",
+  "wrong_options": {
+   "Hari": "taking left and right from the page instead of from the people, who face south",
+   "Raj": "miscounting one seat to the left of the marked chair",
+   "Isha": "miscounting one seat to the right of the marked chair"
+  },
+  "family": "Seating arrangement",
+  "seconds_to_solve": 55,
+  "explanation": "Only one arrangement fits every clue and the names shown; it puts Zoya in the marked seat.",
+  "check": "(lambda s: s[0][3] if len(s) == 1 else None)([p for p in itertools.permutations(['Jiya', 'Raj', 'Esha', 'Hari', 'Zoya', 'Sita', 'Isha']) if all(p[i] == nm for i, nm in [(5, 'Sita'), (6, 'Jiya')]) and (lambda pos: all((c[0] == 'D' and pos[c[1]] - pos[c[2]] == c[3]) or (c[0] == 'N' and abs(pos[c[1]] - pos[c[2]]) == 1) or (c[0] == 'E' and pos[c[1]] == c[2]) or (c[0] == 'X' and 0 < pos[c[1]] < 6) or (c[0] == 'M' and 2 * pos[c[1]] == pos[c[2]] + pos[c[3]] and abs(pos[c[2]] - pos[c[3]]) == 2) for c in [('D', 'Raj', 'Esha', -1), ('D', 'Raj', 'Zoya', 1), ('N', 'Esha', 'Hari'), ('X', 'Isha')]))({nm: i for i, nm in enumerate(p[::-1])})])",
+  "figure": {
+   "kind": "seat_row",
+   "layout": "row",
+   "seats": 7,
+   "names": {
+    "6": "Jiya",
+    "5": "Sita"
+   },
+   "mark": 3,
+   "facing": "south"
+  },
+  "figure_alt": "A row of 7 chairs seen from above, North at the top of the page, listed from the left of the page. Everyone faces south (the arrows point down). seat 1: empty; seat 2: empty; seat 3: empty; seat 4: marked with a question mark; seat 5: empty; seat 6: Sita; seat 7: Jiya."
+ },
+ {
+  "text": "Anil, Gita, Raj, Ravi, Tara, Uma and Yash sit in the chairs shown. Uma sits immediately to the left of Anil. Uma sits immediately to the right of Raj. Tara sits immediately to the right of Anil. Gita sits immediately to the right of Tara. Who sits in the seat marked ?",
+  "options": [
+   "Ravi",
+   "Tara",
+   "Raj",
+   "Gita"
+  ],
+  "answer": "Gita",
+  "hint": "Start from the names already shown and the clue that touches one of them.",
+  "method": "Place the fixed names, then use each clue to narrow down the seats until one arrangement remains.",
+  "catch": "Raj comes from taking left and right from the page instead of from the people, who face south.",
+  "wrong_options": {
+   "Raj": "taking left and right from the page instead of from the people, who face south",
+   "Ravi": "miscounting one seat to the left of the marked chair",
+   "Tara": "miscounting one seat to the right of the marked chair"
+  },
+  "family": "Seating arrangement",
+  "seconds_to_solve": 55,
+  "explanation": "Only one arrangement fits every clue and the names shown; it puts Gita in the marked seat.",
+  "check": "(lambda s: s[0][0] if len(s) == 1 else None)([p for p in itertools.permutations(['Anil', 'Raj', 'Tara', 'Yash', 'Ravi', 'Uma', 'Gita']) if all(p[i] == nm for i, nm in [(5, 'Yash')]) and (lambda pos: all((c[0] == 'D' and pos[c[1]] - pos[c[2]] == c[3]) or (c[0] == 'N' and abs(pos[c[1]] - pos[c[2]]) == 1) or (c[0] == 'E' and pos[c[1]] == c[2]) or (c[0] == 'X' and 0 < pos[c[1]] < 6) or (c[0] == 'M' and 2 * pos[c[1]] == pos[c[2]] + pos[c[3]] and abs(pos[c[2]] - pos[c[3]]) == 2) for c in [('D', 'Uma', 'Anil', -1), ('D', 'Uma', 'Raj', 1), ('D', 'Tara', 'Anil', 1), ('D', 'Gita', 'Tara', 1)]))({nm: i for i, nm in enumerate(p[::-1])})])",
+  "figure": {
+   "kind": "seat_row",
+   "layout": "row",
+   "seats": 7,
+   "names": {
+    "5": "Yash"
+   },
+   "mark": 0,
+   "facing": "south"
+  },
+  "figure_alt": "A row of 7 chairs seen from above, North at the top of the page, listed from the left of the page. Everyone faces south (the arrows point down). seat 1: marked with a question mark; seat 2: empty; seat 3: empty; seat 4: empty; seat 5: empty; seat 6: Yash; seat 7: empty."
+ },
+ {
+  "text": "Anil, Bina, Esha, Isha, Kavi, Ravi and Zoya sit in the chairs shown. Esha and Anil sit next to each other. Ravi sits third to the right of Isha. Bina sits immediately to the right of Zoya. Isha sits second to the right of Zoya. Who sits immediately to the left of Zoya?",
+  "options": [
+   "Isha",
+   "Bina",
+   "Kavi",
+   "Zoya"
+  ],
+  "answer": "Kavi",
+  "hint": "Fix which way the people face before reading left and right.",
+  "method": "Place the fixed names, narrow with each clue, then read the neighbour from the people's own left or right.",
+  "catch": "Bina comes from taking left and right from the page instead of from the people, who face south.",
+  "wrong_options": {
+   "Bina": "taking left and right from the page instead of from the people, who face south",
+   "Isha": "naming the person two seats away on the other side",
+   "Zoya": "naming the person the question asks about"
+  },
+  "family": "Seating arrangement",
+  "seconds_to_solve": 55,
+  "explanation": "Only one arrangement fits every clue and the names shown; in it Kavi sits immediately to the left of Zoya.",
+  "check": "(lambda s: s[0][s[0].index('Zoya') + 1] if len(s) == 1 else None)([p for p in itertools.permutations(['Bina', 'Kavi', 'Ravi', 'Esha', 'Anil', 'Zoya', 'Isha']) if all(p[i] == nm for i, nm in [(0, 'Ravi'), (1, 'Anil')]) and (lambda pos: all((c[0] == 'D' and pos[c[1]] - pos[c[2]] == c[3]) or (c[0] == 'N' and abs(pos[c[1]] - pos[c[2]]) == 1) or (c[0] == 'E' and pos[c[1]] == c[2]) or (c[0] == 'X' and 0 < pos[c[1]] < 6) or (c[0] == 'M' and 2 * pos[c[1]] == pos[c[2]] + pos[c[3]] and abs(pos[c[2]] - pos[c[3]]) == 2) for c in [('N', 'Esha', 'Anil'), ('D', 'Ravi', 'Isha', 3), ('D', 'Bina', 'Zoya', 1), ('D', 'Isha', 'Zoya', 2)]))({nm: i for i, nm in enumerate(p[::-1])})])",
+  "figure": {
+   "kind": "seat_row",
+   "layout": "row",
+   "seats": 7,
+   "names": {
+    "1": "Anil",
+    "0": "Ravi"
+   },
+   "mark": null,
+   "facing": "south"
+  },
+  "figure_alt": "A row of 7 chairs seen from above, North at the top of the page, listed from the left of the page. Everyone faces south (the arrows point down). seat 1: Ravi; seat 2: Anil; seat 3: empty; seat 4: empty; seat 5: empty; seat 6: empty; seat 7: empty."
+ },
+ {
+  "text": "Anil, Asha, Esha, Gita, Hari, Mira, Neha and Raj sit around the table shown. Gita sits immediately between Esha and Anil. Raj sits immediately between Mira and Asha. Anil sits second to the right of Mira. Neha sits second to the left of Raj. Who sits immediately to the left of Anil?",
+  "options": [
+   "Gita",
+   "Hari",
+   "Mira",
+   "Esha"
+  ],
+  "answer": "Hari",
+  "hint": "Fix which way the people face before reading left and right.",
+  "method": "Place the fixed names, narrow with each clue, then read the neighbour from the people's own left or right.",
+  "catch": "Gita comes from mixing up left and right.",
+  "wrong_options": {
+   "Gita": "mixing up left and right",
+   "Mira": "skipping one person and naming the one two seats away",
+   "Esha": "naming the person two seats away on the other side"
+  },
+  "family": "Seating arrangement",
+  "seconds_to_solve": 55,
+  "explanation": "Only one arrangement fits every clue and the names shown; in it Hari sits immediately to the left of Anil.",
+  "check": "(lambda s: s[0][(s[0].index('Anil') + 1) % 8] if len(s) == 1 else None)([p for p in itertools.permutations(['Gita', 'Anil', 'Raj', 'Asha', 'Esha', 'Mira', 'Hari', 'Neha']) if all(p[i] == nm for i, nm in [(6, 'Asha')]) and (lambda pos: all((c[0] == 'D' and (pos[c[1]] - pos[c[2]]) % 8 == c[3] % 8) or (c[0] == 'N' and (pos[c[1]] - pos[c[2]]) % 8 in (1, 7)) or (c[0] == 'M' and (pos[c[2]] - pos[c[1]]) % 8 in (1, 7) and (pos[c[3]] - pos[c[1]]) % 8 == -(pos[c[2]] - pos[c[1]]) % 8) for c in [('M', 'Gita', 'Esha', 'Anil'), ('M', 'Raj', 'Mira', 'Asha'), ('D', 'Anil', 'Mira', -2), ('D', 'Neha', 'Raj', 2)]))({nm: i for i, nm in enumerate(p)})])",
+  "figure": {
+   "kind": "seat_row",
+   "layout": "round",
+   "seats": 8,
+   "names": {
+    "6": "Asha"
+   },
+   "mark": null
+  },
+  "figure_alt": "A round table with 8 seats seen from above; everyone faces the centre. Seats are listed clockwise starting from the top seat. seat 1: empty; seat 2: empty; seat 3: empty; seat 4: empty; seat 5: empty; seat 6: empty; seat 7: Asha; seat 8: empty."
+ },
+ {
+  "text": "Dev, Jiya, Kavi, Raj, Ravi, Tara, Veer and Zoya sit around the table shown. Raj sits second to the right of Jiya. Zoya sits immediately between Ravi and Veer. Veer and Dev sit next to each other. Kavi sits second to the right of Zoya. Who sits immediately to the left of Kavi?",
+  "options": [
+   "Ravi",
+   "Zoya",
+   "Jiya",
+   "Tara"
+  ],
+  "answer": "Ravi",
+  "hint": "Fix which way the people face before reading left and right.",
+  "method": "Place the fixed names, narrow with each clue, then read the neighbour from the people's own left or right.",
+  "catch": "Jiya comes from mixing up left and right.",
+  "wrong_options": {
+   "Jiya": "mixing up left and right",
+   "Zoya": "skipping one person and naming the one two seats away",
+   "Tara": "naming the person two seats away on the other side"
+  },
+  "family": "Seating arrangement",
+  "seconds_to_solve": 55,
+  "explanation": "Only one arrangement fits every clue and the names shown; in it Ravi sits immediately to the left of Kavi.",
+  "check": "(lambda s: s[0][(s[0].index('Kavi') + 1) % 8] if len(s) == 1 else None)([p for p in itertools.permutations(['Tara', 'Jiya', 'Ravi', 'Kavi', 'Zoya', 'Raj', 'Dev', 'Veer']) if all(p[i] == nm for i, nm in [(4, 'Raj')]) and (lambda pos: all((c[0] == 'D' and (pos[c[1]] - pos[c[2]]) % 8 == c[3] % 8) or (c[0] == 'N' and (pos[c[1]] - pos[c[2]]) % 8 in (1, 7)) or (c[0] == 'M' and (pos[c[2]] - pos[c[1]]) % 8 in (1, 7) and (pos[c[3]] - pos[c[1]]) % 8 == -(pos[c[2]] - pos[c[1]]) % 8) for c in [('D', 'Raj', 'Jiya', -2), ('M', 'Zoya', 'Ravi', 'Veer'), ('N', 'Veer', 'Dev'), ('D', 'Kavi', 'Zoya', -2)]))({nm: i for i, nm in enumerate(p)})])",
+  "figure": {
+   "kind": "seat_row",
+   "layout": "round",
+   "seats": 8,
+   "names": {
+    "4": "Raj"
+   },
+   "mark": null
+  },
+  "figure_alt": "A round table with 8 seats seen from above; everyone faces the centre. Seats are listed clockwise starting from the top seat. seat 1: empty; seat 2: empty; seat 3: empty; seat 4: empty; seat 5: Raj; seat 6: empty; seat 7: empty; seat 8: empty."
+ },
+ {
+  "text": "Anil, Dev, Gita, Lata, Manu, Neha, Sita and Uma sit around the table shown. Dev sits immediately between Neha and Sita. Anil sits immediately between Gita and Uma. Gita sits immediately to the left of Sita. Uma sits second to the right of Manu. Who sits in the seat marked ?",
+  "options": [
+   "Sita",
+   "Anil",
+   "Gita",
+   "Uma"
+  ],
+  "answer": "Gita",
+  "hint": "Start from the names already shown and the clue that touches one of them.",
+  "method": "Place the fixed names, then use each clue to narrow down the seats until one arrangement remains.",
+  "catch": "Sita comes from miscounting one seat to the left of the marked chair.",
+  "wrong_options": {
+   "Sita": "miscounting one seat to the left of the marked chair",
+   "Anil": "miscounting one seat to the right of the marked chair",
+   "Uma": "miscounting two seats clockwise from the marked seat"
+  },
+  "family": "Seating arrangement",
+  "seconds_to_solve": 55,
+  "explanation": "Only one arrangement fits every clue and the names shown; it puts Gita in the marked seat.",
+  "check": "(lambda s: s[0][5] if len(s) == 1 else None)([p for p in itertools.permutations(['Sita', 'Gita', 'Neha', 'Lata', 'Anil', 'Uma', 'Manu', 'Dev']) if all(p[i] == nm for i, nm in [(3, 'Dev')]) and (lambda pos: all((c[0] == 'D' and (pos[c[1]] - pos[c[2]]) % 8 == c[3] % 8) or (c[0] == 'N' and (pos[c[1]] - pos[c[2]]) % 8 in (1, 7)) or (c[0] == 'M' and (pos[c[2]] - pos[c[1]]) % 8 in (1, 7) and (pos[c[3]] - pos[c[1]]) % 8 == -(pos[c[2]] - pos[c[1]]) % 8) for c in [('M', 'Dev', 'Neha', 'Sita'), ('M', 'Anil', 'Gita', 'Uma'), ('D', 'Gita', 'Sita', 1), ('D', 'Uma', 'Manu', -2)]))({nm: i for i, nm in enumerate(p)})])",
+  "figure": {
+   "kind": "seat_row",
+   "layout": "round",
+   "seats": 8,
+   "names": {
+    "3": "Dev"
+   },
+   "mark": 5
+  },
+  "figure_alt": "A round table with 8 seats seen from above; everyone faces the centre. Seats are listed clockwise starting from the top seat. seat 1: empty; seat 2: empty; seat 3: empty; seat 4: Dev; seat 5: empty; seat 6: marked with a question mark; seat 7: empty; seat 8: empty."
+ },
+ {
+  "text": "Dev, Isha, Jiya, Manu, Mira, Omar, Raj and Sita sit around the table shown. Raj sits second to the right of Isha. Dev sits second to the left of Omar. Manu sits immediately to the left of Dev. Jiya sits immediately between Sita and Raj. Who sits in the seat marked ?",
+  "options": [
+   "Sita",
+   "Raj",
+   "Jiya",
+   "Mira"
+  ],
+  "answer": "Sita",
+  "hint": "Start from the names already shown and the clue that touches one of them.",
+  "method": "Place the fixed names, then use each clue to narrow down the seats until one arrangement remains.",
+  "catch": "Mira comes from miscounting one seat to the left of the marked chair.",
+  "wrong_options": {
+   "Mira": "miscounting one seat to the left of the marked chair",
+   "Jiya": "miscounting one seat to the right of the marked chair",
+   "Raj": "miscounting two seats clockwise from the marked seat"
+  },
+  "family": "Seating arrangement",
+  "seconds_to_solve": 55,
+  "explanation": "Only one arrangement fits every clue and the names shown; it puts Sita in the marked seat.",
+  "check": "(lambda s: s[0][3] if len(s) == 1 else None)([p for p in itertools.permutations(['Omar', 'Mira', 'Dev', 'Raj', 'Manu', 'Sita', 'Isha', 'Jiya']) if all(p[i] == nm for i, nm in [(7, 'Isha')]) and (lambda pos: all((c[0] == 'D' and (pos[c[1]] - pos[c[2]]) % 8 == c[3] % 8) or (c[0] == 'N' and (pos[c[1]] - pos[c[2]]) % 8 in (1, 7)) or (c[0] == 'M' and (pos[c[2]] - pos[c[1]]) % 8 in (1, 7) and (pos[c[3]] - pos[c[1]]) % 8 == -(pos[c[2]] - pos[c[1]]) % 8) for c in [('D', 'Raj', 'Isha', -2), ('D', 'Dev', 'Omar', 2), ('D', 'Manu', 'Dev', 1), ('M', 'Jiya', 'Sita', 'Raj')]))({nm: i for i, nm in enumerate(p)})])",
+  "figure": {
+   "kind": "seat_row",
+   "layout": "round",
+   "seats": 8,
+   "names": {
+    "7": "Isha"
+   },
+   "mark": 3
+  },
+  "figure_alt": "A round table with 8 seats seen from above; everyone faces the centre. Seats are listed clockwise starting from the top seat. seat 1: empty; seat 2: empty; seat 3: empty; seat 4: marked with a question mark; seat 5: empty; seat 6: empty; seat 7: empty; seat 8: Isha."
+ },
+ {
+  "text": "Esha, Hari, Lata, Manu, Mira, Raj, Ravi and Yash sit around the table shown. Ravi sits immediately between Lata and Yash. Hari sits immediately between Manu and Esha. Yash sits second to the right of Manu. Esha sits immediately to the right of Raj. Who sits immediately to the right of Hari?",
+  "options": [
+   "Manu",
+   "Mira",
+   "Raj",
+   "Esha"
+  ],
+  "answer": "Manu",
+  "hint": "Fix which way the people face before reading left and right.",
+  "method": "Place the fixed names, narrow with each clue, then read the neighbour from the people's own left or right.",
+  "catch": "Esha comes from mixing up left and right.",
+  "wrong_options": {
+   "Esha": "mixing up left and right",
+   "Mira": "skipping one person and naming the one two seats away",
+   "Raj": "naming the person two seats away on the other side"
+  },
+  "family": "Seating arrangement",
+  "seconds_to_solve": 55,
+  "explanation": "Only one arrangement fits every clue and the names shown; in it Manu sits immediately to the right of Hari.",
+  "check": "(lambda s: s[0][(s[0].index('Hari') + -1) % 8] if len(s) == 1 else None)([p for p in itertools.permutations(['Ravi', 'Hari', 'Mira', 'Esha', 'Raj', 'Yash', 'Manu', 'Lata']) if all(p[i] == nm for i, nm in [(0, 'Raj')]) and (lambda pos: all((c[0] == 'D' and (pos[c[1]] - pos[c[2]]) % 8 == c[3] % 8) or (c[0] == 'N' and (pos[c[1]] - pos[c[2]]) % 8 in (1, 7)) or (c[0] == 'M' and (pos[c[2]] - pos[c[1]]) % 8 in (1, 7) and (pos[c[3]] - pos[c[1]]) % 8 == -(pos[c[2]] - pos[c[1]]) % 8) for c in [('M', 'Ravi', 'Lata', 'Yash'), ('M', 'Hari', 'Manu', 'Esha'), ('D', 'Yash', 'Manu', -2), ('D', 'Esha', 'Raj', -1)]))({nm: i for i, nm in enumerate(p)})])",
+  "figure": {
+   "kind": "seat_row",
+   "layout": "round",
+   "seats": 8,
+   "names": {
+    "0": "Raj"
+   },
+   "mark": null
+  },
+  "figure_alt": "A round table with 8 seats seen from above; everyone faces the centre. Seats are listed clockwise starting from the top seat. seat 1: Raj; seat 2: empty; seat 3: empty; seat 4: empty; seat 5: empty; seat 6: empty; seat 7: empty; seat 8: empty."
+ },
+ {
+  "text": "Figure 1 changes into figure 2 by a fixed rule. Apply the same rule to figure 3. Which candidate, A, B, C or D, takes the place of the question mark?",
+  "options": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "answer": "C",
+  "hint": "List what changes between figure 1 and figure 2, one feature at a time.",
+  "method": "Name each change from figure 1 to 2 (turn, sides, shading, dots), then apply all to figure 3.",
+  "catch": "A comes from changing turning instead of the shading.",
+  "wrong_options": {
+   "A": "changing turning instead of the shading",
+   "B": "changing the number of sides instead of the shading",
+   "D": "changing turning instead of the shading"
+  },
+  "family": "Analogies",
+  "seconds_to_solve": 55,
+  "explanation": "Going from figure 1 to figure 2 the shape gains one more step of shading and gains one dot. Doing the same to figure 3 gives C.",
+  "check": "(lambda a, b, c, C, S: (lambda sw, fl: next('ABCD'[i] for i, x in enumerate(C) if x == (c[3] if sw else (c[0] if b[0] == a[0] else S[S.index(c[0]) + S.index(b[0]) - S.index(a[0])]), (c[1] + b[1] - a[1]) % 360, (2 - c[2]) if fl else c[2] + b[2] - a[2], c[0] if sw else c[3], c[4] + b[4] - a[4])))(a[3] is not None and a[3] != a[0] and b[0] == a[3] and b[3] == a[0], {a[2], b[2]} == {0, 2}))(('hexagon', 315, 0, 'circle', 0), ('hexagon', 315, 1, 'circle', 1), ('triangle', 225, 0, 'circle', 1), [('triangle', 135, 0, 'circle', 2), ('square', 225, 0, 'circle', 2), ('triangle', 225, 1, 'circle', 2), ('triangle', 45, 0, 'circle', 2)], ['triangle', 'square', 'pentagon', 'hexagon'])",
+  "figure": {
+   "kind": "shape_analogy",
+   "figures": [
+    {
+     "shape": "hexagon",
+     "rotation": 315,
+     "shading": "none",
+     "inner": "circle",
+     "dots": 0
+    },
+    {
+     "shape": "hexagon",
+     "rotation": 315,
+     "shading": "half",
+     "inner": "circle",
+     "dots": 1
+    },
+    {
+     "shape": "triangle",
+     "rotation": 225,
+     "shading": "none",
+     "inner": "circle",
+     "dots": 1
+    }
+   ],
+   "candidates": [
+    {
+     "shape": "triangle",
+     "rotation": 135,
+     "shading": "none",
+     "inner": "circle",
+     "dots": 2
+    },
+    {
+     "shape": "square",
+     "rotation": 225,
+     "shading": "none",
+     "inner": "circle",
+     "dots": 2
+    },
+    {
+     "shape": "triangle",
+     "rotation": 225,
+     "shading": "half",
+     "inner": "circle",
+     "dots": 2
+    },
+    {
+     "shape": "triangle",
+     "rotation": 45,
+     "shading": "none",
+     "inner": "circle",
+     "dots": 2
+    }
+   ]
+  },
+  "figure_alt": "Two rows: figure 1 with an arrow to figure 2, then figure 3 with an arrow to a dashed box holding a question mark. Each figure is a shape with a round marker dot touching its outline. Figure 1: a hexagon, turned 315 degrees clockwise, marker dot at the top left, not shaded, an inner circle, no dots. Figure 2: a hexagon, turned 315 degrees clockwise, marker dot at the top left, the bottom left half shaded, an inner circle, 1 dot. Figure 3: a triangle, turned 225 degrees clockwise, marker dot at the bottom left, not shaded, an inner circle, 1 dot. Below a line are four candidates for the question mark. A: a triangle, turned 135 degrees clockwise, marker dot at the bottom right, not shaded, an inner circle, 2 dots. B: a square, turned 225 degrees clockwise, marker dot at the bottom left, not shaded, an inner circle, 2 dots. C: a triangle, turned 225 degrees clockwise, marker dot at the bottom left, the bottom right half shaded, an inner circle, 2 dots. D: a triangle, turned 45 degrees clockwise, marker dot at the top right, not shaded, an inner circle, 2 dots."
+ },
+ {
+  "text": "Figure 1 changes into figure 2 by a fixed rule. Apply the same rule to figure 3. Which candidate, A, B, C or D, takes the place of the question mark?",
+  "options": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "answer": "D",
+  "hint": "List what changes between figure 1 and figure 2, one feature at a time.",
+  "method": "Name each change from figure 1 to 2 (turn, sides, shading, dots), then apply all to figure 3.",
+  "catch": "A comes from changing the number of dots instead of turning.",
+  "wrong_options": {
+   "A": "changing the number of dots instead of turning",
+   "B": "changing the number of sides instead of turning",
+   "C": "changing the number of dots instead of turning"
+  },
+  "family": "Analogies",
+  "seconds_to_solve": 55,
+  "explanation": "Going from figure 1 to figure 2 the shape turns 45 degrees anticlockwise and gains one more step of shading. Doing the same to figure 3 gives D.",
+  "check": "(lambda a, b, c, C, S: (lambda sw, fl: next('ABCD'[i] for i, x in enumerate(C) if x == (c[3] if sw else (c[0] if b[0] == a[0] else S[S.index(c[0]) + S.index(b[0]) - S.index(a[0])]), (c[1] + b[1] - a[1]) % 360, (2 - c[2]) if fl else c[2] + b[2] - a[2], c[0] if sw else c[3], c[4] + b[4] - a[4])))(a[3] is not None and a[3] != a[0] and b[0] == a[3] and b[3] == a[0], {a[2], b[2]} == {0, 2}))(('square', 0, 1, 'pentagon', 0), ('square', 315, 2, 'pentagon', 0), ('triangle', 45, 1, 'square', 3), [('triangle', 45, 2, 'square', 2), ('square', 45, 2, 'square', 3), ('triangle', 45, 2, 'square', 4), ('triangle', 0, 2, 'square', 3)], ['triangle', 'square', 'pentagon', 'hexagon'])",
+  "figure": {
+   "kind": "shape_analogy",
+   "figures": [
+    {
+     "shape": "square",
+     "rotation": 0,
+     "shading": "half",
+     "inner": "pentagon",
+     "dots": 0
+    },
+    {
+     "shape": "square",
+     "rotation": 315,
+     "shading": "full",
+     "inner": "pentagon",
+     "dots": 0
+    },
+    {
+     "shape": "triangle",
+     "rotation": 45,
+     "shading": "half",
+     "inner": "square",
+     "dots": 3
+    }
+   ],
+   "candidates": [
+    {
+     "shape": "triangle",
+     "rotation": 45,
+     "shading": "full",
+     "inner": "square",
+     "dots": 2
+    },
+    {
+     "shape": "square",
+     "rotation": 45,
+     "shading": "full",
+     "inner": "square",
+     "dots": 3
+    },
+    {
+     "shape": "triangle",
+     "rotation": 45,
+     "shading": "full",
+     "inner": "square",
+     "dots": 4
+    },
+    {
+     "shape": "triangle",
+     "rotation": 0,
+     "shading": "full",
+     "inner": "square",
+     "dots": 3
+    }
+   ]
+  },
+  "figure_alt": "Two rows: figure 1 with an arrow to figure 2, then figure 3 with an arrow to a dashed box holding a question mark. Each figure is a shape with a round marker dot touching its outline. Figure 1: an upright square, marker dot at the top, the left half shaded, an inner pentagon, no dots. Figure 2: a square, turned 315 degrees clockwise, marker dot at the top left, fully shaded, an inner pentagon, no dots. Figure 3: a triangle, turned 45 degrees clockwise, marker dot at the top right, the top left half shaded, an inner square, 3 dots. Below a line are four candidates for the question mark. A: a triangle, turned 45 degrees clockwise, marker dot at the top right, fully shaded, an inner square, 2 dots. B: a square, turned 45 degrees clockwise, marker dot at the top right, fully shaded, an inner square, 3 dots. C: a triangle, turned 45 degrees clockwise, marker dot at the top right, fully shaded, an inner square, 4 dots. D: an upright triangle, marker dot at the top, fully shaded, an inner square, 3 dots."
+ },
+ {
+  "text": "Figure 1 changes into figure 2 by a fixed rule. Apply the same rule to figure 3. Which candidate, A, B, C or D, takes the place of the question mark?",
+  "options": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "answer": "A",
+  "hint": "List what changes between figure 1 and figure 2, one feature at a time.",
+  "method": "Name each change from figure 1 to 2 (turn, sides, shading, dots), then apply all to figure 3.",
+  "catch": "B comes from changing the number of dots instead of turning.",
+  "wrong_options": {
+   "B": "changing the number of dots instead of turning",
+   "C": "applying only the change in turning and missing the other",
+   "D": "turning the wrong way round"
+  },
+  "family": "Analogies",
+  "seconds_to_solve": 55,
+  "explanation": "Going from figure 1 to figure 2 the shape loses one side and turns 45 degrees clockwise. Doing the same to figure 3 gives A.",
+  "check": "(lambda a, b, c, C, S: (lambda sw, fl: next('ABCD'[i] for i, x in enumerate(C) if x == (c[3] if sw else (c[0] if b[0] == a[0] else S[S.index(c[0]) + S.index(b[0]) - S.index(a[0])]), (c[1] + b[1] - a[1]) % 360, (2 - c[2]) if fl else c[2] + b[2] - a[2], c[0] if sw else c[3], c[4] + b[4] - a[4])))(a[3] is not None and a[3] != a[0] and b[0] == a[3] and b[3] == a[0], {a[2], b[2]} == {0, 2}))(('square', 0, 1, 'circle', 2), ('triangle', 45, 1, 'circle', 2), ('hexagon', 90, 2, None, 3), [('pentagon', 135, 2, None, 3), ('pentagon', 90, 2, None, 4), ('hexagon', 135, 2, None, 3), ('pentagon', 45, 2, None, 3)], ['triangle', 'square', 'pentagon', 'hexagon'])",
+  "figure": {
+   "kind": "shape_analogy",
+   "figures": [
+    {
+     "shape": "square",
+     "rotation": 0,
+     "shading": "half",
+     "inner": "circle",
+     "dots": 2
+    },
+    {
+     "shape": "triangle",
+     "rotation": 45,
+     "shading": "half",
+     "inner": "circle",
+     "dots": 2
+    },
+    {
+     "shape": "hexagon",
+     "rotation": 90,
+     "shading": "full",
+     "inner": null,
+     "dots": 3
+    }
+   ],
+   "candidates": [
+    {
+     "shape": "pentagon",
+     "rotation": 135,
+     "shading": "full",
+     "inner": null,
+     "dots": 3
+    },
+    {
+     "shape": "pentagon",
+     "rotation": 90,
+     "shading": "full",
+     "inner": null,
+     "dots": 4
+    },
+    {
+     "shape": "hexagon",
+     "rotation": 135,
+     "shading": "full",
+     "inner": null,
+     "dots": 3
+    },
+    {
+     "shape": "pentagon",
+     "rotation": 45,
+     "shading": "full",
+     "inner": null,
+     "dots": 3
+    }
+   ]
+  },
+  "figure_alt": "Two rows: figure 1 with an arrow to figure 2, then figure 3 with an arrow to a dashed box holding a question mark. Each figure is a shape with a round marker dot touching its outline. Figure 1: an upright square, marker dot at the top, the left half shaded, an inner circle, 2 dots. Figure 2: a triangle, turned 45 degrees clockwise, marker dot at the top right, the top left half shaded, an inner circle, 2 dots. Figure 3: a hexagon, turned 90 degrees clockwise, marker dot at the right, fully shaded, no inner shape, 3 dots. Below a line are four candidates for the question mark. A: a pentagon, turned 135 degrees clockwise, marker dot at the bottom right, fully shaded, no inner shape, 3 dots. B: a pentagon, turned 90 degrees clockwise, marker dot at the right, fully shaded, no inner shape, 4 dots. C: a hexagon, turned 135 degrees clockwise, marker dot at the bottom right, fully shaded, no inner shape, 3 dots. D: a pentagon, turned 45 degrees clockwise, marker dot at the top right, fully shaded, no inner shape, 3 dots."
+ },
+ {
+  "text": "Figure 1 changes into figure 2 by a fixed rule. Apply the same rule to figure 3. Which candidate, A, B, C or D, takes the place of the question mark?",
+  "options": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "answer": "B",
+  "hint": "List what changes between figure 1 and figure 2, one feature at a time.",
+  "method": "Name each change from figure 1 to 2 (turn, sides, shading, dots), then apply all to figure 3.",
+  "catch": "A comes from changing the number of sides instead of the shading.",
+  "wrong_options": {
+   "A": "changing the number of sides instead of the shading",
+   "C": "applying only the change in turning and missing the other",
+   "D": "changing the number of sides instead of turning"
+  },
+  "family": "Analogies",
+  "seconds_to_solve": 55,
+  "explanation": "Going from figure 1 to figure 2 the shape turns half a revolution and loses one step of shading. Doing the same to figure 3 gives B.",
+  "check": "(lambda a, b, c, C, S: (lambda sw, fl: next('ABCD'[i] for i, x in enumerate(C) if x == (c[3] if sw else (c[0] if b[0] == a[0] else S[S.index(c[0]) + S.index(b[0]) - S.index(a[0])]), (c[1] + b[1] - a[1]) % 360, (2 - c[2]) if fl else c[2] + b[2] - a[2], c[0] if sw else c[3], c[4] + b[4] - a[4])))(a[3] is not None and a[3] != a[0] and b[0] == a[3] and b[3] == a[0], {a[2], b[2]} == {0, 2}))(('circle', 135, 1, 'pentagon', 3), ('circle', 315, 0, 'pentagon', 3), ('pentagon', 315, 1, None, 2), [('square', 135, 1, None, 2), ('pentagon', 135, 0, None, 2), ('pentagon', 135, 1, None, 2), ('square', 315, 0, None, 2)], ['triangle', 'square', 'pentagon', 'hexagon'])",
+  "figure": {
+   "kind": "shape_analogy",
+   "figures": [
+    {
+     "shape": "circle",
+     "rotation": 135,
+     "shading": "half",
+     "inner": "pentagon",
+     "dots": 3
+    },
+    {
+     "shape": "circle",
+     "rotation": 315,
+     "shading": "none",
+     "inner": "pentagon",
+     "dots": 3
+    },
+    {
+     "shape": "pentagon",
+     "rotation": 315,
+     "shading": "half",
+     "inner": null,
+     "dots": 2
+    }
+   ],
+   "candidates": [
+    {
+     "shape": "square",
+     "rotation": 135,
+     "shading": "half",
+     "inner": null,
+     "dots": 2
+    },
+    {
+     "shape": "pentagon",
+     "rotation": 135,
+     "shading": "none",
+     "inner": null,
+     "dots": 2
+    },
+    {
+     "shape": "pentagon",
+     "rotation": 135,
+     "shading": "half",
+     "inner": null,
+     "dots": 2
+    },
+    {
+     "shape": "square",
+     "rotation": 315,
+     "shading": "none",
+     "inner": null,
+     "dots": 2
+    }
+   ]
+  },
+  "figure_alt": "Two rows: figure 1 with an arrow to figure 2, then figure 3 with an arrow to a dashed box holding a question mark. Each figure is a shape with a round marker dot touching its outline. Figure 1: a circle, turned 135 degrees clockwise, marker dot at the bottom right, the top right half shaded, an inner pentagon, 3 dots. Figure 2: a circle, turned 315 degrees clockwise, marker dot at the top left, not shaded, an inner pentagon, 3 dots. Figure 3: a pentagon, turned 315 degrees clockwise, marker dot at the top left, the bottom left half shaded, no inner shape, 2 dots. Below a line are four candidates for the question mark. A: a square, turned 135 degrees clockwise, marker dot at the bottom right, the top right half shaded, no inner shape, 2 dots. B: a pentagon, turned 135 degrees clockwise, marker dot at the bottom right, not shaded, no inner shape, 2 dots. C: a pentagon, turned 135 degrees clockwise, marker dot at the bottom right, the top right half shaded, no inner shape, 2 dots. D: a square, turned 315 degrees clockwise, marker dot at the top left, not shaded, no inner shape, 2 dots."
+ },
+ {
+  "text": "Figure 1 changes into figure 2 by a fixed rule. Apply the same rule to figure 3. Which candidate, A, B, C or D, takes the place of the question mark?",
+  "options": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "answer": "D",
+  "hint": "List what changes between figure 1 and figure 2, one feature at a time.",
+  "method": "Name each change from figure 1 to 2 (turn, sides, shading, dots), then apply all to figure 3.",
+  "catch": "A comes from changing the number of sides instead of turning.",
+  "wrong_options": {
+   "A": "changing the number of sides instead of turning",
+   "B": "turning the wrong way round",
+   "C": "changing the number of dots instead of turning"
+  },
+  "family": "Analogies",
+  "seconds_to_solve": 55,
+  "explanation": "Going from figure 1 to figure 2 the shape turns 45 degrees anticlockwise and trades places with its inner shape. Doing the same to figure 3 gives D.",
+  "check": "(lambda a, b, c, C, S: (lambda sw, fl: next('ABCD'[i] for i, x in enumerate(C) if x == (c[3] if sw else (c[0] if b[0] == a[0] else S[S.index(c[0]) + S.index(b[0]) - S.index(a[0])]), (c[1] + b[1] - a[1]) % 360, (2 - c[2]) if fl else c[2] + b[2] - a[2], c[0] if sw else c[3], c[4] + b[4] - a[4])))(a[3] is not None and a[3] != a[0] and b[0] == a[3] and b[3] == a[0], {a[2], b[2]} == {0, 2}))(('triangle', 315, 1, 'hexagon', 1), ('hexagon', 270, 1, 'triangle', 1), ('pentagon', 0, 1, 'triangle', 0), [('triangle', 0, 1, 'hexagon', 0), ('triangle', 45, 1, 'pentagon', 0), ('triangle', 0, 1, 'pentagon', 1), ('triangle', 315, 1, 'pentagon', 0)], ['triangle', 'square', 'pentagon', 'hexagon'])",
+  "figure": {
+   "kind": "shape_analogy",
+   "figures": [
+    {
+     "shape": "triangle",
+     "rotation": 315,
+     "shading": "half",
+     "inner": "hexagon",
+     "dots": 1
+    },
+    {
+     "shape": "hexagon",
+     "rotation": 270,
+     "shading": "half",
+     "inner": "triangle",
+     "dots": 1
+    },
+    {
+     "shape": "pentagon",
+     "rotation": 0,
+     "shading": "half",
+     "inner": "triangle",
+     "dots": 0
+    }
+   ],
+   "candidates": [
+    {
+     "shape": "triangle",
+     "rotation": 0,
+     "shading": "half",
+     "inner": "hexagon",
+     "dots": 0
+    },
+    {
+     "shape": "triangle",
+     "rotation": 45,
+     "shading": "half",
+     "inner": "pentagon",
+     "dots": 0
+    },
+    {
+     "shape": "triangle",
+     "rotation": 0,
+     "shading": "half",
+     "inner": "pentagon",
+     "dots": 1
+    },
+    {
+     "shape": "triangle",
+     "rotation": 315,
+     "shading": "half",
+     "inner": "pentagon",
+     "dots": 0
+    }
+   ]
+  },
+  "figure_alt": "Two rows: figure 1 with an arrow to figure 2, then figure 3 with an arrow to a dashed box holding a question mark. Each figure is a shape with a round marker dot touching its outline. Figure 1: a triangle, turned 315 degrees clockwise, marker dot at the top left, the bottom left half shaded, an inner hexagon, 1 dot. Figure 2: a hexagon, turned 270 degrees clockwise, marker dot at the left, the bottom half shaded, an inner triangle, 1 dot. Figure 3: an upright pentagon, marker dot at the top, the left half shaded, an inner triangle, no dots. Below a line are four candidates for the question mark. A: an upright triangle, marker dot at the top, the left half shaded, an inner hexagon, no dots. B: a triangle, turned 45 degrees clockwise, marker dot at the top right, the top left half shaded, an inner pentagon, no dots. C: an upright triangle, marker dot at the top, the left half shaded, an inner pentagon, 1 dot. D: a triangle, turned 315 degrees clockwise, marker dot at the top left, the bottom left half shaded, an inner pentagon, no dots."
+ },
+ {
+  "text": "Figure 1 changes into figure 2 by a fixed rule. Apply the same rule to figure 3. Which candidate, A, B, C or D, takes the place of the question mark?",
+  "options": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "answer": "A",
+  "hint": "List what changes between figure 1 and figure 2, one feature at a time.",
+  "method": "Name each change from figure 1 to 2 (turn, sides, shading, dots), then apply all to figure 3.",
+  "catch": "B comes from turning the wrong way round.",
+  "wrong_options": {
+   "B": "turning the wrong way round",
+   "C": "applying only the change in the shading and missing the other",
+   "D": "changing the number of sides instead of the shading"
+  },
+  "family": "Analogies",
+  "seconds_to_solve": 55,
+  "explanation": "Going from figure 1 to figure 2 the shape turns 45 degrees anticlockwise and loses one step of shading. Doing the same to figure 3 gives A.",
+  "check": "(lambda a, b, c, C, S: (lambda sw, fl: next('ABCD'[i] for i, x in enumerate(C) if x == (c[3] if sw else (c[0] if b[0] == a[0] else S[S.index(c[0]) + S.index(b[0]) - S.index(a[0])]), (c[1] + b[1] - a[1]) % 360, (2 - c[2]) if fl else c[2] + b[2] - a[2], c[0] if sw else c[3], c[4] + b[4] - a[4])))(a[3] is not None and a[3] != a[0] and b[0] == a[3] and b[3] == a[0], {a[2], b[2]} == {0, 2}))(('circle', 270, 1, None, 2), ('circle', 225, 0, None, 2), ('square', 135, 1, 'pentagon', 1), [('square', 90, 0, 'pentagon', 1), ('square', 180, 0, 'pentagon', 1), ('square', 135, 0, 'pentagon', 1), ('triangle', 90, 1, 'pentagon', 1)], ['triangle', 'square', 'pentagon', 'hexagon'])",
+  "figure": {
+   "kind": "shape_analogy",
+   "figures": [
+    {
+     "shape": "circle",
+     "rotation": 270,
+     "shading": "half",
+     "inner": null,
+     "dots": 2
+    },
+    {
+     "shape": "circle",
+     "rotation": 225,
+     "shading": "none",
+     "inner": null,
+     "dots": 2
+    },
+    {
+     "shape": "square",
+     "rotation": 135,
+     "shading": "half",
+     "inner": "pentagon",
+     "dots": 1
+    }
+   ],
+   "candidates": [
+    {
+     "shape": "square",
+     "rotation": 90,
+     "shading": "none",
+     "inner": "pentagon",
+     "dots": 1
+    },
+    {
+     "shape": "square",
+     "rotation": 180,
+     "shading": "none",
+     "inner": "pentagon",
+     "dots": 1
+    },
+    {
+     "shape": "square",
+     "rotation": 135,
+     "shading": "none",
+     "inner": "pentagon",
+     "dots": 1
+    },
+    {
+     "shape": "triangle",
+     "rotation": 90,
+     "shading": "half",
+     "inner": "pentagon",
+     "dots": 1
+    }
+   ]
+  },
+  "figure_alt": "Two rows: figure 1 with an arrow to figure 2, then figure 3 with an arrow to a dashed box holding a question mark. Each figure is a shape with a round marker dot touching its outline. Figure 1: a circle, turned 270 degrees clockwise, marker dot at the left, the bottom half shaded, no inner shape, 2 dots. Figure 2: a circle, turned 225 degrees clockwise, marker dot at the bottom left, not shaded, no inner shape, 2 dots. Figure 3: a square, turned 135 degrees clockwise, marker dot at the bottom right, the top right half shaded, an inner pentagon, 1 dot. Below a line are four candidates for the question mark. A: a square, turned 90 degrees clockwise, marker dot at the right, not shaded, an inner pentagon, 1 dot. B: a square, turned 180 degrees clockwise, marker dot at the bottom, not shaded, an inner pentagon, 1 dot. C: a square, turned 135 degrees clockwise, marker dot at the bottom right, not shaded, an inner pentagon, 1 dot. D: a triangle, turned 90 degrees clockwise, marker dot at the right, the top half shaded, an inner pentagon, 1 dot."
+ },
+ {
+  "text": "Figure 1 changes into figure 2 by a fixed rule. Apply the same rule to figure 3. Which candidate, A, B, C or D, takes the place of the question mark?",
+  "options": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "answer": "B",
+  "hint": "List what changes between figure 1 and figure 2, one feature at a time.",
+  "method": "Name each change from figure 1 to 2 (turn, sides, shading, dots), then apply all to figure 3.",
+  "catch": "A comes from applying only the change in turning and missing the other.",
+  "wrong_options": {
+   "A": "applying only the change in turning and missing the other",
+   "C": "applying only the change in the number of dots and missing the other",
+   "D": "turning the wrong way round"
+  },
+  "family": "Analogies",
+  "seconds_to_solve": 55,
+  "explanation": "Going from figure 1 to figure 2 the shape turns 45 degrees anticlockwise and gains one dot. Doing the same to figure 3 gives B.",
+  "check": "(lambda a, b, c, C, S: (lambda sw, fl: next('ABCD'[i] for i, x in enumerate(C) if x == (c[3] if sw else (c[0] if b[0] == a[0] else S[S.index(c[0]) + S.index(b[0]) - S.index(a[0])]), (c[1] + b[1] - a[1]) % 360, (2 - c[2]) if fl else c[2] + b[2] - a[2], c[0] if sw else c[3], c[4] + b[4] - a[4])))(a[3] is not None and a[3] != a[0] and b[0] == a[3] and b[3] == a[0], {a[2], b[2]} == {0, 2}))(('hexagon', 315, 1, None, 3), ('hexagon', 270, 1, None, 4), ('circle', 180, 1, None, 2), [('circle', 135, 1, None, 2), ('circle', 135, 1, None, 3), ('circle', 180, 1, None, 3), ('circle', 225, 1, None, 3)], ['triangle', 'square', 'pentagon', 'hexagon'])",
+  "figure": {
+   "kind": "shape_analogy",
+   "figures": [
+    {
+     "shape": "hexagon",
+     "rotation": 315,
+     "shading": "half",
+     "inner": null,
+     "dots": 3
+    },
+    {
+     "shape": "hexagon",
+     "rotation": 270,
+     "shading": "half",
+     "inner": null,
+     "dots": 4
+    },
+    {
+     "shape": "circle",
+     "rotation": 180,
+     "shading": "half",
+     "inner": null,
+     "dots": 2
+    }
+   ],
+   "candidates": [
+    {
+     "shape": "circle",
+     "rotation": 135,
+     "shading": "half",
+     "inner": null,
+     "dots": 2
+    },
+    {
+     "shape": "circle",
+     "rotation": 135,
+     "shading": "half",
+     "inner": null,
+     "dots": 3
+    },
+    {
+     "shape": "circle",
+     "rotation": 180,
+     "shading": "half",
+     "inner": null,
+     "dots": 3
+    },
+    {
+     "shape": "circle",
+     "rotation": 225,
+     "shading": "half",
+     "inner": null,
+     "dots": 3
+    }
+   ]
+  },
+  "figure_alt": "Two rows: figure 1 with an arrow to figure 2, then figure 3 with an arrow to a dashed box holding a question mark. Each figure is a shape with a round marker dot touching its outline. Figure 1: a hexagon, turned 315 degrees clockwise, marker dot at the top left, the bottom left half shaded, no inner shape, 3 dots. Figure 2: a hexagon, turned 270 degrees clockwise, marker dot at the left, the bottom half shaded, no inner shape, 4 dots. Figure 3: a circle, turned 180 degrees clockwise, marker dot at the bottom, the right half shaded, no inner shape, 2 dots. Below a line are four candidates for the question mark. A: a circle, turned 135 degrees clockwise, marker dot at the bottom right, the top right half shaded, no inner shape, 2 dots. B: a circle, turned 135 degrees clockwise, marker dot at the bottom right, the top right half shaded, no inner shape, 3 dots. C: a circle, turned 180 degrees clockwise, marker dot at the bottom, the right half shaded, no inner shape, 3 dots. D: a circle, turned 225 degrees clockwise, marker dot at the bottom left, the bottom right half shaded, no inner shape, 3 dots."
+ },
+ {
+  "text": "Three of the four figures share one property and one does not. Which figure is the odd one out?",
+  "options": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "answer": "A",
+  "hint": "Pick one property, such as sides, and count it in every figure before trying another.",
+  "method": "Test one property at a time across all four figures until three agree and one differs.",
+  "catch": "B stands out under another property, but going by the shading only, which three of the figures do not share.",
+  "wrong_options": {
+   "B": "going by the shading only",
+   "C": "going by the right angles only",
+   "D": "going by the lines crossing only"
+  },
+  "family": "Odd one out",
+  "seconds_to_solve": 55,
+  "explanation": "Compare the total of sides plus dots. Three figures have 4; A has 5. No other property singles out a different figure.",
+  "check": "(lambda S, R, F: (lambda v: 'ABCD'[[v.count(x) for x in v].index(1)])([S[f['shape']] + f['dots_in'] + f['dots_out'] for f in F]))({'triangle': 3, 'right_triangle': 3, 'square': 4, 'rectangle': 4, 'parallelogram': 4, 'trapezoid': 4, 'pentagon': 5, 'house': 5, 'hexagon': 6}, {'triangle': 0, 'right_triangle': 1, 'square': 4, 'rectangle': 4, 'parallelogram': 0, 'trapezoid': 2, 'pentagon': 0, 'house': 2, 'hexagon': 0}, [{'shape': 'trapezoid', 'dots_in': 0, 'dots_out': 1, 'cuts': 1, 'shaded': 0}, {'shape': 'square', 'dots_in': 0, 'dots_out': 0, 'cuts': 1, 'shaded': 3}, {'shape': 'parallelogram', 'dots_in': 0, 'dots_out': 0, 'cuts': 3, 'shaded': 0}, {'shape': 'square', 'dots_in': 0, 'dots_out': 0, 'cuts': 2, 'shaded': 1}])",
+  "figure": {
+   "kind": "shape_choice",
+   "figures": [
+    {
+     "shape": "trapezoid",
+     "dots_in": 0,
+     "dots_out": 1,
+     "cuts": 1,
+     "shaded": 0
+    },
+    {
+     "shape": "square",
+     "dots_in": 0,
+     "dots_out": 0,
+     "cuts": 1,
+     "shaded": 3
+    },
+    {
+     "shape": "parallelogram",
+     "dots_in": 0,
+     "dots_out": 0,
+     "cuts": 3,
+     "shaded": 0
+    },
+    {
+     "shape": "square",
+     "dots_in": 0,
+     "dots_out": 0,
+     "cuts": 2,
+     "shaded": 1
+    }
+   ]
+  },
+  "figure_alt": "Four figures labelled A, B, C and D. A is a trapezium with two right angles with 4 sides and 2 right angles, 0 dots inside, 1 dot outside, 1 line crossing it, no shading. B is a square with 4 sides and 4 right angles, 0 dots inside, 0 dots outside, 1 line crossing it, 3 of its 4 quarters shaded. C is a parallelogram with 4 sides and 0 right angles, 0 dots inside, 0 dots outside, 3 lines crossing it, no shading. D is a square with 4 sides and 4 right angles, 0 dots inside, 0 dots outside, 2 lines crossing it, 1 of its 4 quarters shaded."
+ },
+ {
+  "text": "Three of the four figures share one property and one does not. Which figure is the odd one out?",
+  "options": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "answer": "D",
+  "hint": "Pick one property, such as sides, and count it in every figure before trying another.",
+  "method": "Test one property at a time across all four figures until three agree and one differs.",
+  "catch": "A stands out under another property, but going by the dots inside only, which three of the figures do not share.",
+  "wrong_options": {
+   "A": "going by the dots inside only",
+   "B": "going by the number of sides only",
+   "C": "going by the dots outside only"
+  },
+  "family": "Odd one out",
+  "seconds_to_solve": 55,
+  "explanation": "Compare the total of sides plus dots. Three figures have 8; D has 4. No other property singles out a different figure.",
+  "check": "(lambda S, R, F: (lambda v: 'ABCD'[[v.count(x) for x in v].index(1)])([S[f['shape']] + f['dots_in'] + f['dots_out'] for f in F]))({'triangle': 3, 'right_triangle': 3, 'square': 4, 'rectangle': 4, 'parallelogram': 4, 'trapezoid': 4, 'pentagon': 5, 'house': 5, 'hexagon': 6}, {'triangle': 0, 'right_triangle': 1, 'square': 4, 'rectangle': 4, 'parallelogram': 0, 'trapezoid': 2, 'pentagon': 0, 'house': 2, 'hexagon': 0}, [{'shape': 'pentagon', 'dots_in': 2, 'dots_out': 1, 'cuts': 0, 'shaded': 0}, {'shape': 'hexagon', 'dots_in': 1, 'dots_out': 1, 'cuts': 0, 'shaded': 0}, {'shape': 'pentagon', 'dots_in': 1, 'dots_out': 2, 'cuts': 0, 'shaded': 0}, {'shape': 'square', 'dots_in': 0, 'dots_out': 0, 'cuts': 1, 'shaded': 0}])",
+  "figure": {
+   "kind": "shape_choice",
+   "figures": [
+    {
+     "shape": "pentagon",
+     "dots_in": 2,
+     "dots_out": 1,
+     "cuts": 0,
+     "shaded": 0
+    },
+    {
+     "shape": "hexagon",
+     "dots_in": 1,
+     "dots_out": 1,
+     "cuts": 0,
+     "shaded": 0
+    },
+    {
+     "shape": "pentagon",
+     "dots_in": 1,
+     "dots_out": 2,
+     "cuts": 0,
+     "shaded": 0
+    },
+    {
+     "shape": "square",
+     "dots_in": 0,
+     "dots_out": 0,
+     "cuts": 1,
+     "shaded": 0
+    }
+   ]
+  },
+  "figure_alt": "Four figures labelled A, B, C and D. A is a regular pentagon with 5 sides and 0 right angles, 2 dots inside, 1 dot outside, 0 lines crossing it, no shading. B is a regular hexagon with 6 sides and 0 right angles, 1 dot inside, 1 dot outside, 0 lines crossing it, no shading. C is a regular pentagon with 5 sides and 0 right angles, 1 dot inside, 2 dots outside, 0 lines crossing it, no shading. D is a square with 4 sides and 4 right angles, 0 dots inside, 0 dots outside, 1 line crossing it, no shading."
+ },
+ {
+  "text": "Three of the four figures share one property and one does not. Which figure is the odd one out?",
+  "options": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "answer": "A",
+  "hint": "Pick one property, such as sides, and count it in every figure before trying another.",
+  "method": "Test one property at a time across all four figures until three agree and one differs.",
+  "catch": "B stands out under another property, but going by the dots outside only, which three of the figures do not share.",
+  "wrong_options": {
+   "B": "going by the dots outside only",
+   "C": "going by the number of sides only",
+   "D": "going by the total number of dots only"
+  },
+  "family": "Odd one out",
+  "seconds_to_solve": 55,
+  "explanation": "Compare the total of sides plus dots. Three figures have 9; A has 4. No other property singles out a different figure.",
+  "check": "(lambda S, R, F: (lambda v: 'ABCD'[[v.count(x) for x in v].index(1)])([S[f['shape']] + f['dots_in'] + f['dots_out'] for f in F]))({'triangle': 3, 'right_triangle': 3, 'square': 4, 'rectangle': 4, 'parallelogram': 4, 'trapezoid': 4, 'pentagon': 5, 'house': 5, 'hexagon': 6}, {'triangle': 0, 'right_triangle': 1, 'square': 4, 'rectangle': 4, 'parallelogram': 0, 'trapezoid': 2, 'pentagon': 0, 'house': 2, 'hexagon': 0}, [{'shape': 'trapezoid', 'dots_in': 0, 'dots_out': 0, 'cuts': 0, 'shaded': 0}, {'shape': 'trapezoid', 'dots_in': 3, 'dots_out': 2, 'cuts': 0, 'shaded': 0}, {'shape': 'hexagon', 'dots_in': 2, 'dots_out': 1, 'cuts': 0, 'shaded': 0}, {'shape': 'pentagon', 'dots_in': 3, 'dots_out': 1, 'cuts': 0, 'shaded': 0}])",
+  "figure": {
+   "kind": "shape_choice",
+   "figures": [
+    {
+     "shape": "trapezoid",
+     "dots_in": 0,
+     "dots_out": 0,
+     "cuts": 0,
+     "shaded": 0
+    },
+    {
+     "shape": "trapezoid",
+     "dots_in": 3,
+     "dots_out": 2,
+     "cuts": 0,
+     "shaded": 0
+    },
+    {
+     "shape": "hexagon",
+     "dots_in": 2,
+     "dots_out": 1,
+     "cuts": 0,
+     "shaded": 0
+    },
+    {
+     "shape": "pentagon",
+     "dots_in": 3,
+     "dots_out": 1,
+     "cuts": 0,
+     "shaded": 0
+    }
+   ]
+  },
+  "figure_alt": "Four figures labelled A, B, C and D. A is a trapezium with two right angles with 4 sides and 2 right angles, 0 dots inside, 0 dots outside, 0 lines crossing it, no shading. B is a trapezium with two right angles with 4 sides and 2 right angles, 3 dots inside, 2 dots outside, 0 lines crossing it, no shading. C is a regular hexagon with 6 sides and 0 right angles, 2 dots inside, 1 dot outside, 0 lines crossing it, no shading. D is a regular pentagon with 5 sides and 0 right angles, 3 dots inside, 1 dot outside, 0 lines crossing it, no shading."
+ }
+]

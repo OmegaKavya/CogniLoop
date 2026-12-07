@@ -14,9 +14,11 @@ CHECKED = {
     "https://www.geeksforgeeks.org/computer-networks/computer-network-tutorials/",
     "https://www.geeksforgeeks.org/aptitude/aptitude-questions-and-answers/",
     "https://www.indiabix.com/aptitude/questions-and-answers/",
+    "https://www.indiabix.com/verbal-reasoning/questions-and-answers/",
+    "https://www.indiabix.com/logical-reasoning/questions-and-answers/",
 }
 TOPICS = {"ds": "Data Structures", "os": "Operating Systems", "dbms": "DBMS",
-          "cn": "Computer Networks", "qa": "Quantitative Aptitude"}
+          "cn": "Computer Networks", "qa": "Quantitative Aptitude", "lr": "Logical Reasoning"}
 
 
 def test_every_link_is_a_checked_address_or_the_gate_notes_search():

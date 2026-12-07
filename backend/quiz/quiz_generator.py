@@ -422,12 +422,12 @@ Return ONLY valid JSON:
             from backend.quiz.revision import family_of
             rank = {kind: i for i, kind in enumerate(focus_kinds)}
             unseen = self._ensure_unique_questions(questions, len(questions), avoid_questions=avoid_questions)
-            matching = [q for q in unseen if (family_of(q) or (None,))[0] in rank]
-            matching.sort(key=lambda q: rank[family_of(q)[0]])
+            matching = [q for q in unseen if (family_of(q, topic_id) or (None,))[0] in rank]
+            matching.sort(key=lambda q: rank[family_of(q, topic_id)[0]])
             # Spread over the missed kinds rather than filling up on the first.
             by_kind = {}
             for q in matching:
-                by_kind.setdefault(family_of(q)[0], []).append(q)
+                by_kind.setdefault(family_of(q, topic_id)[0], []).append(q)
             while len(comeback) < num_questions // 2 and any(by_kind.values()):
                 for kind in sorted(by_kind, key=rank.get):
                     if by_kind[kind] and len(comeback) < num_questions // 2:

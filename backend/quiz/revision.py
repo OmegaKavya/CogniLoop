@@ -17,6 +17,20 @@ import re
 QA_LESSONS = ["Percentages", "Ratio and Proportion", "Speed, Distance and Time",
               "Time and Work"]
 
+# Logical Reasoning's lessons, and the lesson that teaches each family. Every
+# written Logical Reasoning question carries its family, so there are no
+# wording rules for this topic: a question without a label is left unplaced
+# rather than guessed at with the aptitude rules.
+LR_LESSONS = ["Series and analogies", "Coding and decoding", "Blood relations and directions",
+              "Seating and ranking arrangements"]
+LR_LESSON_OF = {"Number series": 0, "Letter series": 0, "Analogies": 0, "Odd one out": 0,
+                "Letter coding": 1, "Number coding": 1,
+                "Blood relations": 2, "Direction sense": 2,
+                "Ranking and order": 3, "Seating arrangement": 3}
+
+# The topics whose questions are placed in lessons.
+TOPIC_LESSONS = {"qa": QA_LESSONS, "lr": LR_LESSONS}
+
 _QA_RULES = [
     ("Simple interest", 0, r"interest|per annum"),
     ("Mixtures", 1, r"\bmix|alloy|solution|\bmilk\b|blend|\bsalt|brine|syrup|\bacid|alcohol|"
@@ -58,11 +72,16 @@ _LABEL_NAMES = {"Ratio and proportion": "Ratios", "Ages and number shares": "Age
 _LESSON_OF = {name: lesson for name, lesson, _ in _QA_RULES}
 
 
-def family_of(question):
-    """(family name, lesson index) for a Quantitative Aptitude question: its
-    written family label when it has one, else the wording rules, which are
-    only a guess and are kept for model-written questions."""
+def family_of(question, topic_id=None):
+    """(family name, lesson index) for a question: its written family label
+    when it has one, else, for Quantitative Aptitude, the wording rules, which
+    are only a guess and are kept for model-written questions. The two topics'
+    family names do not overlap, so a label alone decides its topic."""
     if not isinstance(question, dict):
+        return None
+    if question.get("family") in LR_LESSON_OF:
+        return question["family"], LR_LESSON_OF[question["family"]]
+    if topic_id == "lr":
         return None
     found = qa_family(question.get("text", ""))
     name = _LABEL_NAMES.get(question.get("family"), question.get("family"))
@@ -84,13 +103,13 @@ def missed_by_lesson(topic_id, question_results):
     "questions" are 1-based positions in the quiz.
     Empty for a topic without lesson mapping, or when nothing was missed.
     """
-    if topic_id != "qa":
+    if topic_id not in TOPIC_LESSONS:
         return []
     groups = {}
     for position, q in enumerate(question_results or [], start=1):
         if not isinstance(q, dict) or q.get("is_correct"):
             continue
-        found = family_of(q)
+        found = family_of(q, topic_id)
         if not found:
             # Listed, not dropped: a miss the rules cannot place still counts.
             group = groups.setdefault(None, {"lesson": "Other questions", "lesson_index": None,
@@ -98,7 +117,7 @@ def missed_by_lesson(topic_id, question_results):
             group["questions"].append(position)
             continue
         family, lesson = found
-        group = groups.setdefault(lesson, {"lesson": QA_LESSONS[lesson], "lesson_index": lesson,
+        group = groups.setdefault(lesson, {"lesson": TOPIC_LESSONS[topic_id][lesson], "lesson_index": lesson,
                                            "questions": [], "families": []})
         group["questions"].append(position)
         if family not in group["families"]:
@@ -147,7 +166,7 @@ def revision_sheet(topic_id, question_results, hide_key=False):
     from utils.lesson_notes import LESSON_NOTES
     notes = LESSON_NOTES.get(topic_id) or []
     results = question_results or []
-    if topic_id != "qa":
+    if topic_id not in TOPIC_LESSONS:
         # No lesson mapping or notes for this topic yet: list what was missed,
         # with its solution, rather than rules every learner gets.
         missed = [_missed(n, q, hide_key) for n, q in enumerate(results, start=1)
@@ -157,8 +176,7 @@ def revision_sheet(topic_id, question_results, hide_key=False):
     for group in missed_by_lesson(topic_id, results):
         index = group["lesson_index"]
         lesson_notes = notes[index] if index is not None and index < len(notes) else None
-        if index is not None and not lesson_notes:
-            continue
+        # A lesson whose notes are not written yet still lists its misses.
         lesson_notes = lesson_notes or {"sections": [], "mistakes": []}
         wanted = []
         for family in group["families"]:

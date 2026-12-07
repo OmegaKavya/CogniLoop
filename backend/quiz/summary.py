@@ -13,10 +13,11 @@ import json
 import re
 
 from backend.quiz.progress_by_type import progress_by_type
-from backend.quiz.revision import QA_LESSONS, _FAMILY_SECTIONS, missed_by_lesson
+from backend.quiz.revision import LR_LESSON_OF, _FAMILY_SECTIONS, missed_by_lesson
 
 ALL_KINDS = ["Simple interest", "Percentages", "Profit and loss", "Ratios", "Numbers and fractions",
-             "Partnership", "Mixtures", "Ages", "Averages", "Speed, distance and time", "Time and work"]
+             "Partnership", "Mixtures", "Ages", "Averages", "Speed, distance and time", "Time and work",
+             *LR_LESSON_OF]
 PRAISE = re.compile(r"\b(great|excellent|amazing|awesome|fantastic|well done|good job|keep it up|"
                     r"brilliant|impressive|nice work|proud)\b", re.I)
 GUESSING = re.compile(r"\b(you (probably|may have|might have|must have|seem to have) "
