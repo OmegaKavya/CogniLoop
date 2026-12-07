@@ -3,7 +3,9 @@
 **Author**: Kavya Aggarwal
 
 [![Python Version](https://img.shields.io/badge/python-3.12-blue.svg)](https://python.org)
-[![Tests](https://img.shields.io/badge/tests-880%2B-emerald.svg)](#)
+[![CI](https://github.com/OmegaKavya/CogniLoop/actions/workflows/ci.yml/badge.svg)](https://github.com/OmegaKavya/CogniLoop/actions/workflows/ci.yml)
+[![Tests](https://img.shields.io/badge/tests-920%2B-emerald.svg)](#verification)
+[![Coverage](https://img.shields.io/badge/coverage-90%25-emerald.svg)](#verification)
 [![License](https://img.shields.io/badge/license-MIT-amber.svg)](LICENSE)
 [![Evaluation](https://img.shields.io/badge/real--learner%20pilot-in%20progress-lightgrey.svg)](#evaluation-status)
 
@@ -172,10 +174,17 @@ Every lesson includes:
 
 ## Verification
 
-**880+ automated tests** in pytest cover BKT transitions and parameter
+**920+ automated tests** in pytest cover BKT transitions and parameter
 fitting, bandit selection, concurrency safety of all persisted state,
 credential handling and abuse limits, consent and blinding, LLM provider
-routing, the links shown with feedback, and full-stack route flows.
+routing, the links shown with feedback, and full-stack route flows. They
+cover **90% of the application's lines and branches** (app.py, backend/ and
+utils/). Every push and pull request runs the whole suite in GitHub Actions
+(`.github/workflows/ci.yml`), including the Postgres tests against a
+throwaway database, and the run fails if coverage drops below 90%.
+
+To measure it locally: `pip install coverage pytest-cov`, then
+`pytest --cov=app --cov=backend --cov=utils --cov-branch`.
 
 ---
 

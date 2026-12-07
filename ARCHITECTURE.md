@@ -261,7 +261,10 @@ element as the most recent attempt.
 
 ## 4. Verification
 
-**720+ unit and integration tests** in `pytest`:
+**920+ unit and integration tests** in `pytest`, covering 90% of the
+application's lines and branches. GitHub Actions runs them on every push and
+pull request (`.github/workflows/ci.yml`), with a throwaway Postgres for the
+database tests, and fails the run below 90% coverage. They cover:
 - **Models:** knowledge-tracing updates and parameter fitting, and Beta
   posterior behaviour in the bandit.
 - **Concurrency:** concurrent writes against every persisted store, asserting
@@ -273,7 +276,8 @@ element as the most recent attempt.
   versions refused, unconsented accounts left out of the report, identical
   feedback for both groups, probe quizzes held and issued once, groups
   balanced on the First check, and every answer in the written First check,
-  Final check and hard practice quizzes recomputed from the question's numbers.
+  Final check and hard practice quizzes recomputed from the question's numbers,
+  and every Logical Reasoning key and figure checked the same way.
 - **Routes:** every page and endpoint, authentication flows and report
   exports, end to end.
 

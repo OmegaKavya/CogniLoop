@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    # A throwaway database for the Postgres tests, which skip without one.
+    # It lives only for this job; the production database is never reachable.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: cogniloop_store
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # As in production (render.yaml): no embedding model is loaded.
+      RAG_ENABLED: "false"
+      SECRET_KEY: ci-only
+      # The storage tests and the attempt-row tests each want their own
+      # database, and the attempt-row tests refuse to share one.
+      DATABASE_URL_TEST: postgresql://ci:ci@localhost:5432/cogniloop_store
+      RUN_PG_TESTS: "1"
+      ATTEMPT_ROWS_PG_URL: postgresql://ci:ci@localhost:5432/cogniloop_rows
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Create the second test database
+        run: PGPASSWORD=ci psql -h localhost -U ci -d cogniloop_store -c "CREATE DATABASE cogniloop_rows"
+
+      - name: Install dependencies
+        # PyTorch (pulled in by sentence-transformers) from its CPU index:
+        # the default Linux wheel brings several gigabytes of GPU libraries.
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt coverage pytest-cov
+
+      - name: Run the tests with coverage
+        run: |
+          python -m pytest -q --cov=app --cov=backend --cov=utils --cov-branch \
+            --cov-report=term --cov-report=markdown-append:"$GITHUB_STEP_SUMMARY" \
+            --cov-fail-under=90
