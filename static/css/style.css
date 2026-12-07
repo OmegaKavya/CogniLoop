@@ -1099,7 +1099,7 @@ h1 { font-weight: 700; }
 .site-footer {
     background: linear-gradient(145deg, #0d3a3f 0%, #1a4a50 50%, #0d2e33 100%);
     color: #fff;
-    padding: 64px 24px 0;
+    padding: 40px 24px 0;
 }
 
 .footer-container {
@@ -1107,9 +1107,9 @@ h1 { font-weight: 700; }
     margin: 0 auto;
     display: flex;
     justify-content: space-between;
-    gap: 60px;
+    gap: 40px;
     flex-wrap: wrap;
-    padding-bottom: 40px;
+    padding-bottom: 28px;
     border-bottom: 1px solid rgba(255,255,255,0.1);
 }
 
@@ -1127,14 +1127,14 @@ h1 { font-weight: 700; }
 .footer-col {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 6px;
 }
 
 .footer-col h4 {
     color: rgba(255,255,255,0.55);
     font-size: .9rem;
     font-weight: 600;
-    margin-bottom: 8px;
+    margin-bottom: 4px;
 }
 
 .footer-col a {
@@ -1151,7 +1151,7 @@ h1 { font-weight: 700; }
 .footer-bottom {
     max-width: 1200px;
     margin: 0 auto;
-    padding: 20px 0;
+    padding: 14px 0;
     text-align: center;
 }
 
@@ -1254,8 +1254,9 @@ h1 { font-weight: 700; }
     .auth-sidebar h1 { font-size: 2.2rem; }
     .auth-form-section { padding: 24px; }
 
-    .footer-container { flex-direction: column; gap: 32px; }
-    .footer-links { gap: 32px; }
+    .footer-container { flex-direction: column; gap: 20px; }
+    .footer-links { gap: 20px 28px; flex-wrap: nowrap; }
+    .footer-col { min-width: 0; }
 }
 
 /* Nav buttons layout fix */
@@ -1288,12 +1289,9 @@ h1 { font-weight: 700; }
 /* The teal wordmark nearly disappears on the dark navbar. */
 [data-theme="dark"] .logo { color: var(--text-900); }
 
+/* Dark pages are slate and navy, so a slate footer would merge into them:
+   it takes the dark teal of the light-mode footer and a hairline instead. */
 [data-theme="dark"] .site-footer {
-    background: linear-gradient(145deg, #0a1628 0%, #111827 50%, #0a1628 100%);
-}
-/* On the learner pages the slate footer above matched the page itself, so
-   the footer took the dark teal of the light-mode footer and a hairline. */
-[data-theme="dark"] .site-footer--app {
     background: linear-gradient(145deg, #0d2e33 0%, #12393f 50%, #0d2e33 100%);
     border-top: 1px solid rgba(255,255,255,0.08);
 }
