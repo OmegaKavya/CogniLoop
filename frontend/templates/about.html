@@ -85,6 +85,21 @@
             automatic test recomputes it. The short summary on your review page is built from your own answers; an
             AI model may reword it, and a check rejects anything your answers do not support.</p>
 
+        <h2 id="methods">The methods</h2>
+        <p><b>Estimating what you know.</b> After every quiz, CogniLoop updates an estimate of how well you know the
+            topic, using Bayesian Knowledge Tracing. It allows for lucky guesses and careless slips, and how much it
+            allows for each depends on how hard the quiz was.</p>
+        <p><b>Choosing the difficulty.</b> In the adaptive group, your last quiz score sets the next practice quiz's level:
+            70% or more moves you up a level, under 40% moves you down one, and anything between keeps it. A second
+            method, a contextual bandit, sees every answer and records which level it would have chosen, without
+            changing what you are shown.</p>
+        <p><b>Measuring learning.</b> Learning is measured as the change from the starting quiz to the final check,
+            which are the same for both groups. A gain is divided by the room there was to gain, and a drop by the
+            room there was to drop, so a learner who starts high is not penalised for having less room to grow.</p>
+        <p><b>Checking the work.</b> The code is <a href="https://github.com/OmegaKavya/CogniLoop">on GitHub</a>{% if tests_passing %},
+            with {{ tests_passing }}+ automated tests{% endif %}. A methods paper from this work, on how simulated
+            evaluations of adaptive difficulty can mistake harder questions for better teaching, is under review.</p>
+
         <h2>Your data</h2>
         <p>Your answers are used only for the study and reported only as anonymous totals. The
             <a href="{{ url_for('privacy') }}">privacy page</a> lists exactly what is recorded, and how to have it

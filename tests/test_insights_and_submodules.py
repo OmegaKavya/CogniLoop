@@ -411,15 +411,26 @@ class TestLandingStatsAreDerived:
         qa = curriculum_stats.per_topic()['qa']
         assert f'{qa["submodules"]} lessons' in html
 
-    def test_landing_sample_is_read_from_the_pool(self, client):
-        """The sample review must be a real pool question with its stored trap,
-        method and worked solution, not a hand-typed copy that can drift."""
+    def test_landing_topic_list_is_read_from_the_bank(self, client):
+        """The sliding list of topics names only kinds the question bank has."""
         import app as app_module
-        from backend.quiz.easy_pool import EASY_POOL
-        q = next(q for q in EASY_POOL['qa'] if q['text'] == app_module.LANDING_SAMPLE_TEXT)
-        html = client.get('/').data.decode()
-        for part in (q['text'], q['answer'], q['method'], q['explanation']):
-            assert str(escape(part)) in html
+        from backend.quiz.easy_pool import FAMILIES
+        topics = [{'id': 'qa', 'title': 'Quantitative Aptitude'}]
+        with patch.object(app_module.video_repo, 'get_all_videos', return_value=topics), \
+                patch.object(config, 'PILOT_TOPICS', frozenset({'qa'})):
+            html = client.get('/').data.decode()
+        for family in FAMILIES:
+            assert str(escape(family)) in html
+        assert 'Quantitative Aptitude practice, and a learning study.' in html
+
+    def test_landing_names_every_open_topic(self, client):
+        """When a second topic opens, the opening line names both."""
+        import app as app_module
+        topics = [{'id': 'qa', 'title': 'Quantitative Aptitude'}, {'id': 'lr', 'title': 'Logical Reasoning'}]
+        with patch.object(app_module.video_repo, 'get_all_videos', return_value=topics), \
+                patch.object(config, 'PILOT_TOPICS', frozenset({'qa', 'lr'})):
+            html = client.get('/').data.decode()
+        assert 'Quantitative Aptitude and Logical Reasoning practice, and a learning study.' in html
 
     def test_landing_page_makes_no_unsupported_efficacy_claim(self, client):
         """The site claimed a statistically significant improvement over static

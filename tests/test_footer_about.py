@@ -105,3 +105,13 @@ def test_each_footer_link_to_the_landing_page_is_named_after_its_section(client)
         section = re.search(r'id="%s">\s*<h2>([^<]+)</h2>' % anchor, html)
         assert section, anchor
         assert section.group(1).strip() == label.strip(), (anchor, label)
+
+
+def test_about_page_explains_the_methods_with_the_real_test_count(client):
+    from backend import curriculum_stats
+    html = client.get('/about').get_data(as_text=True)
+    assert 'id="methods"' in html and 'Bayesian Knowledge Tracing' in html
+    assert '70% or more' in html and 'under 40%' in html
+    tests = curriculum_stats.test_count()
+    if tests:
+        assert f'{tests}+ automated tests' in html

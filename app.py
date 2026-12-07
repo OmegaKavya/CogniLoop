@@ -838,29 +838,37 @@ def index():
     return render_template('landing.html', open_topics=open_topics,
                            closed_topics=closed_topics,
                            stats=curriculum_stats.landing_stats(),
-                           sample=_landing_sample_question(),
+                           families=_landing_families([c.get('id') for c in open_topics]),
+                           loop_path=_lemniscate_path(),
                            question_seconds=config.TOPIC_QUESTION_SECONDS["qa"],
                            gap_hours=config.TRACK_B_GAP_HOURS)
 
 
-# The landing page shows one real miss as the review page shows it. The
-# question, its trap, method and worked solution are read from the pool, so the
-# page cannot drift from what a learner is actually shown.
-LANDING_SAMPLE_TEXT = "An article costing Rs 640 is sold at a loss of 15%. For how much is it sold?"
-LANDING_SAMPLE_PICK = "Rs 736"
-
-
-def _landing_sample_question():
+def _landing_families(topic_ids):
+    """The kinds of question in the open topics' banks, in bank order, for the
+    landing page's list of topics: read from the banks, so a topic's kinds
+    appear when its bank does."""
     from backend.quiz.easy_pool import EASY_POOL
-    for q in EASY_POOL.get('qa', []):
-        if q.get('text') == LANDING_SAMPLE_TEXT:
-            trap = (q.get('wrong_options') or {}).get(LANDING_SAMPLE_PICK)
-            if not trap or not q.get('method') or not q.get('explanation'):
-                return None
-            return {'text': q['text'], 'pick': LANDING_SAMPLE_PICK,
-                    'answer': q['answer'], 'trap': trap[:1].upper() + trap[1:],
-                    'method': q['method'], 'explanation': q['explanation']}
-    return None
+    seen = []
+    for topic in topic_ids:
+        for q in EASY_POOL.get(topic, []):
+            if q.get('family') and q['family'] not in seen:
+                seen.append(q['family'])
+    return seen
+
+
+def _lemniscate_path(width=300, height=120, samples=120):
+    """The loop mark as an SVG path, from Bernoulli's lemniscate. Hand-drawn
+    curves make two rings that touch instead of one curve that crosses itself."""
+    import math
+    a, cx, cy = width * 0.45, width / 2, height / 2
+    points = []
+    for i in range(samples):
+        t = 2 * math.pi * i / samples
+        d = 1 + math.sin(t) ** 2
+        points.append(f"{cx + a * math.cos(t) / d:.1f} {cy + a * math.sin(t) * math.cos(t) / d:.1f}")
+    return "M" + " L".join(points) + " Z"
+
 
 @app.route('/health')
 def health():
@@ -893,7 +901,8 @@ def footer_context():
 def about():
     # Public, like the privacy page: it explains the study before sign-up.
     return render_template('about.html', question_seconds=config.TOPIC_QUESTION_SECONDS["qa"],
-                           gap_hours=config.TRACK_B_GAP_HOURS)
+                           gap_hours=config.TRACK_B_GAP_HOURS,
+                           tests_passing=curriculum_stats.test_count())
 
 @app.route('/robots.txt')
 def robots_txt():
