@@ -154,7 +154,7 @@
         <div class="section-head"><h2 id="all-h">Every quiz</h2><span>Newest first</span></div>
         <div class="scroll">
           <table class="t">
-            <thead><tr><th>When</th><th>Topic</th><th>Quiz</th><th class="num">Score</th><th></th></tr></thead>
+            <thead><tr><th>When</th><th>Topic</th><th>Quiz</th><th class="num">Score</th><th class="num">Per correct answer</th><th></th></tr></thead>
             <tbody>
               {% for r in rows %}
                 <tr>
@@ -162,12 +162,14 @@
                   <td>{{ r.topic_name }}</td>
                   <td><span class="kind {{ r.probe or '' }}">{{ r.kind }}</span></td>
                   <td class="num"><b>{{ '%.0f'|format(r.score) }}%</b></td>
+                  <td class="num">{% if r.correct_seconds is not none %}{{ '%.1f'|format(r.correct_seconds) }} s{% else %}<span class="muted">none right</span>{% endif %}</td>
                   <td class="num go">{% if r.attempt_id %}<a href="{{ url_for('quiz_review_page', attempt_id=r.attempt_id) }}">Review</a>{% endif %}</td>
                 </tr>
               {% endfor %}
             </tbody>
           </table>
         </div>
+        <p class="types-note">Per correct answer: the average time on the questions you got right in that quiz.</p>
       </section>
     {% endif %}
   </main>

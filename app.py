@@ -383,6 +383,15 @@ def quiz_names(attempts):
     return names
 
 
+def correct_answer_seconds(question_results):
+    """Average seconds on the questions answered right, or None when none
+    were. Shown as a plain figure so a learner can see whether they are
+    getting faster at what they know; never read by any decision."""
+    times = [float(q.get('time_taken') or 0) for q in question_results or []
+             if q.get('is_correct')]
+    return round(sum(times) / len(times), 1) if times else None
+
+
 def next_practice_number(attempts):
     """The number the next practice quiz on a topic takes, from that topic's
     attempts."""
@@ -1603,6 +1612,14 @@ def progress_page():
     # Without question_results: this page shows scores and estimates, never
     # the questions themselves.
     user_attempts = quiz_repo.get_user_attempts(user_id, include_responses=False)
+    # Attempts stored before avg_time_correct existed: their answers are read
+    # once to work it out.
+    if any('avg_time_correct' not in a for a in user_attempts):
+        full = {a.get('attempt_id'): a for a in quiz_repo.get_user_attempts(user_id)}
+        for a in user_attempts:
+            if 'avg_time_correct' not in a:
+                a['avg_time_correct'] = correct_answer_seconds(
+                    (full.get(a.get('attempt_id')) or {}).get('question_results'))
     user_attempts.sort(key=lambda a: a.get('timestamp', ''))
     topic_map = {v['id']: v['title'] for v in video_repo.get_all_videos()}
     bkt_states = bkt_engine.get_all_states().get(user_id, {})
@@ -1618,6 +1635,7 @@ def progress_page():
             'topic_name': name,
             'kind': names.get(a.get('attempt_id')),
             'probe': _probe_of(a),
+            'correct_seconds': a.get('avg_time_correct'),
             'score': float(a.get('score', 0) or 0),
         })
         series.setdefault(name, []).append(round(float(a.get('mastery', 0) or 0) * 100, 1))
@@ -2252,6 +2270,7 @@ def quiz_submit():
                 "timestamp": datetime.now().isoformat(),
                 "score": score,
                 "avg_time": avg_time,
+                "avg_time_correct": correct_answer_seconds(eval_result.get('question_results')),
                 "total_time": eval_result.get('total_time', 0),
                 "adaptation": adaptation,
                 "mastery": new_mastery,
