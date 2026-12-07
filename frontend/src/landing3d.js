@@ -172,7 +172,8 @@ export function start(canvas, books) {
     return g;
   });
 
-  let visible = true, running = false, dirty = true, firstFrame = true;
+  let visible = true, running = false, dirty = true, firstFrame = true, stopped = false;
+  let current = -1, frameId = 0;
   let slowFrames = 0, lastNow = 0;
   let visibleWidth = 4;
   function resize() {
@@ -190,6 +191,16 @@ export function start(canvas, books) {
     camera.lookAt(0, -0.42, 0);
     camera.updateProjectionMatrix();
     visibleWidth = z * span * camera.aspect;
+    // On the shelf, the spacing depends on the frame's width: a rotated
+    // phone gets the new spacing now, not when the next scene starts.
+    if (current >= books.length) {
+      booklets.forEach((g, i) => {
+        const pose = shelfPose(i);
+        g.userData.pose = pose;
+        if (g.userData.tween) g.userData.tween.to = pose;
+        else applyPose(g, pose, pose, 1);
+      });
+    }
     dirty = true;
   }
 
@@ -220,7 +231,6 @@ export function start(canvas, books) {
     g.scale.setScalar(a.s + (b.s - a.s) * k);
   }
 
-  let current = -1;
   function show(index) {
     if (index >= books.length) {
       booklets.forEach((g, i) => {
@@ -250,7 +260,8 @@ export function start(canvas, books) {
 
   const viewWatch = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) loop(); });
   viewWatch.observe(canvas);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) loop(); });
+  function onVisibility() { if (!document.hidden) loop(); }
+  document.addEventListener('visibilitychange', onVisibility);
 
   function frame(now) {
     let moving = false;
@@ -291,22 +302,26 @@ export function start(canvas, books) {
   }
 
   function loop() {
-    if (running) return;
+    if (running || stopped) return;
     running = true;
     const tick = (now) => {
-      if (!visible || document.hidden) { running = false; lastNow = 0; return; }
+      if (stopped || !visible || document.hidden) { running = false; lastNow = 0; return; }
       const moving = frame(now);
       if (!moving && !dirty) { running = false; lastNow = 0; return; }
-      requestAnimationFrame(tick);
+      frameId = requestAnimationFrame(tick);
     };
-    requestAnimationFrame(tick);
+    frameId = requestAnimationFrame(tick);
   }
   loop();
   window.dispatchEvent(new CustomEvent('lp-3d-ready'));
 
   return {
     stop() {
+      stopped = true;
+      cancelAnimationFrame(frameId);
+      running = false;
       window.removeEventListener('lp-scene', onScene);
+      document.removeEventListener('visibilitychange', onVisibility);
       viewWatch.disconnect(); sizeWatch.disconnect();
       renderer.dispose();
     },
