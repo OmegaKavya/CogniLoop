@@ -222,3 +222,40 @@ def test_the_topic_catalogue_comes_from_the_repository_even_with_a_database(monk
     shipped = json.load(open("data/videos.json"))
     assert VideoRepository("data/videos.json").get_all_videos() == shipped
     assert "lr" in {v["id"] for v in shipped}
+
+
+def test_the_database_copy_of_the_catalogue_follows_the_deploy(monkeypatch, tmp_path):
+    """On Render the copy is replaced when it differs from the shipped file;
+    off Render, with no database, or from an empty file, nothing is written."""
+    import json
+    from backend.repositories import core_repositories
+    from backend.repositories.core_repositories import VideoRepository
+
+    class Store:
+        def __init__(self, held):
+            self.held, self.writes = held, []
+        def read(self):
+            return self.held
+        def write(self, data):
+            self.writes.append(data)
+
+    topics = [{"id": "qa", "title": "Quantitative Aptitude"}, {"id": "lr", "title": "Logical Reasoning"}]
+    good = tmp_path / "videos.json"
+    good.write_text(json.dumps(topics))
+    empty = tmp_path / "empty.json"
+    empty.write_text("[]")
+    cases = [  # (on Render, database set, file, copy held, written)
+        (True, True, good, topics[:1], True),
+        (True, True, good, topics, False),
+        (False, True, good, topics[:1], False),
+        (True, False, good, topics[:1], False),
+        (True, True, empty, topics, False),
+    ]
+    for render, database, path, held, written in cases:
+        case = (render, database, path.name, len(held))
+        monkeypatch.setenv("RENDER", "true") if render else monkeypatch.delenv("RENDER", raising=False)
+        monkeypatch.setenv("DATABASE_URL", "postgresql://x/y" if database else "")
+        store = Store(held)
+        monkeypatch.setattr(core_repositories, "open_store", lambda *a, **k: store)
+        assert VideoRepository(str(path)).mirror_to_database() is written, case
+        assert store.writes == ([topics] if written else []), case

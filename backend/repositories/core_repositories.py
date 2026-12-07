@@ -17,6 +17,7 @@ import secrets
 from backend import config
 from backend.attempt_store import PgAttemptRows, open_attempt_rows
 from backend.repositories.base_repository import BaseJsonRepository
+from backend.storage import open_store
 
 
 def _same_email(a, b):
@@ -485,6 +486,26 @@ class VideoRepository:
         except (OSError, ValueError):
             return []
         return data if isinstance(data, list) else []
+
+    def mirror_to_database(self):
+        """Copy the shipped catalogue into the database, so its copy always
+        holds the deployed topics. Returns whether anything was written.
+
+        Runs only on Render, which redeploys on every push to main, so the
+        copy follows main. Anywhere else the local file may hold changes that
+        were never pushed. An empty or unreadable file is never copied: it
+        would wipe the topics rather than update them.
+        """
+        if not (os.environ.get("RENDER") and os.environ.get("DATABASE_URL", "").strip()):
+            return False
+        shipped = self.get_all_videos()
+        if not shipped:
+            return False
+        store = open_store(self.file_path, default=list)
+        if store.read() == shipped:
+            return False
+        store.write(shipped)
+        return True
 
     def get_by_id(self, video_id):
         for video in self.get_all_videos():

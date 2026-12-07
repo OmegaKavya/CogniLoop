@@ -76,6 +76,15 @@ from backend.repositories.core_repositories import (
     group_for, groups_label, groups_of, question_report_repo, summary_feedback_repo)
 from backend.storage import StorageCorrupted, transaction, open_store
 
+# The app reads the topic catalogue from the file; the database keeps a copy
+# that follows each deploy. A failure here is logged, never fatal: serving
+# does not depend on the copy.
+try:
+    if video_repo.mirror_to_database():
+        log.info("[catalogue] database copy of the topic catalogue updated")
+except Exception:
+    log.exception("[catalogue] could not update the database copy")
+
 login_limiter = SlidingWindowLimiter(
     config.LOGIN_MAX_ATTEMPTS, config.LOGIN_ATTEMPT_WINDOW_SECONDS)
 register_limiter = SlidingWindowLimiter(
