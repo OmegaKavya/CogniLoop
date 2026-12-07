@@ -9,6 +9,7 @@ and the second write would discard the first -- losing a registration, a quiz
 attempt or a progress update.
 """
 
+import json
 import os
 import random
 import secrets
@@ -465,12 +466,24 @@ class SummaryFeedbackRepository(FeedbackRepository):
                    for r in self.all() if isinstance(r, dict))
 
 
-class VideoRepository(BaseJsonRepository):
+class VideoRepository:
+    """The topic catalogue, read from the file in the repository in every
+    environment and never from the database.
+
+    It is content that ships with the code, and nothing writes to it. A copy in
+    the database would keep the topics it held when it was made, so a topic
+    added to the file would never appear on a deployment that reads the copy.
+    """
+
     def __init__(self, file_path=None):
-        super().__init__(file_path or config.VIDEOS_PATH)
+        self.file_path = file_path or config.VIDEOS_PATH
 
     def get_all_videos(self):
-        data = self.get_all()
+        try:
+            with open(self.file_path, encoding="utf-8") as handle:
+                data = json.load(handle)
+        except (OSError, ValueError):
+            return []
         return data if isinstance(data, list) else []
 
     def get_by_id(self, video_id):

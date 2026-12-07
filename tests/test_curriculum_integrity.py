@@ -211,3 +211,14 @@ class TestReasoningAnswersAreWorkedOut:
         assert "lr" in STATIC_CHEAT_SHEETS
         from backend.quiz.revision import LR_LESSONS
         assert [m["title"] for m in SUBMODULE_DEFINITIONS["lr"]] == LR_LESSONS
+
+
+def test_the_topic_catalogue_comes_from_the_repository_even_with_a_database(monkeypatch):
+    """Production stores everything else in Postgres. The catalogue must still
+    be the file that ships with the code, or a newly added topic never shows."""
+    import json
+    from backend.repositories.core_repositories import VideoRepository
+    monkeypatch.setenv("DATABASE_URL", "postgresql://unreachable.invalid/none")
+    shipped = json.load(open("data/videos.json"))
+    assert VideoRepository("data/videos.json").get_all_videos() == shipped
+    assert "lr" in {v["id"] for v in shipped}
