@@ -69,8 +69,7 @@
     .mastery { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 40px; align-items: center; }
     .big { font-family: var(--font-display); font-size: 4.4rem; line-height: 1; font-variant-numeric: tabular-nums; }
     .big small { font-size: 1.6rem; color: var(--text-400); margin-left: 2px; }
-    .band { display: inline-block; margin-top: 10px; font-weight: 600; color: var(--primary); }
-    [data-theme="dark"] .band { color: var(--sage); }
+    .band { display: inline-block; margin-top: 10px; font-weight: 600; color: var(--primary-ink); }
     .band-meaning { margin: 6px 0 0; color: var(--text-600); line-height: 1.55; }
     .delta { margin: 14px 0 0; font-size: .95rem; color: var(--text-600); }
     .delta b { color: var(--text-900); }
@@ -88,10 +87,9 @@
     .type-name { font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; color: var(--text-900); }
     .type-count { color: var(--text-600); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
     /* .dash a sets links to inherit; these must stay link-coloured in both themes. */
-    .dash .type-link, .dash .types-all { color: var(--primary); font-weight: 600; text-decoration: none; }
+    .dash .type-link, .dash .types-all { color: var(--primary-ink); font-weight: 600; text-decoration: none; }
     .types-all { display: inline-flex; align-items: center; gap: 6px; margin-top: 22px; }
     .types-all .ic { width: 16px; height: 16px; }
-    [data-theme="dark"] .dash .type-link, [data-theme="dark"] .dash .types-all { color: var(--sage); }
     .trend { display: inline-flex; align-items: center; gap: 4px; font-size: .85rem; color: var(--text-400); }
     .trend .ic { width: 15px; height: 15px; }
     .trend.up { color: var(--emerald); }
@@ -105,8 +103,7 @@
     .topic:last-child { border-bottom: 0; }
     .topic-title { font-family: var(--font-display); font-size: 1.2rem; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .topic-ic { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 9px;
-      color: var(--primary); background: color-mix(in srgb, var(--primary) 9%, transparent); }
-    [data-theme="dark"] .topic-ic { color: var(--sage); background: color-mix(in srgb, var(--sage) 12%, transparent); }
+      color: var(--primary-ink); background: color-mix(in srgb, var(--primary-ink) 10%, transparent); }
     .topic-ic .ic { width: 18px; height: 18px; }
     .btn-go .ic { width: 18px; height: 18px; }
     .dot .ic { width: 16px; height: 16px; stroke-width: 3; }
@@ -133,8 +130,7 @@
     .recent .score { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; width: 80px; }
     .recent .when { color: var(--text-400); font-size: .9rem; width: 170px; }
     .recent .go { text-align: right; width: 90px; }
-    .recent .go a { text-decoration: none; font-weight: 600; color: var(--primary); }
-    [data-theme="dark"] .recent .go a { color: var(--sage); }
+    .recent .go a { text-decoration: none; font-weight: 600; color: var(--primary-ink); }
     .empty { color: var(--text-400); margin: 0; }
 
 

@@ -83,8 +83,7 @@
         background: color-mix(in srgb, var(--amber) 12%, transparent); color: var(--amber-dark); font-size: .9rem; line-height: 1.5; }
       [data-theme="dark"] .note-tip { color: var(--amber); }
       .note-sec { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
-      .note-sec .note-h { margin: 0 0 8px; color: var(--primary); }
-      [data-theme="dark"] .note-sec .note-h { color: var(--sage); }
+      .note-sec .note-h { margin: 0 0 8px; color: var(--primary-ink); }
       .note-warn .note-h { color: var(--rose, #be123c); }
       .note-list { margin: 0; padding-left: 20px; color: var(--text-600); line-height: 1.6; font-size: .92rem; }
       .note-list li { margin-bottom: 6px; }
@@ -155,7 +154,11 @@
         .module-layout {
           grid-template-columns: 1fr;
         }
+        /* On a phone the player comes first; the lessons follow it, at full
+           height, since a scroll box inside the page is awkward to touch. */
+        .submodule-panel { order: 2; max-height: none; }
       }
+      #submodule-brief { scroll-margin-top: 72px; }
 
       /* AI Loading Overlay */
       #ai-loading-overlay {
@@ -177,7 +180,7 @@
       .ai-brain {
         width: 100px;
         height: 100px;
-        color: var(--primary-color);
+        color: var(--primary-ink);
         animation: bounce-pulse 2s infinite ease-in-out;
       }
 
@@ -288,7 +291,7 @@
 
       <div class="module-layout animate-fade">
         <aside class="submodule-panel">
-          <h3 style="margin-bottom: 10px; color: var(--primary-color)">
+          <h3 style="margin-bottom: 10px; color: var(--primary-ink)">
             Lessons
           </h3>
           <div id="submodule-list"></div>
@@ -357,7 +360,7 @@
             margin-bottom: 10px;
           "
         >
-          <h3 style="margin: 0; color: var(--primary-color)">
+          <h3 style="margin: 0; color: var(--primary-ink)">
             Quick Revision Checkpoint
           </h3>
           <span style="font-size: 0.8rem; color: var(--text-light)"
@@ -401,7 +404,7 @@
     <div id="notes-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:10000;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);">
       <div class="checkpoint-card" style="width:min(760px,96vw);max-height:88vh;overflow-y:auto;background:var(--surface);border-radius:14px;padding:28px 32px;box-shadow:0 20px 50px rgba(0,0,0,0.3);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:2px solid var(--primary-light);padding-bottom:10px;">
-          <h3 id="notes-modal-title" style="margin:0;color:var(--primary-color);">Study notes</h3>
+          <h3 id="notes-modal-title" style="margin:0;color: var(--primary-ink);">Study notes</h3>
           <button onclick="closeNotesModal()" class="btn btn-outline notes-btn" style="padding:4px 12px;font-size:0.82rem;cursor:pointer;" aria-label="Close notes">{{ icon('x') }} Close</button>
         </div>
         <div id="notes-modal-content"></div>
@@ -585,9 +588,23 @@
                   <p style="margin:6px 0 0; font-size:0.84rem; color:var(--ink-grey);">${module.objective}</p>
                   <div class="checkpoint-chip">Checkpoints: ${(module.checkpoints || []).length}</div>
               `;
-              item.onclick = () => switchSubmodule(idx);
+              item.tabIndex = 0;
+              item.onclick = () => pickLesson(idx);
+              item.onkeydown = (e) => {
+                  if (e.target === item && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pickLesson(idx); }
+              };
               list.appendChild(item);
           });
+      }
+
+      // A lesson picked from the list below the player (phones) brings the
+      // player back into view.
+      function pickLesson(idx) {
+          switchSubmodule(idx);
+          if (window.matchMedia('(max-width: 900px)').matches) {
+              const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+              document.getElementById('submodule-brief').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+          }
       }
 
       function switchSubmodule(index) {

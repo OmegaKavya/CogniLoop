@@ -6,10 +6,6 @@
    pressable, no hover lift or glow, hover effects only where there is a
    mouse, sentence-case labels, and short opacity-only entrances. */
 
-:root {
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-}
-
 /* Name what moves, instead of `transition: all`. */
 .btn, .option {
   transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out),

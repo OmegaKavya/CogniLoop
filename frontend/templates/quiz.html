@@ -209,7 +209,7 @@
       }
       .steps-list { display:flex; flex-direction:column; gap:10px; margin:20px 0 24px; text-align:left; width:min(400px,90vw); }
       .step-item { display:flex; align-items:center; gap:12px; padding:10px 16px; border-radius:10px; background:var(--surface); border:1px solid var(--tint-warm); color:var(--ink-warm-muted); font-size:.9rem; font-weight:500; transition:all .4s; opacity:.5; }
-      .step-item.active { border-color:var(--primary); color:var(--primary); background:var(--surface-2); opacity:1; }
+      .step-item.active { border-color:var(--primary); color: var(--primary-ink); background:var(--surface-2); opacity:1; }
       .step-item.done   { border-color:var(--on-green); color:var(--on-green); background:var(--tint-green); opacity:1; }
       .step-dot { width:22px; height:22px; border-radius:50%; border:2px solid currentColor; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:.7rem; font-weight:800; transition:all .3s; }
       .step-item.active .step-dot { background:var(--primary); color:var(--surface); border-color:var(--primary); animation:spin 1s linear infinite; }
@@ -236,7 +236,7 @@
       .ai-eval-icon {
         width: 100px;
         height: 100px;
-        color: var(--primary-color);
+        color: var(--primary-ink);
         animation: pulse-rotate 2.5s infinite ease-in-out;
       }
 
@@ -331,7 +331,7 @@
 
       .sheet-panel h3 {
         margin-bottom: 8px;
-        color: var(--primary-color);
+        color: var(--primary-ink);
       }
 
       .sheet-section {
@@ -371,7 +371,7 @@
           rgba(30, 76, 143, 0.12),
           rgba(243, 156, 18, 0.16)
         );
-        color: var(--primary-color);
+        color: var(--primary-ink);
         padding: 6px 12px;
         border-radius: 999px;
         font-weight: 700;
@@ -396,7 +396,7 @@
         text-align: center;
         border-radius: 999px;
         background: rgba(0, 109, 91, 0.08);
-        color: var(--primary-color);
+        color: var(--primary-ink);
         font-weight: 700;
         margin-bottom: 10px;
       }
@@ -426,7 +426,7 @@
         display: flex;
         align-items: center;
         gap: 10px;
-        color: var(--primary-color);
+        color: var(--primary-ink);
         font-weight: 700;
         margin-bottom: 10px;
       }
@@ -439,7 +439,7 @@
         height: 32px;
         border-radius: 999px;
         background: var(--surface);
-        color: var(--primary-color);
+        color: var(--primary-ink);
         font-weight: 800;
         box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
       }
@@ -540,16 +540,14 @@
       .res-coach b { color: var(--text-900); }
       .res-coach__label { display: block; font-size: .82rem; font-weight: 600; color: var(--text-400); margin-bottom: 3px; }
       .res-coach__step { color: var(--text-900); font-weight: 600; }
-      .res-coach__link { display: inline-block; margin-top: 10px; color: var(--primary); font-weight: 600; text-decoration: none; }
+      .res-coach__link { display: inline-block; margin-top: 10px; color: var(--primary-ink); font-weight: 600; text-decoration: none; }
       .res-coach__link .ic { width: 15px; height: 15px; vertical-align: -2px; margin-left: 2px; }
-      [data-theme="dark"] .res-coach__link { color: var(--sage); }
       .res-links { flex: 1 1 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 22px; }
       .res-chips { display: grid; gap: 8px; }
       .res-chip { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px;
-        border-radius: 12px; background: var(--surface-2); text-decoration: none; color: var(--primary); font-weight: 600;
+        border-radius: 12px; background: var(--surface-2); text-decoration: none; color: var(--primary-ink); font-weight: 600;
         transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
       .res-chip:active { transform: scale(0.99); }
-      [data-theme="dark"] .res-chip { color: var(--sage); }
       .res-chip__qs { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
       .res-chip__qs span { font-size: .8rem; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: var(--surface);
         color: var(--text-600); font-variant-numeric: tabular-nums; }
@@ -574,8 +572,7 @@
       .res .btn-go .ic { width: 18px; height: 18px; }
       .res .btn-check { display: inline-flex; align-items: center; padding: 12px 18px; border-radius: 12px; border: 1.5px solid var(--amber); color: var(--amber-dark); font-weight: 600; }
       /* The quieter actions are text links, so the next step stands out. */
-      .res .btn-quiet { display: inline-flex; align-items: center; padding: 8px 2px; color: var(--primary); font-weight: 600; }
-      [data-theme="dark"] .res .btn-quiet { color: var(--sage); }
+      .res .btn-quiet { display: inline-flex; align-items: center; padding: 8px 2px; color: var(--primary-ink); font-weight: 600; }
       .res-sec { margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--border); }
       .res-sec h3 { font-family: var(--font-display); font-size: 1.2rem; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
       .res-sec h3 .ic { color: var(--amber-dark); }
@@ -585,13 +582,12 @@
       .res-lead { color: var(--text-600); font-size: .93rem; line-height: 1.6; margin: 14px 0 4px; }
       .res-lead:empty { display: none; }
       .btn-review { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 12px 20px;
-        border-radius: 12px; border: 1.5px solid var(--primary); color: var(--primary); font-weight: 600;
+        border-radius: 12px; border: 1.5px solid var(--primary-ink); color: var(--primary-ink); font-weight: 600;
         text-decoration: none; }
       .btn-review .ic { width: 16px; height: 16px; }
-      [data-theme="dark"] .btn-review { color: var(--sage); border-color: var(--sage); }
       [data-theme="dark"] .res .btn-check, [data-theme="dark"] .res-sec h3 .ic { color: var(--amber); }
       .load-ic { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 16px; margin-bottom: 14px;
-        color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, transparent); }
+        color: var(--primary-ink); background: color-mix(in srgb, var(--primary-ink) 10%, transparent); }
       .load-ic .ic { width: 30px; height: 30px; }
       .hint-box .ic, .dyk-label .ic { color: var(--amber-dark); }
       .res .btn-go, .res .btn-check { flex: 1 1 100%; justify-content: center; }
@@ -740,7 +736,7 @@
             <div class="checklist-box" style="width: 100%; margin-top: 12px">
               <strong
                 style="
-                  color: var(--primary-color);
+                  color: var(--primary-ink);
                   display: inline-flex;
                   align-items: center;
                   gap: 8px;
@@ -1325,12 +1321,17 @@
           }
           document.getElementById('start-card').hidden = false;
           setQuizVisible(false);
-          (trackBox.hidden ? startBtn : trackBox.querySelector('input')).focus();
+          // Focus without scrolling, so the quiz title stays in view.
+          (trackBox.hidden ? startBtn : trackBox.querySelector('input')).focus({ preventScroll: true });
       }
 
       function setQuizVisible(visible) {
           document.getElementById('quiz-controls').style.display = visible ? 'flex' : 'none';
           document.getElementById('quiz-hintbar').style.display = visible ? '' : 'none';
+          // Before the start the header and bar take no room, so the start
+          // card begins at the top of the quiz card.
+          document.getElementById('quiz-head').style.display = visible ? 'flex' : 'none';
+          document.getElementById('quiz-timer-bar').style.display = visible ? '' : 'none';
           document.getElementById('quiz-timer-bar').style.visibility = (visible && !untimed) ? '' : 'hidden';
           document.getElementById('quiz-clock').style.visibility = (visible && !untimed) ? '' : 'hidden';
           document.getElementById('hint-status').style.visibility = visible ? '' : 'hidden';

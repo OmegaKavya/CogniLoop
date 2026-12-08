@@ -115,7 +115,7 @@
         font-size: 1.15rem; line-height: 1; white-space: nowrap;
         font-variant-numeric: tabular-nums;
         font-weight: 800;
-        color: var(--primary);
+        color: var(--primary-ink);
       }
       .meta-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
       .meta-chip {
@@ -177,8 +177,8 @@
         font-weight: 500;
         transition: var(--transition);
       }
-      .resource-link:hover { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
-      .resource-icon { width: 30px; height: 30px; border-radius: 8px; background: var(--primary-light); display: flex; align-items: center; justify-content: center; color: var(--primary); flex-shrink: 0; font-size: .85rem; }
+      .resource-link:hover { border-color: var(--primary); background: var(--primary-light); color: var(--primary-ink); }
+      .resource-icon { width: 30px; height: 30px; border-radius: 8px; background: var(--primary-light); display: flex; align-items: center; justify-content: center; color: var(--primary-ink); flex-shrink: 0; font-size: .85rem; }
 
       /* Review header, tabs and question rows. Rows, not cards, so the
          content is louder than its container: status, question, answers,
@@ -196,8 +196,7 @@
       .rv-sec h3 { font-family: var(--font-display); font-size: 1.2rem; margin: 0 0 6px; color: var(--text-900); }
       .rv-lost { list-style: none; margin: 0; padding: 0; }
       .rv-lost li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 8px 0; color: var(--text-600); }
-      .rv-lost a { font-weight: 600; color: var(--primary); }
-      [data-theme="dark"] .rv-lost a { color: var(--sage); }
+      .rv-lost a { font-weight: 600; color: var(--primary-ink); }
       .rv-fam { color: var(--text-400); font-size: .9rem; }
       .rv-summary-text p { margin: 0; color: var(--text-900); font-size: 1.02rem; line-height: 1.65; max-width: 62ch; }
       .rv-sense { margin-top: 14px; font-size: .9rem; }
@@ -278,8 +277,7 @@
       .ta-opt.o-wrong .tag { color: var(--rose); }
       [data-theme="dark"] .ta-opt.o-right .tag, [data-theme="dark"] .ta-opt.o-wrong .tag { color: var(--text-900); }
       .ta-skip { margin-top: 12px; background: none; border: 0; padding: 0; font: inherit; font-size: .88rem; font-weight: 600;
-        color: var(--primary); cursor: pointer; }
-      [data-theme="dark"] .ta-skip { color: var(--sage); }
+        color: var(--primary-ink); cursor: pointer; }
       .ta-verdict { margin: 18px 0 0; font-weight: 700; font-size: 1.02rem; max-width: 70ch; }
       .ta-verdict.v-right { color: var(--emerald); }
       .ta-verdict.v-wrong { color: var(--rose); }
@@ -322,7 +320,7 @@
       /* The light theme's selection tint is a royal blue on navy; the dark
          theme marks the selected attempt with the surface tone and its border. */
       [data-theme="dark"] .attempt-link:hover,
-      [data-theme="dark"] .attempt-link.selected { background: var(--surface-2); border-color: var(--sage); }
+      [data-theme="dark"] .attempt-link.selected { background: var(--surface-2); border-color: var(--primary-ink); }
 
       @media print {
         .navbar, .attempts-sidebar, .print-hide-btn { display: none !important; }
@@ -332,7 +330,7 @@
       }
           .diag-pill, .answer-tag, .q-meta span, .panel-title { display: inline-flex; align-items: center; gap: 6px; }
       .empty-icon .ic { width: 44px; height: 44px; color: var(--text-400); }
-      .resource-link { background: transparent !important; border: 0 !important; padding: 4px 0 !important; color: var(--primary) !important; text-decoration: underline; }
+      .resource-link { background: transparent !important; border: 0 !important; padding: 4px 0 !important; color: var(--primary-ink) !important; text-decoration: underline; }
       /* Flatter layout: sections divided by rules, questions as rows, rather
          than cards nested in cards. */
       .panel { background: transparent; border: 0 !important; border-top: 1px solid var(--border) !important;
@@ -349,7 +347,7 @@
 
   <body>
     <nav class="navbar">
-      <a href="{{ url_for('index') }}" class="logo" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:10px;">
+      <a href="{{ url_for('index') }}" class="logo" style="text-decoration:none;display:flex;align-items:center;gap:10px;">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--amber); flex-shrink: 0;">
           <path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4zm0 0c2 2.67 4 4 6 4a4 4 0 1 0 0-8c-2 0-4 1.33-6 4z"></path>
         </svg>
@@ -531,7 +529,7 @@
         </section>
 
         {% else %}
-        <div class="panel">
+        <div class="empty-state-wrap">
           <div class="empty-state">
             <div class="empty-icon">{{ icon('chart-line') }}</div>
             <h2>Select an attempt</h2>

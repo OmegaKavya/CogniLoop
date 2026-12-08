@@ -51,8 +51,7 @@
     .kind { font-size: .8rem; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--border); color: var(--text-600); white-space: nowrap; }
     .kind.pre, .kind.post { background: color-mix(in srgb, var(--amber) 16%, transparent); color: var(--amber-dark); }
     [data-theme="dark"] .kind.pre, [data-theme="dark"] .kind.post { color: var(--amber); }
-    .go a { text-decoration: none; font-weight: 600; color: var(--primary); }
-    [data-theme="dark"] .go a { color: var(--sage); }
+    .go a { text-decoration: none; font-weight: 600; color: var(--primary-ink); }
     .empty { color: var(--text-400); margin: 0; }
     .btn-go { display: inline-flex; align-items: center; gap: 10px; margin-top: 20px; padding: 13px 22px; border-radius: 12px;
       background: var(--primary); color: #fff !important; font-weight: 600; text-decoration: none; }
@@ -180,7 +179,7 @@
       if (chart) {
         var data = JSON.parse(chart.dataset.series), names = Object.keys(data);
         // One hue per topic, in a fixed order; most learners have one topic.
-        var hues = ['var(--primary)', 'var(--amber)', '#7c3aed', '#db2777', '#0284c7'];
+        var hues = ['var(--primary-ink)', 'var(--amber)', '#7c3aed', '#db2777', '#0284c7'];
         var legend = document.getElementById('legend');
         var drawnNarrow = null;
         // A narrower drawing on a phone, so the scaled-down labels stay readable.
