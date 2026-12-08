@@ -87,7 +87,8 @@ def model_prompt(facts):
         "quiz only; the strength is counted across all the learner's quizzes on the topic, so if you give "
         "its numbers, say \"across your quizzes so far\". Do not praise or encourage, "
         "do not guess why they chose an answer, and do not mention any question number or kind of "
-        "question that is not in the facts. Return JSON: {\"summary\": \"...\"}\n\n"
+        "question that is not in the facts. Use British spelling, as the rest of the site does: "
+        "\"practise\" is the verb, \"practice\" the noun. Return JSON: {\"summary\": \"...\"}\n\n"
         f"Facts: {json.dumps(facts)}")
 
 
