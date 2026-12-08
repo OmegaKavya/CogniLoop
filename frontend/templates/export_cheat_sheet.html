@@ -1,4 +1,4 @@
-{% from "_icons.html" import icon with context %}<!doctype html>
+{% from "_icons.html" import icon, wordmark with context %}<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -43,10 +43,13 @@
         display: flex;
         align-items: center;
         gap: 12px;
+        font-family: var(--font-display);
         font-size: 1.6rem;
-        font-weight: 800;
-        color: #1a6b72;
+        font-weight: 700;
+        letter-spacing: -.03em;
+        color: #1c1917;
       }
+      .brand .wordmark { --wm-ink: #1c1917; --wm-gold: #b45309; }
 
       .badge-research {
         font-size: 0.75rem;
@@ -231,10 +234,7 @@
       <div class="report-header">
         <div>
           <div class="brand">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5">
-              <path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4zm0 0c2 2.67 4 4 6 4a4 4 0 1 0 0-8c-2 0-4 1.33-6 4z"></path>
-            </svg>
-            CogniLoop
+            {{ wordmark('sheet') }}
           </div>
           <p style="margin:4px 0 0;font-size:0.85rem;color:#64748b;">Revision sheet</p>
         </div>

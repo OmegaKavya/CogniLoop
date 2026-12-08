@@ -262,13 +262,32 @@ h1 { font-weight: 700; }
     font-size: 1.35rem;
     font-weight: 700;
     letter-spacing: -.015em;
-    color: var(--primary-ink);
+    color: var(--text-900);
     display: flex;
     align-items: center;
     gap: 10px;
     text-decoration: none;
     letter-spacing: -.03em;
 }
+
+/* The wordmark (macro in _icons.html). Sizes are in em so the loop follows the
+   type at every size. From Literata Bold: x-height 0.518em and an averaged "o"
+   stroke of 0.121em; the loop's outer edge is 0.539em, a little over the
+   x-height as a round letter's is, and sits on the baseline. */
+/* The gradient's colours are set per theme here rather than taken from
+   currentColor, which some engines do not repaint inside a gradient when the
+   theme toggles. --wm-ink matches the letters' colour on each ground. */
+/* Inline, not flex: flex items are laid out as blocks, which makes the copied
+   text "CogniL", "oo" and "p" on three lines instead of one word. */
+.wordmark { display: inline-block; white-space: nowrap; line-height: 1;
+            --wm-ink: #1c1917; --wm-gold: #b45309; }
+[data-theme="dark"] .wordmark { --wm-ink: #f8fafc; --wm-gold: #f59e0b; }
+.site-footer .wordmark, .on-dark .wordmark { --wm-ink: #ffffff; --wm-gold: #f59e0b; }
+.wordmark .wm-t { font-size: 0; }
+.wordmark .wm-oo { width: 1.166em; height: .539em; margin: 0 .045em 0 .06em; vertical-align: -.0104em; overflow: visible; }
+.wordmark .wm-oo path { fill: none; stroke-width: 2.316; stroke-linecap: round; stroke-linejoin: round; }
+.wordmark .wm-a { stop-color: var(--wm-ink); }
+.wordmark .wm-b { stop-color: var(--wm-gold); }
 
 .nav-links a {
     margin-left: 28px;
@@ -608,8 +627,6 @@ h1 { font-weight: 700; }
     background: rgba(15,23,42,.92);
 }
 
-/* The teal wordmark nearly disappears on the dark navbar. */
-[data-theme="dark"] .logo { color: var(--text-900); }
 
 /* Dark pages are slate and navy, so a slate footer would merge into them:
    it takes the dark teal of the light-mode footer and a hairline instead. */
@@ -810,8 +827,7 @@ button, input, select, textarea, .btn {
         gap: 12px;
     }
 
-    .logo { font-size: 1.12rem; gap: 7px; }
-    .logo svg { width: 20px; height: 20px; }
+    .logo { font-size: 1.12rem; }
 
     .nav-links {
         display: flex;
@@ -836,8 +852,7 @@ button, input, select, textarea, .btn {
 
 @media (max-width: 400px) {
     .navbar { padding: 8px 12px; gap: 8px; }
-    .logo { font-size: 1rem; gap: 5px; }
-    .logo svg { width: 18px; height: 18px; }
+    .logo { font-size: 1rem; }
     .nav-links { gap: 9px !important; }
     .nav-links a { font-size: .78rem; }
     .theme-toggle { width: 30px; height: 30px; }
@@ -845,11 +860,12 @@ button, input, select, textarea, .btn {
 
 /* Signed-in pages carry four links (Dashboard, Progress, Feedback, Log out)
    and the theme toggle, which do not fit one row beside the full wordmark
-   on a phone: the toggle is pushed off the right edge. The mark stays and
-   the word goes; screen readers still read it. The landing page, which has
+   on a phone: the toggle is pushed off the right edge. The loop stays and
+   the letters go; screen readers still read the name. The landing page, which has
    fewer links, keeps its word. */
 @media (max-width: 440px) {
-    .navbar:has(a[href="/feedback"]) .logo { font-size: 0; gap: 0; }
+    .navbar:has(a[href="/feedback"]) .wordmark .wm-l { display: none; }
+    .navbar:has(a[href="/feedback"]) .wordmark .wm-oo { width: 30px; height: 14px; margin: 0; }
 }
 @media (max-width: 360px) {
     .navbar:has(a[href="/feedback"]) .nav-links { gap: 7px !important; }

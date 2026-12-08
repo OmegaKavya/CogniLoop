@@ -1,4 +1,4 @@
-{% from "_icons.html" import icon with context %}<!DOCTYPE html>
+{% from "_icons.html" import icon, wordmark with context %}<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -38,7 +38,7 @@
 
 <body>
   <nav class="navbar">
-    <a href="{{ url_for('index') }}" class="logo" style="text-decoration: none">CogniLoop</a>
+    <a href="{{ url_for('index') }}" class="logo" style="text-decoration: none">{{ wordmark('nav') }}</a>
     <div class="nav-links">
       <a href="{{ url_for('dashboard') }}">Dashboard</a>
       <a href="{{ url_for('logout') }}">Log out</a>
