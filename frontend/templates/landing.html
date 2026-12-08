@@ -72,8 +72,9 @@
       .lp-intro-layer path { fill: none; stroke: var(--lp-intro-line); stroke-width: 2.6; stroke-linecap: round;
         stroke-dasharray: 1; stroke-dashoffset: 1; animation: lp-draw 1900ms var(--lp-in-out) 150ms forwards; }
       /* The mask reaches below the baseline so g and p keep their descenders;
-         the word starts past the mask's bottom edge, hidden until it rises. */
-      .lp-intro-word { position: absolute; overflow: hidden; line-height: 1; padding-bottom: 5vw; }
+         the word starts past the mask's bottom edge, hidden until it rises.
+         The negative margin keeps the glyphs, not the padded box, centred. */
+      .lp-intro-word { position: absolute; overflow: hidden; line-height: 1; padding-bottom: 5vw; margin-bottom: -5vw; }
       .lp-intro-word span { display: block; font-family: var(--font-display); font-weight: 700; letter-spacing: -0.04em;
         font-size: 19vw; transform: translateY(130%); animation: lp-word-in 760ms var(--lp-out) 2350ms forwards; }
       @keyframes lp-draw { to { stroke-dashoffset: 0; } }

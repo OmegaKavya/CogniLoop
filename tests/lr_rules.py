@@ -182,9 +182,13 @@ def reserved_kind(q):
     return None
 
 
-_CIRCLE = (r"\b(circular|round)\b|\baround (a|the) (\w+ )?(table|fire|campfire|circle)\b"
+# "Around a/the" anything counts as a circle: a missed seating item could
+# rehearse a measured one, while a wrongly caught item only leaves practice.
+_CIRCLE = (r"\b(circular|round)\b|\baround (a|the) \w+"
            r"|\bin a (circle|ring)\b|\bfac\w* (the )?cent(re|er)\b")
-_ACROSS = r"\bopposite\b|\b(directly )?across from\b|\bfacing each other\b"
+# Third to the left or right is the seat across in a circle of six.
+_ACROSS = (r"\bopposite\b|\b(directly )?across from\b|\bfac(e|es|ing) each other\b"
+           r"|\bdirectly faces\b|\bthird to the (left|right)\b")
 
 
 RESERVED_SIGNS = {

@@ -108,6 +108,8 @@
       .watched-line { margin: 14px 0 0; color: var(--text-600); font-size: .92rem; display: flex; align-items: center; gap: 8px; }
       .note-h { display: flex; align-items: center; gap: 8px; margin: 18px 0 8px; font-size: .9rem; text-transform: uppercase; letter-spacing: .05em; }
       .notes-btn { display: inline-flex; align-items: center; gap: 5px; }
+      .lesson-pick { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: inherit;
+        text-align: left; cursor: pointer; }
       .notes-btn .ic { width: 14px; height: 14px; }
       .cp-feedback { display: flex; gap: 8px; align-items: flex-start; }
       .behavior-log {
@@ -582,19 +584,15 @@
               item.className = `submodule-item ${idx === activeSubmoduleIndex ? 'active' : ''}`;
               item.innerHTML = `
                   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-                      <strong>${escapeHtml(module.title)}</strong>
+                      <button type="button" class="lesson-pick"${idx === activeSubmoduleIndex ? ' aria-current="true"' : ''}>${escapeHtml(module.title)}</button>
                       <button onclick="event.stopPropagation(); openNotesModal(${idx})" class="btn btn-outline notes-btn" style="padding:2px 8px;font-size:0.72rem;cursor:pointer;flex-shrink:0;"><svg class="ic" aria-hidden="true" focusable="false"><use href="/static/icons/lucide.svg#i-file-text"></use></svg> Notes</button>
                   </div>
                   <p style="margin:6px 0 0; font-size:0.84rem; color:var(--ink-grey);">${escapeHtml(module.objective)}</p>
                   <div class="checkpoint-chip">Checkpoints: ${(module.checkpoints || []).length}</div>
               `;
-              item.tabIndex = 0;
-              item.setAttribute('role', 'button');
-              if (idx === activeSubmoduleIndex) item.setAttribute('aria-current', 'true');
-              item.onclick = () => pickLesson(idx);
-              item.onkeydown = (e) => {
-                  if (e.target === item && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pickLesson(idx, true); }
-              };
+              // The title is the control; a click anywhere on the item is a
+              // mouse shortcut. Notes stays its own button beside it.
+              item.onclick = (e) => pickLesson(idx, e.target.closest('.lesson-pick') && e.detail === 0);
               list.appendChild(item);
           });
       }
@@ -603,9 +601,10 @@
       // player back into view.
       // From the keyboard, focus returns to the picked lesson, since the list
       // is rebuilt and the focused item with it.
+      // The lesson already playing is not restarted.
       function pickLesson(idx, fromKeyboard) {
-          switchSubmodule(idx);
-          if (fromKeyboard) document.getElementById('submodule-list').children[idx].focus({ preventScroll: true });
+          if (idx !== activeSubmoduleIndex) switchSubmodule(idx);
+          if (fromKeyboard) document.querySelectorAll('#submodule-list .lesson-pick')[idx].focus({ preventScroll: true });
           if (window.matchMedia('(max-width: 900px)').matches) {
               const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
               document.getElementById('submodule-brief').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
