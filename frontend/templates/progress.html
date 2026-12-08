@@ -32,7 +32,7 @@
     .chart .pt { stroke-width: 2; fill: var(--bg); }
     .chart .end { font-size: 12px; font-family: var(--font-body); font-weight: 600; }
     .legend { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 10px; font-size: .9rem; color: var(--text-600); }
-    .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+    .legend svg { vertical-align: middle; margin-right: 6px; }
     .note { margin-top: 10px; font-size: .82rem; color: var(--text-400); }
 
     table.t { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -181,7 +181,10 @@
         var data = JSON.parse(chart.dataset.series), names = Object.keys(data);
         // One hue per topic, in a fixed order; most learners have one topic.
         var hues = ['var(--primary)', 'var(--amber)', '#7c3aed', '#db2777', '#0284c7'];
-        var W = 900, H = 260, L = 44, R = 56, T = 16, B = 30;
+        // A narrower drawing on a phone, so the scaled-down labels stay readable.
+        var narrow = chart.clientWidth < 600;
+        var W = narrow ? 420 : 900, H = narrow ? 240 : 260, L = narrow ? 50 : 44, R = narrow ? 44 : 56, T = 16, B = 30;
+        chart.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
         var most = Math.max.apply(null, names.map(function (n) { return data[n].length; }));
         var x = function (i) { return L + (most > 1 ? i * (W - L - R) / (most - 1) : 0); };
         var y = function (v) { return T + (100 - v) / 100 * (H - T - B); };
@@ -192,14 +195,18 @@
           el('line', { x1: L, x2: W - R, y1: y(v), y2: y(v) }, grid);
           el('text', { x: L - 10, y: y(v) + 4, 'text-anchor': 'end' }, axis).textContent = v + '%';
         });
-        for (var i = 0; i < most; i++) {
-          el('text', { x: x(i), y: H - 8, 'text-anchor': 'middle' }, axis).textContent = 'Quiz ' + (i + 1);
+        var every = Math.ceil(most / (narrow ? 5 : 10));
+        for (var i = 0; i < most; i += every) {
+          el('text', { x: x(i), y: H - 8, 'text-anchor': 'middle' }, axis).textContent = (i === 0 || !narrow) ? 'Quiz ' + (i + 1) : String(i + 1);
         }
         var legend = document.getElementById('legend');
         names.forEach(function (name, k) {
           var c = hues[k % hues.length], pts = data[name];
           var d = pts.map(function (v, i) { return (i ? 'L' : 'M') + x(i) + ' ' + y(v); }).join(' ');
-          el('path', { 'class': 'line', d: d, style: 'stroke:' + c });
+          // Later topics are dashed, so a line that runs on top of another
+          // still shows both.
+          var dash = k ? ';stroke-dasharray:7 5' : '';
+          el('path', { 'class': 'line', d: d, style: 'stroke:' + c + dash });
           pts.forEach(function (v, i) {
             var p = el('circle', { 'class': 'pt', cx: x(i), cy: y(v), r: 5, style: 'stroke:' + c });
             el('title', {}, p).textContent = name + ', quiz ' + (i + 1) + ': ' + Math.round(v) + '%';
@@ -207,7 +214,8 @@
           var last = pts.length - 1;
           el('text', { 'class': 'end', x: x(last) + 10, y: y(pts[last]) + 4, style: 'fill:' + c }).textContent = Math.round(pts[last]) + '%';
           var item = document.createElement('span');
-          item.innerHTML = '<i style="background:' + c + '"></i>';
+          item.innerHTML = '<svg width="22" height="8" aria-hidden="true"><line x1="0" y1="4" x2="22" y2="4" stroke-width="3" style="stroke:' + c + '"'
+            + (k ? ' stroke-dasharray="7 5"' : '') + '></line></svg>';
           item.appendChild(document.createTextNode(name));
           legend.appendChild(item);
         });
