@@ -20,6 +20,9 @@ ALL_KINDS = ["Simple interest", "Percentages", "Profit and loss", "Ratios", "Num
              *LR_LESSON_OF]
 PRAISE = re.compile(r"\b(great|excellent|amazing|awesome|fantastic|well done|good job|keep it up|"
                     r"brilliant|impressive|nice work|proud)\b", re.I)
+# The strength is counted over every quiz on the topic, the score over this
+# quiz alone; a sentence giving the strength's count must say which it is.
+ACROSS = re.compile(r"\b(so far|across (your|all|every)|in all your|over (your|all)|all your quizzes)\b", re.I)
 GUESSING = re.compile(r"\b(you (probably|may have|might have|must have|seem to have) "
                       r"(thought|assumed|confused|forgot|guessed|rushed))\b", re.I)
 
@@ -80,7 +83,9 @@ def model_prompt(facts):
         "Write a short summary for a learner who has just finished a practice quiz. "
         "Use only the facts in the JSON below. Write 2 to 4 sentences, addressed to the learner as "
         "\"you\", plain and specific: say the strength if there is one, what cost the most marks "
-        "(name the question numbers), and the one step to practise. Do not praise or encourage, "
+        "(name the question numbers), and the one step to practise. \"right\" and \"total\" count this "
+        "quiz only; the strength is counted across all the learner's quizzes on the topic, so if you give "
+        "its numbers, say \"across your quizzes so far\". Do not praise or encourage, "
         "do not guess why they chose an answer, and do not mention any question number or kind of "
         "question that is not in the facts. Return JSON: {\"summary\": \"...\"}\n\n"
         f"Facts: {json.dumps(facts)}")
@@ -110,6 +115,11 @@ def validate_summary(text, facts):
              (facts.get("main_cost") or {}).get("lesson")}
     if named - known:
         return f"names {sorted(named - known)[0]}, which is not in the facts"
+    strength = facts.get("strength")
+    if strength:
+        count = re.compile(rf"\b{strength['right']}\s+(of|out of)\s+{strength['total']}\b")
+        if any(count.search(sentence) and not ACROSS.search(sentence) for sentence in sentences):
+            return "gives the strength's count without saying it covers every quiz"
     if PRAISE.search(text):
         return "praises"
     if GUESSING.search(text):

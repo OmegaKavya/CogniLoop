@@ -1582,14 +1582,23 @@
           if (result.attempt_id) {
               document.getElementById('reviewLink').href = `/quiz-review/${result.attempt_id}`;
               // Offered once the pre-test and three practice quizzes are done.
+              // It becomes the main action, so following the big button leads
+              // to the Final check rather than to more practice.
               if (result.check_available && result.topic_id) {
                   const check = document.getElementById('checkQuizLink');
                   check.href = `/quiz/${encodeURIComponent(result.topic_id)}?check=1`;
-                  // It can be taken once. Track B takes it at the end of
-                  // session 3, and a stray click in session 1 would spend it.
+                  // It can be taken once. Track B takes it in session 2, after
+                  // Practice 3, and a stray click earlier would spend it.
                   check.onclick = () => confirm('The Final check can be taken only once. '
-                      + 'Take it now? (Track B: only at the end of session 3.)');
+                      + 'Take it now? (Track B: only in session 2, after Practice 3.)');
+                  const arrow = nextLink.querySelector('svg');
+                  check.className = 'btn-go';
+                  check.textContent = 'Take the Final check ';
+                  if (arrow) check.appendChild(arrow.cloneNode(true));
                   check.style.display = 'inline-flex';
+                  nextLink.className = 'btn-quiet';
+                  nextLink.textContent = 'Practise more first';
+                  nextLink.parentNode.insertBefore(check, nextLink);
               }
           }
 

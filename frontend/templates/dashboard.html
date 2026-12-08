@@ -179,7 +179,7 @@
   <main class="dash">
     {% if not focus %}
       <h1 class="hello">Hi, {{ first_name }}.</h1>
-      {% if pilot_only %}
+      {% if pilot_only and topics|length == 1 %}
       <p class="hello-sub">The pilot runs on one topic, so everyone's results can be compared. Your first quiz there is the First check: it measures where you begin, so just answer as you normally would.</p>
       {% else %}
       <p class="hello-sub">Pick one topic below and stay with it. Your first quiz there is the First check: it measures where you begin, so just answer as you normally would.</p>
@@ -189,7 +189,7 @@
           <a class="btn-go" href="{{ url_for('quiz_page', topic_id=running) }}">Continue your quiz {{ arrow }}</a>
           <p class="next-note">Your quiz is still running: its timer kept going while you were away.</p>
         {% else %}
-          <a class="btn-go" href="#topics">{{ 'Go to the topic' if pilot_only else 'Choose your topic' }} {{ arrow }}</a>
+          <a class="btn-go" href="#topics">{{ 'Go to the topic' if topics|length == 1 else 'Choose your topic' }} {{ arrow }}</a>
         {% endif %}
       </div>
     {% else %}
@@ -210,17 +210,18 @@
         <a class="btn-go" href="{{ url_for('quiz_page', topic_id=running) }}">Continue your quiz {{ arrow }}</a>
         <a class="btn-quiet" href="{{ url_for('video_page', topic_id=focus.id) }}">Lessons and notes</a>
         <p class="next-note">Your quiz is still running: its timer kept going while you were away.</p>
+        {% elif tr.check_open %}
+        <a class="btn-go" href="{{ url_for('quiz_page', topic_id=focus.id) }}?check=1"
+           onclick="return confirm('The Final check can be taken only once. Take it now? (Track B: only in session 2, after Practice 3.)')">Take the Final check {{ arrow }}</a>
+        <a class="btn-quiet" href="{{ url_for('quiz_page', topic_id=focus.id) }}">Practise more first</a>
+        <a class="btn-quiet" href="{{ url_for('video_page', topic_id=focus.id) }}">Lessons and notes</a>
+        <p class="next-note">Track A: take it now. Track B: take it in session 2, after Practice 3.</p>
         {% else %}
         <a class="btn-go" href="{{ url_for('quiz_page', topic_id=focus.id) }}">
           {% if not tr.pre_done %}Take the First check{% elif tr.post_done %}Practise again{% else %}Take Practice {{ tr.practice + 1 }}{% endif %}
           {{ arrow }}
         </a>
         <a class="btn-quiet" href="{{ url_for('video_page', topic_id=focus.id) }}">Lessons and notes</a>
-        {% endif %}
-        {% if tr.check_open and not running %}
-          <a class="btn-check" href="{{ url_for('quiz_page', topic_id=focus.id) }}?check=1"
-             onclick="return confirm('The Final check can be taken only once. Take it now? (Track B: only at the end of session 3.)')">Take the Final check</a>
-          <p class="next-note">Track A: take it after your fourth quiz. Track B: only at the end of session 3.</p>
         {% endif %}
       </div>
 

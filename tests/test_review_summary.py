@@ -49,6 +49,21 @@ def test_the_check_keeps_the_model_inside_the_facts():
         == "guesses at the learner's reasoning"
 
 
+def test_a_count_across_quizzes_must_say_so():
+    f = s.summary_facts("qa", _results([(TRAIN, False), (PROFIT, False)]), [
+        {"topic_id": "qa", "timestamp": "2026-12-09T10:00:00",
+         "question_results": _results([(TRAIN, True), (TRAIN, True), (TRAIN, True), (PROFIT, False),
+                                       (PROFIT, False), (PROFIT, False)])},
+        {"topic_id": "qa", "timestamp": "2026-12-10T10:00:00",
+         "question_results": _results([(TRAIN, False), (PROFIT, False)])}])
+    st = f["strength"]
+    unlabelled = f"You answered 0 out of 2 correctly. Your strength is {st['kind'].lower()}, where you got {st['right']} of {st['total']} correct."
+    assert "every quiz" in s.validate_summary(unlabelled, f)
+    labelled = unlabelled.replace("correct.", "correct across your quizzes so far.")
+    assert s.validate_summary(labelled, f) is None
+    assert s.validate_summary(s.plain_summary(f), f) is None
+
+
 def test_a_model_reply_that_fails_the_check_is_dropped():
     class Model:
         def __init__(self, text):
