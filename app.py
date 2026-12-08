@@ -4,6 +4,7 @@ load_dotenv()
 from flask import Flask, render_template, request, redirect, url_for, session, jsonify, g, Response, abort
 import base64
 import logging
+import hashlib
 import math
 import re
 import ipaddress
@@ -925,6 +926,44 @@ def require_csrf_token():
         'success': False,
         'message': 'Request could not be verified. Please reload the page.',
     }), 403
+
+
+_static_versions = {}
+
+
+def _static_version(filename):
+    """A short hash of a static file's content, recomputed when the file
+    changes, so its URL changes exactly when its content does."""
+    path = os.path.join(app.static_folder, filename)
+    try:
+        stamp = os.stat(path).st_mtime_ns
+    except OSError:
+        return None
+    cached = _static_versions.get(filename)
+    if cached and cached[0] == stamp:
+        return cached[1]
+    with open(path, 'rb') as handle:
+        version = hashlib.sha256(handle.read()).hexdigest()[:10]
+    _static_versions[filename] = (stamp, version)
+    return version
+
+
+@app.url_defaults
+def version_static_urls(endpoint, values):
+    if endpoint == 'static' and 'filename' in values and 'v' not in values:
+        version = _static_version(values['filename'])
+        if version:
+            values['v'] = version
+
+
+@app.after_request
+def cache_versioned_static(response):
+    """A static URL that carries its content hash never changes content, so
+    browsers and the CDN may keep it for a year. Unversioned static URLs keep
+    the default revalidation."""
+    if request.path.startswith('/static/') and request.args.get('v') and response.status_code == 200:
+        response.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
+    return response
 
 
 @app.after_request
