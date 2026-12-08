@@ -10238,28 +10238,6 @@
   "check": "(lambda w: ''.join(chr(ord(c) + 3) for c in (w[:2][::-1] + w[2:][::-1])))('FISH')"
  },
  {
-  "text": "Find the next group in the series: CEG, JLN, QSU, ?",
-  "options": [
-   "XYA",
-   "XYB",
-   "XZA",
-   "XZB"
-  ],
-  "answer": "XZB",
-  "hint": "Count the step from G to J, N to Q, and then U to the next start letter.",
-  "method": "Track both the internal gap (+2) and the bridge skip from one group's end to the next group's start.",
-  "catch": "XZA advances only +1 instead of +2 when wrapping past Z after X and Z.",
-  "wrong_options": {
-   "XZA": "wrapping from Z by +1 to A instead of +2 to B",
-   "XYB": "using +1 between the first two letters instead of +2",
-   "XYA": "using +1 between letters within the group instead of +2"
-  },
-  "family": "Letter series",
-  "seconds_to_solve": 35,
-  "explanation": "Within each group letters advance by +2, and +3 carries from the last letter to the next group's start: U + 3 = X, X + 2 = Z, Z + 2 = B (wrapping past Z).",
-  "check": "''.join(chr(65 + ((ord('U') - 65 + 3 + 2 * i) % 26)) for i in range(3))"
- },
- {
   "text": "Find the next group in the series: BEX, CIT, EMP, IQL, ?",
   "options": [
    "QTH",
@@ -10282,28 +10260,6 @@
   "check": "chr(ord('I') + 8) + chr(ord('Q') + 4) + chr(ord('L') - 4)"
  },
  {
-  "text": "Find the next group in the series: CEH, JLO, QSV, ?",
-  "options": [
-   "XYB",
-   "XYC",
-   "XZB",
-   "XZC"
-  ],
-  "answer": "XZC",
-  "hint": "Find the step from H to J, O to Q, and V to the next start letter.",
-  "method": "Follow both the bridge step (+2) from the previous end and the internal (+2, +3) rule across Z.",
-  "catch": "XZB wraps past Z by +2 to B instead of +3 to C.",
-  "wrong_options": {
-   "XZB": "wrapping +2 instead of +3 from Z in the last position",
-   "XYC": "using +1 instead of +2 between the first two letters",
-   "XYB": "applying +1 then +3 or wrapping wrong at the end"
-  },
-  "family": "Letter series",
-  "seconds_to_solve": 35,
-  "explanation": "Inside each group gaps are +2 then +3, and +2 bridges each group's end to the next group's start: V + 2 = X, X + 2 = Z, Z + 3 = C (wrapping past Z).",
-  "check": "(lambda s: ''.join(chr(65 + ((ord(s) - 65 + d) % 26)) for d in (0, 2, 5)))(chr(65 + (ord('V') - 65 + 2) % 26))"
- },
- {
   "text": "Find the next group in the series: BDY, EHV, HMS, KSP, ?",
   "options": [
    "NYM",
@@ -10324,28 +10280,6 @@
   "seconds_to_solve": 40,
   "explanation": "First letters add 3 (K -> N), last letters are reverse-alphabet partners summing to 27 with the first (N + M = 14 + 13 = 27), and middle letters gain +4, +5, +6, +7 (S + 7 = Z).",
   "check": "(lambda a, m: f'{a}{m}{chr(91 - (ord(a) - 64))}')(chr(ord('K') + 3), chr(ord('S') + 7))"
- },
- {
-  "text": "Find the next group in the series: CEHL, EHLQ, GKPV, INTA, ?",
-  "options": [
-   "KPXF",
-   "KPXG",
-   "KQXF",
-   "KQXG"
-  ],
-  "answer": "KQXF",
-  "hint": "Compute the vertical shift down each of the four columns independently.",
-  "method": "Apply position-wise constant additions (+2, +3, +4, +5) wrapping cleanly from Z back to A.",
-  "catch": "KPXF adds +2 instead of +3 to N in the second slot, while KQXG adds +6 to A.",
-  "wrong_options": {
-   "KPXF": "adding 2 instead of 3 to N in the second position",
-   "KQXG": "adding 6 instead of 5 to A in the fourth position",
-   "KPXG": "using wrong shifts in both the second and fourth positions"
-  },
-  "family": "Letter series",
-  "seconds_to_solve": 35,
-  "explanation": "Column shifts are +2, +3, +4 and +5 with Z-to-A wrap: I(9)+2=K(11), N(14)+3=Q(17), T(20)+4=X(24), and A(1)+5=F(6), yielding KQXF.",
-  "check": "''.join(chr(65 + ((ord(c) - 65 + d) % 26)) for c, d in zip('INTA', (2, 3, 4, 5)))"
  },
  {
   "text": "Find the next term in the series: A-4-Z, C-9-X, F-16-U, J-25-Q, ?",
@@ -11116,6 +11050,1128 @@
   "seconds_to_solve": 35,
   "explanation": "With Hari at 0 (right = +1 mod 6): Jaya is 2, Mohan is 3, Kunal is 5, and Indu is 4. Only seat 1 remains for Lata, and two places left of Mohan (3 - 2 = 1) is Lata.",
   "check": "[t for a in itertools.permutations(('Indu','Jaya','Kunal','Lata','Mohan')) for t in [('Hari',)+a] if t.index('Jaya')==2 and t.index('Mohan')==3 and t.index('Kunal')==5 and t.index('Indu')==4][0][(3-2)%6]"
+ },
+ {
+  "text": "Complete the analogy: LAMP : QODP :: BOLD : ENRF :: CORN : ?",
+  "options": [
+   "OTQF",
+   "OTRF",
+   "OTRG",
+   "PTQG"
+  ],
+  "answer": "OTRG",
+  "hint": "Reverse LAMP to PMAL and BOLD to DLOB first, then compare with the output letters.",
+  "method": "Check the reversed word against the output when first-to-first shifts look erratic.",
+  "catch": "OTRF reverses CORN accurately and adds +1, +2, +3, then stops at +3 on the fourth letter instead of +4.",
+  "wrong_options": {
+   "OTRF": "keeping the shift at +3 on the fourth letter instead of increasing to +4",
+   "OTQF": "miscomputing both the third and fourth shifts after reversing CORN",
+   "PTQG": "using +2 instead of +1 on the first slot alongside a wrong third shift"
+  },
+  "family": "Analogies",
+  "seconds_to_solve": 35,
+  "explanation": "Reverse each word and shift its letters by +1, +2, +3, and +4: LAMP -> PMAL -> QODP, BOLD -> DLOB -> ENRF. Reversing CORN gives NROC, and adding (+1, +2, +3, +4) produces OTRG.",
+  "check": "''.join(chr((ord(c)-65+i+1)%26+65) for i, c in enumerate('CORN'[::-1]))"
+ },
+ {
+  "text": "Complete the analogy: FARM : LPXB :: WOLF : EJLS :: SILK : ?",
+  "options": [
+   "JJFO",
+   "JJFP",
+   "JJGP",
+   "LJGO"
+  ],
+  "answer": "JJFO",
+  "hint": "Reverse WOLF to FLOW and compare step by step with EJLS.",
+  "method": "Reverse the word first, then track increasing backward steps from the first output slot to the last.",
+  "catch": "JJFP subtracts 3 instead of 4 on the final letter after getting the first three shifts right.",
+  "wrong_options": {
+   "JJFP": "subtracting 3 instead of 4 on the last letter of the reversed word",
+   "JJGP": "using -2 and -3 on the last two slots instead of -3 and -4",
+   "LJGO": "shifting K forward +1 instead of -1 along with -2 on the third slot"
+  },
+  "family": "Analogies",
+  "seconds_to_solve": 35,
+  "explanation": "Reverse the four-letter word and shift by -1, -2, -3, and -4: FARM -> MRAF -> LPXB, WOLF -> FLOW -> EJLS. Reversing SILK gives KLIS; shifting (-1, -2, -3, -4) yields JJFO.",
+  "check": "''.join(chr((ord(c)-65-(i+1))%26+65) for i, c in enumerate('SILK'[::-1]))"
+ },
+ {
+  "text": "Complete the analogy: NOTE : UGQS :: BLUE : VGEP :: MARK : ?",
+  "options": [
+   "QMOE",
+   "SMOD",
+   "SMPD",
+   "SMPE"
+  ],
+  "answer": "SMPE",
+  "hint": "Compare the last two letters of BLUE (UE) with the start of VGEP.",
+  "method": "Test swapping the first two and last two letters before measuring the positional shifts.",
+  "catch": "SMPD holds the shift at +3 on the last letter instead of stepping up to +4.",
+  "wrong_options": {
+   "SMPD": "stopping the increasing shift at +3 instead of +4 on the last slot",
+   "SMOD": "shifting the swapped second half by +2 and +3 instead of +3 and +4",
+   "QMOE": "subtracting 1 on the first swapped letter and using +2 on the third slot"
+  },
+  "family": "Analogies",
+  "seconds_to_solve": 40,
+  "explanation": "Swap the two-letter halves (ABCD -> CDAB), then shift by +1, +2, +3, and +4: NOTE -> TENO -> UGQS, BLUE -> UEBL -> VGEP. Swapping MARK to RKMA and shifting (+1, +2, +3, +4) gives SMPE.",
+  "check": "(lambda sw: ''.join(chr((ord(c)-65+i+1)%26+65) for i, c in enumerate(sw)))('MARK'[2:]+'MARK'[:2])"
+ },
+ {
+  "text": "Complete the analogy: ABLE : ZDNV :: LION : NRLP :: OVAL : ?",
+  "options": [
+   "LXCM",
+   "LXZM",
+   "LXZN",
+   "QXCN"
+  ],
+  "answer": "LXZN",
+  "hint": "Look at slots 1 and 4 in ABLE versus slots 2 and 3 in LION to spot what vowels share.",
+  "method": "Compare how vowels (A, E, I, O, U) and consonants transform differently across the two words.",
+  "catch": "LXZM shifts L by +1 instead of +2 at the end.",
+  "wrong_options": {
+   "LXZM": "shifting consonant L by +1 instead of +2",
+   "LXCM": "shifting vowel A by +2 instead of taking its mirror Z alongside L+1",
+   "QXCN": "applying consonant +2 to O (Q) and vowel mirror inconsistently on A"
+  },
+  "family": "Analogies",
+  "seconds_to_solve": 40,
+  "explanation": "Vowels convert to their reverse-alphabet partners (27 - pos) while consonants shift +2: ABLE -> ZDNV, LION -> NRLP. For OVAL: O->L, V+2=X, A->Z, and L+2=N, giving LXZN.",
+  "check": "''.join(chr(155-ord(c)) if c in 'AEIOU' else chr((ord(c)-65+2)%26+65) for c in 'OVAL')"
+ },
+ {
+  "text": "Complete the analogy: MIND : NGQZ :: GOLF : HMOB :: CART : ?",
+  "options": [
+   "DYTQ",
+   "DYUP",
+   "DYUQ",
+   "EYTP"
+  ],
+  "answer": "DYUP",
+  "hint": "Track both magnitude (1, 2, 3, 4) and alternating sign (+, -, +, -) across MIND.",
+  "method": "Measure each letter's signed step carefully when shifts alternate in sign and grow in size.",
+  "catch": "DYUQ subtracts 3 instead of 4 on the final letter T.",
+  "wrong_options": {
+   "DYUQ": "shifting T by -3 instead of -4 in the last slot",
+   "DYTQ": "shifting the third letter by +2 instead of +3 and T by -3",
+   "EYTP": "adding +2 on the first letter and +2 on the third letter"
+  },
+  "family": "Analogies",
+  "seconds_to_solve": 35,
+  "explanation": "The four letters shift by +1, -2, +3, and -4 respectively: MIND -> NGQZ, GOLF -> HMOB. Applying (+1, -2, +3, -4) to CART wraps A - 2 to Y and yields DYUP.",
+  "check": "''.join(chr((ord(c)-65+d)%26+65) for c, d in zip('CART', (1, -2, 3, -4)))"
+ },
+ {
+  "text": "Complete the analogy: PACE : QCGM :: BOND : CQRL :: TIME : ?",
+  "options": [
+   "UKPK",
+   "UKQK",
+   "UKQM",
+   "VKPM"
+  ],
+  "answer": "UKQM",
+  "hint": "Notice E(5) -> M(13) in PACE and D(4) -> L(12) in BOND both jump by +8, twice +4.",
+  "method": "Check successive slot shifts for doubling (+1, +2, +4, +8) rather than linear +1 steps.",
+  "catch": "UKQK shifts E by +6 instead of doubling +4 to +8 at the fourth letter.",
+  "wrong_options": {
+   "UKQK": "adding +6 on the fourth letter instead of doubling +4 to +8",
+   "UKPK": "adding +3 on M and +6 on E instead of +4 and +8",
+   "VKPM": "using +2 on T and +3 on M instead of +1 and +4"
+  },
+  "family": "Analogies",
+  "seconds_to_solve": 35,
+  "explanation": "Shifts double at each slot (+1, +2, +4, +8): PACE -> QCGM, BOND -> CQRL. For TIME: T+1=U, I+2=K, M+4=Q, and E+8=M, giving UKQM.",
+  "check": "''.join(chr((ord(c)-65+(1<<i))%26+65) for i, c in enumerate('TIME'))"
+ },
+ {
+  "text": "Complete the analogy: COLD : DSUT :: GIFT : HMOJ :: MIND : ?",
+  "options": [
+   "NMVS",
+   "NMWS",
+   "NMWT",
+   "OMVT"
+  ],
+  "answer": "NMWT",
+  "hint": "Compare COLD with DSUT: C+1=D, O+4=S, L+9=U, and D+16=T.",
+  "method": "Check letter offsets (+1, +4, +9, +16) for consecutive squares when the fourth shift jumps sharply.",
+  "catch": "NMWS adds 15 instead of 16 to D on the fourth slot.",
+  "wrong_options": {
+   "NMWS": "shifting D by +15 instead of +16 in the final position",
+   "NMVS": "miscomputing both +9 (as +8) and +16 (as +15) on the last two letters",
+   "OMVT": "using +2 on M and +8 on N instead of square shifts +1 and +9"
+  },
+  "family": "Analogies",
+  "seconds_to_solve": 45,
+  "explanation": "Shift each position by consecutive squares (+1, +4, +9, +16, wrapping past Z): COLD -> DSUT, GIFT -> HMOJ. Applying (+1, +4, +9, +16) to MIND yields NMWT.",
+  "check": "''.join(chr((ord(c)-65+(i+1)**2)%26+65) for i, c in enumerate('MIND'))"
+ },
+ {
+  "text": "Complete the analogy: 12 : 141 :: 15 : 219 :: 18 : ?",
+  "options": [
+   "306",
+   "315",
+   "324",
+   "333"
+  ],
+  "answer": "315",
+  "hint": "Find how much 141 sits below 144 and how much 219 sits below 225.",
+  "method": "Compare outputs just below n^2 and check whether the shortfall matches the digit sum of n.",
+  "catch": "333 adds the digit sum 9 to 324 instead of subtracting it.",
+  "wrong_options": {
+   "333": "adding the digit sum 9 to 18^2 instead of subtracting it",
+   "324": "squaring 18 without subtracting its digit sum",
+   "306": "subtracting 18 instead of its digit sum 1 + 8 from 324"
+  },
+  "family": "Analogies",
+  "seconds_to_solve": 35,
+  "explanation": "Square each number and subtract the sum of its digits: 12^2 - (1+2) = 141, 15^2 - (1+5) = 219. For 18, 18^2 - (1+8) = 324 - 9 = 315.",
+  "check": "str(18**2 - sum(int(d) for d in str(18)))"
+ },
+ {
+  "text": "Complete the analogy: 13 : 28 :: 24 : 72 :: 34 : ?",
+  "options": [
+   "25",
+   "43",
+   "73",
+   "91"
+  ],
+  "answer": "91",
+  "hint": "Notice 28 = 1 + 27 and 72 = 8 + 64.",
+  "method": "Test digit cubes summed when 13 maps near 27 and 24 maps just above 64.",
+  "catch": "73 squares the first digit (9) and cubes only the second (64) instead of cubing both digits.",
+  "wrong_options": {
+   "73": "squaring digit 3 while cubing digit 4 instead of cubing both",
+   "43": "cubing 3 (27) and squaring 4 (16) instead of cubing both digits",
+   "25": "summing squares of digits (9 + 16) instead of cubes"
+  },
+  "family": "Analogies",
+  "seconds_to_solve": 35,
+  "explanation": "Cube each digit of the input and sum them: 1^3 + 3^3 = 28, and 2^3 + 4^3 = 72. For 34, 3^3 + 4^3 = 27 + 64 = 91.",
+  "check": "str(sum(int(d)**3 for d in str(34)))"
+ },
+ {
+  "text": "Complete the analogy: 3, 4 : 11 :: 4, 5 : 39 :: 5, 6 : ?",
+  "options": [
+   "61",
+   "89",
+   "119",
+   "161"
+  ],
+  "answer": "89",
+  "hint": "Compare 11 with 3^3 (27) and 39 with 4^3 (64).",
+  "method": "Test powers a^3 and b^2 combined by subtraction when outputs grow quickly below a^3.",
+  "catch": "119 cubes 5 (125) and subtracts 6 directly without squaring 6.",
+  "wrong_options": {
+   "119": "subtracting 6 instead of 6^2 from 5^3",
+   "161": "adding 6^2 to 5^3 instead of subtracting",
+   "61": "taking the sum of squares 5^2 + 6^2 instead of 5^3 - 6^2"
+  },
+  "family": "Analogies",
+  "seconds_to_solve": 35,
+  "explanation": "Cube the first number and subtract the square of the second: 3^3 - 4^2 = 27 - 16 = 11, and 4^3 - 5^2 = 64 - 25 = 39. For 5 and 6, 5^3 - 6^2 = 125 - 36 = 89.",
+  "check": "str(5**3 - 6**2)"
+ },
+ {
+  "text": "Complete the analogy: 2413 : 4376 :: 1325 : 6465 :: 3142 : ?",
+  "options": [
+   "2647",
+   "3646",
+   "3647",
+   "3657"
+  ],
+  "answer": "3647",
+  "hint": "Reverse 1325 to 5231 and compare with 6465.",
+  "method": "Reverse the four-digit block first, then compare digit differences from left to right.",
+  "catch": "3646 adds +3 instead of +4 to the last digit of reversed 2413.",
+  "wrong_options": {
+   "3646": "adding +3 instead of +4 on the units digit after reversing",
+   "3657": "adding +4 instead of +3 on the third digit after reversing",
+   "2647": "forgetting to add +1 to the first digit after reversing"
+  },
+  "family": "Analogies",
+  "seconds_to_solve": 40,
+  "explanation": "Reverse the four digits, then add +1, +2, +3, and +4 to the digits: 2413 -> 3142 -> 4376, 1325 -> 5231 -> 6465. Reversing 3142 gives 2413; adding (+1, +2, +3, +4) produces 3647.",
+  "check": "''.join(str((int(d)+i+1)%10) for i, d in enumerate('3142'[::-1]))"
+ },
+ {
+  "text": "Introducing P at a party, a man Tarun says, 'P is the father of my wife Meena's only nephew.' If Meena has no sisters and one brother, how is P related to Tarun?",
+  "options": [
+   "Brother-in-law",
+   "Father-in-law",
+   "Nephew",
+   "Sister-in-law"
+  ],
+  "answer": "Brother-in-law",
+  "hint": "If Meena has no sisters, which sibling of Meena can be the father of her nephew?",
+  "method": "Resolve whose son Meena's nephew must be using the sibling clue, then link to Tarun.",
+  "catch": "Nephew confuses P with the child instead of stepping up to the child's father.",
+  "wrong_options": {
+   "Nephew": "naming the child instead of P, the child's father",
+   "Father-in-law": "placing Meena's brother one generation too high",
+   "Sister-in-law": "picking the wrong gender despite P being 'the father'"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 45,
+  "explanation": "Because Meena has no sisters and one brother, her only nephew must be that brother's son. P is that boy's father, so P is Meena's brother, making P Tarun's wife's brother, his Brother-in-law.",
+  "check": "(lambda rel: 'Brother-in-law' if rel == ('wife', 'brother') else '')(('wife', 'brother'))"
+ },
+ {
+  "text": "Pointing to a person Q, a man Arjun says, 'My wife Meera is the only daughter of Q's husband.' If Q is the mother of Meera's brother Vikram, how is Q related to Arjun?",
+  "options": [
+   "Father-in-law",
+   "Mother",
+   "Mother-in-law",
+   "Son-in-law"
+  ],
+  "answer": "Mother-in-law",
+  "hint": "First determine Q's relationship to Meera, then look from Arjun's viewpoint.",
+  "method": "Identify Q as Meera's mother from the sibling and marriage links before connecting to Arjun.",
+  "catch": "Son-in-law reverses the question and states how Arjun relates to Q instead of Q to Arjun.",
+  "wrong_options": {
+   "Son-in-law": "reversing direction to name Arjun's relation to Q",
+   "Father-in-law": "picking the wrong gender even though Q is 'the mother'",
+   "Mother": "ignoring the marriage between Arjun and Meera"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 35,
+  "explanation": "Q is the mother of Meera's brother Vikram and is married to Meera's father, so Q is Meera's mother. Because Meera is Arjun's wife, Q is Arjun's Mother-in-law.",
+  "check": "(lambda g: 'Mother-in-law' if g == 'f' else 'Father-in-law')('f')"
+ },
+ {
+  "text": "Six members A, B, C, D, E and F span three generations with two married couples and no single parents. D is the son of C and E, where C is the mother of D. E is the only sibling of F, who is A's daughter. If B is the father-in-law of C, how is B related to D?",
+  "options": [
+   "Father",
+   "Maternal grandfather",
+   "Paternal grandfather",
+   "Paternal grandmother"
+  ],
+  "answer": "Paternal grandfather",
+  "hint": "Whose parent is a woman's father-in-law?",
+  "method": "Fix E as D's father from C's maternal role, then move up through B's father-in-law relation to C.",
+  "catch": "Maternal grandfather assigns B to C's parent side instead of recognizing B as C's father-in-law.",
+  "wrong_options": {
+   "Maternal grandfather": "linking B as C's father rather than C's father-in-law",
+   "Paternal grandmother": "confusing B with A instead of noting 'father-in-law'",
+   "Father": "stepping down one generation to E's level"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 40,
+  "explanation": "Since C (female) and E are parents of D, E is D's father and B (C's father-in-law) is E's father. Because B is male ('father-in-law'), B is D's father's father, or Paternal grandfather.",
+  "check": "(lambda parent_side, bg: 'Paternal grandfather' if parent_side == 'father' and bg == 'm' else '')('father', 'm')"
+ },
+ {
+  "text": "Six members G, H, J, K, L and M span three generations with two married couples and no single parents. L is the daughter of K and M. H is married to G, who is the mother of M. J is the brother of M. How is H related to K?",
+  "options": [
+   "Father",
+   "Father-in-law",
+   "Mother-in-law",
+   "Son-in-law"
+  ],
+  "answer": "Father-in-law",
+  "hint": "Check who is the mother of M first, and then identify H's gender and link to K.",
+  "method": "Use G's maternal clue and marriage to fix H as M's father, then step across M's marriage to K.",
+  "catch": "Mother-in-law confuses H with his wife G.",
+  "wrong_options": {
+   "Mother-in-law": "giving G's relation to K instead of H's relation to K",
+   "Son-in-law": "reversing the direction to ask K's relation to H",
+   "Father": "treating H as K's own father instead of K's spouse's father"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 40,
+  "explanation": "G is M's mother and H is married to G, so H (male) is M's father. Because L is the child of K and M with no single parents, K is M's spouse, making H K's Father-in-law.",
+  "check": "(lambda hg: 'Father-in-law' if hg == 'm' else 'Mother-in-law')('m')"
+ },
+ {
+  "text": "Divya walks 20 m East, turns left and walks 30 m, turns right and walks 34 m, turns right and walks 21 m, then turns right and walks 14 m. How far and in which direction is she from the start?",
+  "options": [
+   "41 m, North-East",
+   "41 m, South-East",
+   "41 m, South-West",
+   "50 m, North-East"
+  ],
+  "answer": "41 m, North-East",
+  "hint": "Carefully track East = 20 + 34 - 14 and North = 30 - 21.",
+  "method": "Sum all East-West legs and North-South legs separately across the five steps before using Pythagoras.",
+  "catch": "50 m, North-East omits the 21 m South step and evaluates sqrt(40^2 + 30^2).",
+  "wrong_options": {
+   "50 m, North-East": "ignoring the 21 m South cancellation against 30 m North",
+   "41 m, South-West": "reversing both coordinates to describe start from end",
+   "41 m, South-East": "taking the net vertical displacement as South instead of North"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 45,
+  "explanation": "Divya moves 20 m East, 30 m North, 34 m East, 21 m South, and 14 m West. Cancelling gives 40 m East (20 + 34 - 14) and 9 m North (30 - 21), so distance = sqrt(40^2 + 9^2) = 41 m, North-East.",
+  "check": "(lambda x, y: str(round((x*x+y*y)**0.5)) + ' m, ' + ('North' if y>0 else 'South') + '-' + ('East' if x>0 else 'West'))(20+34-14, 30-21)"
+ },
+ {
+  "text": "Vikram walks 40 m North, turns left and walks 19 m, turns left and walks 18 m, turns right and walks 11 m, then turns left and walks 6 m. How far and in which direction is he from the start?",
+  "options": [
+   "34 m, North-East",
+   "34 m, North-West",
+   "34 m, South-East",
+   "50 m, North-West"
+  ],
+  "answer": "34 m, North-West",
+  "hint": "From South, a right turn goes West (11 m) and the following left turn goes South (6 m).",
+  "method": "Convert every left/right turn from the previous heading, then subtract both southward legs from 40 m North.",
+  "catch": "50 m, North-West drops both southward cancellations and evaluates sqrt(30^2 + 40^2).",
+  "wrong_options": {
+   "50 m, North-West": "using 40 m North without subtracting the 18 m and 6 m South legs",
+   "34 m, South-East": "answering where the start sits from his final point instead of end from start",
+   "34 m, North-East": "treating the westward steps as eastward"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 45,
+  "explanation": "Vikram moves 40 m North, 19 m West, 18 m South, 11 m West, and 6 m South. Net offset is 30 m West (19 + 11) and 16 m North (40 - 18 - 6), giving sqrt(30^2 + 16^2) = 34 m, North-West.",
+  "check": "(lambda x, y: str(round((x*x+y*y)**0.5)) + ' m, ' + ('North' if y>0 else 'South') + '-' + ('East' if x>0 else 'West'))(-19-11, 40-18-6)"
+ },
+ {
+  "text": "Asha cycles 10 m East, turns right and cycles 36 m, turns right and cycles 39 m, turns right and cycles 22 m, then turns left and cycles 19 m. How far and in which direction is she from her start?",
+  "options": [
+   "50 m, North-East",
+   "50 m, North-West",
+   "50 m, South-West",
+   "60 m, South-West"
+  ],
+  "answer": "50 m, South-West",
+  "hint": "Notice 39 m + 19 m West cancels 10 m East to leave 48 m West, while 36 m South minus 22 m North leaves 14 m South.",
+  "method": "Track coordinates after each of the five turns and cancel opposite East/West and North/South pairs.",
+  "catch": "60 m, South-West ignores the 22 m North cancellation and computes sqrt(48^2 + 36^2).",
+  "wrong_options": {
+   "60 m, South-West": "taking distance sqrt(48^2 + 36^2) before cancelling the 22 m North step",
+   "50 m, North-East": "giving the direction back to the starting point rather than from start",
+   "50 m, North-West": "reversing North and South after cancelling 36 m and 22 m"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 45,
+  "explanation": "Asha moves 10 m East, 36 m South, 39 m West, 22 m North, and 19 m West. Net offset is 48 m West (39 + 19 - 10) and 14 m South (36 - 22), giving sqrt(48^2 + 14^2) = 50 m, South-West.",
+  "check": "(lambda x, y: str(round((x*x+y*y)**0.5)) + ' m, ' + ('North' if y>0 else 'South') + '-' + ('East' if x>0 else 'West'))(10-39-19, -36+22)"
+ },
+ {
+  "text": "One morning after sunrise, Priya walks 18 m straight toward her shadow, turns right and walks 18 m, turns right and walks 42 m, then turns right and walks 11 m. How far and in which direction is she from the start?",
+  "options": [
+   "25 m, North-East",
+   "25 m, North-West",
+   "25 m, South-West",
+   "30 m, North-East"
+  ],
+  "answer": "25 m, North-East",
+  "hint": "Morning sunlight comes from the East, casting every shadow due West.",
+  "method": "Lock morning shadow direction (West) first, then trace turns and cancel opposite legs.",
+  "catch": "25 m, North-West assumes morning shadows point East instead of West.",
+  "wrong_options": {
+   "25 m, North-West": "thinking morning shadow stretches East instead of West",
+   "25 m, South-West": "reading the direction from endpoint back to start",
+   "30 m, North-East": "computing sqrt(24^2 + 18^2) before cancelling the 11 m South leg"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 45,
+  "explanation": "At sunrise the sun is in the East, so Priya's shadow points West. Walking 18 m West, 18 m North, 42 m East, and 11 m South leaves her at (42 - 18, 18 - 11) = (24, 7), or 25 m North-East.",
+  "check": "(lambda x, y: str(round((x*x+y*y)**0.5)) + ' m, ' + ('North' if y>0 else 'South') + '-' + ('East' if x>0 else 'West'))(-18+42, 18-11)"
+ },
+ {
+  "text": "One evening just before sunset, Vikram walks 40 m straight toward his shadow, turns left and walks 40 m, turns left and walks 10 m, then turns left and walks 24 m. How far and in which direction is he from the start?",
+  "options": [
+   "34 m, North-East",
+   "34 m, North-West",
+   "34 m, South-West",
+   "50 m, North-East"
+  ],
+  "answer": "34 m, North-East",
+  "hint": "At sunset the sun sits in the West, so shadows fall straight East.",
+  "method": "Identify the evening shadow direction (East) before summing East-West and North-South moves.",
+  "catch": "34 m, North-West treats evening shadows as pointing West instead of East.",
+  "wrong_options": {
+   "34 m, North-West": "mistaking evening shadow direction as West instead of East",
+   "34 m, South-West": "giving the return direction from end to start",
+   "50 m, North-East": "evaluating sqrt(30^2 + 40^2) before subtracting the final 24 m South leg"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 45,
+  "explanation": "Just before sunset the sun is in the West, so Vikram's shadow stretches East. Walking 40 m East, left to 40 m North, left to 10 m West, and left to 24 m South puts him at (30, 16), or 34 m North-East.",
+  "check": "(lambda x, y: str(round((x*x+y*y)**0.5)) + ' m, ' + ('North' if y>0 else 'South') + '-' + ('East' if x>0 else 'West'))(40-10, 40-24)"
+ },
+ {
+  "text": "Arjun faces North-East, turns 135 degrees anti-clockwise, then walks 20 m forward. He turns right and walks 48 m, turns right and walks 40 m, then turns right and walks 27 m. Where is he from his start?",
+  "options": [
+   "29 m, North-East",
+   "29 m, North-West",
+   "29 m, South-West",
+   "52 m, North-East"
+  ],
+  "answer": "29 m, North-East",
+  "hint": "From North-East (45 degrees), subtracting 135 degrees lands at 270 degrees (West).",
+  "method": "Resolve the angular turn to find the first walking heading, then sum all four orthogonal legs.",
+  "catch": "29 m, North-West turns 135 degrees clockwise to South instead of anti-clockwise to West.",
+  "wrong_options": {
+   "29 m, North-West": "turning 135 degrees clockwise to South instead of anti-clockwise to West",
+   "29 m, South-West": "giving the direction of start from the final spot instead of end from start",
+   "52 m, North-East": "taking distance sqrt(20^2 + 48^2) before subtracting the 27 m South return"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 45,
+  "explanation": "Turning 135 degrees anti-clockwise from North-East points Arjun due West. Walking 20 m West, 48 m North, 40 m East, and 27 m South reaches (20, 21), which is sqrt(20^2 + 21^2) = 29 m, North-East.",
+  "check": "(lambda x, y: str(round((x*x+y*y)**0.5)) + ' m, ' + ('North' if y>0 else 'South') + '-' + ('East' if x>0 else 'West'))(-20+40, 48-27)"
+ },
+ {
+  "text": "Ananya walks 16 m East, turns left and walks 18 m, turns right and walks 18 m, turns right and walks 11 m, then turns right and walks 10 m. How far and in which direction must she walk directly back to the start?",
+  "options": [
+   "25 m, North-East",
+   "25 m, South-East",
+   "25 m, South-West",
+   "30 m, South-West"
+  ],
+  "answer": "25 m, South-West",
+  "hint": "After finding her final offset (24 m East, 7 m North), flip both directions to get back to (0, 0).",
+  "method": "Find the final displacement from the origin first, then reverse both directions for the return path.",
+  "catch": "25 m, North-East states where she ended up from the start instead of the direction needed to walk back.",
+  "wrong_options": {
+   "25 m, North-East": "answering end from start instead of the return direction back to start",
+   "25 m, South-East": "reversing North to South while forgetting to reverse East to West",
+   "30 m, South-West": "taking sqrt(24^2 + 18^2) before cancelling the 11 m South step"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 45,
+  "explanation": "Ananya moves 16 m E, 18 m N, 18 m E, 11 m S, and 10 m W to end at (24, 7), which is North-East of the start. Returning directly to (0, 0) requires (-24, -7), or 25 m South-West.",
+  "check": "(lambda x, y: str(round((x*x+y*y)**0.5)) + ' m, ' + ('North' if -y>0 else 'South') + '-' + ('East' if -x>0 else 'West'))(16+18-10, 18-11)"
+ },
+ {
+  "text": "Dev walks 14 m West, turns left and walks 32 m, turns right and walks 20 m, turns right and walks 22 m, then turns right and walks 10 m. How far and in which direction must he walk straight back to his start?",
+  "options": [
+   "26 m, North-East",
+   "26 m, North-West",
+   "26 m, South-West",
+   "40 m, North-East"
+  ],
+  "answer": "26 m, North-East",
+  "hint": "Notice Dev ends 24 m West and 10 m South of the origin, so returning goes East and North.",
+  "method": "Track all five moves from (0, 0), cancel East-West and North-South legs, then reverse signs to return.",
+  "catch": "26 m, South-West reports where Dev ended up rather than the direction back to the start.",
+  "wrong_options": {
+   "26 m, South-West": "giving Dev's ending direction from the start rather than the return heading",
+   "26 m, North-West": "forgetting to reverse West to East for the return path",
+   "40 m, North-East": "evaluating sqrt(24^2 + 32^2) before subtracting the 22 m North leg"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 45,
+  "explanation": "Dev moves 14 m W, 32 m S, 20 m W, 22 m N, and 10 m E to end at (-24, -10), South-West of the start. Returning to (0, 0) moves (+24, +10), which is sqrt(24^2 + 10^2) = 26 m, North-East.",
+  "check": "(lambda x, y: str(round((x*x+y*y)**0.5)) + ' m, ' + ('North' if -y>0 else 'South') + '-' + ('East' if -x>0 else 'West'))(-14-20+10, -32+22)"
+ },
+ {
+  "text": "Nisha walks 18 m South, turns left and walks 44 m, turns right and walks 22 m, turns right and walks 14 m, then turns right and walks 24 m. How far and in which direction must she walk straight back to her start?",
+  "options": [
+   "34 m, North-East",
+   "34 m, North-West",
+   "34 m, South-East",
+   "50 m, North-West"
+  ],
+  "answer": "34 m, North-West",
+  "hint": "Combine 18 m and 22 m South (40 m) and cancel 24 m North before using Pythagoras.",
+  "method": "Sum all South steps (18 + 22 = 40) before cancelling 24 m North, then reverse (30 E, 16 S) to return.",
+  "catch": "50 m, North-West ignores the final 24 m North cancellation and computes sqrt(30^2 + 40^2).",
+  "wrong_options": {
+   "50 m, North-West": "ignoring the final 24 m North cancellation against 40 m South",
+   "34 m, South-East": "stating Nisha's final position from start instead of the direction back to start",
+   "34 m, North-East": "reversing South to North without reversing East to West"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 45,
+  "explanation": "Nisha moves 18 m S, 44 m E, 22 m S, 14 m W, and 24 m N, ending at (44 - 14, -18 - 22 + 24) = (30, -16). To walk directly back to (0, 0), she goes 30 m West and 16 m North, or 34 m North-West.",
+  "check": "(lambda x, y: str(round((x*x+y*y)**0.5)) + ' m, ' + ('North' if -y>0 else 'South') + '-' + ('East' if -x>0 else 'West'))(44-14, -18-22+24)"
+ },
+ {
+  "text": "In a code, TIGER is coded as GLTHI and MAPLE as NDKOV. How is CROWN coded in that code?",
+  "options": [
+   "WULYM",
+   "XULYL",
+   "XULZL",
+   "XULZM"
+  ],
+  "answer": "XULZM",
+  "hint": "Notice T <-> G, G <-> T, R <-> I (sum 27) in slots 1, 3, and 5 of TIGER.",
+  "method": "Separate odd slots (27 - pos) from even slots (+3 forward shift) across the five letters.",
+  "catch": "XULZL mirrors N as L instead of M at the fifth position.",
+  "wrong_options": {
+   "XULZL": "taking N's reverse value as 12 (L) instead of 13 (M)",
+   "XULYL": "adding +2 instead of +3 to W and mis-mirroring N",
+   "WULYM": "miscomputing C's mirror partner and W + 3 at slot 4"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 40,
+  "explanation": "Positions 1, 3, and 5 map to their reverse-alphabet partners (27 - pos) while positions 2 and 4 shift +3: CROWN -> C->X, R+3=U, O->L, W+3=Z, N->M, or XULZM.",
+  "check": "''.join(chr(155-ord(c)) if i%2==0 else chr((ord(c)-65+3)%26+65) for i, c in enumerate('CROWN'))"
+ },
+ {
+  "text": "In a certain code, MARKET is coded as SBNUFL. How is SILVER coded in that code?",
+  "options": [
+   "LJTSEW",
+   "MJTSEV",
+   "MJTSFV",
+   "MJTSFW"
+  ],
+  "answer": "MJTSFW",
+  "hint": "Look at MARKET -> RAM TEK, then shift each letter +1.",
+  "method": "Reverse each half of the six-letter word before applying the uniform +1 shift.",
+  "catch": "MJTSFV gets the first five letters right and leaves the final V unshifted instead of adding +1.",
+  "wrong_options": {
+   "MJTSFV": "forgetting +1 on V at the end of the reversed second half",
+   "MJTSEV": "forgetting +1 on both E and V in the reversed second half",
+   "LJTSEW": "shifting L by -1 at the start and forgetting +1 on E"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 35,
+  "explanation": "Reverse each three-letter half independently (SIL -> LIS, VER -> REV), then shift every letter +1 to get MJTSFW.",
+  "check": "''.join(chr((ord(c)-65+1)%26+65) for c in ('SILVER'[:3][::-1]+'SILVER'[3:][::-1]))"
+ },
+ {
+  "text": "In a code, MUSIC is coded as KFQRA and PLATE as NJZRV. How is BREAD coded in that code?",
+  "options": [
+   "APVYB",
+   "ZPVYC",
+   "ZPVZB",
+   "ZPVZC"
+  ],
+  "answer": "ZPVZB",
+  "hint": "Compare U <-> F, I <-> R in MUSIC and A <-> Z, E <-> V in PLATE.",
+  "method": "Check vowels and consonants separately when identical slots use different rules across two examples.",
+  "catch": "ZPVZC converts BREA accurately, then shifts D by -1 instead of -2 at the end.",
+  "wrong_options": {
+   "ZPVZC": "shifting final consonant D by -1 instead of -2",
+   "ZPVYC": "shifting vowel A backward instead of mirroring it, plus D - 1",
+   "APVYB": "taking B - 1 instead of B - 2 and miscomputing vowel A"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 40,
+  "explanation": "Vowels map to reverse-alphabet partners (27 - pos) while consonants shift -2: B-2=Z, R-2=P, E->V, A->Z, D-2=B, yielding ZPVZB.",
+  "check": "''.join(chr(155-ord(c)) if c in 'AEIOU' else chr((ord(c)-65-2)%26+65) for c in 'BREAD')"
+ },
+ {
+  "text": "In a code, STONE is coded as QPGUV and CHAIR as CKTEJ. How is FLAME coded in that code?",
+  "options": [
+   "BOGGN",
+   "COGGM",
+   "COGHM",
+   "COGHN"
+  ],
+  "answer": "COGHN",
+  "hint": "Move the first two letters ST and CH to the end of STONE and CHAIR before testing a uniform shift.",
+  "method": "Shift letters cyclically two spots left so the third letter starts the code, then add +2 everywhere.",
+  "catch": "COGHM rotates FLAME cleanly and stops at L + 1 = M instead of L + 2 = N at the end.",
+  "wrong_options": {
+   "COGHM": "shifting the final letter L by +1 instead of +2 after rotating",
+   "COGGM": "shifting F by +1 and L by +1 instead of +2",
+   "BOGGN": "adding +1 instead of +2 on both A and F after rotating"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 35,
+  "explanation": "Rotate the word left by two places (FLAME -> AMEFL), then shift each letter +2 to get COGHN.",
+  "check": "''.join(chr((ord(c)-65+2)%26+65) for c in ('FLAME'[2:]+'FLAME'[:2]))"
+ },
+ {
+  "text": "Find the next group in the series: BCXD, EHVE, HMTG, KRRJ, ?",
+  "options": [
+   "NWOM",
+   "NWPM",
+   "NWPN",
+   "OWON"
+  ],
+  "answer": "NWPN",
+  "hint": "Compare the fourth letters D, E, G, J first: their skips grow by 1, 2, 3.",
+  "method": "Read column rules independently and check column 4 for an accelerating step.",
+  "catch": "NWPM keeps column 4 at +3 (J -> M) instead of stepping up to +4.",
+  "wrong_options": {
+   "NWPM": "continuing column 4 with +3 instead of +4 (J + 3 = M)",
+   "NWOM": "shifting column 3 by -3 to O and column 4 by +3 to M",
+   "OWON": "miscomputing column 1 (+4 to O) and column 3 (-3 to O)"
+  },
+  "family": "Letter series",
+  "seconds_to_solve": 40,
+  "explanation": "Each column follows its own rule: column 1 shifts +3 (to N), column 2 shifts +5 (to W), column 3 shifts -2 (to P), and column 4 speeds up by +1, +2, +3, +4 (J+4 = N), giving NWPN.",
+  "check": "chr((1+12)%26+65)+chr((2+20)%26+65)+chr((23-8)%26+65)+chr((3+10)%26+65)"
+ },
+ {
+  "text": "Find the next group in the series: ABYZ, CFVX, FJSU, JNPQ, ?",
+  "options": [
+   "ORML",
+   "ORMM",
+   "ORNM",
+   "PRNL"
+  ],
+  "answer": "ORML",
+  "hint": "Check A <-> Z, C <-> X, F <-> U, J <-> Q on the outer letters.",
+  "method": "Spot outer sum-27 mirror pairs first, then solve the middle two columns independently.",
+  "catch": "ORMM miscomputes O's mirror partner as M instead of L.",
+  "wrong_options": {
+   "ORMM": "taking O's mirror partner as 13 (M) instead of 12 (L)",
+   "ORNM": "stepping column 3 by -2 to N and mis-mirroring O as M",
+   "PRNL": "adding +6 in column 1 (to P) and -2 in column 3 (to N)"
+  },
+  "family": "Letter series",
+  "seconds_to_solve": 45,
+  "explanation": "Column 1 grows by +2, +3, +4, +5 (J+5 = O), column 4 mirrors column 1 (27 - pos: O -> L), column 2 steps +4 (N+4 = R), and column 3 steps -3 (P-3 = M), yielding ORML.",
+  "check": "chr(65+14)+chr((1+16)%26+65)+chr((24-12)%26+65)+chr(65+(25-14))"
+ },
+ {
+  "text": "Find the next term in the series: B-8-D, E-30-F, H-64-H, K-110-J, ?",
+  "options": [
+   "M-154-L",
+   "N-154-M",
+   "N-168-L",
+   "N-168-M"
+  ],
+  "answer": "N-168-L",
+  "hint": "Notice B(2) x D(4) = 8, E(5) x F(6) = 30, and H(8) x H(8) = 64.",
+  "method": "Advance the two letter columns independently, then compute the product of their 1-based alphabet positions.",
+  "catch": "N-168-M steps the last letter +3 (J -> M) instead of +2 (J -> L).",
+  "wrong_options": {
+   "N-168-M": "advancing the second letter by +3 to M instead of +2 to L",
+   "N-154-M": "multiplying 14 x 11 instead of 14 x 12 and advancing J by +3",
+   "M-154-L": "shifting K by +2 to M and multiplying 13 x 12 wrong"
+  },
+  "family": "Letter series",
+  "seconds_to_solve": 40,
+  "explanation": "First letters add +3 (K -> N), last letters add +2 (J -> L), and each middle number is the product of those two 1-based positions: N(14) x L(12) = 168, giving N-168-L.",
+  "check": "(lambda p1, p2: chr(64+p1)+'-'+str(p1*p2)+'-'+chr(64+p2))(14, 12)"
+ },
+ {
+  "text": "Find the next term in the series: B-3-X-5, E-7-T-7, H-15-P-11, K-31-L-17, ?",
+  "options": [
+   "M-63-G-25",
+   "N-63-G-27",
+   "N-63-H-25",
+   "N-63-H-27"
+  ],
+  "answer": "N-63-H-25",
+  "hint": "Notice 3 -> 7 -> 15 -> 31 doubles plus 1, while 5 -> 7 -> 11 -> 17 adds +2, +4, +6.",
+  "method": "Solve each hyphen-separated slot as its own independent progression.",
+  "catch": "N-63-H-27 adds +10 instead of +8 at the final number.",
+  "wrong_options": {
+   "N-63-H-27": "increasing the last difference to +10 instead of +8",
+   "N-63-G-27": "subtracting 5 from L to G and adding +10 at the end",
+   "M-63-G-25": "adding +2 instead of +3 on L1 and subtracting 5 on L2"
+  },
+  "family": "Letter series",
+  "seconds_to_solve": 45,
+  "explanation": "Track all four slots: L1 adds +3 (N), N1 follows x2 + 1 (31x2+1 = 63), L2 subtracts 4 (H), and N2 adds +2, +4, +6, +8 (17+8 = 25), giving N-63-H-25.",
+  "check": "chr(65+13)+'-'+str(31*2+1)+'-'+chr(65+23-16)+'-'+str(17+8)"
+ },
+ {
+  "text": "Find the next term in the series: D-100-Y, G-161-W, J-210-U, M-247-S, ?",
+  "options": [
+   "O-255-Q",
+   "P-255-P",
+   "P-272-P",
+   "P-272-Q"
+  ],
+  "answer": "P-272-Q",
+  "hint": "Check D(4) x Y(25) = 100 and G(7) x W(23) = 161.",
+  "method": "Compare the middle number against first_pos x last_pos once letter steps stabilize.",
+  "catch": "P-272-P steps S backward by -3 instead of -2.",
+  "wrong_options": {
+   "P-272-P": "subtracting 3 from S to P instead of 2 to Q",
+   "P-255-P": "multiplying 16 x 16 - 1 with S shifted -3 instead of -2",
+   "O-255-Q": "advancing M by +2 to O and multiplying 15 x 17"
+  },
+  "family": "Letter series",
+  "seconds_to_solve": 40,
+  "explanation": "First letters step +3 (M -> P, pos 16), last letters step -2 (S -> Q, pos 17), and the middle number equals their 1-based product: 16 x 17 = 272, giving P-272-Q.",
+  "check": "(lambda p1, p2: chr(64+p1)+'-'+str(p1*p2)+'-'+chr(64+p2))(16, 17)"
+ },
+ {
+  "text": "In a code, PEN is coded as 40 and COIN as 65. How is BOOK coded in that code?",
+  "options": [
+   "43",
+   "58",
+   "73",
+   "86"
+  ],
+  "answer": "73",
+  "hint": "Subtract PEN's plain sum (35) from 40 and COIN's plain sum (41) from 65.",
+  "method": "Compare each code against the plain forward position sum to see that excess equals the vowel sum.",
+  "catch": "58 doubles only one O instead of both vowels in BOOK (2 + 30 + 15 + 11).",
+  "wrong_options": {
+   "58": "doubling only one O instead of both O's in BOOK",
+   "43": "summing plain positions 2 + 15 + 15 + 11 without doubling vowels",
+   "86": "doubling the entire forward position sum 43 instead of only vowels"
+  },
+  "family": "Number coding",
+  "seconds_to_solve": 40,
+  "explanation": "Add 1-based letter positions, counting every vowel (A, E, I, O, U) twice: PEN = 16 + 2(5) + 14 = 40, COIN = 3 + 2(15) + 2(9) + 14 = 65. For BOOK: 2 + 2(15) + 2(15) + 11 = 73.",
+  "check": "str(sum((2 if c in 'AEIOU' else 1) * (ord(c) - 64) for c in 'BOOK'))"
+ },
+ {
+  "text": "In a code, AT is coded as 52-14 and DOG as 46-24-40. How is WIND coded in that code?",
+  "options": [
+   "10-36-28-46",
+   "8-36-26-44",
+   "8-36-26-46",
+   "8-36-28-44"
+  ],
+  "answer": "8-36-26-46",
+  "hint": "Compare A(26), T(7) with 52, 14 and D(23), O(12), G(20) with 46, 24, 40.",
+  "method": "Convert each letter via (27 - forward_pos) first, then double every value.",
+  "catch": "8-36-26-44 subtracts D(4) from 26 instead of 27 before doubling (22 x 2 = 44).",
+  "wrong_options": {
+   "8-36-26-44": "taking D's reverse value as 26 - 4 = 22 instead of 23 before doubling",
+   "8-36-28-44": "miscomputing reverse values for both N (14 x 2 = 28) and D (22 x 2 = 44)",
+   "10-36-28-46": "miscomputing reverse values for both W (5 x 2 = 10) and N (14 x 2 = 28)"
+  },
+  "family": "Number coding",
+  "seconds_to_solve": 40,
+  "explanation": "Multiply each letter's reverse-alphabet position (27 - pos) by 2: W(4)->8, I(18)->36, N(13)->26, D(23)->46, giving 8-36-26-46.",
+  "check": "'-'.join(str(2 * (27 - (ord(c) - 64))) for c in 'WIND')"
+ },
+ {
+  "text": "Find the next number in the series: 3, 7, 18, 45, 106, ?",
+  "options": [
+   "228",
+   "233",
+   "237",
+   "248"
+  ],
+  "answer": "237",
+  "hint": "Subtract twice the previous number from each term: 7 - 6 = 1, 18 - 14 = 4, 45 - 36 = 9.",
+  "method": "Doubling each term first reveals extra offsets 1, 4, 9, 16, which are consecutive squares.",
+  "catch": "228 adds 16 again instead of stepping up to 5^2 = 25 after doubling 106.",
+  "wrong_options": {
+   "228": "repeating +16 instead of moving to +25 after doubling 106",
+   "233": "guessing the offset rises by +5 (to +21) instead of following squares",
+   "248": "adding 6^2 = 36 instead of 5^2 = 25 to 106 x 2"
+  },
+  "family": "Number series",
+  "seconds_to_solve": 40,
+  "explanation": "Multiply each term by 2 and add consecutive squares (+1, +4, +9, +16, +25): 3x2+1 = 7, 7x2+4 = 18, 18x2+9 = 45, 45x2+16 = 106, and 106x2+25 = 237.",
+  "check": "str(106 * 2 + 5 ** 2)"
+ },
+ {
+  "text": "Find the next number in the series: 3, 7, 17, 45, 127, ?",
+  "options": [
+   "369",
+   "371",
+   "373",
+   "391"
+  ],
+  "answer": "371",
+  "hint": "Check how far each term sits below 3 times the term before: 2, 4, 6, 8.",
+  "method": "Test x3 first when terms jump close to powers of 3, then track the growing subtracted even offset.",
+  "catch": "373 subtracts 8 again from 127 x 3 = 381 instead of stepping to -10.",
+  "wrong_options": {
+   "373": "repeating -8 instead of stepping to -10 after multiplying 127 by 3",
+   "369": "subtracting 12 instead of 10 from 381",
+   "391": "adding 10 to 381 instead of subtracting 10"
+  },
+  "family": "Number series",
+  "seconds_to_solve": 35,
+  "explanation": "Multiply each term by 3 and subtract consecutive even numbers (-2, -4, -6, -8, -10): 3x3-2 = 7, 7x3-4 = 17, 17x3-6 = 45, 45x3-8 = 127, and 127x3-10 = 371.",
+  "check": "str(127 * 3 - 10)"
+ },
+ {
+  "text": "Find the next number in the series: 8, 12, 24, 60, 180, ?",
+  "options": [
+   "540",
+   "600",
+   "630",
+   "720"
+  ],
+  "answer": "630",
+  "hint": "Compute the ratios 12/8, 24/12, 60/24, and 180/60.",
+  "method": "Divide adjacent terms to spot half-integer ratio steps (x1.5, x2, x2.5, x3, x3.5).",
+  "catch": "720 jumps from x3 to x4 instead of stepping up by 0.5 to x3.5.",
+  "wrong_options": {
+   "720": "stepping from x3 straight to x4 instead of x3.5",
+   "540": "multiplying by 3 again instead of advancing the ratio to 3.5",
+   "600": "adding 60 instead of 90 (half of 180) to 540"
+  },
+  "family": "Number series",
+  "seconds_to_solve": 30,
+  "explanation": "Each multiplier increases by 0.5: 8 x 1.5 = 12, 12 x 2 = 24, 24 x 2.5 = 60, 60 x 3 = 180, and 180 x 3.5 = 630.",
+  "check": "str(180 * 7 // 2)"
+ },
+ {
+  "text": "Find the next number in the series: 316, 160, 84, 48, 32, ?",
+  "options": [
+   "22",
+   "24",
+   "26",
+   "28"
+  ],
+  "answer": "26",
+  "hint": "Compare 160 with 316/2 (= 158) and 84 with 160/2 (= 80).",
+  "method": "Halve descending terms first to expose the +2, +4, +6, +8 additive progression.",
+  "catch": "24 halves 32 and adds 8 again instead of advancing the offset to +10.",
+  "wrong_options": {
+   "24": "repeating +8 instead of advancing to +10 after halving 32",
+   "28": "increasing the added offset by +4 (to +12) instead of +2",
+   "22": "adding +6 instead of +10 to 32 / 2 = 16"
+  },
+  "family": "Number series",
+  "seconds_to_solve": 40,
+  "explanation": "Halve each term and add +2, +4, +6, +8, +10 in turn: 316/2+2 = 160, 160/2+4 = 84, 84/2+6 = 48, 48/2+8 = 32, and 32/2+10 = 26.",
+  "check": "str(32 // 2 + 10)"
+ },
+ {
+  "text": "Find the next number in the series: 5, 9, 19, 41, 87, ?",
+  "options": [
+   "175",
+   "179",
+   "180",
+   "181"
+  ],
+  "answer": "181",
+  "hint": "Look at the differences 4, 10, 22, 46: each new difference equals 2 x prev_diff + 2.",
+  "method": "Check either 2n plus rising odd offsets or successive differences doubling plus 2.",
+  "catch": "179 adds +5 again instead of +7 after doubling 87.",
+  "wrong_options": {
+   "179": "repeating +5 instead of advancing to +7 after 87 x 2",
+   "175": "adding +1 instead of +7 after doubling 87",
+   "180": "miscomputing the final difference as 93 instead of 94"
+  },
+  "family": "Number series",
+  "seconds_to_solve": 35,
+  "explanation": "Each term is twice the previous plus an odd number rising by 2 (-1, +1, +3, +5, +7): 5x2-1 = 9, 9x2+1 = 19, 19x2+3 = 41, 41x2+5 = 87, and 87x2+7 = 181. Equivalently, differences double plus 2 (4, 10, 22, 46, 94).",
+  "check": "str(87 * 2 + 7)"
+ },
+ {
+  "text": "Find the next number in the series: 4, 5, 10, 13, 52, 57, ?",
+  "options": [
+   "63",
+   "285",
+   "342",
+   "348"
+  ],
+  "answer": "342",
+  "hint": "Write the operation between every adjacent pair: +1, x2, +3, x4, +5.",
+  "method": "Check alternating additive (+1, +3, +5) and multiplicative (x2, x4, x6) steps when jumps alternate small and sharp.",
+  "catch": "63 adds 6 to 57 instead of multiplying by 6 on the alternating step.",
+  "wrong_options": {
+   "63": "adding 6 to 57 instead of multiplying by 6",
+   "285": "multiplying 57 by 5 instead of advancing from +5 to x6",
+   "348": "computing 57 x 6 + 6 instead of 57 x 6"
+  },
+  "family": "Number series",
+  "seconds_to_solve": 30,
+  "explanation": "Operations alternate between addition and multiplication while the operand increases by 1 each step: +1, x2, +3, x4, +5, x6. Thus 57 x 6 = 342.",
+  "check": "str(57 * 6)"
+ },
+ {
+  "text": "Find the next number in the series: 2, 7, 24, 77, 238, ?",
+  "options": [
+   "721",
+   "723",
+   "724",
+   "725"
+  ],
+  "answer": "723",
+  "hint": "Compare each term with powers of 3 (3, 9, 27, 81, 243) or with 3 times the previous term.",
+  "method": "Check x3 plus growing odd integers, or verify against powers of 3 minus position (3^n - n).",
+  "catch": "721 adds 7 again instead of 9 after multiplying 238 by 3.",
+  "wrong_options": {
+   "721": "repeating +7 instead of stepping to +9 after 238 x 3",
+   "725": "adding +11 instead of +9 to 238 x 3 = 714",
+   "724": "computing 3^6 - 5 = 724 instead of 3^6 - 6 = 723"
+  },
+  "family": "Number series",
+  "seconds_to_solve": 40,
+  "explanation": "Multiply each term by 3 and add consecutive odd numbers (+1, +3, +5, +7, +9): 2x3+1 = 7, 7x3+3 = 24, 24x3+5 = 77, 77x3+7 = 238, and 238x3+9 = 723.",
+  "check": "str(3 ** 6 - 6)"
+ },
+ {
+  "text": "Three of the following four pairs follow one rule. Find the odd one out: 2 : 10, 3 : 30, 4 : 68, 5 : 132",
+  "options": [
+   "2 : 10",
+   "3 : 30",
+   "4 : 68",
+   "5 : 132"
+  ],
+  "answer": "5 : 132",
+  "hint": "Subtract n from the right-hand number in each pair and check if a cube remains.",
+  "method": "Compare the right side with n^3 + n across every pair rather than checking parity alone.",
+  "catch": "4 : 68 follows the n^3 + n pattern exactly since 64 + 4 = 68.",
+  "wrong_options": {
+   "4 : 68": "overlooking that 4^3 + 4 = 64 + 4 = 68",
+   "3 : 30": "forgetting 3^3 + 3 = 27 + 3 = 30",
+   "2 : 10": "testing linear rules on 2 : 10 instead of cubes"
+  },
+  "family": "Odd one out",
+  "seconds_to_solve": 30,
+  "explanation": "In 2 : 10, 3 : 30, and 4 : 68, all outputs are even and obey n^3 + n (8+2 = 10, 27+3 = 30, 64+4 = 68). Only 5 : 132 breaks n^3 + n because 5^3 + 5 = 130, not 132.",
+  "check": "[p for p in ['2 : 10','3 : 30','4 : 68','5 : 132'] if (lambda a,b: a**3+a != b)(*map(int, p.split(' : ')))][0]"
+ },
+ {
+  "text": "Three of the following four groups follow one rule. Find the odd one out: BCEV, CHKP, DFJQ, EGLN",
+  "options": [
+   "BCEV",
+   "CHKP",
+   "DFJQ",
+   "EGLN"
+  ],
+  "answer": "EGLN",
+  "hint": "Add the first two letter positions to get the third, then check if the last two sum to 27.",
+  "method": "Check both pos1 + pos2 = pos3 and whether pos3 + pos4 = 27 on every group.",
+  "catch": "CHKP passes both checks because 3 + 8 = 11 (K) and K(11) + P(16) = 27.",
+  "wrong_options": {
+   "CHKP": "missing that C(3) + H(8) = K(11) and K + P = 27",
+   "DFJQ": "miscounting D(4) + F(6) = J(10) or J(10) + Q(17) = 27",
+   "BCEV": "forgetting that B(2) + C(3) = E(5) and E(5) + V(22) = 27"
+  },
+  "family": "Odd one out",
+  "seconds_to_solve": 40,
+  "explanation": "In all four groups pos1 + pos2 = pos3 (2+3=5, 3+8=11, 4+6=10, 5+7=12), and in the first three groups pos4 is the reverse-alphabet partner of pos3 (E<->V, K<->P, J<->Q). Only EGLN fails because L(12) mirrors to O(15), not N(14).",
+  "check": "[g for g in ['BCEV','CHKP','DFJQ','EGLN'] if (ord(g[0])-64)+(ord(g[1])-64)!=(ord(g[2])-64) or (ord(g[2])+ord(g[3])!=155)][0]"
+ },
+ {
+  "text": "In a row of 44 students facing North, Meera sits 19th from the left end and Kabir sits 16th from the right end. If Meera shifts 5 places to her right, how many students now sit strictly between Meera and Kabir?",
+  "options": [
+   "3",
+   "4",
+   "5",
+   "6"
+  ],
+  "answer": "4",
+  "hint": "Find Kabir's position from the left end using total - right + 1 first.",
+  "method": "Convert Kabir's right-end rank to the left end, apply Meera's shift, and subtract 1 from the gap difference.",
+  "catch": "5 subtracts 29 - 24 without excluding the endpoint seats from the strict gap.",
+  "wrong_options": {
+   "5": "subtracting 29 - 24 without subtracting 1 for the strict between count",
+   "3": "computing Kabir's left position as 44 - 16 = 28 without adding 1",
+   "6": "miscomputing Meera's shifted seat or adding 1 extra to the gap"
+  },
+  "family": "Ranking and order",
+  "seconds_to_solve": 40,
+  "explanation": "Kabir's rank from the left end is 44 - 16 + 1 = 29th. After shifting 5 places right, Meera sits at 19 + 5 = 24th from the left. The number strictly between 24th and 29th is 29 - 24 - 1 = 4 students.",
+  "check": "str((44 - 16 + 1) - (19 + 5) - 1)"
+ },
+ {
+  "text": "In a queue of 46 students, there are 26 boys and 20 girls. Priya, a girl, ranks 18th from the front overall, and 10 boys stand ahead of her. How many girls stand behind Priya?",
+  "options": [
+   "11",
+   "12",
+   "13",
+   "14"
+  ],
+  "answer": "12",
+  "hint": "If Priya is 18th from the front, exactly 17 students stand ahead of her.",
+  "method": "Subtract boys ahead from total students ahead to get girls ahead, then subtract from total girls minus 1.",
+  "catch": "13 forgets to exclude Priya herself when subtracting 7 girls ahead from all 20 girls.",
+  "wrong_options": {
+   "13": "subtracting 7 girls ahead from 20 without excluding Priya herself",
+   "11": "taking 18 - 10 = 8 girls ahead instead of 17 - 10 = 7 before subtracting Priya",
+   "14": "miscounting girls ahead as 6 instead of 7 before subtracting from 20"
+  },
+  "family": "Ranking and order",
+  "seconds_to_solve": 40,
+  "explanation": "Being 18th overall puts 17 students strictly ahead of Priya; with 10 boys ahead, 17 - 10 = 7 girls stand ahead of her. Excluding those 7 girls and Priya leaves 20 - 7 - 1 = 12 girls behind her.",
+  "check": "str(20 - ((18 - 1) - 10) - 1)"
+ },
+ {
+  "text": "In a row of 41 children facing North, Asha sits 12th from the left end. Rohan sits 10th from the right end, and Divya sits strictly midway between Asha and Rohan. What is Divya's position from the right end?",
+  "options": [
+   "19th",
+   "20th",
+   "21st",
+   "22nd"
+  ],
+  "answer": "20th",
+  "hint": "First find Rohan's position from the left end (41 - 10 + 1), average it with 12, then reverse ends.",
+  "method": "Express both anchor seats from the left to average their midpoint, then convert that midpoint to the right end.",
+  "catch": "22nd reports Divya's position from the left end instead of converting to the right end.",
+  "wrong_options": {
+   "22nd": "stopping at Divya's left-end position instead of converting to from the right",
+   "19th": "computing 41 - 22 without adding 1 when switching to the right end",
+   "21st": "taking Rohan's left position as 31st instead of 32nd before averaging"
+  },
+  "family": "Ranking and order",
+  "seconds_to_solve": 45,
+  "explanation": "Rohan sits at 41 - 10 + 1 = 32nd from the left. The midpoint between 12th and 32nd is (12 + 32) / 2 = 22nd from the left, which is 41 - 22 + 1 = 20th from the right end.",
+  "check": "str(41 - ((12 + (41 - 10 + 1)) // 2) + 1) + 'th'"
+ },
+ {
+  "text": "Queue A has 18 people and Queue B has 15 people standing directly behind Queue A. Neha is 7th from the back of Queue A, and Kabir is 9th from the back of Queue B. How many people stand strictly between Neha and Kabir?",
+  "options": [
+   "11",
+   "12",
+   "13",
+   "14"
+  ],
+  "answer": "12",
+  "hint": "Add the people after Neha in Queue A and the people before Kabir in Queue B.",
+  "method": "Count people behind Neha in Queue A and ahead of Kabir in Queue B across the queue boundary.",
+  "catch": "13 forgets to subtract 1 when counting people behind Neha inside Queue A (using 7 + 6).",
+  "wrong_options": {
+   "13": "adding Neha's rank 7 instead of the 6 people strictly behind her in Queue A",
+   "11": "miscomputing Kabir's position from the front of Queue B by 1",
+   "14": "counting endpoints in both Queue A and Queue B when adding gaps"
+  },
+  "family": "Ranking and order",
+  "seconds_to_solve": 45,
+  "explanation": "Because Neha is 7th from the back of Queue A, 6 people stand behind her in Queue A. Kabir is 9th from the back of Queue B (15 people), so 15 - 9 = 6 people stand ahead of him in Queue B, giving 6 + 6 = 12 people strictly between them.",
+  "check": "str((7 - 1) + (15 - 9))"
+ },
+ {
+  "text": "Five friends Anil, Bina, Dev, Esha and Farhan sit in a row facing North. Bina sits at an extreme end. Dev sits second to the left of Anil. Esha sits immediately between Bina and Dev, and Farhan sits immediately left of Anil. Who sits in the exact middle?",
+  "options": [
+   "Anil",
+   "Bina",
+   "Dev",
+   "Esha"
+  ],
+  "answer": "Dev",
+  "hint": "Notice Dev, Farhan, and Anil occupy three consecutive seats ending at Anil.",
+  "method": "Lock the spacing D, F, A first, then test which extreme end for Bina allows Esha between Bina and Dev.",
+  "catch": "Esha sits second from the left between Bina and Dev rather than in the exact middle seat 3.",
+  "wrong_options": {
+   "Esha": "picking the seat between Bina and Dev instead of the middle seat 3",
+   "Bina": "reading Bina at the left end instead of finding seat 3",
+   "Anil": "reversing left and right around Anil"
+  },
+  "family": "Seating arrangement",
+  "seconds_to_solve": 40,
+  "explanation": "Seats 1 to 5: Anil, Farhan, and Dev form the pattern D, F, A at consecutive steps. Esha between Bina (at an end) and Dev only fits if Bina is 1, Esha is 2, Dev is 3, Farhan is 4, and Anil is 5, placing Dev in the middle.",
+  "check": "[a for a in itertools.permutations(('Anil','Bina','Dev','Esha','Farhan')) if a.index('Bina') in (0,4) and a.index('Dev')==a.index('Anil')-2 and abs(a.index('Esha')-a.index('Bina'))==1 and abs(a.index('Esha')-a.index('Dev'))==1 and a.index('Farhan')==a.index('Anil')-1][0][2]"
+ },
+ {
+  "text": "Five friends Pooja, Qadir, Rohan, Suman and Vivek sit in a circle facing the centre. Rohan sits next to Pooja. Suman sits next to Rohan. Vivek does not sit next to Suman, and Qadir sits immediately right of Vivek. Who sits immediately left of Pooja?",
+  "options": [
+   "Qadir",
+   "Rohan",
+   "Suman",
+   "Vivek"
+  ],
+  "answer": "Rohan",
+  "hint": "Test Rohan immediately right vs immediately left of Pooja and check whether Qadir can sit right of Vivek.",
+  "method": "Test both seats beside Pooja for Rohan against the condition that Qadir sits immediately right of Vivek.",
+  "catch": "Vivek puts Rohan immediately right of Pooja and ignores the clash between Qadir and Vivek.",
+  "wrong_options": {
+   "Vivek": "confusing left and right around Pooja or placing Rohan at seat 1",
+   "Suman": "stepping two places left from Pooja instead of one",
+   "Qadir": "stepping two places right from Pooja instead of one left"
+  },
+  "family": "Seating arrangement",
+  "seconds_to_solve": 45,
+  "explanation": "Pin Pooja at 0 (right = +1 mod 5): if Rohan were at 1, Suman at 2 leaves seats 3 and 4, forcing Vivek at 4 (not next to Suman) and Qadir at 3 (left of Vivek, not right). Thus Rohan is at 4, Suman at 3, Vivek at 1, and Qadir at 2; Rohan sits immediately left of Pooja.",
+  "check": "[t for a in itertools.permutations(('Qadir','Rohan','Suman','Vivek')) for t in [('Pooja',)+a] if (t.index('Rohan')-t.index('Pooja'))%5 in (1,4) and (t.index('Suman')-t.index('Rohan'))%5 in (1,4) and (t.index('Vivek')-t.index('Suman'))%5 not in (1,4) and t.index('Qadir')==(t.index('Vivek')+1)%5][0][4]"
+ },
+ {
+  "text": "Six friends Kavita, Lalit, Mohan, Nisha, Omkar and Priya sit in a row facing North. Kavita sits third from the left end. Priya sits immediately left of Kavita. Omkar sits immediately between Kavita and Lalit, and Mohan sits to the right of Lalit. How many people sit strictly between Nisha and Lalit?",
+  "options": [
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "answer": "3",
+  "hint": "Once Priya fills seat 2, which direction from Kavita (seat 3) must Omkar and Lalit lie?",
+  "method": "Fix Kavita and Priya first, force the (K, O, L) triple rightward, then place Mohan and Nisha at opposite ends.",
+  "catch": "4 calculates 5 - 1 = 4 without subtracting 1 for excluding Nisha and Lalit.",
+  "wrong_options": {
+   "4": "taking 5 - 1 = 4 instead of excluding endpoints in the between count",
+   "2": "miscounting the seats strictly between seat 1 and seat 5 as 2",
+   "1": "placing Lalit at seat 2 instead of seat 5"
+  },
+  "family": "Seating arrangement",
+  "seconds_to_solve": 40,
+  "explanation": "Seats 1 to 6: Kavita is 3 and Priya is 2. With Priya at 2, Omkar immediately between Kavita (3) and Lalit forces Omkar at 4 and Lalit at 5. Mohan right of Lalit takes 6, leaving 1 for Nisha, so 3 people (Priya, Kavita, Omkar) sit between Nisha (1) and Lalit (5).",
+  "check": "(lambda a: str(abs(a.index('Nisha')-a.index('Lalit'))-1))([a for a in itertools.permutations(('Kavita','Lalit','Mohan','Nisha','Omkar','Priya')) if a.index('Kavita')==2 and a.index('Priya')==1 and abs(a.index('Omkar')-2)==1 and abs(a.index('Omkar')-a.index('Lalit'))==1 and a.index('Mohan')>a.index('Lalit')][0])"
  },
  {
   "text": "In a code, WORLD is written as WOILD. How is PARTY written in that code?",

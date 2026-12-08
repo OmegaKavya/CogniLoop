@@ -8,7 +8,9 @@ find. Two patterns break that:
     position settles the question, or where the answer is the option that
     agrees most with the others, so picking the consensus settles it;
   - number options where the answer is the only perfect square or cube, so
-    noticing the property settles it without the rule.
+    noticing the property settles it without the rule;
+  - letter series where every given group has the same gaps inside it and
+    only the answer has them too, so the series rule is never needed.
 Odd one out is exempt: there the answer is meant to be the one option that
 differs.
 """
@@ -36,6 +38,18 @@ def _is_power(n, k):
     return any((root + d) ** k == n for d in (-1, 0, 1))
 
 
+def _steps(group, depth):
+    """The gaps between neighbouring letters of a group, differenced depth
+    more times: depth 0 matches groups with equal gaps (3, 4, 5 in each),
+    depth 1 groups whose gaps grow alike (3, 4, 5 and 4, 5, 6). The alphabet
+    wraps (Y to A is a gap of 2), and sizes are compared without direction,
+    so a falling group matches a rising one with the same gaps."""
+    gaps = [(ord(b) - ord(a) + 13) % 26 - 13 for a, b in zip(group, group[1:])]
+    for _ in range(depth):
+        gaps = [b - a for a, b in zip(gaps, gaps[1:])]
+    return tuple(abs(g) for g in gaps)
+
+
 def giveaways(q):
     """Reasons the options give the answer away; empty when they do not."""
     if q.get("family") in EXEMPT_FAMILIES:
@@ -57,6 +71,14 @@ def giveaways(q):
         top = max(agreement)
         if agreement[options.index(answer)] == top and agreement.count(top) == 1:
             found.append("the answer shares the most positions with the other options")
+    if q.get("family") == "Letter series" and all(re.fullmatch(r"[A-Z]{3,}", o) for o in options):
+        groups = [g for g in re.findall(r"\b[A-Z]{3,}\b", q.get("text", "")) if len(g) == len(answer)]
+        for depth in (0, 1):
+            shared = {_steps(g, depth) for g in groups}
+            if len(groups) >= 3 and len(shared) == 1 and next(iter(shared)):
+                if [o for o in options if _steps(o, depth) in shared] == [answer]:
+                    found.append("only the answer keeps the step pattern inside each given group")
+                    break
     if all(re.fullmatch(r"\d+", o) for o in options):
         numbers = [int(o) for o in options]
         given = [int(n) for n in re.findall(r"\d+", f"{q.get('text', '')} {q.get('figure_alt', '')}")]

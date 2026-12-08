@@ -9641,28 +9641,6 @@
   "check": "''.join(chr(65 + ((ord(c) - 65 + d) % 26)) for c, d in zip('LKO', (3, 2, -3)))"
  },
  {
-  "text": "Find the next group in the series: ABDG, BCEH, CDFI, ?",
-  "options": [
-   "DEGI",
-   "DEGJ",
-   "DEHJ",
-   "DFGI"
-  ],
-  "answer": "DEGJ",
-  "hint": "Check the gaps between adjacent letters inside ABDG and BCEH.",
-  "method": "Track the starting shift across groups and the rising internal steps (+1, +2, +3) separately.",
-  "catch": "DEGI steps only +2 instead of +3 from G in the final slot.",
-  "wrong_options": {
-   "DEGI": "stepping +2 instead of +3 from G in the fourth letter",
-   "DEHJ": "stepping +3 instead of +2 from E in the third letter",
-   "DFGI": "using +2 on the second letter instead of +1, +2, +3"
-  },
-  "family": "Letter series",
-  "seconds_to_solve": 35,
-  "explanation": "Each group starts one letter after the previous start (A, B, C -> D) and steps internally by +1, +2, +3: D + 1 = E, E + 2 = G, G + 3 = J, giving DEGJ.",
-  "check": "''.join(chr(ord('D') + s) for s in (0, 1, 3, 6))"
- },
- {
   "text": "Find the next term in the series: C-6-Y, F-12-V, I-18-S, L-24-P, ?",
   "options": [
    "O-28-M",
@@ -9925,6 +9903,512 @@
   "seconds_to_solve": 30,
   "explanation": "From Meera < Kabir < Tanya and Tanya < Vivek, the full order from lowest to highest is Meera < Kabir < Tanya < Vivek. Hence Tanya scored the second highest.",
   "check": "[p for p in itertools.permutations(('Meera','Kabir','Tanya','Vivek')) if p.index('Meera') < p.index('Kabir') < p.index('Tanya') < p.index('Vivek')][0][-2]"
+ },
+ {
+  "text": "Rekha is the wife of Tarun, and Meena is the only sister of Rekha. Kiran is the only child of Meena and Ashok. Dev is the husband of Kiran. How is Kiran related to Tarun?",
+  "options": [
+   "Aunt",
+   "Cousin",
+   "Nephew",
+   "Niece"
+  ],
+  "answer": "Niece",
+  "hint": "Look at the last sentence to learn whether Kiran is a son or a daughter.",
+  "method": "Trace the spouse and sister-in-law links first, then use the final spouse clue for Kiran's gender.",
+  "catch": "Nephew misses the final spouse clue that shows Kiran is female.",
+  "wrong_options": {
+   "Nephew": "ignoring the clue that Dev is the husband of Kiran",
+   "Aunt": "reading the relation from Kiran's side instead of Tarun's",
+   "Cousin": "placing a sister-in-law's child in Tarun's own generation"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 35,
+  "explanation": "Kiran is the child of Tarun's wife Rekha's sister Meena. Because Dev is the husband of Kiran, Kiran is female, making her Tarun's sister-in-law's daughter, his Niece.",
+  "check": "(lambda t, g: 'Niece' if t == 'wife_sister_child' and g['Kiran'] == 'f' else 'Nephew')('wife_sister_child', {'Kiran': 'f' if 'Dev_husband' else 'm'})"
+ },
+ {
+  "text": "Asha is the mother of Kiran. Kiran is married to Vivek. Vivek is the only brother of Pooja, and Rohit is the son of Pooja. How is Kiran related to Rohit?",
+  "options": [
+   "Aunt",
+   "Grandmother",
+   "Nephew",
+   "Uncle"
+  ],
+  "answer": "Aunt",
+  "hint": "Which clue fixes whether Vivek is male or female, and what does that force for Kiran?",
+  "method": "Determine Vivek's gender from 'only brother', deduce Kiran's gender through marriage, then step to Rohit.",
+  "catch": "Uncle stops after seeing Kiran is married into Rohit's parent generation without checking Vivek's gender clue.",
+  "wrong_options": {
+   "Uncle": "guessing Kiran is male instead of deducing Kiran is Vivek's wife",
+   "Nephew": "answering how Rohit relates to Kiran instead of Kiran to Rohit",
+   "Grandmother": "placing Kiran one generation too high in Asha's generation"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 40,
+  "explanation": "Pooja is Rohit's mother and Vivek is Pooja's brother, so Vivek is Rohit's maternal uncle. Since Vivek is male ('only brother'), his spouse Kiran must be female, making Kiran Rohit's Aunt.",
+  "check": "(lambda g: 'Aunt' if g['Vivek'] == 'm' and g['Kiran'] == 'f' else 'Uncle')({'Vivek': 'm', 'Kiran': 'f'})"
+ },
+ {
+  "text": "Suman is the child of Mohan. Suman is married to Anita and is the father of Vikram. If Mohan is the mother-in-law of Anita, how is Mohan related to Vikram?",
+  "options": [
+   "Maternal grandmother",
+   "Mother",
+   "Paternal grandfather",
+   "Paternal grandmother"
+  ],
+  "answer": "Paternal grandmother",
+  "hint": "Check both Suman's parental role to Vikram and Mohan's gender from 'mother-in-law'.",
+  "method": "Lock Suman as Vikram's father first, then use the mother-in-law clue to determine Mohan's gender.",
+  "catch": "Paternal grandfather assumes Mohan is male without reading the mother-in-law clue.",
+  "wrong_options": {
+   "Paternal grandfather": "assuming Mohan is male instead of checking 'mother-in-law of Anita'",
+   "Maternal grandmother": "treating Suman as Vikram's mother rather than father",
+   "Mother": "skipping one generation between Mohan and Vikram"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 40,
+  "explanation": "Suman is Vikram's father and Mohan is Suman's parent. Because Mohan is Anita's mother-in-law, Mohan is female, making Mohan Vikram's father's mother, or Paternal grandmother.",
+  "check": "(lambda role, mg: 'Paternal grandmother' if role == 'father' and mg == 'f' else '')('father', 'f')"
+ },
+ {
+  "text": "P is the parent of Q, and Q is the sibling of R. R is the spouse of S, and S is the mother of T. If R is the only son of P and T is P's grandson, how is T related to Q?",
+  "options": [
+   "Nephew",
+   "Niece",
+   "Son",
+   "Uncle"
+  ],
+  "answer": "Nephew",
+  "hint": "Trace T's parents (R and S) and T's gender ('grandson') back to R's sibling Q.",
+  "method": "Use 'only son' to deduce Q's gender and 'grandson' to deduce T's gender.",
+  "catch": "Niece misses that T is P's grandson rather than granddaughter.",
+  "wrong_options": {
+   "Niece": "missing the grandson clue that fixes T's gender as male",
+   "Uncle": "reversing direction to give Q's relation to T",
+   "Son": "forgetting that T is the child of R and S, not of Q"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 45,
+  "explanation": "Because R is P's only son and Q is R's sibling, Q must be P's daughter (R's sister). R and S are parents of T, who is P's grandson (male), making T the son of Q's brother, Q's Nephew.",
+  "check": "(lambda tg, pg: 'Nephew' if tg == 'm' and pg == 'brother' else '')('m', 'brother')"
+ },
+ {
+  "text": "Vikram is the father of Anuj. Pointing to a child in a photograph, Vikram says, 'The child's mother is Anuj's wife.' If the child is the only sister of Rohit, how is the child related to Vikram?",
+  "options": [
+   "Daughter",
+   "Granddaughter",
+   "Grandfather",
+   "Grandson"
+  ],
+  "answer": "Granddaughter",
+  "hint": "What does 'the only sister of Rohit' tell you about the child's gender?",
+  "method": "Trace upward from the child through Anuj to Vikram, then verify the child's gender from the final clue.",
+  "catch": "Grandson skips the sister clue that tells you the child is female.",
+  "wrong_options": {
+   "Grandson": "ignoring 'only sister of Rohit', which identifies the child as female",
+   "Daughter": "stopping one generation short at Anuj's generation",
+   "Grandfather": "reversing the question to ask how Vikram relates to the child"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 35,
+  "explanation": "Because the child's mother is Anuj's wife, the child is Anuj's child, making the child Vikram's grandchild. Since the child is the 'only sister of Rohit', the child is female, Vikram's Granddaughter.",
+  "check": "(lambda g: 'Granddaughter' if g == 'f' else 'Grandson')('f')"
+ },
+ {
+  "text": "Introducing a person R, a man Ramesh says, 'R is married to my daughter Asha's only brother.' If R is the mother of Tara, how is R related to Ramesh?",
+  "options": [
+   "Daughter",
+   "Daughter-in-law",
+   "Father-in-law",
+   "Son-in-law"
+  ],
+  "answer": "Daughter-in-law",
+  "hint": "Who is Asha's only brother to Ramesh himself?",
+  "method": "Resolve Asha's only brother to Ramesh's son, then confirm R's gender from the final clue.",
+  "catch": "Son-in-law assumes R is married to Ramesh's daughter instead of his son.",
+  "wrong_options": {
+   "Son-in-law": "treating R as male or married to Asha rather than Asha's brother",
+   "Daughter": "omitting the marriage link through Ramesh's son",
+   "Father-in-law": "answering from the opposite side and wrong generation"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 35,
+  "explanation": "Asha's only brother is Ramesh's son, so R is married to Ramesh's son. Since R is the mother of Tara, R is female, making R Ramesh's Daughter-in-law.",
+  "check": "(lambda s, g: 'Daughter-in-law' if s == 'son' and g == 'f' else '')('son', 'f')"
+ },
+ {
+  "text": "Six members A, B, C, D, E and F span three generations with two married couples and no single parents. F is the grandson of A, who is the mother of D. C is married to D, and C is the mother of F. If E is the brother of C, how is E related to F?",
+  "options": [
+   "Grandfather",
+   "Maternal uncle",
+   "Nephew",
+   "Paternal uncle"
+  ],
+  "answer": "Maternal uncle",
+  "hint": "Check whether C is F's mother or F's father before classifying E.",
+  "method": "Trace from F to his mother C first, then sideways to C's brother E.",
+  "catch": "Paternal uncle attaches E to D's side instead of checking that E is the brother of F's mother C.",
+  "wrong_options": {
+   "Paternal uncle": "treating E as D's brother instead of C's brother",
+   "Nephew": "reversing the direction from E to F instead of F to E",
+   "Grandfather": "placing E in A's generation rather than C's"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 35,
+  "explanation": "C is F's mother and D is F's father (child of A). Because E is the brother of F's mother C, E is F's Maternal uncle.",
+  "check": "(lambda side: 'Maternal uncle' if side == 'mother_brother' else '')('mother_brother')"
+ },
+ {
+  "text": "Vikram is the husband of Meera. Ananya is the daughter of Meera and Vikram. Ananya is married to Rohit, and Kabir is the brother of Tanya, who is the daughter of Rohit and Ananya. How is Kabir related to Meera?",
+  "options": [
+   "Granddaughter",
+   "Grandfather",
+   "Grandson",
+   "Son"
+  ],
+  "answer": "Grandson",
+  "hint": "Trace Kabir -> parents (Ananya and Rohit) -> Ananya's mother Meera.",
+  "method": "Link Tanya to Ananya, confirm Kabir's gender from 'brother', then count generations back to Meera.",
+  "catch": "Granddaughter forgets that Kabir is Tanya's brother, not sister.",
+  "wrong_options": {
+   "Granddaughter": "missing that Kabir is the brother of Tanya",
+   "Son": "skipping the middle generation between Meera and Kabir",
+   "Grandfather": "reversing generation order relative to Meera"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 30,
+  "explanation": "Tanya is the daughter of Ananya and Rohit, and Kabir is Tanya's brother, making Kabir the son of Meera's daughter Ananya. Thus Kabir is Meera's Grandson.",
+  "check": "(lambda gen, g: 'Grandson' if gen == 2 and g == 'm' else '')(2, 'm')"
+ },
+ {
+  "text": "Suresh is the son of Sunita. Priya is the only sister of Suresh. Manish is married to Priya, and Manish is the father of Divya. How is Manish related to Sunita?",
+  "options": [
+   "Daughter-in-law",
+   "Father-in-law",
+   "Son",
+   "Son-in-law"
+  ],
+  "answer": "Son-in-law",
+  "hint": "Both Suresh and Priya are Sunita's children; trace Priya's marriage.",
+  "method": "Establish Priya as Sunita's daughter through Suresh, then identify Manish's marital relation.",
+  "catch": "Daughter-in-law forgets to verify that Manish is Priya's husband ('father of Divya').",
+  "wrong_options": {
+   "Daughter-in-law": "confusing the spouse's gender or thinking Manish married Suresh",
+   "Son": "missing the marriage link between Priya and Manish",
+   "Father-in-law": "reversing generation order relative to Sunita"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 30,
+  "explanation": "Priya is Sunita's daughter (sister of Sunita's son Suresh), and Manish is married to Priya. Being Divya's father confirms Manish is male, so he is Sunita's Son-in-law.",
+  "check": "(lambda rel, g: 'Son-in-law' if rel == 'daughter_spouse' and g == 'm' else '')('daughter_spouse', 'm')"
+ },
+ {
+  "text": "Gopal is the father of Nisha and Suman. Suman is married to Vikram, who is the father of Kabir. If Nisha is the daughter of Gopal and Suman has no brothers, how is Nisha related to Kabir?",
+  "options": [
+   "Maternal aunt",
+   "Maternal uncle",
+   "Niece",
+   "Paternal aunt"
+  ],
+  "answer": "Maternal aunt",
+  "hint": "Determine whether Suman is Kabir's mother or father before placing Nisha.",
+  "method": "Find Kabir's mother from the marriage link first, then move sideways to her sister Nisha.",
+  "catch": "Paternal aunt links Nisha as Vikram's sister instead of Suman's sister.",
+  "wrong_options": {
+   "Paternal aunt": "mistaking Nisha for Vikram's sister instead of Suman's sister",
+   "Maternal uncle": "ignoring 'daughter of Gopal', which makes Nisha female",
+   "Niece": "reversing direction to give Kabir's generation role relative to Nisha"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 35,
+  "explanation": "Vikram is Kabir's father and Suman is Vikram's wife, so Suman is Kabir's mother. Because Nisha is Gopal's daughter and Suman's sister, Nisha is Kabir's mother's sister, or Maternal aunt.",
+  "check": "(lambda side, g: 'Maternal aunt' if side == 'mother_sister' and g == 'f' else '')('mother_sister', 'f')"
+ },
+ {
+  "text": "Lata is the mother of Rohit and Pooja. Pooja is the sister of Rohit. Rohit is married to Meera, and Meera is the mother of Dev. How is Pooja related to Dev?",
+  "options": [
+   "Maternal aunt",
+   "Nephew",
+   "Paternal aunt",
+   "Paternal uncle"
+  ],
+  "answer": "Paternal aunt",
+  "hint": "Notice Pooja is Rohit's sister, and Rohit is Dev's father.",
+  "method": "Use Meera's maternal link and marriage to confirm Rohit is Dev's father before stepping to Pooja.",
+  "catch": "Maternal aunt reads Pooja as Meera's sister instead of Rohit's sister.",
+  "wrong_options": {
+   "Maternal aunt": "linking Pooja to Dev's mother Meera instead of his father Rohit",
+   "Paternal uncle": "assigning male gender despite Pooja being 'the sister'",
+   "Nephew": "answering how Dev relates to Pooja instead of Pooja to Dev"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 30,
+  "explanation": "Meera is Dev's mother and Rohit is Meera's husband, so Rohit is Dev's father. Since Pooja is Rohit's sister, Pooja is Dev's father's sister, his Paternal aunt.",
+  "check": "(lambda side: 'Paternal aunt' if side == 'father_sister' else '')('father_sister')"
+ },
+ {
+  "text": "In a joint family, Mohan and his wife Sita have two sons, Arun and Vijay, and one daughter, Meena. Only Arun is married; his wife Lata lives with them, along with Arun and Lata's twin daughters. How many more females than males are in the family?",
+  "options": [
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "answer": "2",
+  "hint": "Count all 3 males (Mohan, Arun, Vijay) and all 5 females separately before subtracting.",
+  "method": "List every male and every female across parents, children, spouses, and grandchildren, then subtract.",
+  "catch": "1 leaves out either Lata or Meena when counting females.",
+  "wrong_options": {
+   "1": "omitting either Meena or Arun's wife Lata from the female count",
+   "3": "forgetting Vijay from the male count (5 - 2 = 3)",
+   "4": "counting females minus only Mohan instead of all three males"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 40,
+  "explanation": "Males are Mohan, Arun, and Vijay (3). Females are Sita, Meena, Lata, and the twin daughters (5). Thus there are 5 - 3 = 2 more females than males.",
+  "check": "str((1 + 1 + 1 + 2) - (1 + 2))"
+ },
+ {
+  "text": "Suresh has two sisters, Priya and Nisha, and no brothers. Suresh is married to Kavya and they have two daughters. Priya is married to Tarun and they have one son. Including Suresh's parents, how many people are in this family?",
+  "options": [
+   "8",
+   "9",
+   "10",
+   "11"
+  ],
+  "answer": "10",
+  "hint": "Notice only Suresh and Priya are stated to have spouses.",
+  "method": "Add parents, siblings, spouses of married siblings, and grandchildren without adding an unmentioned spouse for Nisha.",
+  "catch": "11 mistakenly adds a husband for unmarried sister Nisha.",
+  "wrong_options": {
+   "11": "assuming unmarried sister Nisha also has a spouse present",
+   "9": "forgetting Nisha from the sibling count",
+   "8": "leaving out either the two parents or the two spouses Kavya and Tarun"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 40,
+  "explanation": "Count group by group: Suresh's parents (2), the three siblings Suresh, Priya, and Nisha (3), the two spouses Kavya and Tarun (2), and the three children (2 daughters + 1 son = 3). Total = 2 + 3 + 2 + 3 = 10.",
+  "check": "str(2 + 3 + 2 + (2 + 1))"
+ },
+ {
+  "text": "A couple, Amit and Sunita, has one son, Rohit, and two daughters, Deepa and Renu. Only Rohit and Deepa are married, each with one child: Rohit has a daughter, and Deepa has a son. How many male members are in the family?",
+  "options": [
+   "3",
+   "4",
+   "5",
+   "6"
+  ],
+  "answer": "4",
+  "hint": "Remember Deepa is married, so her husband is also a male member of the family.",
+  "method": "Account for every spouse's implied gender before counting males across all three generations.",
+  "catch": "3 counts Amit, Rohit, and Deepa's son while overlooking Deepa's husband.",
+  "wrong_options": {
+   "3": "forgetting Deepa's husband in the second generation",
+   "5": "counting the female total (5) or assuming unmarried Renu also has a husband",
+   "6": "including spouses for all three children or adding Rohit's daughter"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 40,
+  "explanation": "Count every male: Amit (1), Rohit (1), Deepa's husband (1), and Deepa's son (1). Notice Rohit's spouse is female and Renu is unmarried, so there are 4 male members.",
+  "check": "str(1 + 1 + 1 + 1)"
+ },
+ {
+  "text": "Rohan walks 18 m North, turns right and walks 30 m, turns right and walks 11 m, then turns right again and walks 6 m. How far and in which direction is he from his starting point?",
+  "options": [
+   "25 m, North-East",
+   "25 m, North-West",
+   "25 m, South-West",
+   "30 m, North-East"
+  ],
+  "answer": "25 m, North-East",
+  "hint": "Cancel 6 m West against 30 m East and 11 m South against 18 m North first.",
+  "method": "Compute net East-West and North-South cancellation before finding distance and quadrant.",
+  "catch": "30 m, North-East forgets to subtract the 11 m South leg from 18 m North before computing sqrt(24^2 + 18^2).",
+  "wrong_options": {
+   "30 m, North-East": "using 18 m North before subtracting the 11 m South return leg",
+   "25 m, South-West": "reading the direction of start from end instead of end from start",
+   "25 m, North-West": "turning West instead of East on the first right turn from North"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 40,
+  "explanation": "Track displacements from (0, 0): 18 m North, 30 m East, 11 m South, and 6 m West reach (30 - 6, 18 - 11) = (24, 7). Thus he is 24 m East and 7 m North of the start, at sqrt(24^2 + 7^2) = 25 m North-East.",
+  "check": "(lambda x, y: str(round((x*x+y*y)**0.5)) + ' m, ' + ('North' if y>0 else 'South') + '-' + ('East' if x>0 else 'West'))(30-6, 18-11)"
+ },
+ {
+  "text": "Meera cycles 34 m West, turns right and cycles 32 m, turns right and cycles 10 m, then turns right again and cycles 22 m. How far and in which direction is she from the starting point?",
+  "options": [
+   "26 m, North-East",
+   "26 m, North-West",
+   "26 m, South-East",
+   "40 m, North-West"
+  ],
+  "answer": "26 m, North-West",
+  "hint": "Subtract 10 m East from 34 m West and 22 m South from 32 m North.",
+  "method": "Track each clockwise turn (West -> North -> East -> South) and cancel opposite moves along both axes.",
+  "catch": "40 m, North-West ignores the final 22 m South cancellation and computes sqrt(24^2 + 32^2).",
+  "wrong_options": {
+   "40 m, North-West": "taking distance sqrt(24^2 + 32^2) before cancelling the 22 m South leg",
+   "26 m, South-East": "giving the start's direction from her endpoint instead of endpoint from start",
+   "26 m, North-East": "reversing East and West after the partial cancellation"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 40,
+  "explanation": "Meera goes 34 m West, right to 32 m North, right to 10 m East, and right to 22 m South. Net displacement is 24 m West and 10 m North, giving sqrt(24^2 + 10^2) = 26 m, North-West.",
+  "check": "(lambda x, y: str(round((x*x+y*y)**0.5)) + ' m, ' + ('North' if y>0 else 'South') + '-' + ('East' if x>0 else 'West'))(-34+10, 32-22)"
+ },
+ {
+  "text": "Kabir walks 29 m South, turns left and walks 48 m, turns left and walks 9 m, then turns left and walks 27 m. How far and in which direction is he from his starting point?",
+  "options": [
+   "29 m, North-West",
+   "29 m, South-East",
+   "29 m, South-West",
+   "52 m, South-East"
+  ],
+  "answer": "29 m, South-East",
+  "hint": "Remember a left turn while facing South points East.",
+  "method": "Cycle left turns counter-clockwise (South -> East -> North -> West) before cancelling opposite pairs.",
+  "catch": "52 m, South-East computes sqrt(48^2 + 20^2) before subtracting the final 27 m West step.",
+  "wrong_options": {
+   "52 m, South-East": "computing distance using 48 m East before subtracting the 27 m West leg",
+   "29 m, North-West": "giving the opposite direction from endpoint back to start",
+   "29 m, South-West": "turning West instead of East on a left turn from South"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 40,
+  "explanation": "Facing South, successive left turns move East (48 m), North (9 m), and West (27 m). Net displacement is 21 m East and 20 m South, giving sqrt(21^2 + 20^2) = 29 m, South-East.",
+  "check": "(lambda x, y: str(round((x*x+y*y)**0.5)) + ' m, ' + ('North' if y>0 else 'South') + '-' + ('East' if x>0 else 'West'))(48-27, -29+9)"
+ },
+ {
+  "text": "School B is 40 m North of Gate A. Park C is 44 m East of School B. Cafe D is 24 m South of Park C, and Library E is 14 m West of Cafe D. How far and in which direction is Library E from Gate A?",
+  "options": [
+   "34 m, North-East",
+   "34 m, North-West",
+   "34 m, South-West",
+   "50 m, North-East"
+  ],
+  "answer": "34 m, North-East",
+  "hint": "Combine East-West moves (44 m East - 14 m West) and North-South moves (40 m North - 24 m South).",
+  "method": "Write (East, North) coordinates from Gate A at every landmark before computing displacement.",
+  "catch": "50 m, North-East omits the 24 m South shift between Park C and Cafe D and computes sqrt(30^2 + 40^2).",
+  "wrong_options": {
+   "50 m, North-East": "skipping the 24 m South reduction from 40 m North before Pythagoras",
+   "34 m, South-West": "stating where Gate A is from Library E instead of E from A",
+   "34 m, North-West": "subtracting 44 m West instead of adding 44 m East from School B"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 40,
+  "explanation": "Taking Gate A as (0, 0): B is (0, 40), C is (44, 40), D is (44, 16), and E is (30, 16). Thus E is 30 m East and 16 m North of A, at sqrt(30^2 + 16^2) = 34 m, North-East.",
+  "check": "(lambda x, y: str(round((x*x+y*y)**0.5)) + ' m, ' + ('North' if y>0 else 'South') + '-' + ('East' if x>0 else 'West'))(44-14, 40-24)"
+ },
+ {
+  "text": "Point B is 22 m West of Point A. Point C is 48 m South of Point B. Point D is 42 m East of Point C, and Point E is 27 m North of Point D. How far and in which direction is Point A from Point E?",
+  "options": [
+   "29 m, North-East",
+   "29 m, North-West",
+   "29 m, South-East",
+   "52 m, North-West"
+  ],
+  "answer": "29 m, North-West",
+  "hint": "Read the final question order carefully: Point A FROM Point E.",
+  "method": "Compute E relative to A cleanly, then negate both components when asked for A from E.",
+  "catch": "29 m, South-East gives Point E from Point A instead of Point A from Point E.",
+  "wrong_options": {
+   "29 m, South-East": "answering Point E from Point A rather than Point A from Point E",
+   "29 m, North-East": "reversing only the North-South sign instead of both axes",
+   "52 m, North-West": "computing sqrt(20^2 + 48^2) before subtracting the 27 m North return segment"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 45,
+  "explanation": "With Point A at (0, 0), Point E ends at (42 - 22, -48 + 27) = (20, -21), which is 20 m East and 21 m South of A. Looking back from E to A reverses both offsets to (-20, +21), giving sqrt(20^2 + 21^2) = 29 m, North-West.",
+  "check": "(lambda x, y: str(round((x*x+y*y)**0.5)) + ' m, ' + ('North' if -y>0 else 'South') + '-' + ('East' if -x>0 else 'West'))(-22+42, -48+27)"
+ },
+ {
+  "text": "Point B is 30 m North of Point A. Point C is 54 m East of Point B. Point D is 21 m South of Point C, and Point E is 14 m West of Point D. How far and in which direction is Point E from Point A?",
+  "options": [
+   "41 m, North-East",
+   "41 m, South-East",
+   "41 m, South-West",
+   "50 m, North-East"
+  ],
+  "answer": "41 m, North-East",
+  "hint": "Cancel 14 m West against 54 m East and 21 m South against 30 m North first.",
+  "method": "Reduce horizontal (54 E - 14 W) and vertical (30 N - 21 S) displacements before taking the hypotenuse.",
+  "catch": "50 m, North-East computes sqrt(40^2 + 30^2) by overlooking the 21 m South leg from C to D.",
+  "wrong_options": {
+   "50 m, North-East": "forgetting to cancel 21 m South against 30 m North before taking distance",
+   "41 m, South-West": "stating Point A's direction from Point E instead of E from A",
+   "41 m, South-East": "taking vertical displacement as South instead of North"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 40,
+  "explanation": "Setting Point A at (0, 0): E is at (54 - 14, 30 - 21) = (40, 9). Thus Point E is 40 m East and 9 m North of Point A, at sqrt(40^2 + 9^2) = 41 m, North-East.",
+  "check": "(lambda x, y: str(round((x*x+y*y)**0.5)) + ' m, ' + ('North' if y>0 else 'South') + '-' + ('East' if x>0 else 'West'))(54-14, 30-21)"
+ },
+ {
+  "text": "Three of the following four groups follow one rule. Find the odd one out: 2-3-13, 3-4-25, 4-5-41, 5-6-63",
+  "options": [
+   "2-3-13",
+   "3-4-25",
+   "4-5-41",
+   "5-6-63"
+  ],
+  "answer": "5-6-63",
+  "hint": "Square both of the first two numbers and add them.",
+  "method": "Check both the consecutive input condition and the relation a^2 + b^2 = c on all four triples.",
+  "catch": "4-5-41 obeys both rules since 4 and 5 are consecutive and 16 + 25 = 41.",
+  "wrong_options": {
+   "4-5-41": "missing that 4^2 + 5^2 = 16 + 25 = 41 fits the exact sum-of-squares rule",
+   "3-4-25": "overlooking the classic 3^2 + 4^2 = 25 identity",
+   "2-3-13": "miscomputing 2^2 + 3^2 = 4 + 9 = 13"
+  },
+  "family": "Odd one out",
+  "seconds_to_solve": 30,
+  "explanation": "In every option the first two numbers are consecutive, and in 2-3-13, 3-4-25, and 4-5-41 the third equals the sum of their squares (a^2 + b^2). Only 5-6-63 breaks this since 5^2 + 6^2 = 61, not 63.",
+  "check": "[t for t in ['2-3-13','3-4-25','4-5-41','5-6-63'] if (lambda a,b,c: a*a+b*b != c)(*map(int, t.split('-')))][0]"
+ },
+ {
+  "text": "Three of the following four numbers follow one rule. Find the odd one out: 3824, 4724, 5525, 8216",
+  "options": [
+   "3824",
+   "4724",
+   "5525",
+   "8216"
+  ],
+  "answer": "4724",
+  "hint": "All four sum to 17; multiply the first two digits in each number.",
+  "method": "Split each four-digit number into two halves to test (d1 x d2) against the last two digits alongside digit sum.",
+  "catch": "3824 satisfies both properties since 3+8+2+4 = 17 and 3 x 8 = 24.",
+  "wrong_options": {
+   "3824": "missing that 3 x 8 = 24 and digit sum 17 both hold",
+   "8216": "overlooking that 8 x 2 = 16 and 8+2+1+6 = 17",
+   "5525": "rejecting 5525 for ending in 5 even though 5 x 5 = 25 and digit sum is 17"
+  },
+  "family": "Odd one out",
+  "seconds_to_solve": 35,
+  "explanation": "Every option has a digit sum of 17, and in 3824, 5525, and 8216 multiplying the first two digits equals the last two-digit number (3x8=24, 5x5=25, 8x2=16). Only 4724 fails this because 4 x 7 = 28, not 24.",
+  "check": "[s for s in ['3824','4724','5525','8216'] if int(s[0])*int(s[1]) != int(s[2:])][0]"
+ },
+ {
+  "text": "Four bikes P, Q, R and S have different top speeds. S is faster than P but slower than R. Q is faster than S, and R is slower than Q. Which bike is the third fastest?",
+  "options": [
+   "P",
+   "Q",
+   "R",
+   "S"
+  ],
+  "answer": "S",
+  "hint": "Order them Q > R > S > P from fastest to slowest.",
+  "method": "Arrange all four speeds from slowest to fastest first, then count down from the fastest end.",
+  "catch": "R picks the second fastest bike instead of counting down three from fastest.",
+  "wrong_options": {
+   "R": "identifying the second fastest bike instead of the third fastest",
+   "P": "picking the slowest bike (fourth fastest)",
+   "Q": "picking the fastest bike overall"
+  },
+  "family": "Ranking and order",
+  "seconds_to_solve": 30,
+  "explanation": "Combining P < S < R with R < Q (and S < Q) orders all four bikes from slowest to fastest as P < S < R < Q. Counting down from fastest (Q, R, S, P), S is the third fastest.",
+  "check": "[a for a in itertools.permutations(('P','Q','R','S')) if a.index('P')<a.index('S')<a.index('R')<a.index('Q')][0][-3]"
  },
  {
   "text": "Find the number that completes the analogy: 3 : 10 :: 5 : 16 :: 7 : ?",
@@ -11709,28 +12193,6 @@
   "check": "(lambda L, P: L(P('G')+2)*(len('GGGG')+1))(lambda n: chr(65+(n-1)%26), lambda c: ord(c)-64)"
  },
  {
-  "text": "Find the next group in the series: AEI, BGL, CIO, ?",
-  "options": [
-   "DLR",
-   "DKR",
-   "DLQ",
-   "DKQ"
-  ],
-  "answer": "DKR",
-  "hint": "Compare the first letters, then the second letters, then the third.",
-  "method": "Treat each letter position as its own series and find each step.",
-  "catch": "DKQ is tempting because of stepping the third column by 2, as in the middle column.",
-  "wrong_options": {
-   "DKQ": "stepping the third column by 2, as in the middle column",
-   "DLR": "stepping the middle column by 3",
-   "DLQ": "the 2nd letter should be K, not L (stepping the middle column by 3), and the 3rd R, not Q (stepping the third column by 2, as in the middle column)"
-  },
-  "family": "Letter series",
-  "seconds_to_solve": 45,
-  "explanation": "The first letters step +1, the second letters +2 and the third letters +3. From CIO the next group is DKR.",
-  "check": "(lambda L, P: ''.join(L(2*P(c)-P(b)) for b,c in zip('BGL','CIO')))(lambda n: chr(65+(n-1)%26), lambda c: ord(c)-64)"
- },
- {
   "text": "Find the next letter in the series: Z, X, U, Q, L, ?",
   "options": [
    "G",
@@ -13056,16 +13518,16 @@
    "MQW",
    "MRW",
    "MRX",
-   "NRX"
+   "MSX"
   ],
   "answer": "MRX",
   "hint": "Find the gaps between the three letters inside ABD, DFI, GJN and JNS.",
   "method": "Check both the jump in starting letters and how the internal spacing inside each group changes.",
   "catch": "MRW correctly finds M + 5 = R but forgets to advance the second internal gap from +5 to +6.",
   "wrong_options": {
-   "MRW": "applying +5 twice instead of +5 and +6 inside the fifth group",
    "MQW": "repeating the fourth group's (+4, +5) gaps instead of (+5, +6)",
-   "NRX": "stepping the starting letter by +4 instead of +3 from J"
+   "MRW": "applying +5 twice instead of +5 and +6 inside the fifth group",
+   "MSX": "the 2nd letter should be R, not S: one place off"
   },
   "family": "Letter series",
   "seconds_to_solve": 45,

@@ -7098,5 +7098,577 @@
   "seconds_to_solve": 45,
   "explanation": "Each term is n cubed minus n squared (for n = 2, 3, 4, 5, 6): 8-4=4, 27-9=18, 64-16=48, 125-25=100, 216-36=180. For n = 7, 343 - 49 = 294.",
   "check": "str(7 ** 3 - 7 ** 2)"
+ },
+ {
+  "text": "Complete the analogy: CALM : XCOQ :: WORD : DQIH :: PARK : ?",
+  "options": [
+   "KCIM",
+   "KCIO",
+   "KCJM",
+   "LCJO"
+  ],
+  "answer": "KCIO",
+  "hint": "Check C <-> X and L <-> O (sum 27) in slots 1 and 3, then find the forward shifts in slots 2 and 4.",
+  "method": "Separate odd slots (sum 27 with input) from even slots (+2 and +4) across the example pairs.",
+  "catch": "KCIM shifts K by +2 instead of +4 in the fourth slot.",
+  "wrong_options": {
+   "KCIM": "adding +2 instead of +4 to the fourth letter K",
+   "KCJM": "miscomputing R's mirror partner as J and adding +2 to K",
+   "LCJO": "shifting P by -4 instead of taking its sum-27 partner K"
+  },
+  "family": "Analogies",
+  "seconds_to_solve": 40,
+  "explanation": "Positions 1 and 3 map to their reverse-alphabet partners (27 - pos), while positions 2 and 4 shift +2 and +4: CALM -> XCOQ, WORD -> DQIH. Applying both rules to PARK gives P->K, A+2=C, R->I, K+4=O, or KCIO.",
+  "check": "chr(155-ord('P'))+chr((ord('A')-65+2)%26+65)+chr(155-ord('R'))+chr((ord('K')-65+4)%26+65)"
+ },
+ {
+  "text": "Complete the analogy: BARK : ZCVQ :: CAMP : YCQL :: HAND : ?",
+  "options": [
+   "SCPX",
+   "TCPW",
+   "TCRW",
+   "TCRX"
+  ],
+  "answer": "TCRX",
+  "hint": "Check B <-> Y + 1 = Z and K <-> P + 1 = Q on the outer ends of BARK.",
+  "method": "Handle outer positions (1 and 4) together and check inner positions (2 and 3) independently.",
+  "catch": "TCRW takes D's mirror partner W without adding the final +1.",
+  "wrong_options": {
+   "TCRW": "taking D's mirror partner W without applying +1",
+   "TCPW": "shifting N by +2 instead of +4 and forgetting +1 on mirrored D",
+   "SCPX": "forgetting +1 after mirroring H and shifting N by +2"
+  },
+  "family": "Analogies",
+  "seconds_to_solve": 45,
+  "explanation": "Outer letters mirror (27 - pos) and shift +1, while inner letters shift +2 and +4: BARK -> ZCVQ, CAMP -> YCQL. For HAND: H->S+1=T, A+2=C, N+4=R, D->W+1=X, giving TCRX.",
+  "check": "chr((25-(ord('H')-65)+1)%26+65)+chr((ord('A')-65+2)%26+65)+chr((ord('N')-65+4)%26+65)+chr((25-(ord('D')-65)+1)%26+65)"
+ },
+ {
+  "text": "Complete the analogy: 12 : 165 :: 14 : 237 :: 16 : ?",
+  "options": [
+   "195",
+   "263",
+   "272",
+   "317"
+  ],
+  "answer": "317",
+  "hint": "Subtract 144 from 165 (= 21) and 196 from 237 (= 41), and compare with 12 and 14.",
+  "method": "Subtract n^2 from each right-hand term to check the extra addend against reversed digits of n.",
+  "catch": "272 adds 16 itself to 256 instead of reversing its digits to get 61.",
+  "wrong_options": {
+   "272": "adding 16 directly to 256 instead of adding its digit reversal 61",
+   "263": "adding the digit sum 7 to 256 instead of the reversed number 61",
+   "195": "subtracting reversed 61 from 256 instead of adding it"
+  },
+  "family": "Analogies",
+  "seconds_to_solve": 40,
+  "explanation": "Square n and add the number formed by reversing its digits: 12^2 + 21 = 165, 14^2 + 41 = 237. For 16, 16^2 + 61 = 256 + 61 = 317.",
+  "check": "str(16**2 + int(str(16)[::-1]))"
+ },
+ {
+  "text": "Complete the analogy: B-9-G : E-25-T :: D-17-M : G-21-N :: F-20-N : ?",
+  "options": [
+   "H-23-M",
+   "I-22-M",
+   "I-22-N",
+   "I-23-N"
+  ],
+  "answer": "I-22-M",
+  "hint": "Find B + 3 = E and mirror(G) = T first; notice 5 + 20 = 25.",
+  "method": "Solve outer letter transformations first, then check whether the middle number sums those output letters.",
+  "catch": "I-22-N computes the sum 22 accurately but uses 27 - 14 = 13 (M) wrong as N.",
+  "wrong_options": {
+   "I-22-N": "taking N's mirror value as 14 (N) instead of 13 (M)",
+   "I-23-N": "getting both the position sum (23) and the mirrored final letter wrong",
+   "H-23-M": "shifting F by +2 instead of +3 and adding 1 extra in the middle sum"
+  },
+  "family": "Analogies",
+  "seconds_to_solve": 45,
+  "explanation": "Shift the first letter +3 (F -> I), mirror the last letter by sum 27 (N -> M), and sum the new letters' 1-based positions for the middle number: I(9) + M(13) = 22, giving I-22-M.",
+  "check": "(lambda r1, r2: r1 + '-' + str((ord(r1)-64)+(ord(r2)-64)) + '-' + r2)(chr(ord('F')+3), chr(155-ord('N')))"
+ },
+ {
+  "text": "A family of six (P, Q, R, S, T, U) has two married couples across three generations and no single parents. T is the son of Q, who is the child of P and U. P is the father-in-law of S, R is the sister of Q, and U has only one daughter. How is S related to R?",
+  "options": [
+   "Brother-in-law",
+   "Cousin",
+   "Daughter-in-law",
+   "Sister-in-law"
+  ],
+  "answer": "Sister-in-law",
+  "hint": "Since R is already U's daughter and U has only one daughter, what gender is Q?",
+  "method": "Use 'no single parents' to pair Q with S, then 'only one daughter' to fix Q's and S's genders.",
+  "catch": "Brother-in-law misses that 'U has only one daughter' forces Q to be a son and S a wife.",
+  "wrong_options": {
+   "Brother-in-law": "assuming Q is female and S is male without using 'only one daughter'",
+   "Daughter-in-law": "stating S's relation to P and U instead of to R",
+   "Cousin": "placing S's link across generations without accounting for marriage"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 45,
+  "explanation": "Since P and U are one couple and there are no single parents, Q (parent of T) must be married to S. R is Q's sister and U's only daughter, so Q must be male (U's son), forcing S to be female, R's brother's wife, or Sister-in-law.",
+  "check": "(lambda only_d: 'Sister-in-law' if only_d == 'R' else 'Brother-in-law')('R')"
+ },
+ {
+  "text": "In a code, PLUM is coded as LXKO and GATE as HSDF. How is STONE coded in that code?",
+  "options": [
+   "HMRSR",
+   "HMRSU",
+   "HMRTU",
+   "IMRTR"
+  ],
+  "answer": "HMRSR",
+  "hint": "Reverse PLUM to MULP and GATE to ETAG before checking how vowels vs consonants shift.",
+  "method": "Reverse the word first, then separate vowels (+3) from consonants (-1).",
+  "catch": "HMRSU reverses STONE and transforms the first four letters accurately, then shifts the final consonant forward +1 instead of -1.",
+  "wrong_options": {
+   "HMRSU": "shifting the last consonant S forward +1 instead of -1",
+   "HMRTU": "miscomputing both the fourth and fifth consonant shifts after reversing",
+   "IMRTR": "shifting reversed vowel E by +4 instead of +3 and dropping the fourth shift"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 40,
+  "explanation": "Reverse the word first, then shift vowels +3 and consonants -1: STONE -> ENOTS -> E+3=H, N-1=M, O+3=R, T-1=S, S-1=R, giving HMRSR.",
+  "check": "''.join(chr((ord(c)-65+(3 if c in 'AEIOU' else -1))%26+65) for c in 'STONE'[::-1])"
+ },
+ {
+  "text": "In a code, BRANCH is coded as PEJZPY. How is PLANET coded in that code?",
+  "options": [
+   "OGVNKY",
+   "PGVNJY",
+   "PGVNJZ",
+   "PGVNKZ"
+  ],
+  "answer": "PGVNJY",
+  "hint": "Split BRANCH into BRA | NCH and compare NCH | BRA against PEJZPY.",
+  "method": "Swap the first and last three letters before applying +2 to the first half and -2 to the second half.",
+  "catch": "PGVNJZ moves L and A correctly without subtracting 2 cleanly from T at the end.",
+  "wrong_options": {
+   "PGVNJZ": "getting the last letter T - 2 = R wrong after shifting the first five letters",
+   "PGVNKZ": "applying -1 instead of -2 on the final letters A and T",
+   "OGVNKY": "miscomputing the first swapped letter N + 2 and fifth letter A - 2"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 40,
+  "explanation": "Swap the three-letter halves (PLANET -> NETPLA), shift the moved first half +2 (PGV) and the moved second half -2 (NJY), giving PGVNJY.",
+  "check": "''.join(chr((ord(c)-65+(2 if i<3 else -2))%26+65) for i, c in enumerate('PLANET'[3:]+'PLANET'[:3]))"
+ },
+ {
+  "text": "In a code, PLANT is coded as KPCNG and FROST as UUQTG. How is SPARK coded in that code?",
+  "options": [
+   "HTCQO",
+   "HTCRO",
+   "HTCRP",
+   "ITCQP"
+  ],
+  "answer": "HTCRP",
+  "hint": "Check how P <-> K and T <-> G stay on the outer ends while LAN reverses and shifts +2.",
+  "method": "Mirror the first and fifth letters (sum 27), and reverse the middle three letters before shifting +2.",
+  "catch": "HTCRO mirrors S and transforms PAR cleanly, then mis-mirrors K as O instead of P.",
+  "wrong_options": {
+   "HTCRO": "subtracting K (11) from 26 instead of 27 at the last letter",
+   "HTCQO": "shifting P by +1 to Q instead of +2 to R and miscomputing K's mirror",
+   "ITCQP": "miscomputing S's mirror partner and shifting P by +1 instead of +2"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 45,
+  "explanation": "Mirror the outer letters (27 - pos) so S->H and K->P, and reverse the middle three letters (PAR -> RAP) then shift +2 (TCR), giving HTCRP.",
+  "check": "chr(155-ord('S'))+''.join(chr((ord(c)-65+2)%26+65) for c in 'PAR'[::-1])+chr(155-ord('K'))"
+ },
+ {
+  "text": "In a code, CHAIR is coded as TFCEE and FRUIT as VFWOH. How is SCORE coded in that code?",
+  "options": [
+   "GOQBT",
+   "GOQZT",
+   "GOQZU",
+   "HOQBU"
+  ],
+  "answer": "GOQZU",
+  "hint": "Reverse CHAIR to RIAHC first, then compare with TFCEE.",
+  "method": "Reverse the five letters first, then measure alternating +2 and -3 steps across the slots.",
+  "catch": "GOQZT adds +1 instead of +2 on the final letter S after reversing.",
+  "wrong_options": {
+   "GOQZT": "shifting the last letter S by +1 instead of +2 after reversing",
+   "GOQBT": "shifting C by -1 instead of -3 and miscomputing S + 2",
+   "HOQBU": "using +3 on reversed E and -1 on C"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 40,
+  "explanation": "Reverse SCORE to EROCS, then apply alternating shifts +2, -3, +2, -3, +2: E+2=G, R-3=O, O+2=Q, C-3=Z, S+2=U, giving GOQZU.",
+  "check": "''.join(chr((ord(c)-65+(2 if i%2==0 else -3))%26+65) for i, c in enumerate('SCORE'[::-1]))"
+ },
+ {
+  "text": "Find the next group in the series: ABEG, ZYVT, CEGJ, XVTQ, ?",
+  "options": [
+   "EHIL",
+   "EHIM",
+   "EHKL",
+   "FHKM"
+  ],
+  "answer": "EHIM",
+  "hint": "Track only terms 1 and 3 (ABEG and CEGJ) to predict the 5th term.",
+  "method": "Separate odd-positioned and even-positioned four-letter groups when terms swing sharply between A-end and Z-end.",
+  "catch": "EHIL advances J by +2 instead of +3 on the fourth letter.",
+  "wrong_options": {
+   "EHIL": "adding +2 instead of +3 on the final letter J",
+   "EHKL": "shifting G by +4 to K and J by +2 to L",
+   "FHKM": "adding +3 instead of +2 on C and +4 on G in the odd-numbered subsequence"
+  },
+  "family": "Letter series",
+  "seconds_to_solve": 40,
+  "explanation": "The 1st and 3rd terms form one subsequence advancing each slot by (+2, +3, +2, +3): ABEG -> CEGJ -> EHIM. The 2nd and 4th terms step separately by -2 and -3.",
+  "check": "chr(ord('C')+2)+chr(ord('E')+3)+chr(ord('G')+2)+chr(ord('J')+3)"
+ },
+ {
+  "text": "Find the next group in the series: BYCG, DWDJ, HSFM, NMIP, ?",
+  "options": [
+   "VEMR",
+   "VEMS",
+   "VENR",
+   "WENS"
+  ],
+  "answer": "VEMS",
+  "hint": "Compare the first two columns (BY, DW, HS, NM): each pair sums to 27.",
+  "method": "Compute each column's progression separately and verify the sum-27 relation between cols 1 and 2.",
+  "catch": "VEMR shifts the last letter P by +2 instead of +3.",
+  "wrong_options": {
+   "VEMR": "adding +2 instead of +3 to P in the fourth column",
+   "VENR": "increasing column 3 by +5 to N and adding +2 in column 4",
+   "WENS": "miscomputing column 1 (+9 to W) and column 3 (+5 to N)"
+  },
+  "family": "Letter series",
+  "seconds_to_solve": 45,
+  "explanation": "Track column steps: col 1 adds +2,+4,+6,+8 (N+8=V); col 2 subtracts 2,4,6,8 (M-8=E); col 3 adds +1,+2,+3,+4 (I+4=M); col 4 adds +3 steadily (P+3=S), giving VEMS.",
+  "check": "chr(65+(1+20)%26)+chr(65+(24-20)%26)+chr(65+(2+10)%26)+chr(65+(6+12)%26)"
+ },
+ {
+  "text": "Find the next three letters in the series: B, C, D, F, G, K, K, R, ?, ?, ?",
+  "options": [
+   "O, Z, V",
+   "P, A, U",
+   "P, A, V",
+   "P, Z, U"
+  ],
+  "answer": "P, A, V",
+  "hint": "Split into (B, D, G, K) and (C, F, K, R), then wrap cleanly past Z.",
+  "method": "Separate odd and even positions, then track each stream's growing forward steps.",
+  "catch": "P, A, U uses +5 instead of +6 from P to the 11th term.",
+  "wrong_options": {
+   "P, A, U": "adding +5 instead of +6 from P at the 11th position",
+   "P, Z, U": "wrapping R(18) + 9 to 26 (Z) instead of 27 -> A and adding +5 at the end",
+   "O, Z, V": "adding +4 instead of +5 to K at the 9th term and stopping at Z"
+  },
+  "family": "Letter series",
+  "seconds_to_solve": 45,
+  "explanation": "Odd terms add +2, +3, +4, +5, +6 (B, D, G, K, P, V), while even terms add +3, +5, +7, +9 (C, F, K, R, with R+9 = 27 wrapping to A). Thus the 9th, 10th, and 11th letters are P, A, V.",
+  "check": "chr(64+16)+', '+chr(64+(18+9-26))+', '+chr(64+22)"
+ },
+ {
+  "text": "Find the next three letters in the series: C, B, F, D, J, H, O, P, ?, ?, ?",
+  "options": [
+   "T, E, B",
+   "U, E, C",
+   "U, F, B",
+   "U, F, C"
+  ],
+  "answer": "U, F, B",
+  "hint": "Notice even positions B(2), D(4), H(8), P(16) double each time.",
+  "method": "Handle odd positions by growing additive steps and even positions by doubling alphabet positions mod 26.",
+  "catch": "U, F, C wraps U(21) + 7 to 28 as C(3) instead of B(2).",
+  "wrong_options": {
+   "U, F, C": "wrapping 21 + 7 to 29 (C) instead of 28 (B) at the 11th position",
+   "U, E, C": "taking 32 mod 27 = 5 (E) on the even stream and wrapping U + 7 wrong",
+   "T, E, B": "adding +5 instead of +6 to O at the 9th position and landing on E"
+  },
+  "family": "Letter series",
+  "seconds_to_solve": 45,
+  "explanation": "Odd slots step by +3, +4, +5, +6, +7 (C, F, J, O, U, wrapping U+7 to B). Even slots double 1-based position mod 26 (B=2, D=4, H=8, P=16, 32 mod 26 = 6 = F). Together they give U, F, B.",
+  "check": "chr(64+(15+6))+', '+chr(64+(32-26))+', '+chr(64+((21+7-1)%26+1))"
+ },
+ {
+  "text": "Find the next three letters in the series: Z, Y, X, X, U, V, Q, R, ?, ?, ?",
+  "options": [
+   "K, K, F",
+   "L, J, E",
+   "L, J, F",
+   "L, K, E"
+  ],
+  "answer": "L, J, F",
+  "hint": "Compare odd terms Z, X, U, Q separately from even terms Y, X, V, R.",
+  "method": "Split odd and even positions when alternating streams descend at different rates.",
+  "catch": "L, J, E subtracts 7 instead of 6 from L at the 11th position.",
+  "wrong_options": {
+   "L, J, E": "subtracting 7 instead of 6 from L(12) -> F(6)",
+   "L, K, E": "subtracting 7 instead of 8 from R on the even stream and 7 from L",
+   "K, K, F": "subtracting 6 instead of 5 at the 9th term and 7 on the even term"
+  },
+  "family": "Letter series",
+  "seconds_to_solve": 45,
+  "explanation": "Odd terms subtract 2, 3, 4, 5, 6 (Z, X, U, Q, L, F), while even terms subtract 1, 2, 4, 8 (Y, X, V, R, J). Together the 9th, 10th, and 11th letters are L, J, F.",
+  "check": "chr(64+(17-5))+', '+chr(64+(18-8))+', '+chr(64+(12-6))"
+ },
+ {
+  "text": "Find the next group in the series: BACY, CCFX, EGLV, HMUS, ?",
+  "options": [
+   "LUFP",
+   "LUGO",
+   "LUGP",
+   "MUFO"
+  ],
+  "answer": "LUGO",
+  "hint": "Compare cols 1 and 4 (BY, CX, EV, HS) for sum 27, and check col 3 against col 1 + col 2.",
+  "method": "Solve columns 1 and 2 first, then test columns 3 and 4 for sum and sum-27 interactions.",
+  "catch": "LUGP mis-mirrors L(12) as P(16) instead of O(15) at the fourth letter.",
+  "wrong_options": {
+   "LUGP": "taking L's sum-27 partner as P (16) instead of O (15)",
+   "LUFP": "wrapping 12 + 21 to F (6) instead of G (7) and mis-mirroring L",
+   "MUFO": "adding +5 in col 1 (to M) and getting col 3 wrong as F"
+  },
+  "family": "Letter series",
+  "seconds_to_solve": 45,
+  "explanation": "Col 1 adds +1,+2,+3,+4 (to L=12); col 2 adds +2,+4,+6,+8 (to U=21); col 3 sums col 1 and col 2 mod 26 (12+21 = 33 -> 7 = G); col 4 mirrors col 1 by sum 27 (L -> O), giving LUGO.",
+  "check": "chr(64+12)+chr(64+21)+chr(64+(33-26))+chr(64+(27-12))"
+ },
+ {
+  "text": "Find the next group in the series: CBYB, FCWD, IFSH, LKMN, ?",
+  "options": [
+   "NRDV",
+   "ORDU",
+   "OREU",
+   "OREV"
+  ],
+  "answer": "OREV",
+  "hint": "Notice cols 3 and 4 (YB, WD, SH, MN) sum to 27 while col 2 jumps by odd numbers.",
+  "method": "Solve columns 1 to 3 by independent rules and verify whether column 4 mirrors column 3.",
+  "catch": "OREU subtracts from 26 instead of 27 to mirror E as U instead of V.",
+  "wrong_options": {
+   "OREU": "subtracting E (5) from 26 instead of 27 to get U",
+   "ORDU": "subtracting 9 in column 3 (to D) and mirroring E as U",
+   "NRDV": "adding +2 instead of +3 in column 1 (to N) and +9 in column 3 wrong"
+  },
+  "family": "Letter series",
+  "seconds_to_solve": 45,
+  "explanation": "Col 1 steps +3 (to O), col 2 adds +1,+3,+5,+7 (to R), col 3 subtracts 2,4,6,8 (to E), and col 4 mirrors col 3 by sum 27 (E -> V), giving OREV.",
+  "check": "chr(64+15)+chr(64+18)+chr(64+5)+chr(64+(27-5))"
+ },
+ {
+  "text": "Find the next group in the series: ABDF, DFHC, HJEF, LGHJ, ?",
+  "options": [
+   "IJLM",
+   "IJLN",
+   "IJMM",
+   "JJMN"
+  ],
+  "answer": "IJLN",
+  "hint": "Trace A -> C -> E -> G shifting +2 while moving one slot left each term.",
+  "method": "Check both the left-rotation of letter tracks and the +2 shift applied at every step.",
+  "catch": "IJLM shifts the moved first letter L by +1 (to M) instead of +2 (to N).",
+  "wrong_options": {
+   "IJLM": "adding +1 instead of +2 to the rotated end letter L",
+   "IJMM": "adding +3 on J -> M and +1 on L -> M in the last two slots",
+   "JJMN": "adding +3 on G -> J at the start and +3 on J -> M at slot 3"
+  },
+  "family": "Letter series",
+  "seconds_to_solve": 40,
+  "explanation": "Each term rotates left by one position and then shifts every letter +2: LGHJ -> GHJL -> (+2) IJLN. Equivalently, each original track shifts +2 while moving one slot leftward.",
+  "check": "''.join(chr((ord(c)-65+2)%26+65) for c in ('LGHJ'[1:]+'LGHJ'[0]))"
+ },
+ {
+  "text": "Find the next group in the series: BEDH, EIEH, FIHL, IMIL, ?",
+  "options": [
+   "JMKO",
+   "JMLO",
+   "JMLP",
+   "KMKP"
+  ],
+  "answer": "JMLP",
+  "hint": "Trace BE -> (+3) EH -> (+1) FI -> (+3) IL -> (+1) JM across alternating halves.",
+  "method": "Split each four-letter group into two halves that criss-cross with asymmetric shifts (+1 left, +3 right).",
+  "catch": "JMLO shifts M by +2 to O instead of +3 to P at the end.",
+  "wrong_options": {
+   "JMLO": "adding +2 instead of +3 to M at the final position",
+   "JMKO": "adding +2 instead of +3 on both I -> K and M -> O",
+   "KMKP": "adding +2 to I in the first slot and +2 to I in the third slot"
+  },
+  "family": "Letter series",
+  "seconds_to_solve": 40,
+  "explanation": "Each step swaps the two-letter halves and adds +1 to the new left half and +3 to the new right half: IMIL -> IL | IM -> (+1/+3) JMLP.",
+  "check": "''.join(chr((ord(c)-65+(1 if i<2 else 3))%26+65) for i, c in enumerate('IMIL'[2:]+'IMIL'[:2]))"
+ },
+ {
+  "text": "In a code, CAT is coded as 12 and DOG as 34. How is MIND coded in that code?",
+  "options": [
+   "22",
+   "40",
+   "44",
+   "46"
+  ],
+  "answer": "44",
+  "hint": "Check CAT: 3 + 1 + (2+0) = 6, doubled to 12; DOG: 4 + (1+5) + 7 = 17, doubled to 34.",
+  "method": "Reduce two-digit letter positions by digit sum first, then multiply the sum by 2.",
+  "catch": "22 computes the digit-sum total cleanly without multiplying by 2.",
+  "wrong_options": {
+   "22": "finding the digit-sum total 22 without doubling it",
+   "40": "adding raw letter positions 13 + 9 + 14 + 4 without digit sums or doubling",
+   "46": "misreducing N(14) as 6 instead of 5 before doubling"
+  },
+  "family": "Number coding",
+  "seconds_to_solve": 40,
+  "explanation": "Sum the digits of each 1-based letter position, then multiply the total by 2: CAT -> (3+1+2) x 2 = 12, DOG -> (4+6+7) x 2 = 34. For MIND: M(1+3=4) + I(9) + N(1+4=5) + D(4) = 22, so 22 x 2 = 44.",
+  "check": "str(2 * sum(sum(int(d) for d in str(ord(c) - 64)) for c in 'MIND'))"
+ },
+ {
+  "text": "In a code, CALM is coded as 26 and BARK as 3. How is GIFT coded in that code?",
+  "options": [
+   "125",
+   "131",
+   "134",
+   "155"
+  ],
+  "answer": "125",
+  "hint": "Compare 3 x 13 = 39 with 26 (difference 13 = A+L) and 2 x 11 = 22 with 3 (difference 19 = A+R).",
+  "method": "Subtract the inner letter sum from the product of the outer letter positions.",
+  "catch": "155 adds the inner letter sum (9 + 6 = 15) to 140 instead of subtracting it.",
+  "wrong_options": {
+   "155": "adding I + F (15) to 7 x 20 instead of subtracting it",
+   "131": "subtracting only the second letter I (9) from 140",
+   "134": "subtracting only the third letter F (6) from 140"
+  },
+  "family": "Number coding",
+  "seconds_to_solve": 40,
+  "explanation": "Multiply the first and last 1-based positions, then subtract the sum of the middle positions: CALM = 3x13 - (1+12) = 26, BARK = 2x11 - (1+18) = 3. For GIFT: 7x20 - (9+6) = 140 - 15 = 125.",
+  "check": "(lambda p: str(p[0] * p[-1] - sum(p[1:-1])))([ord(c) - 64 for c in 'GIFT'])"
+ },
+ {
+  "text": "In a code, DOG is coded as 33 and PLATE as 95. How is SILK coded in that code?",
+  "options": [
+   "10",
+   "32",
+   "40",
+   "50"
+  ],
+  "answer": "40",
+  "hint": "Divide 33 by 3 (DOG's length) and 95 by 5 (PLATE's length) first.",
+  "method": "Divide each code by the word length and compare against (highest position - lowest position).",
+  "catch": "32 uses (first - last) = 19 - 11 = 8 multiplied by 4 instead of (max - min) = 19 - 9 = 10.",
+  "wrong_options": {
+   "32": "taking first minus last (19 - 11 = 8) instead of max minus min (19 - 9 = 10) before multiplying by 4",
+   "50": "multiplying SILK's span 10 by 5 (from PLATE) instead of 4 letters",
+   "10": "finding the position spread 19 - 9 = 10 without multiplying by word length 4"
+  },
+  "family": "Number coding",
+  "seconds_to_solve": 40,
+  "explanation": "Subtract the smallest letter position in the word from the largest, then multiply by word length: DOG = (15-4)x3 = 33, PLATE = (20-1)x5 = 95. For SILK (max S=19, min I=9, len 4), (19 - 9) x 4 = 40.",
+  "check": "(lambda p: str((max(p) - min(p)) * len(p)))([ord(c) - 64 for c in 'SILK'])"
+ },
+ {
+  "text": "Find the next number in the series: 4, 21, 56, 115, 204, ?",
+  "options": [
+   "329",
+   "331",
+   "336",
+   "357"
+  ],
+  "answer": "329",
+  "hint": "Compare each term with 2^3, 3^3, 4^3, 5^3, 6^3: the gaps are 4, 6, 8, 10, 12.",
+  "method": "Compare fast-growing terms against cubes 8, 27, 64, 125, 216, 343 to spot the -2n shortfall.",
+  "catch": "331 subtracts 12 again from 7^3 = 343 instead of subtracting 2 x 7 = 14.",
+  "wrong_options": {
+   "331": "repeating -12 from the previous step instead of -14",
+   "336": "subtracting n (7) instead of 2n (14) from 343",
+   "357": "adding 2 x 7 = 14 to 343 instead of subtracting it"
+  },
+  "family": "Number series",
+  "seconds_to_solve": 40,
+  "explanation": "For n = 2, 3, 4, 5, 6, 7, each term equals n^3 - 2n: 8-4 = 4, 27-6 = 21, 64-8 = 56, 125-10 = 115, 216-12 = 204, and 343-14 = 329.",
+  "check": "str(7 ** 3 - 2 * 7)"
+ },
+ {
+  "text": "Find the next number in the series: 3, 7, 11, 27, 47, ?",
+  "options": [
+   "85",
+   "99",
+   "101",
+   "103"
+  ],
+  "answer": "103",
+  "hint": "Check differences from twice the previous term: +1, -3, +5, -7.",
+  "method": "Compare every term against double the previous one to reveal alternating signed odd offsets.",
+  "catch": "85 subtracts 9 from 94 instead of flipping back to +9 after -7.",
+  "wrong_options": {
+   "85": "subtracting 9 instead of adding 9 after doubling 47",
+   "101": "adding 7 instead of 9 to 47 x 2 = 94",
+   "99": "repeating +5 instead of advancing to +9"
+  },
+  "family": "Number series",
+  "seconds_to_solve": 40,
+  "explanation": "Multiply each term by 2 and alternate adding and subtracting consecutive odd numbers (+1, -3, +5, -7, +9): 3x2+1 = 7, 7x2-3 = 11, 11x2+5 = 27, 27x2-7 = 47, and 47x2+9 = 103.",
+  "check": "str(47 * 2 + 9)"
+ },
+ {
+  "text": "Find the next number in the series: 3, 4, 8, 11, 23, 25, 68, ?",
+  "options": [
+   "51",
+   "53",
+   "78",
+   "203"
+  ],
+  "answer": "53",
+  "hint": "Follow only the 2nd, 4th, and 6th terms: 4, 11, 25.",
+  "method": "Separate odd and even indices when adjacent differences jump unpredictably.",
+  "catch": "203 applies the odd-position rule (68 x 3 - 1) to the 7th term instead of continuing the even-position rule from 25.",
+  "wrong_options": {
+   "203": "continuing from 68 (odd stream) instead of from 25 (even stream)",
+   "78": "multiplying 25 by 3 instead of 2 before adding 3",
+   "51": "using x2 + 1 instead of x2 + 3 on 25"
+  },
+  "family": "Number series",
+  "seconds_to_solve": 40,
+  "explanation": "Split into two alternating series: odd terms follow x3 - 1 (3, 8, 23, 68), while even terms follow x2 + 3 (4, 11, 25). The 8th term uses the even-position rule: 25 x 2 + 3 = 53.",
+  "check": "str(25 * 2 + 3)"
+ },
+ {
+  "text": "Six students Gauri, Harsh, Isha, Kunal, Meera and Nikhil sit in a row facing North. Three people sit between Gauri and Meera. Kunal sits immediately left of Gauri. Harsh sits immediately right of Isha, and Nikhil sits immediately left of Isha. Who sits second to the right of Gauri?",
+  "options": [
+   "Harsh",
+   "Isha",
+   "Kunal",
+   "Nikhil"
+  ],
+  "answer": "Isha",
+  "hint": "Only one arrangement of (K, G) and Meera leaves three consecutive open seats for Nikhil, Isha, and Harsh.",
+  "method": "Place the 3-person block (N, I, H) and the adjacent pair (K, G) around the 3-seat gap between Gauri and Meera.",
+  "catch": "Nikhil sits immediately right of Gauri (1 seat away) rather than second right.",
+  "wrong_options": {
+   "Nikhil": "stepping one seat right of Gauri instead of two seats right",
+   "Harsh": "stepping three seats right of Gauri instead of two",
+   "Kunal": "reversing left and right relative to Gauri"
+  },
+  "family": "Seating arrangement",
+  "seconds_to_solve": 45,
+  "explanation": "Nikhil, Isha, and Harsh form a contiguous trio (N, I, H), while Kunal immediately left of Gauri keeps Gauri off seat 1. Among 3-gap pairs (2, 6) and (5, 1), only Gauri at 2 and Meera at 6 leaves 3 open adjacent spots (3, 4, 5) for N, I, H, placing Isha second right of Gauri.",
+  "check": "[a for a in itertools.permutations(('Gauri','Harsh','Isha','Kunal','Meera','Nikhil')) if abs(a.index('Gauri')-a.index('Meera'))==4 and a.index('Kunal')==a.index('Gauri')-1 and a.index('Harsh')==a.index('Isha')+1 and a.index('Nikhil')==a.index('Isha')-1][0][3]"
+ },
+ {
+  "text": "Six friends Aarav, Charu, Deepak, Eknath, Falguni and Hitesh sit in a circle facing the centre. Deepak sits next to Aarav. Falguni sits immediately left of Deepak. Charu sits second to the right of Aarav, and Hitesh does not sit next to Aarav. Who sits second to the left of Falguni?",
+  "options": [
+   "Charu",
+   "Deepak",
+   "Eknath",
+   "Hitesh"
+  ],
+  "answer": "Charu",
+  "hint": "Notice Deepak cannot take seat 1 to Aarav's right because Falguni sits immediately to Deepak's left.",
+  "method": "Use the immediate-left clue on Deepak to reject seat 1, then avoid placing Hitesh beside Aarav.",
+  "catch": "Hitesh steps one place left from Falguni (4 -> 3) instead of two places left (4 -> 2).",
+  "wrong_options": {
+   "Eknath": "stepping three places left from Falguni instead of two places left",
+   "Deepak": "stepping three places right instead of two places left from Falguni",
+   "Hitesh": "stepping only one place left from Falguni"
+  },
+  "family": "Seating arrangement",
+  "seconds_to_solve": 45,
+  "explanation": "With Aarav at 0 (right = +1 mod 6): Charu is 2. Deepak next to Aarav cannot be 1 (Falguni immediately left would hit Aarav), so Deepak is 5 and Falguni is 4. Hitesh not next to Aarav takes 3, leaving 1 for Eknath; two places left of Falguni (4 - 2 = 2) is Charu.",
+  "check": "[t for a in itertools.permutations(('Charu','Deepak','Eknath','Falguni','Hitesh')) for t in [('Aarav',)+a] if (t.index('Deepak')-t.index('Aarav'))%6 in (1,5) and t.index('Falguni')==(t.index('Deepak')-1)%6 and t.index('Charu')==2 and (t.index('Hitesh')-t.index('Aarav'))%6 not in (1,5)][0][2]"
  }
 ]
