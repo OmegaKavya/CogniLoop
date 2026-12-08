@@ -21,15 +21,32 @@
         .privacy p { margin: 0 0 10px; }
         .privacy ul { padding-left: 20px; }
         .privacy a { color: var(--primary-ink); }
+        .privacy .nowrap { white-space: nowrap; }
         .privacy .meta { font-size: 0.85rem; color: var(--text-light); margin-bottom: 24px; }
     </style>
 </head>
 
 <body>
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="logo" style="text-decoration:none;display:flex;align-items:center;gap:10px;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--amber); flex-shrink: 0;" aria-hidden="true">
+                <path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4zm0 0c2 2.67 4 4 6 4a4 4 0 1 0 0-8c-2 0-4 1.33-6 4z"></path>
+            </svg>
+            CogniLoop
+        </a>
+        <div class="nav-links">
+            {% if session.get('user_id') %}
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            {% else %}
+            <a href="{{ url_for('login') }}">Log in</a>
+            <a href="{{ url_for('register') }}">Take part</a>
+            {% endif %}
+        </div>
+    </nav>
     <main class="privacy">
         <h1>Privacy and consent</h1>
         <p class="meta">CogniLoop is a research project by Kavya Aggarwal, an independent researcher.
-            Consent statement version {{ consent_version }}.</p>
+            Consent statement version <span class="nowrap">{{ consent_version }}</span>.</p>
 
         <h2>About the study</h2>
         <p>CogniLoop adapts the difficulty of your next quiz to how you answered the last one. The study asks whether
@@ -122,9 +139,14 @@
         <h2>Contact</h2>
         <p>For any question or request, email <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
 
+        {% if session.get('user_id') %}
+        <p><a href="{{ url_for('dashboard') }}">Back to your dashboard</a></p>
+        {% else %}
         <p><a href="{{ url_for('register') }}">Back to sign up</a></p>
+        {% endif %}
     </main>
 {% include "_footer.html" %}
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 </body>
 
 </html>
