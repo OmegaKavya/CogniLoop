@@ -22,7 +22,7 @@
     "UKGI",
     "UJEF",
     "SGAA",
-    "TJFH"
+    "SKGI"
    ],
    "answer": "UKGI",
    "note": "LAMP to MCPT moves the letters forward by 1, 2, 3, 4. Applying that to TIDE gives UKGI. UJEF moves every letter by 1, SGAA moves backward, and TJFH starts the shifts at 0.",
@@ -134,7 +134,7 @@
     "8-18-14-7",
     "8-9-14-20",
     "8-18-14-20",
-    "8-17-14-6"
+    "8-17-14-7"
    ],
    "answer": "8-18-14-7",
    "note": "Letters in odd places keep their alphabet position; letters in even places are counted from Z (27 minus the position). HINT gives 8, 27 - 9 = 18, 14, 27 - 20 = 7. 8-9-14-20 uses plain positions, 8-18-14-20 reverses only the second letter, and 8-17-14-6 counts from Z as 26 minus the position.",
@@ -164,7 +164,7 @@
     "SQSI",
     "SPQF",
     "QMMA",
-    "RPRH"
+    "QQSI"
    ],
    "answer": "SQSI",
    "note": "BAND to CCQH moves the letters forward by 1, 2, 3, 4. Applying that to ROPE gives SQSI. SPQF moves every letter by 1, QMMA moves backward, and RPRH starts the shifts at 0.",
@@ -274,7 +274,7 @@
    "text": "If GAME is coded 20-1-14-5 and FLAT is coded 21-12-26-20, how is GOLD coded?",
    "options": [
     "20-15-15-4",
-    "7-15-12-4",
+    "20-15-15-23",
     "7-12-12-23",
     "19-15-14-4"
    ],

@@ -108,6 +108,15 @@ def test_the_forms_are_matched_and_recomputed():
     assert not {i["text"] for i in a} & {i["text"] for i in b}
 
 
+def test_no_option_set_gives_the_answer_away():
+    """Checking one position of a code, or spotting the only square, must
+    never settle a question (rules in tests/lr_rules.py)."""
+    from lr_rules import giveaways
+    served = [q for pool in POOLS.values() for q in pool] + probe_form("lr", "A") + probe_form("lr", "B")
+    found = [(q["text"][:60], reason) for q in served for reason in giveaways(q)]
+    assert not found, found[:5]
+
+
 def test_families_fall_in_the_topics_own_lessons():
     assert family_of({"family": "Direction sense", "text": "x"}, "lr") == ("Direction sense", 2)
     # An unlabelled reasoning question is not guessed at with the aptitude rules.

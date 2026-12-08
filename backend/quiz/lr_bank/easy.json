@@ -244,7 +244,7 @@
  {
   "text": "Complete the analogy: ACE : CEG :: MOQ : ?",
   "options": [
-   "NPR",
+   "OPS",
    "OQS",
    "OQT",
    "PRT"
@@ -252,11 +252,11 @@
   "answer": "OQS",
   "hint": "Compare A to C, C to E and E to G.",
   "method": "Apply the uniform +2 shift to every letter position in the new group.",
-  "catch": "NPR shifts M, O and Q forward by only +1 instead of +2.",
+  "catch": "OQT comes from shifting the third letter Q by +3 instead of +2.",
   "wrong_options": {
-   "NPR": "shifting each letter by +1 instead of +2",
    "OQT": "shifting the third letter Q by +3 instead of +2",
-   "PRT": "shifting each letter by +3 instead of +2"
+   "PRT": "shifting each letter by +3 instead of +2",
+   "OPS": "the 2nd letter should be Q, not P: that comes from shifting each letter by +1 instead of +2"
   },
   "family": "Analogies",
   "seconds_to_solve": 20,
@@ -289,9 +289,9 @@
   "text": "Complete the analogy: KLM : MLK :: PQR : ?",
   "options": [
    "PRQ",
-   "QPR",
+   "PQP",
    "RQP",
-   "STU"
+   "RQU"
   ],
   "answer": "RQP",
   "hint": "Read the letters of MLK from right to left.",
@@ -299,8 +299,8 @@
   "catch": "PRQ swaps only the last two letters instead of reversing the full three-letter group.",
   "wrong_options": {
    "PRQ": "swapping only the last two letters instead of reversing all three",
-   "QPR": "swapping only the first two letters instead of reversing all three",
-   "STU": "advancing alphabetically by +3 instead of reversing"
+   "PQP": "the 1st letter should be R, not P: that comes from swapping only the last two letters instead of reversing all three",
+   "RQU": "the 3rd letter should be P, not U: that comes from advancing alphabetically by +3 instead of reversing"
   },
   "family": "Analogies",
   "seconds_to_solve": 15,
@@ -1190,7 +1190,7 @@
  {
   "text": "In a certain code, RAMA is written as SBNB. How is SITA written in that code?",
   "options": [
-   "RHSZ",
+   "RHSB",
    "UKVC",
    "TJUB",
    "TJUC"
@@ -1198,11 +1198,11 @@
   "answer": "TJUB",
   "hint": "Compare each letter of RAMA with the letter at the same position in SBNB.",
   "method": "Find the fixed alphabet shift from word to code and apply it to each letter of the new word.",
-  "catch": "RHSZ shifts each letter backward by 1 instead of forward by 1.",
+  "catch": "TJUC comes from shifting the last letter forward by 2 instead of 1.",
   "wrong_options": {
-   "RHSZ": "shifting each letter backward by 1 instead of forward by 1",
+   "TJUC": "shifting the last letter forward by 2 instead of 1",
    "UKVC": "shifting each letter forward by 2 instead of 1",
-   "TJUC": "shifting the last letter forward by 2 instead of 1"
+   "RHSB": "the 1st, 2nd and 3rd letters should be T, J and U, not R, H and S: those come from shifting each letter backward by 1 instead of forward by 1"
   },
   "family": "Letter coding",
   "seconds_to_solve": 15,
@@ -1215,7 +1215,7 @@
    "EFWB",
    "FGXC",
    "FGWC",
-   "GHYD"
+   "GHXD"
   ],
   "answer": "FGXC",
   "hint": "Count the steps from K to M and A to C.",
@@ -1223,8 +1223,8 @@
   "catch": "EFWB moves each letter forward by only 1 place instead of 2.",
   "wrong_options": {
    "EFWB": "shifting each letter by +1 instead of +2",
-   "GHYD": "shifting each letter by +3 instead of +2",
-   "FGWC": "shifting V by +1 instead of +2"
+   "FGWC": "shifting V by +1 instead of +2",
+   "GHXD": "the 1st, 2nd and 4th letters should be F, G and C, not G, H and D: those come from shifting each letter by +3 instead of +2"
   },
   "family": "Letter coding",
   "seconds_to_solve": 15,
@@ -1236,17 +1236,17 @@
   "options": [
    "WDTX",
    "WDUX",
-   "VCTW",
+   "XEUY",
    "XEVY"
   ],
   "answer": "WDUX",
   "hint": "Count how many steps forward M moves to reach P.",
   "method": "Find the constant letter shift from word to code and apply it letter by letter.",
-  "catch": "VCTW shifts every letter of TARU by +2 instead of +3.",
+  "catch": "WDTX comes from shifting R by +2 instead of +3.",
   "wrong_options": {
-   "VCTW": "shifting each letter by +2 instead of +3",
+   "WDTX": "shifting R by +2 instead of +3",
    "XEVY": "shifting each letter by +4 instead of +3",
-   "WDTX": "shifting R by +2 instead of +3"
+   "XEUY": "the 1st, 2nd and 4th letters should be W, D and X, not X, E and Y: those come from shifting each letter by +4 instead of +3"
   },
   "family": "Letter coding",
   "seconds_to_solve": 15,
@@ -1258,17 +1258,17 @@
   "options": [
    "QBUH",
    "PYTG",
-   "SBWJ",
+   "PZTH",
    "QZUH"
   ],
   "answer": "QZUH",
   "hint": "Notice P moves backward to O, and wrapping past A reaches Z.",
   "method": "Check whether the shift goes forward or backward, then step every letter modulo 26.",
-  "catch": "SBWJ shifts RAVI forward by +1 instead of backward by -1.",
+  "catch": "PYTG comes from stepping backward by 2 instead of 1.",
   "wrong_options": {
-   "SBWJ": "shifting forward by +1 instead of backward by -1",
    "PYTG": "stepping backward by 2 instead of 1",
-   "QBUH": "stepping A forward to B instead of wrapping back to Z"
+   "QBUH": "stepping A forward to B instead of wrapping back to Z",
+   "PZTH": "the 1st and 3rd letters should be Q and U, not P and T: those come from stepping backward by 2 instead of 1"
   },
   "family": "Letter coding",
   "seconds_to_solve": 15,
@@ -1280,7 +1280,7 @@
   "options": [
    "FYPG",
    "GZQH",
-   "EXOF",
+   "FYPH",
    "FAPG"
   ],
   "answer": "FYPG",
@@ -1288,9 +1288,9 @@
   "method": "Subtract the fixed alphabet step modulo 26 from every letter of the target word.",
   "catch": "GZQH steps each letter back by only 1 place instead of 2.",
   "wrong_options": {
+   "FAPG": "wrapping A to A instead of Y when stepping back 2",
    "GZQH": "stepping each letter back by 1 instead of 2",
-   "EXOF": "stepping each letter back by 3 instead of 2",
-   "FAPG": "wrapping A to A instead of Y when stepping back 2"
+   "FYPH": "the 4th letter should be G, not H: that comes from stepping each letter back by 1 instead of 2"
   },
   "family": "Letter coding",
   "seconds_to_solve": 20,
@@ -1303,16 +1303,16 @@
    "AHKRE",
    "AHKER",
    "AKEHR",
-   "AREKH"
+   "AHEER"
   ],
   "answer": "AHKER",
   "hint": "Read LINA backward from right to left.",
   "method": "Reverse the entire order of letters from last to first.",
-  "catch": "AREKH moves only the last letter A to the front instead of reversing all five letters.",
+  "catch": "AHKRE comes from swapping the first two letters of the original at the end.",
   "wrong_options": {
+   "AHKRE": "swapping the first two letters of the original at the end",
    "AKEHR": "swapping outer letters while scrambling the middle letters",
-   "AREKH": "rotating only the last letter to the front instead of full reversal",
-   "AHKRE": "swapping the first two letters of the original at the end"
+   "AHEER": "the 3rd letter should be K, not E: that comes from swapping outer letters while scrambling the middle letters"
   },
   "family": "Letter coding",
   "seconds_to_solve": 15,
@@ -1323,7 +1323,7 @@
   "text": "In a certain code, MORA is written as OMAR. How is NEHA written in that code?",
   "options": [
    "ENAH",
-   "AHEN",
+   "HAAH",
    "HANE",
    "ENHA"
   ],
@@ -1332,9 +1332,9 @@
   "method": "Pair up adjacent letters and swap within each pair.",
   "catch": "ENHA swaps the first pair N and E correctly but forgets to swap H and A.",
   "wrong_options": {
-   "AHEN": "reversing the entire word instead of swapping adjacent pairs",
+   "ENHA": "swapping only the first pair and leaving the second pair unchanged",
    "HANE": "swapping the two two-letter halves instead of letters inside each pair",
-   "ENHA": "swapping only the first pair and leaving the second pair unchanged"
+   "HAAH": "the 1st and 2nd letters should be E and N, not H and A: those come from swapping the two two-letter halves instead of letters inside each pair"
   },
   "family": "Letter coding",
   "seconds_to_solve": 15,
@@ -1344,19 +1344,19 @@
  {
   "text": "In a code, MONU is written as OQPW. Which word is written as RCVK in that code?",
   "options": [
-   "TEXM",
-   "QBUJ",
+   "OASI",
+   "PBTI",
    "PATI",
    "OZSH"
   ],
   "answer": "PATI",
   "hint": "Notice you are given the coded word and must work backward.",
   "method": "Find the forward encoding shift first, then reverse it to decode the given code word.",
-  "catch": "TEXM shifts RCVK forward by +2 instead of decoding backward by -2.",
+  "catch": "OZSH comes from stepping backward by 3 instead of 2.",
   "wrong_options": {
-   "TEXM": "encoding forward by +2 instead of decoding backward by -2",
-   "QBUJ": "stepping backward by 1 instead of 2",
-   "OZSH": "stepping backward by 3 instead of 2"
+   "OZSH": "stepping backward by 3 instead of 2",
+   "OASI": "the 1st and 3rd letters should be P and T, not O and S: those come from stepping backward by 3 instead of 2",
+   "PBTI": "the 2nd letter should be A, not B: that comes from stepping backward by 1 instead of 2"
   },
   "family": "Letter coding",
   "seconds_to_solve": 20,
@@ -1367,7 +1367,7 @@
   "text": "In a code, ARUN is written as XORK. Which word is written as OXSF in that code?",
   "options": [
    "LUPC",
-   "QZUH",
+   "RAPC",
    "RBVI",
    "RAVI"
   ],
@@ -1377,8 +1377,8 @@
   "catch": "LUPC steps OXSF backward by 3 instead of reversing the -3 shift with +3.",
   "wrong_options": {
    "LUPC": "applying -3 again instead of reversing it with +3",
-   "QZUH": "moving forward by +2 instead of +3",
-   "RBVI": "miswrapping X + 3 to B instead of A"
+   "RBVI": "miswrapping X + 3 to B instead of A",
+   "RAPC": "the 3rd and 4th letters should be V and I, not P and C: those come from applying -3 again instead of reversing it with +3"
   },
   "family": "Letter coding",
   "seconds_to_solve": 25,
@@ -1388,7 +1388,7 @@
  {
   "text": "In a certain code, YASH is written as CEWL. How is ZOYA written in that code?",
   "options": [
-   "CRBD",
+   "DSCF",
    "DSCE",
    "ETDF",
    "CSBE"
@@ -1396,11 +1396,11 @@
   "answer": "DSCE",
   "hint": "Count 4 letters past Y, wrapping past Z to A, B and C.",
   "method": "Shift every letter forward modulo 26 so Z wraps around to A.",
-  "catch": "CRBD shifts every letter by +3 instead of +4.",
+  "catch": "CSBE comes from miscounting Z + 4 as C and Y + 4 as B.",
   "wrong_options": {
-   "CRBD": "shifting each letter by +3 instead of +4",
+   "CSBE": "miscounting Z + 4 as C and Y + 4 as B",
    "ETDF": "shifting each letter by +5 instead of +4",
-   "CSBE": "miscounting Z + 4 as C and Y + 4 as B"
+   "DSCF": "the 4th letter should be E, not F: that comes from shifting each letter by +5 instead of +4"
   },
   "family": "Letter coding",
   "seconds_to_solve": 20,
@@ -1412,7 +1412,7 @@
   "options": [
    "WIEP",
    "XJFQ",
-   "VHDO",
+   "WIFP",
    "XIEP"
   ],
   "answer": "WIEP",
@@ -1420,9 +1420,9 @@
   "method": "Subtract the fixed alphabet step modulo 26 so stepping past A wraps around to Z.",
   "catch": "XJFQ steps every letter back by 3 instead of 4.",
   "wrong_options": {
+   "XIEP": "wrapping A - 4 to X instead of W",
    "XJFQ": "stepping each letter back by 3 instead of 4",
-   "VHDO": "stepping each letter back by 5 instead of 4",
-   "XIEP": "wrapping A - 4 to X instead of W"
+   "WIFP": "the 3rd letter should be E, not F: that comes from stepping each letter back by 3 instead of 4"
   },
   "family": "Letter coding",
   "seconds_to_solve": 20,
@@ -1433,7 +1433,7 @@
   "text": "In a certain code, RAJU is written as JURA. How is DIVA written in that code?",
   "options": [
    "AVDI",
-   "AVID",
+   "VADV",
    "VADI",
    "IDAV"
   ],
@@ -1442,9 +1442,9 @@
   "method": "Split the word into two halves and place the second half before the first.",
   "catch": "IDAV swaps letters inside each pair instead of swapping the two two-letter halves.",
   "wrong_options": {
-   "AVID": "reversing all four letters instead of keeping each half intact",
+   "AVDI": "reversing the moved second half to AV instead of VA",
    "IDAV": "swapping adjacent letters inside each pair instead of whole halves",
-   "AVDI": "reversing the moved second half to AV instead of VA"
+   "VADV": "the 4th letter should be I, not V: that comes from swapping adjacent letters inside each pair instead of whole halves"
   },
   "family": "Letter coding",
   "seconds_to_solve": 15,
@@ -1454,7 +1454,7 @@
  {
   "text": "In a certain code, ANIL is written as FSNQ. How is OMAR written in that code?",
   "options": [
-   "SQEV",
+   "URGW",
    "TRFW",
    "USGX",
    "TQFW"
@@ -1462,11 +1462,11 @@
   "answer": "TRFW",
   "hint": "Count how many steps turn A into F and N into S.",
   "method": "Count the uniform forward shift on every letter and apply it to the new word.",
-  "catch": "SQEV shifts each letter forward by +4 instead of +5.",
+  "catch": "TQFW comes from shifting M by +4 instead of +5.",
   "wrong_options": {
-   "SQEV": "shifting each letter by +4 instead of +5",
+   "TQFW": "shifting M by +4 instead of +5",
    "USGX": "shifting each letter by +6 instead of +5",
-   "TQFW": "shifting M by +4 instead of +5"
+   "URGW": "the 1st and 3rd letters should be T and F, not U and G: those come from shifting each letter by +6 instead of +5"
   },
   "family": "Letter coding",
   "seconds_to_solve": 20,
@@ -1479,7 +1479,7 @@
    "AVITAK",
    "AKAVIT",
    "ATIVAK",
-   "VITAKA"
+   "AVATAT"
   ],
   "answer": "AVITAK",
   "hint": "Watch where the starting letter D of DEEPAK lands in EEPAKD.",
@@ -1488,7 +1488,7 @@
   "wrong_options": {
    "AKAVIT": "moving the last letter to the front instead of first letter to end",
    "ATIVAK": "reversing the entire word instead of rotating left by one letter",
-   "VITAKA": "moving the first two letters to the end instead of only the first letter"
+   "AVATAT": "the 3rd and 6th letters should be I and K, not A and T: those come from moving the last letter to the front instead of first letter to end"
   },
   "family": "Letter coding",
   "seconds_to_solve": 15,
@@ -1500,7 +1500,7 @@
   "options": [
    "CEPW",
    "BDOV",
-   "ACNU",
+   "CEPV",
    "BDOW"
   ],
   "answer": "BDOV",
@@ -1508,9 +1508,9 @@
   "method": "Subtract the fixed alphabet step modulo 26 from every letter of the target word.",
   "catch": "CEPW steps each letter back by 4 instead of 5.",
   "wrong_options": {
+   "BDOW": "wrapping A - 5 to W instead of V",
    "CEPW": "stepping each letter back by 4 instead of 5",
-   "ACNU": "stepping each letter back by 6 instead of 5",
-   "BDOW": "wrapping A - 5 to W instead of V"
+   "CEPV": "the 1st, 2nd and 3rd letters should be B, D and O, not C, E and P: those come from stepping each letter back by 4 instead of 5"
   },
   "family": "Letter coding",
   "seconds_to_solve": 20,
@@ -1697,18 +1697,18 @@
   "text": "Find the next group in the series: ABC, EFG, IJK, MNO, ?",
   "options": [
    "OPQ",
-   "PQR",
+   "ORQ",
    "QRS",
-   "RST"
+   "QSS"
   ],
   "answer": "QRS",
   "hint": "Look at which letter sits between C and E, and between G and I.",
   "method": "Skip one gap letter after the previous block and list the next three consecutive letters.",
-  "catch": "PQR continues right after O without skipping the gap letter P.",
+  "catch": "OPQ comes from reusing O from MNO instead of skipping P.",
   "wrong_options": {
    "OPQ": "reusing O from MNO instead of skipping P",
-   "PQR": "forgetting to skip the gap letter P after MNO",
-   "RST": "skipping two letters P and Q instead of only P"
+   "ORQ": "the 1st and 3rd letters should be Q and S, not O and Q: those come from reusing O from MNO instead of skipping P",
+   "QSS": "the 2nd letter should be R, not S: that comes from skipping two letters P and Q instead of only P"
   },
   "family": "Letter series",
   "seconds_to_solve": 15,
@@ -1762,7 +1762,7 @@
  {
   "text": "Find the next group in the series: ZYX, WVU, TSR, QPO, ?",
   "options": [
-   "MLK",
+   "OML",
    "NMK",
    "NML",
    "ONM"
@@ -1770,11 +1770,11 @@
   "answer": "NML",
   "hint": "Read the letters backward continuously from Z down to O.",
   "method": "Continue reversing consecutive three-letter blocks immediately below the last letter.",
-  "catch": "MLK skips the letter N below O instead of continuing straight from N.",
+  "catch": "NMK comes from skipping L between M and K.",
   "wrong_options": {
-   "MLK": "skipping N below O instead of starting with N",
    "NMK": "skipping L between M and K",
-   "ONM": "reusing O from QPO instead of continuing to N"
+   "ONM": "reusing O from QPO instead of continuing to N",
+   "OML": "the 1st letter should be N, not O: that comes from reusing O from QPO instead of continuing to N"
   },
   "family": "Letter series",
   "seconds_to_solve": 15,
@@ -2115,18 +2115,18 @@
   "text": "If 1 = Z, 2 = Y, ..., 26 = A, so ZOO is coded as 1 12 12, how is BOX coded?",
   "options": [
    "2 15 24",
-   "24 11 2",
+   "2 12 3",
    "25 12 3",
    "25 15 3"
   ],
   "answer": "25 12 3",
   "hint": "Remember that B is 2nd from A, O is 15th and X is 24th.",
   "method": "Convert each letter via 27 minus its forward position and list them separated by spaces.",
-  "catch": "24 11 2 subtracts forward positions from 26 instead of 27.",
+  "catch": "2 15 24 comes from using forward A = 1 positions instead of reverse Z = 1.",
   "wrong_options": {
    "2 15 24": "using forward A = 1 positions instead of reverse Z = 1",
-   "24 11 2": "subtracting each forward position from 26 instead of 27",
-   "25 15 3": "leaving the middle letter O as forward 15 instead of reverse 12"
+   "25 15 3": "leaving the middle letter O as forward 15 instead of reverse 12",
+   "2 12 3": "the 1st number should be 25, not 2: that comes from using forward A = 1 positions instead of reverse Z = 1"
   },
   "family": "Number coding",
   "seconds_to_solve": 20,
@@ -2220,28 +2220,6 @@
   "seconds_to_solve": 20,
   "explanation": "The gaps between terms are 3, 5, 7 and 9, increasing by 2 each step. Adding 11 to 30 gives 41.",
   "check": "str((lambda a: a[-1] + (a[-1] - a[-2]) + ((a[-1] - a[-2]) - (a[-2] - a[-3])))([6, 9, 14, 21, 30]))"
- },
- {
-  "text": "Find the next number in the series: 4, 12, 36, 108, ?",
-  "options": [
-   "180",
-   "216",
-   "324",
-   "432"
-  ],
-  "answer": "324",
-  "hint": "Check the ratio between consecutive terms.",
-  "method": "Divide adjacent terms to find the constant multiplier and apply it to the last term.",
-  "catch": "180 adds the previous gap of 72 to 108 instead of multiplying by 3.",
-  "wrong_options": {
-   "180": "adding the last difference 72 to 108 instead of tripling",
-   "216": "doubling 108 instead of tripling it",
-   "432": "multiplying 108 by 4 instead of 3"
-  },
-  "family": "Number series",
-  "seconds_to_solve": 15,
-  "explanation": "Each term is 3 times the term before it. Multiplying 108 by 3 gives 324.",
-  "check": "str((lambda a: a[-1] * (a[1] // a[0]))([4, 12, 36, 108]))"
  },
  {
   "text": "Find the next number in the series: 480, 240, 120, 60, ?",
@@ -3742,10 +3720,10 @@
  {
   "text": "In a certain code, MAT is written as OCV. How is RAJ written in that code?",
   "options": [
-   "PYH",
+   "SCL",
    "SBK",
    "TCL",
-   "UDM"
+   "TDL"
   ],
   "answer": "TCL",
   "hint": "Find the shift from the first letters of the example.",
@@ -3753,8 +3731,8 @@
   "catch": "SBK comes from shifting 1 instead of 2.",
   "wrong_options": {
    "SBK": "shifting 1 instead of 2",
-   "UDM": "shifting 3 instead of 2",
-   "PYH": "shifting back instead of forward"
+   "SCL": "the 1st letter should be T, not S: that comes from shifting 1 instead of 2",
+   "TDL": "the 2nd letter should be C, not D: that comes from shifting 3 instead of 2"
   },
   "family": "Letter coding",
   "seconds_to_solve": 25,
@@ -3767,16 +3745,16 @@
    "NCL",
    "ODM",
    "ODN",
-   "QFO"
+   "OCM"
   ],
   "answer": "ODM",
   "hint": "Find the shift from the first letters of the example.",
   "method": "Compare one letter pair in the example and apply that shift to every letter.",
-  "catch": "QFO comes from shifting forward instead of back.",
+  "catch": "NCL comes from shifting back 2 instead of 1.",
   "wrong_options": {
-   "QFO": "shifting forward instead of back",
    "NCL": "shifting back 2 instead of 1",
-   "ODN": "leaving the last letter unshifted"
+   "ODN": "leaving the last letter unshifted",
+   "OCM": "the 2nd letter should be D, not C: that comes from shifting back 2 instead of 1"
   },
   "family": "Letter coding",
   "seconds_to_solve": 25,
@@ -3789,7 +3767,7 @@
    "HKV",
    "ILV",
    "ILW",
-   "JMX"
+   "IMW"
   ],
   "answer": "ILW",
   "hint": "Find the shift from the first letters of the example.",
@@ -3797,8 +3775,8 @@
   "catch": "HKV comes from shifting 2 instead of 3.",
   "wrong_options": {
    "HKV": "shifting 2 instead of 3",
-   "JMX": "shifting 4 instead of 3",
-   "ILV": "shifting the last letter by only 2"
+   "ILV": "shifting the last letter by only 2",
+   "IMW": "the 2nd letter should be L, not M: that comes from shifting 4 instead of 3"
   },
   "family": "Letter coding",
   "seconds_to_solve": 25,
@@ -3808,7 +3786,7 @@
  {
   "text": "In a certain code, CAB is written as GEF. How is TOP written in that code?",
   "options": [
-   "WRS",
+   "WST",
    "XST",
    "XSU",
    "YTU"
@@ -3816,11 +3794,11 @@
   "answer": "XST",
   "hint": "Find the shift from the first letters of the example.",
   "method": "Compare one letter pair in the example and apply that shift to every letter.",
-  "catch": "WRS comes from shifting 3 instead of 4.",
+  "catch": "XSU comes from shifting the last letter by 5.",
   "wrong_options": {
-   "WRS": "shifting 3 instead of 4",
+   "XSU": "shifting the last letter by 5",
    "YTU": "shifting 5 instead of 4",
-   "XSU": "shifting the last letter by 5"
+   "WST": "the 1st letter should be X, not W: that comes from shifting 3 instead of 4"
   },
   "family": "Letter coding",
   "seconds_to_solve": 25,
@@ -3832,7 +3810,7 @@
   "options": [
    "FMR",
    "FMS",
-   "GNS",
+   "JQR",
    "JQV"
   ],
   "answer": "FMR",
@@ -3840,9 +3818,9 @@
   "method": "Compare one letter pair in the example and apply that shift to every letter.",
   "catch": "JQV comes from shifting forward instead of back.",
   "wrong_options": {
+   "FMS": "shifting the last letter back only 1",
    "JQV": "shifting forward instead of back",
-   "GNS": "shifting back 1 instead of 2",
-   "FMS": "shifting the last letter back only 1"
+   "JQR": "the 1st and 2nd letters should be F and M, not J and Q: those come from shifting forward instead of back"
   },
   "family": "Letter coding",
   "seconds_to_solve": 25,
@@ -3918,7 +3896,7 @@
  {
   "text": "Find the next group in the series: ABC, DEF, GHI, JKL, ?",
   "options": [
-   "LMN",
+   "LNO",
    "MNO",
    "MNP",
    "NOP"
@@ -3928,9 +3906,9 @@
   "method": "Count the same skip between letters and apply it once more.",
   "catch": "NOP comes from skipping a letter between groups.",
   "wrong_options": {
+   "MNP": "skipping a letter inside the group",
    "NOP": "skipping a letter between groups",
-   "LMN": "overlapping with the last letter of JKL",
-   "MNP": "skipping a letter inside the group"
+   "LNO": "the 1st letter should be M, not L: that comes from overlapping with the last letter of JKL"
   },
   "family": "Letter series",
   "seconds_to_solve": 20,
@@ -5938,19 +5916,19 @@
  {
   "text": "Each letter is coded by its row number and then its column number, two digits per letter. Rows are counted from the top, columns from the left. How is TEA coded?",
   "options": [
-   "13 44 41",
+   "43 24 21",
    "53 24 21",
    "43 34 31",
-   "35 42 12"
+   "53 34 31"
   ],
   "answer": "53 24 21",
   "hint": "Find the first letter and read its row number from the edge.",
   "method": "Locate each letter, then write its row number then its column number.",
-  "catch": "35 42 12 comes from writing the column number before the row number.",
+  "catch": "43 34 31 comes from reading each row number one too far along.",
   "wrong_options": {
-   "35 42 12": "writing the column number before the row number",
-   "13 44 41": "counting the rows from the bottom instead of the top",
-   "43 34 31": "reading each row number one too far along"
+   "43 34 31": "reading each row number one too far along",
+   "43 24 21": "the 1st number should be 53, not 43: that comes from reading each row number one too far along",
+   "53 34 31": "the 2nd and 3rd numbers should be 24 and 21, not 34 and 31: those come from reading each row number one too far along"
   },
   "family": "Number coding",
   "seconds_to_solve": 25,
@@ -6001,7 +5979,7 @@
  {
   "text": "Each letter is coded by its row number and then its column number, two digits per letter. Rows are counted from the top, columns from the left. How is FAN coded?",
   "options": [
-   "45 23 52",
+   "53 13 42",
    "35 53 22",
    "53 31 24",
    "35 13 42"
@@ -6011,9 +5989,9 @@
   "method": "Locate each letter, then write its row number then its column number.",
   "catch": "53 31 24 comes from writing the column number before the row number.",
   "wrong_options": {
-   "53 31 24": "writing the column number before the row number",
    "35 53 22": "counting the rows from the bottom instead of the top",
-   "45 23 52": "reading each row number one too far along"
+   "53 31 24": "writing the column number before the row number",
+   "53 13 42": "the 1st number should be 35, not 53: that comes from writing the column number before the row number"
   },
   "family": "Number coding",
   "seconds_to_solve": 25,
@@ -6064,7 +6042,7 @@
  {
   "text": "Each letter is coded by its row number and then its column number, two digits per letter. Rows are counted from the top, columns from the left. How is LAM coded?",
   "options": [
-   "31 21 24",
+   "41 41 14",
    "41 11 14",
    "11 41 44",
    "14 11 41"
@@ -6074,9 +6052,9 @@
   "method": "Locate each letter, then write its row number then its column number.",
   "catch": "14 11 41 comes from writing the column number before the row number.",
   "wrong_options": {
-   "14 11 41": "writing the column number before the row number",
    "11 41 44": "counting the rows from the bottom instead of the top",
-   "31 21 24": "reading each row number one too far along"
+   "14 11 41": "writing the column number before the row number",
+   "41 41 14": "the 2nd number should be 11, not 41: that comes from counting the rows from the bottom instead of the top"
   },
   "family": "Number coding",
   "seconds_to_solve": 25,
@@ -6127,16 +6105,16 @@
    "51 32 52",
    "11 23 21",
    "15 23 25",
-   "14 24 24"
+   "15 32 25"
   ],
   "answer": "15 23 25",
   "hint": "Find the first letter and read its column number from the edge.",
   "method": "Locate each letter, then write its column number then its row number.",
   "catch": "51 32 52 comes from writing the row number before the column number.",
   "wrong_options": {
-   "51 32 52": "writing the row number before the column number",
    "11 23 21": "counting the rows from the bottom instead of the top",
-   "14 24 24": "reading each row number one too far along"
+   "51 32 52": "writing the row number before the column number",
+   "15 32 25": "the 2nd number should be 23, not 32: that comes from writing the row number before the column number"
   },
   "family": "Number coding",
   "seconds_to_solve": 25,
@@ -6190,16 +6168,16 @@
    "14 52 45",
    "13 55 42",
    "13 51 44",
-   "31 15 44"
+   "14 51 44"
   ],
   "answer": "13 51 44",
   "hint": "Find the first letter and read its column number from the edge.",
   "method": "Locate each letter, then write its column number then its row number.",
-  "catch": "31 15 44 comes from writing the row number before the column number.",
+  "catch": "13 55 42 comes from counting the rows from the bottom instead of the top.",
   "wrong_options": {
-   "31 15 44": "writing the row number before the column number",
    "13 55 42": "counting the rows from the bottom instead of the top",
-   "14 52 45": "reading each row number one too far along"
+   "14 52 45": "reading each row number one too far along",
+   "14 51 44": "the 1st number should be 13, not 14: that comes from reading each row number one too far along"
   },
   "family": "Number coding",
   "seconds_to_solve": 25,
@@ -6251,7 +6229,7 @@
   "text": "Each letter is coded by its column number and then its row number, two digits per letter. Rows are counted from the top, columns from the left. How is BAG coded?",
   "options": [
    "22 23 61",
-   "24 23 63",
+   "23 23 64",
    "32 22 46",
    "23 22 64"
   ],
@@ -6260,9 +6238,9 @@
   "method": "Locate each letter, then write its column number then its row number.",
   "catch": "32 22 46 comes from writing the row number before the column number.",
   "wrong_options": {
-   "32 22 46": "writing the row number before the column number",
    "22 23 61": "counting the rows from the bottom instead of the top",
-   "24 23 63": "reading each row number one too far along"
+   "32 22 46": "writing the row number before the column number",
+   "23 23 64": "the 2nd number should be 22, not 23: that comes from counting the rows from the bottom instead of the top"
   },
   "family": "Number coding",
   "seconds_to_solve": 25,
@@ -6313,16 +6291,16 @@
    "FNB",
    "UBD",
    "RNB",
-   "DXC"
+   "FBD"
   ],
   "answer": "FNB",
   "hint": "Find the first letter in the grid and look at its neighbour in the stated direction.",
   "method": "Find each letter in the grid, then move one cell in the stated direction, wrapping at the edge.",
   "catch": "UBD comes from moving up instead of down.",
   "wrong_options": {
-   "UBD": "moving up instead of down",
    "RNB": "stopping at the edge instead of wrapping round",
-   "DXC": "moving right instead of down"
+   "UBD": "moving up instead of down",
+   "FBD": "the 2nd and 3rd letters should be N and B, not B and D: those come from moving up instead of down"
   },
   "family": "Letter coding",
   "seconds_to_solve": 25,
@@ -6376,16 +6354,16 @@
    "FSR",
    "SWA",
    "RSR",
-   "TPC"
+   "FSA"
   ],
   "answer": "FSR",
   "hint": "Find the first letter in the grid and look at its neighbour in the stated direction.",
   "method": "Find each letter in the grid, then move one cell in the stated direction, wrapping at the edge.",
-  "catch": "TPC comes from moving left instead of right.",
+  "catch": "RSR comes from stopping at the edge instead of wrapping round.",
   "wrong_options": {
-   "TPC": "moving left instead of right",
    "RSR": "stopping at the edge instead of wrapping round",
-   "SWA": "moving down instead of right"
+   "SWA": "moving down instead of right",
+   "FSA": "the 3rd letter should be R, not A: that comes from moving down instead of right"
   },
   "family": "Letter coding",
   "seconds_to_solve": 25,
@@ -6439,16 +6417,16 @@
    "LHRN",
    "LHVN",
    "SFEX",
-   "KNHT"
+   "LHVX"
   ],
   "answer": "LHVN",
   "hint": "Find the first letter in the grid and look at its neighbour in the stated direction.",
   "method": "Find each letter in the grid, then move one cell in the stated direction, wrapping at the edge.",
   "catch": "SFEX comes from moving up instead of down.",
   "wrong_options": {
-   "SFEX": "moving up instead of down",
    "LHRN": "stopping at the edge instead of wrapping round",
-   "KNHT": "moving right instead of down"
+   "SFEX": "moving up instead of down",
+   "LHVX": "the 4th letter should be N, not X: that comes from moving up instead of down"
   },
   "family": "Letter coding",
   "seconds_to_solve": 25,
@@ -6497,18 +6475,18 @@
   "text": "In the grid, each letter of a word is replaced by the letter directly to its right. The last column wraps round to the first. How is STAR coded?",
   "options": [
    "ONLY",
-   "CWYK",
+   "OLHV",
    "KTHR",
    "KLHV"
   ],
   "answer": "KLHV",
   "hint": "Find the first letter in the grid and look at its neighbour in the stated direction.",
   "method": "Find each letter in the grid, then move one cell in the stated direction, wrapping at the edge.",
-  "catch": "CWYK comes from moving left instead of right.",
+  "catch": "KTHR comes from stopping at the edge instead of wrapping round.",
   "wrong_options": {
-   "CWYK": "moving left instead of right",
    "KTHR": "stopping at the edge instead of wrapping round",
-   "ONLY": "moving down instead of right"
+   "ONLY": "moving down instead of right",
+   "OLHV": "the 1st letter should be K, not O: that comes from moving down instead of right"
   },
   "family": "Letter coding",
   "seconds_to_solve": 25,
@@ -6557,7 +6535,7 @@
   "text": "In the grid, each letter of a word is replaced by the letter directly below it. The bottom row wraps round to the top. How is BOX coded?",
   "options": [
    "OWN",
-   "MYI",
+   "IBN",
    "IBC",
    "IOC"
   ],
@@ -6566,9 +6544,9 @@
   "method": "Find each letter in the grid, then move one cell in the stated direction, wrapping at the edge.",
   "catch": "OWN comes from moving up instead of down.",
   "wrong_options": {
-   "OWN": "moving up instead of down",
    "IOC": "stopping at the edge instead of wrapping round",
-   "MYI": "moving right instead of down"
+   "OWN": "moving up instead of down",
+   "IBN": "the 3rd letter should be C, not N: that comes from moving up instead of down"
   },
   "family": "Letter coding",
   "seconds_to_solve": 25,
