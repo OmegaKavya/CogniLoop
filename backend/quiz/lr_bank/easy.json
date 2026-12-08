@@ -2178,50 +2178,6 @@
   "check": "str((lambda a: a[-1] + (a[1] - a[0]))([83, 74, 65, 56, 47]))"
  },
  {
-  "text": "Find the next number in the series: 5, 7, 11, 17, 25, ?",
-  "options": [
-   "33",
-   "34",
-   "35",
-   "37"
-  ],
-  "answer": "35",
-  "hint": "Write down the gap between each pair of adjacent numbers.",
-  "method": "Find the first differences, extend their constant change, and add to the last term.",
-  "catch": "33 repeats the previous +8 step instead of increasing the step to +10.",
-  "wrong_options": {
-   "33": "repeating the previous +8 step instead of adding +10",
-   "34": "increasing the step by 1 instead of 2",
-   "37": "adding 12 instead of 10 at the next step"
-  },
-  "family": "Number series",
-  "seconds_to_solve": 20,
-  "explanation": "The differences are +2, +4, +6 and +8, growing by 2 each time. Adding the next step 10 to 25 gives 35.",
-  "check": "str((lambda a: a[-1] + (a[-1] - a[-2]) + ((a[-1] - a[-2]) - (a[-2] - a[-3])))([5, 7, 11, 17, 25]))"
- },
- {
-  "text": "Find the next number in the series: 6, 9, 14, 21, 30, ?",
-  "options": [
-   "39",
-   "40",
-   "41",
-   "43"
-  ],
-  "answer": "41",
-  "hint": "Check how much the difference grows at each step.",
-  "method": "Subtract consecutive terms to spot the increasing odd gaps, then add the next gap.",
-  "catch": "39 repeats the last +9 gap instead of advancing to +11.",
-  "wrong_options": {
-   "39": "repeating the last +9 gap instead of advancing to +11",
-   "40": "adding +10 by increasing the gap by 1 instead of 2",
-   "43": "jumping ahead to +13 instead of +11"
-  },
-  "family": "Number series",
-  "seconds_to_solve": 20,
-  "explanation": "The gaps between terms are 3, 5, 7 and 9, increasing by 2 each step. Adding 11 to 30 gives 41.",
-  "check": "str((lambda a: a[-1] + (a[-1] - a[-2]) + ((a[-1] - a[-2]) - (a[-2] - a[-3])))([6, 9, 14, 21, 30]))"
- },
- {
   "text": "Find the next number in the series: 480, 240, 120, 60, ?",
   "options": [
    "0",
@@ -2242,50 +2198,6 @@
   "seconds_to_solve": 15,
   "explanation": "Each term is half of the term before it. Dividing 60 by 2 gives 30.",
   "check": "str((lambda a: a[-1] // (a[0] // a[1]))([480, 240, 120, 60]))"
- },
- {
-  "text": "Find the next number in the series: 16, 25, 36, 49, 64, ?",
-  "options": [
-   "79",
-   "80",
-   "81",
-   "100"
-  ],
-  "answer": "81",
-  "hint": "Check which whole numbers square to each term.",
-  "method": "Recognize consecutive squares and compute the next integer squared.",
-  "catch": "79 adds the previous gap of 15 to 64 instead of stepping up to 9 squared.",
-  "wrong_options": {
-   "79": "repeating the previous +15 difference instead of advancing to the next square",
-   "80": "subtracting 1 from 9 squared",
-   "100": "skipping 9 squared and computing 10 squared"
-  },
-  "family": "Number series",
-  "seconds_to_solve": 15,
-  "explanation": "These are consecutive squares: 4 squared through 8 squared. The next square is 9 squared = 81.",
-  "check": "str((lambda a: (math.isqrt(a[-1]) + 1) ** 2)([16, 25, 36, 49, 64]))"
- },
- {
-  "text": "Find the next number in the series: 1, 9, 25, 49, 81, ?",
-  "options": [
-   "100",
-   "113",
-   "121",
-   "144"
-  ],
-  "answer": "121",
-  "hint": "Take the square root of each term to see the pattern in the bases.",
-  "method": "Identify the sequence of squared odd bases, advance the base by 2, and square it.",
-  "catch": "100 squares 10 instead of continuing the odd bases to 11.",
-  "wrong_options": {
-   "100": "squaring the next integer 10 instead of skipping to the next odd base 11",
-   "113": "adding the previous +32 gap instead of squaring 11",
-   "144": "squaring 12 instead of 11"
-  },
-  "family": "Number series",
-  "seconds_to_solve": 20,
-  "explanation": "The terms are squares of consecutive odd numbers: 1, 3, 5, 7 and 9 squared. Next is 11 squared = 121.",
-  "check": "str((lambda a: (math.isqrt(a[-1]) + (math.isqrt(a[1]) - math.isqrt(a[0]))) ** 2)([1, 9, 25, 49, 81]))"
  },
  {
   "text": "Find the next number in the series: 8, 27, 64, 125, ?",
@@ -2374,28 +2286,6 @@
   "seconds_to_solve": 20,
   "explanation": "Each term is divided by 3 to give the next term (729 / 3 = 243, 243 / 3 = 81). Dividing 81 by 3 gives 27.",
   "check": "str((lambda seq: seq[-1] // (seq[0] // seq[1]))([729, 243, 81]))"
- },
- {
-  "text": "Find the next number in the series: 1, 3, 6, 10, 15, ?",
-  "options": [
-   "19",
-   "20",
-   "21",
-   "22"
-  ],
-  "answer": "21",
-  "hint": "Subtract consecutive terms to see the step progression.",
-  "method": "Check first differences for a +1 progression and add the next step to the last term.",
-  "catch": "20 repeats the +5 difference instead of advancing to +6.",
-  "wrong_options": {
-   "19": "adding 4 instead of 6 to 15",
-   "20": "repeating the previous +5 step instead of adding +6",
-   "22": "jumping ahead to +7 instead of +6"
-  },
-  "family": "Number series",
-  "seconds_to_solve": 15,
-  "explanation": "The differences increase by 1 each step: +2, +3, +4 and +5. Adding 6 to 15 gives 21.",
-  "check": "str((lambda a: a[-1] + (a[-1] - a[-2]) + ((a[-1] - a[-2]) - (a[-2] - a[-3])))([1, 3, 6, 10, 15]))"
  },
  {
   "text": "Find the next number in the series: 12, 17, 15, 20, 18, ?",
@@ -2682,94 +2572,6 @@
   "seconds_to_solve": 15,
   "explanation": "141, 252 and 363 read the same forward and backward (first and last digits match). 476 has first digit 4 and last digit 6.",
   "check": "next(s for s in ['141', '252', '363', '476'] if s != s[::-1])"
- },
- {
-  "text": "Three of the following groups follow one rule. Find the odd one out: JKL, NPQ, BCD, FGH",
-  "options": [
-   "JKL",
-   "NPQ",
-   "BCD",
-   "FGH"
-  ],
-  "answer": "NPQ",
-  "hint": "Check if all three letters in each group are consecutive.",
-  "method": "Check the alphabet gaps between adjacent letters inside every group.",
-  "catch": "JKL misses that NPQ jumps by +2 from N to P.",
-  "wrong_options": {
-   "BCD": "picking the earliest alphabet group instead of checking internal gaps",
-   "FGH": "miscounting steps between F, G and H",
-   "JKL": "overlooking the skipped O inside NPQ"
-  },
-  "family": "Odd one out",
-  "seconds_to_solve": 15,
-  "explanation": "BCD, FGH and JKL are three consecutive letters (+1, +1). NPQ skips O between N and P.",
-  "check": "next(g for g in ['BCD', 'FGH', 'JKL', 'NPQ'] if [ord(g[1]) - ord(g[0]), ord(g[2]) - ord(g[1])] != [1, 1])"
- },
- {
-  "text": "Three of the following groups follow one rule. Find the odd one out: HJL, NPR, TVW, BDF",
-  "options": [
-   "HJL",
-   "NPR",
-   "TVW",
-   "BDF"
-  ],
-  "answer": "TVW",
-  "hint": "Find the position gaps between the 1st, 2nd and 3rd letters.",
-  "method": "Measure the alphabet shift between adjacent letters inside each triple.",
-  "catch": "NPR overlooks that V and W are consecutive in TVW instead of +2 apart.",
-  "wrong_options": {
-   "BDF": "miscounting the step from D to F",
-   "HJL": "miscounting the step from H to J",
-   "NPR": "overlooking that TVW ends with consecutive V and W"
-  },
-  "family": "Odd one out",
-  "seconds_to_solve": 15,
-  "explanation": "In BDF, HJL and NPR, each letter skips 1 letter (+2, +2). In TVW, V to W is +1 instead of +2.",
-  "check": "next(g for g in ['BDF', 'HJL', 'NPR', 'TVW'] if [ord(g[1]) - ord(g[0]), ord(g[2]) - ord(g[1])] != [2, 2])"
- },
- {
-  "text": "Three of the following groups follow one rule. Find the odd one out: FED, JIH, MLK, TRQ",
-  "options": [
-   "FED",
-   "JIH",
-   "MLK",
-   "TRQ"
-  ],
-  "answer": "TRQ",
-  "hint": "Read each triple backward through the alphabet.",
-  "method": "Check the backward steps between adjacent letters in each group.",
-  "catch": "MLK overlooks that TRQ skips S between T and R.",
-  "wrong_options": {
-   "FED": "picking the only group with vowel E instead of checking backward steps",
-   "JIH": "miscounting the backward steps between J, I and H",
-   "MLK": "missing the skipped letter S between T and R in TRQ"
-  },
-  "family": "Odd one out",
-  "seconds_to_solve": 15,
-  "explanation": "FED, JIH and MLK step backward by 1 each time (-1, -1). TRQ steps from T to R (-2), skipping S.",
-  "check": "next(g for g in ['FED', 'JIH', 'MLK', 'TRQ'] if [ord(g[1]) - ord(g[0]), ord(g[2]) - ord(g[1])] != [-1, -1])"
- },
- {
-  "text": "Three of the following groups follow one rule. Find the odd one out: KLMN, PQRT, CDEF, GHIJ",
-  "options": [
-   "KLMN",
-   "PQRT",
-   "CDEF",
-   "GHIJ"
-  ],
-  "answer": "PQRT",
-  "hint": "Read each four-letter sequence alphabetically from start to finish.",
-  "method": "Scan each four-letter block for a skipped letter.",
-  "catch": "KLMN misses that S is missing between R and T in PQRT.",
-  "wrong_options": {
-   "CDEF": "checking only starting letters instead of scanning consecutive letters",
-   "GHIJ": "misreading the gap inside GHIJ",
-   "KLMN": "overlooking the skipped S in PQRT"
-  },
-  "family": "Odd one out",
-  "seconds_to_solve": 15,
-  "explanation": "CDEF, GHIJ and KLMN are four consecutive letters with no skips. PQRT skips S between R and T.",
-  "check": "next(g for g in ['CDEF', 'GHIJ', 'KLMN', 'PQRT'] if [ord(g[i + 1]) - ord(g[i]) for i in range(3)] != [1, 1, 1])"
  },
  {
   "text": "Three of the following groups follow one rule. Find the odd one out: BDC, FHG, JLK, NPR",
@@ -10675,28 +10477,6 @@
   "check": "''.join(chr(ord('A') + ord('Z') - ord(c)) for c in 'MAN')"
  },
  {
-  "text": "In a certain code, GOLD is written as HQOH. How is MINT written in that code?",
-  "options": [
-   "NJOU",
-   "NKOX",
-   "NKQW",
-   "NKQX"
-  ],
-  "answer": "NKQX",
-  "hint": "Compute the jump for each position from GOLD to HQOH.",
-  "method": "Find the letter-by-letter shift from the example and apply the growing shifts in order.",
-  "catch": "NKQW stops growing the shift on the last letter, using +3 instead of +4.",
-  "wrong_options": {
-   "NJOU": "applying a flat +1 shift to all four letters",
-   "NKQW": "repeating +3 on the fourth letter instead of increasing to +4",
-   "NKOX": "the 3rd letter should be Q, not O: that comes from applying a flat +1 shift to all four letters"
-  },
-  "family": "Letter coding",
-  "seconds_to_solve": 25,
-  "explanation": "The forward shifts grow by 1 at each letter: +1, +2, +3 and +4 (GOLD to HQOH). Applying +1, +2, +3, +4 to MINT gives NKQX.",
-  "check": "''.join(chr(65 + (ord(c) - 65 + (ord('HQOH'[i]) - ord('GOLD'[i]))) % 26) for i, c in enumerate('MINT'))"
- },
- {
   "text": "In a certain code, BAND is written as FDPE. How is MIND written in that code?",
   "options": [
    "QMRH",
@@ -10873,50 +10653,6 @@
   "check": "str(ord('CUP'[len('CUP') // 2]) - 64)"
  },
  {
-  "text": "Find the next number in the series: 4, 16, 26, 34, 40, ?",
-  "options": [
-   "42",
-   "44",
-   "46",
-   "48"
-  ],
-  "answer": "44",
-  "hint": "List the differences between consecutive terms from left to right.",
-  "method": "Find the shrinking differences, reduce the last difference by its pattern, and add.",
-  "catch": "46 repeats the +6 step instead of reducing it to +4.",
-  "wrong_options": {
-   "42": "reducing the step by 4 down to +2 instead of by 2 down to +4",
-   "46": "repeating the previous +6 step instead of lowering it to +4",
-   "48": "increasing the +6 step to +8 instead of decreasing it"
-  },
-  "family": "Number series",
-  "seconds_to_solve": 20,
-  "explanation": "The added steps shrink by 2 each time: +12, +10, +8 and +6. Adding the next step 4 to 40 gives 44.",
-  "check": "str((lambda a: a[-1] + (a[-1] - a[-2]) + ((a[-1] - a[-2]) - (a[-2] - a[-3])))([4, 16, 26, 34, 40]))"
- },
- {
-  "text": "Find the next number in the series: 80, 78, 74, 68, 60, ?",
-  "options": [
-   "48",
-   "50",
-   "51",
-   "52"
-  ],
-  "answer": "50",
-  "hint": "Compute each drop between neighboring numbers.",
-  "method": "Track how much each drop grows, extend it by one step, and subtract from the last term.",
-  "catch": "52 repeats the previous -8 drop instead of advancing to -10.",
-  "wrong_options": {
-   "48": "subtracting 12 instead of 10 from 60",
-   "51": "growing the drop by 1 (-9) instead of 2 (-10)",
-   "52": "repeating the previous -8 drop instead of subtracting 10"
-  },
-  "family": "Number series",
-  "seconds_to_solve": 20,
-  "explanation": "The decreases grow by 2 each step: -2, -4, -6 and -8. Subtracting 10 from 60 gives 50.",
-  "check": "str((lambda a: a[-1] + (a[-1] - a[-2]) + ((a[-1] - a[-2]) - (a[-2] - a[-3])))([80, 78, 74, 68, 60]))"
- },
- {
   "text": "Find the next number in the series: 3, 20, 6, 18, 9, 16, ?",
   "options": [
    "11",
@@ -10959,28 +10695,6 @@
   "seconds_to_solve": 20,
   "explanation": "B + Y, D + W and K + P each have alphabet positions adding to 27 (opposite pairs). F (6) + V (22) = 28, not 27 (F's opposite is U).",
   "check": "next(p for p in ['BY', 'DW', 'FV', 'KP'] if (ord(p[0]) - 64) + (ord(p[1]) - 64) != 27)"
- },
- {
-  "text": "Three of the following groups follow one rule. Find the odd one out: CFI, KNQ, MPR, BEH",
-  "options": [
-   "CFI",
-   "KNQ",
-   "MPR",
-   "BEH"
-  ],
-  "answer": "MPR",
-  "hint": "Check the exact position steps in each triple.",
-  "method": "Compute both step differences inside each triple and spot the mismatched step.",
-  "catch": "KNQ overlooks that P to R in MPR is +2 instead of +3.",
-  "wrong_options": {
-   "BEH": "miscounting E (5) to H (8) as 2 instead of 3",
-   "CFI": "miscounting C (3) to F (6) as 4 instead of 3",
-   "KNQ": "overlooking the +2 jump from P to R in MPR"
-  },
-  "family": "Odd one out",
-  "seconds_to_solve": 20,
-  "explanation": "BEH, CFI and KNQ each increase by +3 at every step. MPR shifts +3 from M to P, then only +2 from P to R.",
-  "check": "next(g for g in ['BEH', 'CFI', 'KNQ', 'MPR'] if [ord(g[1]) - ord(g[0]), ord(g[2]) - ord(g[1])] != [3, 3])"
  },
  {
   "text": "Three of the following items follow one rule. Find the odd one out: G7, K11, M14, D4",
@@ -11069,28 +10783,6 @@
   "seconds_to_solve": 35,
   "explanation": "A+C = 1+3 = 4 and D+F = 4+6 = 10, so add the alphabet positions. H+K = 8+11 = 19.",
   "check": "str(next(sum(ord(c)-64 for c in 'HK') for _ in [0] if all(sum(ord(c)-64 for c in s)==n for s,n in [('AC',4),('DF',10)])))"
- },
- {
-  "text": "Complete the analogy: CD : 12 :: EF : 30 :: HI : ?",
-  "options": [
-   "17",
-   "72",
-   "63",
-   "80"
-  ],
-  "answer": "72",
-  "hint": "Write 3 and 4 for C and D, then compare with 12.",
-  "method": "Convert letters to positions and test the product.",
-  "catch": "17 is tempting, from adding the positions instead of multiplying.",
-  "wrong_options": {
-   "17": "adding the positions instead of multiplying",
-   "63": "taking H as 7 instead of 8",
-   "80": "multiplying 8 by 10, skipping a letter"
-  },
-  "family": "Analogies",
-  "seconds_to_solve": 35,
-  "explanation": "C x D = 3x4 = 12 and E x F = 5x6 = 30, so multiply the positions. H x I = 8x9 = 72.",
-  "check": "str(next((ord('H')-64)*(ord('I')-64) for _ in [0] if all((ord(s[0])-64)*(ord(s[1])-64)==n for s,n in [('CD',12),('EF',30)])))"
  },
  {
   "text": "Complete the analogy: AB : 51 :: CD : 47 :: EF : ?",
@@ -12785,28 +12477,6 @@
   "seconds_to_solve": 40,
   "explanation": "Each term is double the one before plus 3: 3x2+3=9, 9x2+3=21. So the next is 93x2+3=189.",
   "check": "(lambda a: str(a[-1]*2+(a[1]-2*a[0])))([3, 9, 21, 45, 93])"
- },
- {
-  "text": "Find the next number in the series: 2, 5, 10, 17, 26, ?",
-  "options": [
-   "36",
-   "35",
-   "37",
-   "50"
-  ],
-  "answer": "37",
-  "hint": "Write the squares 1, 4, 9, 16, 25 beside the terms.",
-  "method": "Compare each term with the square of its position; the leftover is a fixed adjustment.",
-  "catch": "36 is tempting because of squaring the position and leaving out the +1.",
-  "wrong_options": {
-   "36": "squaring the position and leaving out the +1",
-   "35": "repeating the last gap of 9",
-   "50": "squaring 7 instead of 6 after miscounting the position"
-  },
-  "family": "Number series",
-  "seconds_to_solve": 35,
-  "explanation": "The terms are 1^2+1, 2^2+1, 3^2+1, 4^2+1, 5^2+1. The sixth term is 6^2+1=37.",
-  "check": "(lambda a: str((len(a)+1)**2+1))([2, 5, 10, 17, 26])"
  },
  {
   "text": "Find the next number in the series: 2, 40, 4, 35, 8, 30, 16, ?",

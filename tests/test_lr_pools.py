@@ -11,6 +11,7 @@ from backend.quiz.figures import foreign_paints, render, seen_key
 from backend.quiz.hard_pool import HARD_POOL
 from backend.quiz.medium_pool import MEDIUM_POOL
 from backend.quiz.probe_sets import probe_form, probe_texts
+from lr_rules import reserved_kind
 from backend.quiz.progress_by_type import progress_by_type
 from backend.quiz.quiz_generator import QuizGenerator
 from backend.quiz.revision import LR_LESSON_OF, LR_LESSONS, family_of, missed_by_lesson
@@ -25,14 +26,6 @@ SAFE = {name: getattr(__builtins__, name, None) if not isinstance(__builtins__, 
                      "tuple", "set", "dict", "reversed", "map", "filter", "isinstance", "bool")}
 SAFE.update({"Fraction": Fraction, "math": math, "itertools": itertools})
 
-# Signs of the kinds kept for the starting and check quizzes.
-RESERVED = [
-    re.compile(r"\b[A-Z] ?[+\-x*%$#@&] ?[A-Z]\b.*\bmeans\b", re.I),
-    re.compile(r"(circular|round) table.*\bopposite\b", re.I | re.S),
-    re.compile(r"\b(interchange|swap|exchange)", re.I),
-]
-TRIANGLE_WALK = re.compile(r"\b(5|12|13|8|15|17) ?(km|m|metres|meters)\b.*\b(12|5|15|8) ?(km|m|metres|meters)\b",
-                           re.I | re.S)
 
 
 def _recompute(expression):
@@ -74,14 +67,11 @@ def test_every_figure_is_drawn_in_the_cards_colours_and_readable_on_a_phone():
 
 def test_no_practice_question_rehearses_a_measured_item():
     forms = set(probe_texts("lr"))
+    # The rules recognise every item of both forms, so they are not blind.
+    assert all(reserved_kind(item) for form in ("A", "B") for item in probe_form("lr", form))
     for q in ALL:
         assert q["text"] not in forms
-        for sign in RESERVED:
-            assert not sign.search(q["text"]), q["text"]
-        if TRIANGLE_WALK.search(q["text"]):
-            # Allowed only when the walk does not end on a reserved triangle's
-            # long side: the answer must not be 13 or 17.
-            assert not re.match(r"(13|17)\b", q["answer"]), q["text"]
+        assert reserved_kind(q) is None, (reserved_kind(q), q["text"])
 
 
 def test_no_two_questions_in_a_pool_are_the_same_question():

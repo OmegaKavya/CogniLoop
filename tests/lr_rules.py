@@ -105,3 +105,78 @@ def settled_after(q):
             return i + 1
     return len(mine)
 
+
+
+def _pos(letter):
+    return ord(letter) - 64
+
+
+def reserved_kind(q):
+    """The measured kind a question rehearses, by working out its rule; None
+    when it rehearses none. The starting and check forms ask these ten kinds,
+    so practice must never ask them, at any level: practice levels differ by
+    group, and a kind practised by one group would favour it on the outcome.
+    Four kinds are recognised by their wording (symbol-coded relations, a
+    circular table asking who sits opposite, two people swapping places, a
+    walk ending on a 5-12-13 or 8-15-17 triangle); the other six by their
+    numbers, below."""
+    text, family = q.get("text", ""), q.get("family")
+    if family == "Number series":
+        terms = [int(n) for n in re.findall(r"-?\d+", text.split(":")[-1])]
+        gaps = [b - a for a, b in zip(terms, terms[1:])]
+        growth = {b - a for a, b in zip(gaps, gaps[1:])}
+        if len(terms) >= 4 and len(growth) == 1 and growth != {0}:
+            return "differences rising by the same amount"
+    if family == "Letter coding":
+        pairs = re.findall(r"\b([A-Z]{3,})\b (?:is )?(?:written|coded) as \b([A-Z]{3,})\b", text)
+        if pairs and all(len(a) == len(b) and all((_pos(y) - _pos(x)) % 26 == i + 1
+                                                  for i, (x, y) in enumerate(zip(a, b))) for a, b in pairs):
+            return "each letter moved forward by its place"
+    if family == "Analogies":
+        pairs = re.findall(r"\b([A-Z]{2}|\d+) ?: ?(\d+)\b", text)
+
+        def next_up(left, right):
+            if left.isdigit():
+                return int(right) == int(left) * (int(left) + 1)
+            a, b = _pos(left[0]), _pos(left[1])
+            return b == a + 1 and int(right) == a * b
+        if pairs and all(next_up(a, b) for a, b in pairs):
+            return "a number times the next number up"
+    if family == "Odd one out":
+        groups = [str(o) for o in q.get("options", [])]
+        if all(re.fullmatch(r"[A-Z]{3,}", g) for g in groups):
+            even = [g for g in groups if len({_pos(b) - _pos(a) for a, b in zip(g, g[1:])}) == 1]
+            if len(even) == len(groups) - 1:
+                return "letter groups with equal gaps"
+    if family == "Letter series":
+        letters = re.findall(r"\b([A-Z])\b(?=,)", text)
+        odd, even = [_pos(c) for c in letters[0::2]], [_pos(c) for c in letters[1::2]]
+        up = lambda s: all(b > a for a, b in zip(s, s[1:]))
+        down = lambda s: all(b < a for a, b in zip(s, s[1:]))
+        if len(letters) >= 6 and ((up(odd) and down(even)) or (down(odd) and up(even))):
+            return "two letter series interleaved, one forward and one backward"
+    if family == "Number coding":
+        pairs = re.findall(r"\b([A-Z]{3,})\b is coded (?:as )?(\d+(?:-\d+)+)", text)
+        def mixed(word, code):
+            nums = [int(n) for n in code.split("-")]
+            if len(nums) != len(word):
+                return False
+            kinds = ["f" if n == _pos(c) else "r" if n == 27 - _pos(c) else None for c, n in zip(word, nums)]
+            return None not in kinds and len(set(kinds)) == 2
+        if pairs and all(mixed(w, c) for w, c in pairs):
+            return "forward and reverse alphabet places mixed"
+    if family == "Direction sense":
+        legs = re.findall(r"\b\d+ ?(?:km|m|metres|meters)\b", text)
+        if len(legs) >= 4 and re.match(r"(13|17) ?(km|m)\b", str(q.get("answer", ""))):
+            return "a walk ending on a 5-12-13 or 8-15-17 triangle"
+    for name, sign in RESERVED_SIGNS.items():
+        if sign.search(text):
+            return name
+    return None
+
+
+RESERVED_SIGNS = {
+    "symbol-coded relations": re.compile(r"\b[A-Z] ?[+\-x*%$#@&/] ?[A-Z]\b.*\bmeans\b", re.I),
+    "circular table, who sits opposite": re.compile(r"(circular|round) table.*\bopposite\b", re.I | re.S),
+    "two people swapping places": re.compile(r"\b(interchange|swap|exchange)", re.I),
+}
