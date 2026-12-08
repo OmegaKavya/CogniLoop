@@ -71,9 +71,11 @@
       .lp-intro-layer svg { width: min(64vw, 620px); overflow: visible; animation: lp-mark-out 560ms var(--lp-in-out) 2150ms forwards; }
       .lp-intro-layer path { fill: none; stroke: var(--lp-intro-line); stroke-width: 2.6; stroke-linecap: round;
         stroke-dasharray: 1; stroke-dashoffset: 1; animation: lp-draw 1900ms var(--lp-in-out) 150ms forwards; }
-      .lp-intro-word { position: absolute; overflow: hidden; line-height: 1; }
+      /* The mask reaches below the baseline so g and p keep their descenders;
+         the word starts past the mask's bottom edge, hidden until it rises. */
+      .lp-intro-word { position: absolute; overflow: hidden; line-height: 1; padding-bottom: 5vw; }
       .lp-intro-word span { display: block; font-family: var(--font-display); font-weight: 700; letter-spacing: -0.04em;
-        font-size: 19vw; transform: translateY(105%); animation: lp-word-in 760ms var(--lp-out) 2350ms forwards; }
+        font-size: 19vw; transform: translateY(130%); animation: lp-word-in 760ms var(--lp-out) 2350ms forwards; }
       @keyframes lp-draw { to { stroke-dashoffset: 0; } }
       @keyframes lp-mark-out { to { opacity: 0; transform: scale(.7); } }
       @keyframes lp-word-in { to { transform: none; } }
@@ -156,6 +158,10 @@
         .lp-id { display: none; }
         .lp-bar__inner { flex-direction: column; align-items: stretch; gap: 16px; }
         .lp-bar .lp-btn { width: 100%; }
+        /* The step marks share the row with Pause, so Pause always fits. */
+        .lp-controls .lp-steps { flex: 1; min-width: 0; }
+        .lp-steps li { flex: 1; }
+        .lp-steps button { width: 100%; }
         .lp-title { bottom: 178px; }
         .lp-tiles { grid-template-columns: 1fr 1fr; }
         .lp-tile--open { grid-column: span 2; }

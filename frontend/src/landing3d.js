@@ -70,9 +70,6 @@ function coverTexture(book, i, renderer) {
     ctx.font = '500 40px "IBM Plex Sans", sans-serif';
     ctx.fillStyle = 'rgba(255,255,255,0.78)';
     ctx.fillText(book.detail, 64, h - 110);
-    ctx.font = '700 150px Literata, Georgia, serif';
-    ctx.fillStyle = 'rgba(255,255,255,0.92)';
-    ctx.fillText(String(i + 1), w - 150, 190);
   }, renderer);
 }
 
