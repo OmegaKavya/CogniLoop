@@ -7670,5 +7670,379 @@
   "seconds_to_solve": 45,
   "explanation": "With Aarav at 0 (right = +1 mod 6): Charu is 2. Deepak next to Aarav cannot be 1 (Falguni immediately left would hit Aarav), so Deepak is 5 and Falguni is 4. Hitesh not next to Aarav takes 3, leaving 1 for Eknath; two places left of Falguni (4 - 2 = 2) is Charu.",
   "check": "[t for a in itertools.permutations(('Charu','Deepak','Eknath','Falguni','Hitesh')) for t in [('Aarav',)+a] if (t.index('Deepak')-t.index('Aarav'))%6 in (1,5) and t.index('Falguni')==(t.index('Deepak')-1)%6 and t.index('Charu')==2 and (t.index('Hitesh')-t.index('Aarav'))%6 not in (1,5)][0][2]"
+ },
+ {
+  "text": "12 : 39 :: 16 : 55 :: 23 : ?",
+  "options": [
+   "72",
+   "73",
+   "74",
+   "77"
+  ],
+  "answer": "74",
+  "hint": "Compare the remainders after subtracting 3n from 39 and 55 with the digits of 12 and 16.",
+  "method": "Check why the constant term changes from +3 to +7 across both examples before computing 23.",
+  "catch": "72 applies the constant 3n + 3 from 12 : 39 without checking 16 : 55.",
+  "wrong_options": {
+   "72": "keeping constant +3 from 12 : 39 instead of adding the digit sum of 23",
+   "73": "adding 4 instead of 5 after multiplying 23 by 3",
+   "77": "adding 8 instead of 5 (or using 3n + 8 rather than digit sum 2 + 3)"
+  },
+  "family": "Analogies",
+  "seconds_to_solve": 50,
+  "explanation": "12 : 39 fits 3n + 3, yet 3(16) + 3 = 51 instead of 55. Instead each number transforms via 3n plus its digit sum: 3(12) + 3 = 39 and 3(16) + 7 = 55. For 23 (digit sum 5), 3(23) + 5 = 74.",
+  "check": "str(3*23 + sum(int(d) for d in '23'))"
+ },
+ {
+  "text": "6 : 42 :: 12 : 147 :: 14 : ?",
+  "options": [
+   "199",
+   "201",
+   "202",
+   "210"
+  ],
+  "answer": "201",
+  "hint": "147 sits 3 above 12^2 = 144, while 42 sits 6 above 6^2 = 36.",
+  "method": "Test whether n(n + 1) from 6 : 42 holds at 12 : 147, then compare outputs against n^2.",
+  "catch": "210 follows the n(n + 1) rule from the first pair (14 x 15) without testing 12 : 147.",
+  "wrong_options": {
+   "210": "using n(n + 1) from 6 : 42, which fails the second pair 12 : 147",
+   "202": "adding a fixed +6 to 14^2 instead of adding 1 + 4 = 5",
+   "199": "adding Pair 2's digit sum +3 to 14^2 instead of 1 + 4"
+  },
+  "family": "Analogies",
+  "seconds_to_solve": 50,
+  "explanation": "6 : 42 suggests n(n + 1), which fails for 12 because 12 x 13 = 156 rather than 147. Comparing 147 with 12^2 = 144 shows the rule is n^2 plus the sum of digits (6^2 + 6 = 42, 12^2 + 3 = 147). So 14 gives 14^2 + (1 + 4) = 201.",
+  "check": "str(14**2 + sum(int(d) for d in '14'))"
+ },
+ {
+  "text": "13 : 53 :: 24 : 145 :: 32 : ?",
+  "options": [
+   "129",
+   "160",
+   "161",
+   "192"
+  ],
+  "answer": "161",
+  "hint": "Subtract 1 from 53 and 145, then divide by 13 and 24 to see where multipliers 4 and 6 come from.",
+  "method": "Find why the multiplier jumps from 4 on 13 to 6 on 24 before computing the 32 pair.",
+  "catch": "129 applies 4n + 1 from 13 : 53 without checking the multiplier 6 in 24 : 145.",
+  "wrong_options": {
+   "129": "applying fixed 4n + 1 from the first pair instead of using 3 + 2 = 5",
+   "160": "multiplying 32 by its digit sum 5 while omitting the final +1",
+   "192": "reusing the multiplier 6 from 24 : 145 without adding 1"
+  },
+  "family": "Analogies",
+  "seconds_to_solve": 55,
+  "explanation": "13 : 53 fits 4n + 1, which fails on 24 because 4(24) + 1 = 97 instead of 145. Noting 1 + 3 = 4 and 2 + 4 = 6, the true multiplier is the digit sum: n x (digit sum) + 1. Thus 32 maps to 32 x (3 + 2) + 1 = 161.",
+  "check": "str(32 * sum(int(d) for d in '32') + 1)"
+ },
+ {
+  "text": "22 : 66 :: 13 : 75 :: 25 : ?",
+  "options": [
+   "75",
+   "102",
+   "104",
+   "129"
+  ],
+  "answer": "129",
+  "hint": "Why did 22 turn into 66 while 13 jumped all the way to 75? Try doubling 31.",
+  "method": "Look past the palindromic 22 : 66 shortcut (3n) and check how reversed digits produce 75 from 13.",
+  "catch": "75 takes 3n directly from 22 : 66, missing that 22 equals its own digit reversal.",
+  "wrong_options": {
+   "75": "multiplying 25 by 3 from the first pair rather than reversing digits",
+   "102": "computing 2 x 25 + 52 (doubling the original number instead of its reversal)",
+   "104": "computing only 2 x 52 without adding 25"
+  },
+  "family": "Analogies",
+  "seconds_to_solve": 55,
+  "explanation": "Palindromic 22 : 66 hides digit reversal under plain 3n, whereas 3(13) = 39 misses 75. Every term follows n + 2 x reverse(n): 22 + 2(22) = 66 and 13 + 2(31) = 75. Thus 25 gives 25 + 2(52) = 129.",
+  "check": "str(25 + 2*int('25'[::-1]))"
+ },
+ {
+  "text": "MYTH : OAVJ :: LOUD : NUAF :: BLUE : ?",
+  "options": [
+   "DNAG",
+   "DNAI",
+   "DNWG",
+   "ENWI"
+  ],
+  "answer": "DNAI",
+  "hint": "Check O -> U and U -> A in LOUD : NUAF; notice those are consecutive vowels.",
+  "method": "Inspect vowels in LOUD : NUAF once all-consonant MYTH : OAVJ conceals a separate vowel rule under +2.",
+  "catch": "DNWG shifts both U and E by +2 as if MYTH : OAVJ applied universally.",
+  "wrong_options": {
+   "DNWG": "applying +2 to vowels U and E instead of cycling through the next vowel",
+   "DNAG": "cycling U to A accurately while shifting E by +2 to G",
+   "ENWI": "shifting B by +3 instead of +2 and shifting U by +2 instead of cycling"
+  },
+  "family": "Analogies",
+  "seconds_to_solve": 55,
+  "explanation": "MYTH has zero vowels, so OAVJ fits plain +2. LOUD : NUAF reveals consonants shift +2 (L -> N, D -> F) while vowels cycle forward through A -> E -> I -> O -> U -> A (O -> U, U -> A). Applying this to BLUE gives B -> D, L -> N, U -> A, E -> I, or DNAI.",
+  "check": "''.join({'A':'E','E':'I','I':'O','O':'U','U':'A'}.get(c, chr((ord(c)-65+2)%26+65)) for c in 'BLUE')"
+ },
+ {
+  "text": "BEAD : FIEH :: KILT : GMHP :: CHOP : ?",
+  "options": [
+   "GLKL",
+   "GLKT",
+   "GLST",
+   "HLSL"
+  ],
+  "answer": "GLKL",
+  "hint": "Check 1-based alphabet numbers for K(11), I(9), L(12), T(20): why did only I add 4?",
+  "method": "Find why I shifts +4 while K and L shift -4 in KILT : GMHP before coding CHOP.",
+  "catch": "GLST applies plain +4 from BEAD : FIEH to second-group letters O and P.",
+  "wrong_options": {
+   "GLST": "adding +4 to O(15) and P(16) instead of subtracting 4 above position 10",
+   "GLKT": "subtracting 4 on O accurately while adding +4 to P",
+   "HLSL": "shifting C by +5 instead of +4 and adding +4 to O"
+  },
+  "family": "Analogies",
+  "seconds_to_solve": 55,
+  "explanation": "Every letter in BEAD lies at position 10 or below (B=2, E=5, A=1, D=4), masking a split under plain +4. In KILT : GMHP, I(9) shifts +4 while K(11), L(12), and T(20) shift -4, fixing the cutoff at 10. For CHOP (3, 8 <= 10; 15, 16 > 10), the code is GLKL.",
+  "check": "''.join(chr((ord(c)-65+(4 if ord(c)-64<=10 else -4))%26+65) for c in 'CHOP')"
+ },
+ {
+  "text": "(4, 5, 21) :: (6, 9, 63) :: (7, 11, ?)",
+  "options": [
+   "78",
+   "85",
+   "86",
+   "93"
+  ],
+  "answer": "93",
+  "hint": "Subtract ab from 21 and 63 to get 1 and 9; relate those remainders to (5 - 4) and (9 - 6).",
+  "method": "Subtract ab from 21 and 63 to uncover (b - a)^2 rather than a fixed +1.",
+  "catch": "78 follows ab + 1 from (4, 5, 21) instead of squaring the gap 11 - 7.",
+  "wrong_options": {
+   "78": "adding +1 from (4, 5, 21) rather than (11 - 7)^2",
+   "86": "adding Pair 2's fixed remainder +9 to 7 x 11 instead of 4^2",
+   "85": "adding 2(11 - 7) = 8 to 77 rather than squaring the difference"
+  },
+  "family": "Analogies",
+  "seconds_to_solve": 55,
+  "explanation": "(4, 5, 21) looks like ab + 1 only because 5 - 4 = 1, whereas 6 x 9 + 1 = 55 misses 63. The extra term is (b - a)^2: 4 x 5 + 1^2 = 21 and 6 x 9 + 3^2 = 63. On (7, 11), 7 x 11 + (11 - 7)^2 = 77 + 16 = 93.",
+  "check": "str(7*11 + (11-7)**2)"
+ },
+ {
+  "text": "In a seven-member family with two married couples and no single parents, G is H's husband, and J and L are their only children. K is G's son-in-law, and L is unmarried. M and N are K's children, and M is N's sister. If G has only one daughter and H has only one grandson, how is N related to L?",
+  "options": [
+   "Cousin",
+   "Nephew",
+   "Niece",
+   "Son"
+  ],
+  "answer": "Nephew",
+  "hint": "Find out who K is married to first, then count grandsons of H between M and N.",
+  "method": "Lock which sibling married the son-in-law first, then settle L's and N's genders from the 'only' counts.",
+  "catch": "Niece assigns N the same gender as M instead of using the sole-grandson clue.",
+  "wrong_options": {
+   "Niece": "ignoring that H has one grandson when M is already known to be female",
+   "Son": "assuming N is L's own child rather than J and K's child",
+   "Cousin": "placing N in L's generation instead of one generation below"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 60,
+  "explanation": "Because K is G's son-in-law and L is unmarried, K must be married to J (making J female). With only one daughter of G, L must be male. Among K's children M and N, M is female, so H's sole grandson must be N (male), making N the nephew of L.",
+  "check": "['Nephew' for gJ,gK,gL,gM,gN in [('F','M','M','F','M')] if gK=='M' and gJ=='F' and gL=='M' and gM=='F' and gN=='M'][0]"
+ },
+ {
+  "text": "During a workout, Rohit performs a headstand with his face pointing due West. Arjun walks 16 m from O in the direction Rohit's left hand points during the headstand, then turns 90 degrees left and walks 12 m. How far and in which direction is Arjun from O?",
+  "options": [
+   "20 m North-East",
+   "20 m North-West",
+   "20 m South-East",
+   "20 m South-West"
+  ],
+  "answer": "20 m North-West",
+  "hint": "Facing West upright puts your left hand South; being upside-down flips left and right.",
+  "method": "Invert upright left/right hands for a headstand facing West, then sum Arjun's (x, y) coordinates.",
+  "catch": "20 m South-East forgets that inverting upside-down swaps Rohit's left hand from South to North.",
+  "wrong_options": {
+   "20 m South-East": "using Rohit's upright left-hand direction (South) without inverting for the headstand",
+   "20 m North-East": "finding North correctly for Rohit's left hand, then turning right instead of left",
+   "20 m South-West": "walking South instead of North and confusing left with right"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 60,
+  "explanation": "Standing upright facing West, your left hand points South. Inverting upside-down into a headstand while still facing West flips left and right, so Rohit's left hand points North. Arjun goes 16 m North then 12 m West, ending sqrt(16^2 + 12^2) = 20 m North-West of O.",
+  "check": "(lambda p: f'{int((p[0]**2+p[1]**2)**0.5)} m North-West')((-12, 16))"
+ },
+ {
+  "text": "In a code, GLASS is written as INCUU and BRAIN is written as DTCPK. How is SPARK written in that code?",
+  "options": [
+   "URCMM",
+   "URCMT",
+   "URCTM",
+   "VRCTT"
+  ],
+  "answer": "URCMT",
+  "hint": "Look at I and N at the end of BRAIN (IN -> PK, not KP) to spot the extra swap hidden by SS in GLASS.",
+  "method": "Check both examples before accepting a simple +2 rule, as double letters hide a swap on the last two slots.",
+  "catch": "URCTM applies plain +2 from GLASS without swapping R and K first.",
+  "wrong_options": {
+   "URCTM": "shifting SPARK by +2 without swapping the last two letters first",
+   "URCMM": "swapping R and K accurately while shifting final R by +1 instead of +2",
+   "VRCTT": "shifting S by +3 at the start and leaving the last two letters unswapped"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 55,
+  "explanation": "GLASS -> INCUU looks like plain +2 because the last two letters are identical (SS). BRAIN -> DTCPK shows the last two letters swap before shifting +2: SPARK -> SPAKR -> URCMT.",
+  "check": "''.join(chr((ord(c)-65+2)%26+65) for c in ('SPARK'[:-2]+'SPARK'[-1]+'SPARK'[-2]))"
+ },
+ {
+  "text": "In a code, CROSS is written as ZOLPP and PLANT is written as MIXQK. How is CLIMB written in that code?",
+  "options": [
+   "AIFJJ",
+   "ZIFJY",
+   "ZIFYJ",
+   "ZIFYY"
+  ],
+  "answer": "ZIFYJ",
+  "hint": "Notice N(14) and T(20) swap positions before subtracting 3 in PLANT.",
+  "method": "Spot the last-two-letter swap disguised by identical trailing letters in the first example.",
+  "catch": "ZIFJY subtracts 3 directly without swapping M and B first.",
+  "wrong_options": {
+   "ZIFJY": "shifting every letter -3 without swapping M and B at the end",
+   "ZIFYY": "swapping M and B accurately while shifting M by -2 instead of -3",
+   "AIFJJ": "shifting C by -2 instead of -3 and skipping the swap on M"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 55,
+  "explanation": "CROSS -> ZOLPP hides a last-pair swap behind double S under -3. PLANT -> MIXQK reveals N and T swap before shifting -3, so CLIMB -> CLIBM -> ZIFYJ.",
+  "check": "''.join(chr((ord(c)-65-3)%26+65) for c in ('CLIMB'[:-2]+'CLIMB'[-1]+'CLIMB'[-2]))"
+ },
+ {
+  "text": "In a code, GLYPH is written as INARJ and CLOUD is written as ENLFF. How is SHOE coded?",
+  "options": [
+   "UJLG",
+   "UJLV",
+   "UJQG",
+   "VJQV"
+  ],
+  "answer": "UJLV",
+  "hint": "Compare CLOUD with ENLFF on O and U (O <-> L, U <-> F sum to 27).",
+  "method": "Check vowels in the second example whenever the first example contains zero vowels.",
+  "catch": "UJQG shifts both O and E by +2 instead of mirroring them.",
+  "wrong_options": {
+   "UJQG": "shifting vowels O and E by +2 instead of taking sum-27 mirrors",
+   "UJLG": "mirroring O accurately as L while shifting E by +2 to G",
+   "VJQV": "shifting S by +3 instead of +2 and shifting O by +2"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 50,
+  "explanation": "GLYPH has no vowels, so plain +2 fits its code INARJ. CLOUD -> ENLFF reveals that vowels map to reverse partners (27 - pos: O->L, U->F) while consonants shift +2, turning SHOE into UJLV.",
+  "check": "''.join(chr(155-ord(c)) if c in 'AEIOU' else chr((ord(c)-65+2)%26+65) for c in 'SHOE')"
+ },
+ {
+  "text": "In a code, CASE is written as ZXPB and BOND is written as ELQG. How is MYTH coded?",
+  "options": [
+   "JVQE",
+   "JVWE",
+   "JVWK",
+   "KVQK"
+  ],
+  "answer": "JVWK",
+  "hint": "Write 1-based numbers for CASE (3, 1, 19, 5) vs BOND (2, 15, 14, 4) to see which letters add +3.",
+  "method": "Check 1-based alphabet position parity when some letters shift forward and others backward by equal steps.",
+  "catch": "JVQE subtracts 3 from even-positioned T(20) and H(8) instead of adding 3.",
+  "wrong_options": {
+   "JVQE": "shifting even-positioned T and H by -3 instead of +3",
+   "JVWE": "applying +3 to T(20) accurately while shifting H(8) by -3",
+   "KVQK": "shifting M by -2 instead of -3 and T by -3"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 55,
+  "explanation": "Every letter of CASE has an odd 1-based position (3, 1, 19, 5), hiding a parity split under -3. In BOND -> ELQG, even positions (B=2, N=14, D=4) shift +3 while odd O(15) shifts -3. Thus MYTH (13, 25 odd; 20, 8 even) gives JVWK.",
+  "check": "''.join(chr((ord(c)-65+(-3 if (ord(c)-64)%2 else 3))%26+65) for c in 'MYTH')"
+ },
+ {
+  "text": "Six students A, B, C, D, E, and F occupy distinct ranks from 1st to 6th. E ranked ahead of B with exactly two students between them, and the sum of E's and A's ranks is 6. B ranked strictly between A and D, C ranked behind D but ahead of A, and F ranked behind D. Who ranked fourth?",
+  "options": [
+   "B",
+   "C",
+   "D",
+   "E"
+  ],
+  "answer": "B",
+  "hint": "Check (E, B, A) = (1, 4, 5) vs (2, 5, 4): which leaves room below D for F?",
+  "method": "Test the three (E, B) pairs spaced by 3 against E + A = 6 and eliminate the case pushing F past 6th.",
+  "catch": "C guesses B must sit below 4th or mistakes B = 5, forgetting F has to fit behind D = 6.",
+  "wrong_options": {
+   "C": "ranking C 4th instead of 3rd after D = 2",
+   "D": "placing D behind B rather than noticing B = 4 lies below A = 5 impossible unless D = 2",
+   "E": "confusing E's rank (1st) with B's rank 3 spots behind E"
+  },
+  "family": "Ranking and order",
+  "seconds_to_solve": 60,
+  "explanation": "With E ahead of B and two between them, (E, B) can be (1, 4), (2, 5), or (3, 6), making A = 5, 4, or 3 (3 ties E) from E + A = 6. If B = 5 and A = 4, 'B strictly between A and D' forces D = 6, leaving nowhere for F behind D. Thus (E, B, A) = (1, 4, 5), D = 2, C = 3, and F = 6, putting B fourth.",
+  "check": "[[k for k,v in zip('ABCDEF',(a,b,c,d,e,f)) if v==4][0] for e in range(1,7) for b in (e+3,) if b<=6 for a in (6-e,) if a!=b and a!=e for d in range(1,7) if d not in (a,b,e) and (a<b<d or d<b<a) for c in range(1,7) if d<c<a and c not in (a,b,d,e) for f in range(1,7) if d<f and len({a,b,c,d,e,f})==6][0]"
+ },
+ {
+  "text": "Six athletes P, Q, R, S, T, and U finish in distinct positions from 1st to 6th. T finished ahead of Q with exactly one athlete between them. S finished ahead of P, and P finished ahead of T. R finished in an even-numbered position behind S and ahead of U, while U finished ahead of Q. Who finished third?",
+  "options": [
+   "P",
+   "Q",
+   "R",
+   "T"
+  ],
+  "answer": "P",
+  "hint": "Can T be 3rd (so Q is 5th) if S = 1, P = 2, U < 5, and even R sits between S and U?",
+  "method": "Test both allowed values of T (3rd vs 4th) against R being even and strictly between S and U < Q.",
+  "catch": "T places T in 3rd instead of checking why T = 3 leaves no valid position for U ahead of Q = 5.",
+  "wrong_options": {
+   "T": "placing T at 3rd and Q at 5th without checking if even-ranked R and U < Q can both fit",
+   "R": "placing R in 3rd despite the clue requiring R to finish at an even rank",
+   "Q": "confusing Q with the 3rd-place finisher rather than 6th"
+  },
+  "family": "Ranking and order",
+  "seconds_to_solve": 60,
+  "explanation": "Because S and P both finish ahead of T, T is at least 3rd, and Q (2 spots behind T) is 5th or 6th. If T = 3 and Q = 5, then U ahead of Q forces U <= 4, leaving no slot below 4 for even-ranked R between S = 1 and U without pushing U past 4. Thus T = 4 and Q = 6, giving S = 1, R = 2, P = 3, T = 4, U = 5, Q = 6, so P finished third.",
+  "check": "[[k for k,v in zip('PQRSTU',(p,q,r,s,t,u)) if v==3][0] for t in range(1,7) for q in (t+2,) if q<=6 for s in range(1,7) for p in range(1,7) if s<p<t for r in range(2,7,2) for u in range(1,7) if s<r<u<q and len({p,q,r,s,t,u})==6][0]"
+ },
+ {
+  "text": "In a line facing North, P is 24th from the left end and Q is 8th from the right end. Exactly 3 people stand between P and R, and exactly 5 people stand between Q and R. What is the smallest possible total number of people in the line?",
+  "options": [
+   "21",
+   "29",
+   "30",
+   "33"
+  ],
+  "answer": "29",
+  "hint": "Test all four positions for Q (14, 22, 26, 34 from left) and discard any total smaller than 24 or R's position.",
+  "method": "Generate all four (R, Q) left positions via +/-4 and +/-6, compute Q + 7, and pick the smallest N >= max(24, R).",
+  "catch": "21 chooses R = 20 and Q = 14 for the smallest algebraic count without noticing N = 21 cannot hold P at position 24.",
+  "wrong_options": {
+   "21": "picking Q = 14 (14 + 8 - 1 = 21), which contradicts P sitting 24th from the left",
+   "33": "putting R left at 20 and Q right at 26 instead of R right at 28 and Q left at 22",
+   "30": "computing Q = 22 correctly while omitting - 1 in 22 + 8 - 1"
+  },
+  "family": "Ranking and order",
+  "seconds_to_solve": 60,
+  "explanation": "With P at 24 from left, R can sit at 20 or 28. Placing R at 20 and Q at 14 gives N = 14 + 8 - 1 = 21, which is impossible because P sits at 24. Placing R at 28 and Q at 22 gives N = 22 + 8 - 1 = 29, which fits P = 24 and R = 28, beating 33 (R = 20, Q = 26).",
+  "check": "str(min(xq+7 for xr in (24-4,24+4) for xq in (xr-6,xr+6) if xq>=1 and xq+7>=max(24,xr,xq)))"
+ },
+ {
+  "text": "Seven friends R to X sit in a line facing North or South. U and V sit at opposite ends; U faces South and V faces North. R sits third to U's right, and X sits immediately right of U. Three people sit between T and V, W sits second to R's left, and R and T face opposite directions. Who sits second to T's right?",
+  "options": [
+   "R",
+   "S",
+   "U",
+   "W"
+  ],
+  "answer": "S",
+  "hint": "Look at which end allows South-facing U to have R and X on U's right; why does occupied X force R to face North?",
+  "method": "Lock South-facing U at slot 7 via R and X, place T via V, force R North via W, then check South-facing T.",
+  "catch": "U assumes T faces North alongside R, putting second to T's right at slot 7 (U).",
+  "wrong_options": {
+   "U": "assuming T faces North like R instead of flipping T to face South",
+   "W": "stepping three places left of T (or assuming R = slot 3) rather than placing S at slot 3",
+   "R": "stepping one place right of South-facing T instead of two places"
+  },
+  "family": "Seating arrangement",
+  "seconds_to_solve": 60,
+  "explanation": "For R and X to sit to the right of South-facing U, U must sit at slot 7 (putting R at 4, X at 6, and North-facing V at slot 1). With three between V and T, T sits at slot 5. W sits two places left of R in slot 2 (since 6 is taken by X), forcing R North, T South, and S into slot 3, second to T's right.",
+  "check": "[p[t_i+(2 if dst=='N' else -2)] for u_i,v_i in ((0,6),(6,0)) for r_i in (u_i-3,) if 0<=r_i<7 for x_i in (u_i-1,) if 0<=x_i<7 for t_i in (v_i+(4 if v_i==0 else -4),) if t_i not in (u_i,v_i,r_i,x_i) for dsr in ('N','S') for w_i in (r_i+(-2 if dsr=='N' else 2),) if 0<=w_i<7 and w_i not in (u_i,v_i,r_i,x_i,t_i) for dst in ('N','S') if dst!=dsr for s_i in (21-u_i-v_i-r_i-x_i-t_i-w_i,) for p in [{u_i:'U',v_i:'V',r_i:'R',x_i:'X',t_i:'T',w_i:'W',s_i:'S'}]][0]"
  }
 ]

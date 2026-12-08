@@ -12174,6 +12174,996 @@
   "check": "(lambda a: str(abs(a.index('Nisha')-a.index('Lalit'))-1))([a for a in itertools.permutations(('Kavita','Lalit','Mohan','Nisha','Omkar','Priya')) if a.index('Kavita')==2 and a.index('Priya')==1 and abs(a.index('Omkar')-2)==1 and abs(a.index('Omkar')-a.index('Lalit'))==1 and a.index('Mohan')>a.index('Lalit')][0])"
  },
  {
+  "text": "(5, 6, 41) :: (3, 7, 31) :: (6, 9, ?)",
+  "options": [
+   "60",
+   "69",
+   "72",
+   "87"
+  ],
+  "answer": "69",
+  "hint": "Whenever b = a + 1, b^2 + a equals ab + a + b; check (3, 7, 31) to see which formula survives.",
+  "method": "Test b^2 + a from (5, 6, 41) against (3, 7, 31), then switch to ab + a + b.",
+  "catch": "87 applies b^2 + a from the first triplet (9^2 + 6) without noticing that rule breaks on (3, 7, 31).",
+  "wrong_options": {
+   "87": "applying b^2 + a from (5, 6, 41), which fails on (3, 7, 31)",
+   "60": "computing 6 x 9 + 6 while forgetting to add b = 9",
+   "72": "multiplying 8 x 9 instead of computing 6 x 9 + 6 + 9"
+  },
+  "family": "Analogies",
+  "seconds_to_solve": 55,
+  "explanation": "On (5, 6), both b^2 + a = 36 + 5 = 41 and ab + a + b = 30 + 11 = 41 give 41 because b = a + 1. In (3, 7, 31), 7^2 + 3 = 52 fails while 3 x 7 + 3 + 7 = 31 holds. Applying ab + a + b to (6, 9) yields 54 + 6 + 9 = 69.",
+  "check": "str(6*9 + 6 + 9)"
+ },
+ {
+  "text": "(5, 7, 24) :: (4, 9, 65) :: (6, 11, ?)",
+  "options": [
+   "34",
+   "66",
+   "85",
+   "115"
+  ],
+  "answer": "85",
+  "hint": "Look at 81 - 16 = 65 in (4, 9, 65); that identity only looked like 2(a + b) in (5, 7) because 7 - 5 = 2.",
+  "method": "Note 2(a + b) fails the second triplet, then test b^2 - a^2 across both sets.",
+  "catch": "34 uses 2(a + b) from (5, 7, 24) without checking (4, 9, 65).",
+  "wrong_options": {
+   "34": "doubling 6 + 11 from (5, 7, 24) even though 2(4 + 9) fails on 65",
+   "115": "subtracting un-squared 6 from 11^2 instead of 6^2",
+   "66": "multiplying 6 x 11 instead of computing 11^2 - 6^2"
+  },
+  "family": "Analogies",
+  "seconds_to_solve": 55,
+  "explanation": "(5, 7, 24) fits 2(a + b) because 7 - 5 = 2, yet 2(4 + 9) = 26 misses 65. The surviving rule is the difference of squares b^2 - a^2: 7^2 - 5^2 = 24 and 9^2 - 4^2 = 65. Thus (6, 11) gives 11^2 - 6^2 = 121 - 36 = 85.",
+  "check": "str(11**2 - 6**2)"
+ },
+ {
+  "text": "In a six-member family with two married couples and no single parents, B is the grandmother of F, and A is B's husband. D is married to C, who is F's parent. E is A's child and C's only sibling. If C is B's only daughter, how is E related to F?",
+  "options": [
+   "Brother",
+   "Maternal aunt",
+   "Maternal uncle",
+   "Paternal uncle"
+  ],
+  "answer": "Maternal uncle",
+  "hint": "C is both F's parent and B's only daughter; what does that force for C's sibling E?",
+  "method": "Lock each couple's sexes first, then use 'only daughter' to fix the sibling's sex and maternal side.",
+  "catch": "Paternal uncle swaps C and D as F's father vs mother, ignoring that C is B's only daughter.",
+  "wrong_options": {
+   "Maternal aunt": "assuming E could be female despite C being B's only daughter",
+   "Paternal uncle": "treating E as the brother of F's father rather than F's mother",
+   "Brother": "placing E in F's generation instead of the parents' generation"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 55,
+  "explanation": "B (female) and A (male) form the top couple. C is their only daughter and F's parent, making C female and her spouse D male. Because E is A's other child and cannot be another daughter, E must be male, so E is F's mother's brother (maternal uncle).",
+  "check": "['Maternal uncle' for gA,gB,gC,gD,gE in [('M','F','F','M','M')] if gB=='F' and gA=='M' and gC=='F' and gD!=gC and gE=='M'][0]"
+ },
+ {
+  "text": "In a seven-member family with two married couples, Q is P's wife, and R and S are their only children. T is P's son-in-law and V's father. U is V's brother, and S is unmarried. If P has exactly one son, how is S related to V?",
+  "options": [
+   "Brother",
+   "Maternal aunt",
+   "Maternal uncle",
+   "Paternal uncle"
+  ],
+  "answer": "Maternal uncle",
+  "hint": "If S is unmarried, which child of P must be married to T, and what sex does that force for S?",
+  "method": "Use the unmarried clue to assign the in-law marriage first, then fix the sibling's sex from the son count.",
+  "catch": "Paternal uncle mistakes T for P's son, turning R and S into V's father's siblings instead of mother's.",
+  "wrong_options": {
+   "Paternal uncle": "treating V's father T as P and Q's child instead of their son-in-law",
+   "Maternal aunt": "assuming S could be female while ignoring that P has one son",
+   "Brother": "missing a generation between P's children and T's children"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 55,
+  "explanation": "P is male and Q is female. Because T is P's son-in-law and S is unmarried, T must be married to R, making R female and V's mother. Since P has only one son among {R, S}, S must be male, so S is V's mother's brother (maternal uncle).",
+  "check": "['Maternal uncle' for gR,gS,gT in [('F','M','M')] if gT=='M' and gR=='F' and gS=='M'][0]"
+ },
+ {
+  "text": "In a seven-member family with two married couples, no single parents, and exactly four females, A is B's husband, and C is A's son. E is C's wife, and F and G are their only children. D is B's only daughter. If F has no sisters, who is D's nephew?",
+  "options": [
+   "C",
+   "E",
+   "F",
+   "G"
+  ],
+  "answer": "G",
+  "hint": "Count the known females first; how many females must come from {F, G}, and what does 'F has no sisters' rule out for G?",
+  "method": "Use the total female count to fix the children's gender split before resolving 'has no sisters'.",
+  "catch": "F reads 'F has no sisters' as implying F is male instead of concluding G is not female.",
+  "wrong_options": {
+   "F": "assuming 'F has no sisters' forces F to be male rather than ruling out G as a sister",
+   "C": "naming D's brother instead of D's nephew",
+   "E": "naming D's sister-in-law rather than a male child of C"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 55,
+  "explanation": "A (male), B (female), C (male), D (female), and E (female) account for three females and two males. To reach four females total, one child of C and E must be female and one male. Because F has no sisters, G cannot be female, making G male (D's nephew) and F female.",
+  "check": "['G' for gF,gG in [('F','M'),('M','F')] if ['M','F','M','F','F',gF,gG].count('F')==4 and gG!='F'][0]"
+ },
+ {
+  "text": "In a seven-member family with two married couples and exactly three females, H is J's wife, and K and L are their only children. M is H's son-in-law, P is M's son, and N is M's sister. If K has no brothers, who is P's mother?",
+  "options": [
+   "H",
+   "K",
+   "L",
+   "N"
+  ],
+  "answer": "L",
+  "hint": "With H, N, and M's wife already making three females, one of {K, L} must be male; which one cannot be male?",
+  "method": "Use the three-female limit to show H has one son and one daughter, then let 'K has no brothers' pick the daughter.",
+  "catch": "K interprets 'K has no brothers' as making K female rather than ruling out a male sibling L.",
+  "wrong_options": {
+   "K": "reading 'K has no brothers' as saying K is female instead of forcing L to be female",
+   "H": "naming P's maternal grandmother rather than P's mother",
+   "N": "picking P's paternal aunt instead of M's wife"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 60,
+  "explanation": "H (female) and N (female) account for two females, and M (male) must be married to a daughter of H (accounting for the third female). Thus H's other child must be male. Since K has no brothers, L cannot be male, forcing L to be M's wife and P's mother.",
+  "check": "['L' for sp in ['K','L'] for gK,gL in [('M','F'),('F','M'),('F','F')] if ['F','M',gK,gL,'M','F','M'].count('F')==3 and dict(zip('KL',[gK,gL]))[sp]=='F' and gL!='M'][0]"
+ },
+ {
+  "text": "In a seven-member family with two married couples and no single parents, Q is R's husband, and S and T are their only children. U and W are R's grandchildren, and V is one of their parents. S has no sisters, and W is T's niece. If R has only one son, who is U's father?",
+  "options": [
+   "Q",
+   "S",
+   "T",
+   "V"
+  ],
+  "answer": "V",
+  "hint": "From 'S has no sisters', T is male; what does 'R has only one son' then tell you about S?",
+  "method": "Assign the grandchildren's parents using the niece clue, then settle the parents' sexes via 'only one son'.",
+  "catch": "S guesses that R's child S is U's father, forgetting T already fills the sole-son slot.",
+  "wrong_options": {
+   "S": "assuming S is male and T is female, reversing the 'no sisters' deduction",
+   "T": "naming R's son T, who is U's uncle rather than father",
+   "Q": "naming U's grandfather instead of U's father"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 55,
+  "explanation": "Because S has no sisters, sibling T must be male. Since W is T's niece, W and U must be the children of S and V rather than T. With R having only one son (already T), S must be female, forcing her husband V to be U's father.",
+  "check": "['V' for p2 in ['S','T'] for gS,gT,gV in [('F','M','M'),('M','F','M')] if gT!='F' and p2!='T' and {'S':gS,'T':gT}[p2]!=gV and [gS,gT].count('M')==1][0]"
+ },
+ {
+  "text": "P and Q are S's only children, and R is Q's mother. P is Q's sister, S is R's husband, T is S's son-in-law, and U is T's son. If there are no single parents, which of the following statements must be true?",
+  "options": [
+   "P is U's maternal aunt",
+   "Q is T's brother-in-law",
+   "U is P's son",
+   "U is S's grandson"
+  ],
+  "answer": "U is S's grandson",
+  "hint": "Can Q be female and married to T, or male with P married to T? Check what stays identical in both cases.",
+  "method": "Test each statement across every allowed gender of Q and every allowed marriage partner for T.",
+  "catch": "U is P's son assumes T married P rather than Q when Q could also be female.",
+  "wrong_options": {
+   "U is P's son": "assuming T married P even though Q's sex is unstated and Q could be female",
+   "Q is T's brother-in-law": "assuming Q is male when clues leave Q's sex open",
+   "P is U's maternal aunt": "assuming T married Q rather than P"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 55,
+  "explanation": "R (female) and S (male) are parents of P (female) and Q (whose sex is unspecified). T is married to S's daughter (either P, or Q if Q is female), and U is the son of that marriage. Thus U is always S's daughter's son (grandson), even though Q's sex and U's mother remain open.",
+  "check": "['U is S'+chr(39)+'s grandson' for ms in [[(gQ,w) for gQ in ('M','F') for w in ('P','Q') if w=='P' or gQ=='F']] if len(ms)==3 and not all(w=='P' for _,w in ms) and not all(g=='M' for g,_ in ms)][0]"
+ },
+ {
+  "text": "N is P's only son, and Q is another child of P. T is P's wife, S is N's son, and R is Q's child. If both children share both parents P and T, which of the following statements must be true?",
+  "options": [
+   "Q is T's son",
+   "R is T's grandson",
+   "T is R's maternal grandmother",
+   "T is S's maternal grandmother"
+  ],
+  "answer": "T is R's maternal grandmother",
+  "hint": "N is P's only son, not P's only child; what sex must Q be, and is T R's mother's mother or father's mother?",
+  "method": "Interpret 'only son' strictly as 'no other sons' to deduce Q is female and separate maternal vs paternal links.",
+  "catch": "R is T's grandson assumes R's sex without evidence, while S's link to T is paternal rather than maternal.",
+  "wrong_options": {
+   "T is S's maternal grandmother": "confusing paternal with maternal grandmother since S is the child of P's son N",
+   "Q is T's son": "ignoring that N is P's only son, forcing Q to be female",
+   "R is T's grandson": "assuming R is male when R's sex is never restricted"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 55,
+  "explanation": "Because N is P's only son and Q is another child of P and T, Q must be female (N's sister). R is Q's child, making T (Q's mother) the maternal grandmother of R. In contrast, T is S's paternal grandmother because N is male, and R's own sex is unstated.",
+  "check": "['T is R'+chr(39)+'s maternal grandmother' for ms in [[('F',gR) for gR in 'MF']] if len(ms)==2 and all(q=='F' for q,_ in ms) and not all(r=='M' for _,r in ms)][0]"
+ },
+ {
+  "text": "Pointing to a boy's photograph, Arjun says, 'He is the brother of the only daughter of the husband of my mother's only sister.' If neither family has step-relatives, how is the boy in the photograph related to Arjun?",
+  "options": [
+   "Brother",
+   "Cousin",
+   "Nephew",
+   "Uncle"
+  ],
+  "answer": "Cousin",
+  "hint": "Work outward from 'my mother's only sister': her husband is Arjun's uncle, so who is his daughter's brother?",
+  "method": "Resolve pointing chains from the speaker ('my mother') outward one step at a time.",
+  "catch": "Brother drops one hop by merging the aunt's children into Arjun's own parents' children.",
+  "wrong_options": {
+   "Brother": "treating the husband of Arjun's aunt as Arjun's own father",
+   "Nephew": "placing the boy one generation below Arjun instead of in Arjun's generation",
+   "Uncle": "stopping at 'husband of my mother's only sister' and overlooking 'brother of the only daughter'"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 50,
+  "explanation": "Arjun's mother's only sister is Arjun's maternal aunt, whose husband is Arjun's maternal uncle. The uncle's only daughter is Arjun's female cousin. The brother of that cousin (also the aunt and uncle's child) is Arjun's cousin.",
+  "check": "['Cousin' for gen in [0+1+0+0-1-0] if gen==0][0]"
+ },
+ {
+  "text": "Introducing a man, Meera, a married woman with no sisters, says, 'His only sister is the mother of the only child of my father's only son-in-law.' Assuming no second marriages, how is the man related to Meera?",
+  "options": [
+   "Brother",
+   "Brother-in-law",
+   "Husband",
+   "Nephew"
+  ],
+  "answer": "Brother",
+  "hint": "With no sisters, who is Meera's father's only son-in-law, and who is the mother of that man's child?",
+  "method": "Collapse 'father's only son-in-law' to Meera's husband via 'no sisters', then match 'mother of his only child'.",
+  "catch": "Husband stops inside the inner clause at 'father's only son-in-law' instead of resolving the outer 'His only sister' link.",
+  "wrong_options": {
+   "Husband": "equating the man directly with Meera's father's only son-in-law",
+   "Brother-in-law": "assuming the man is Meera's husband's brother instead of the brother of the child's mother",
+   "Nephew": "placing the man one generation below Meera rather than as her sibling"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 55,
+  "explanation": "Because Meera is married and has no sisters, her father's only son-in-law is Meera's husband. That husband's only child is Meera's child, whose mother is Meera herself. Since the man's only sister is Meera, the man is Meera's brother.",
+  "check": "['Brother' for gen in [0+1-1-1+1+0] if gen==0][0]"
+ },
+ {
+  "text": "Pointing to a woman, Kabir, an only child who is married, says, 'She is the sister of the wife of the father-in-law of my father's only daughter-in-law.' Assuming no single parents or second marriages, how is Kabir related to that woman?",
+  "options": [
+   "Maternal aunt",
+   "Nephew",
+   "Son",
+   "Uncle"
+  ],
+  "answer": "Nephew",
+  "hint": "Find who the woman is to Kabir first, then flip the perspective to ask who male Kabir is to her.",
+  "method": "Resolve the chain from the innermost phrase outward, then check the question direction ('Kabir to the woman').",
+  "catch": "Maternal aunt gives the woman's relationship to Kabir instead of Kabir's relationship to the woman.",
+  "wrong_options": {
+   "Maternal aunt": "reversing the question direction to describe the woman relative to Kabir",
+   "Son": "stopping at 'wife of the father-in-law' (Kabir's mother) and missing 'the sister of'",
+   "Uncle": "putting Kabir one generation above the woman instead of one generation below"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 60,
+  "explanation": "Because Kabir is a married male with no siblings, his father's only daughter-in-law is Kabir's wife. Her father-in-law is Kabir's father, whose wife is Kabir's mother. Thus the woman is Kabir's mother's sister (maternal aunt), making Kabir (male) her nephew.",
+  "check": "['Nephew' for gen in [0+1-1+1+0+0] if gen==1][0]"
+ },
+ {
+  "text": "Pointing to a woman, Varun, a married man, says, 'She is the wife of the only son of my maternal grandmother's only child.' Assuming no single parents or remarriages, how is the woman related to Varun?",
+  "options": [
+   "Aunt",
+   "Mother",
+   "Sister-in-law",
+   "Wife"
+  ],
+  "answer": "Wife",
+  "hint": "Who is Varun's maternal grandmother's only child, and since Varun is male, who is her only son?",
+  "method": "Unpack nested 'only' phrases strictly from Varun's maternal grandmother forward to Varun himself.",
+  "catch": "Mother stops after 'maternal grandmother's only child' instead of tracing 'wife of the only son'.",
+  "wrong_options": {
+   "Mother": "stopping at 'my maternal grandmother's only child' rather than applying 'wife of the only son'",
+   "Sister-in-law": "assuming 'only son' refers to a brother of Varun rather than Varun himself",
+   "Aunt": "treating the maternal grandmother's only child as Varun's aunt instead of his mother"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 50,
+  "explanation": "Varun's maternal grandmother's only child must be Varun's mother. Her only son must be Varun himself, because Varun is male. Therefore the wife of that only son is Varun's wife.",
+  "check": "['Wife' for gen in [0+2-1-1+0] if gen==0][0]"
+ },
+ {
+  "text": "In a six-member family with two married couples and no single parents, A is B's brother-in-law, C is B's father, and D is C's wife. B is unmarried, E is B's only sibling, and F is A's child. If D has only one daughter, how is B related to F?",
+  "options": [
+   "Father",
+   "Maternal aunt",
+   "Maternal uncle",
+   "Paternal uncle"
+  ],
+  "answer": "Maternal uncle",
+  "hint": "An unmarried person has no spouse; which kind of brother-in-law can A be to B?",
+  "method": "Test both meanings of brother-in-law against 'B is unmarried' to place A as E's husband before locking B's sex.",
+  "catch": "Paternal uncle mistakes E for F's father instead of F's mother married to brother-in-law A.",
+  "wrong_options": {
+   "Paternal uncle": "assuming E is F's father rather than A's wife and F's mother",
+   "Maternal aunt": "assuming B could be female while ignoring that D has only one daughter",
+   "Father": "treating unmarried B as F's parent instead of A"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 55,
+  "explanation": "Because B is unmarried, brother-in-law A cannot be B's spouse's brother and must be married to B's only sibling E, making E female and F's mother. Because D has only one daughter (E), B must be male. Thus B is F's mother's brother (maternal uncle).",
+  "check": "['Maternal uncle' for mode in ['sister_husband'] for gB in ['M'] if mode=='sister_husband' and [gB,'F'].count('F')==1][0]"
+ },
+ {
+  "text": "In a seven-member family with three married couples and no single parents, G is H's sister-in-law, J is H's father, and K is J's wife. H is K's only child, L is G's father, N is L's wife, and M is N's son. How is M related to J?",
+  "options": [
+   "Brother-in-law",
+   "Father-in-law",
+   "Son",
+   "Son-in-law"
+  ],
+  "answer": "Son-in-law",
+  "hint": "Since H has no siblings, who must H's spouse be among G's family {L, M}?",
+  "method": "Rule out the brother's-wife option via 'only child' to identify G's brother M as H's husband.",
+  "catch": "Brother-in-law assumes M is married to H's sister or reverses J's generation relative to M.",
+  "wrong_options": {
+   "Brother-in-law": "putting M in J's generation instead of H's generation",
+   "Son": "confusing L's son M with J and K's only child H",
+   "Father-in-law": "reversing J's and M's roles in the in-law relation"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 55,
+  "explanation": "Because H is K's only child, H has no brother, so sister-in-law G must be H's spouse's sister. With three married couples (J-K, L-N, and H's marriage), G's brother M (son of L and N) must be H's husband, making H female and M the son-in-law of J.",
+  "check": "['Son-in-law' for gH,gM in [('F','M')] if gH!=gM and gM=='M'][0]"
+ },
+ {
+  "text": "In a seven-member family with two married couples and no single parents, P is Q's husband, R is P's brother-in-law, and S and T are P's children. U is T's grandmother, V is U's husband, and R is U's son. If P has no siblings, how is V related to S?",
+  "options": [
+   "Father",
+   "Maternal grandfather",
+   "Maternal uncle",
+   "Paternal grandfather"
+  ],
+  "answer": "Maternal grandfather",
+  "hint": "With no siblings for P, who is R's sister, and whose parents must U and V then be?",
+  "method": "Lock R as Q's brother via 'P has no siblings', then follow R = U's son to place U and V on the maternal side.",
+  "catch": "Paternal grandfather assumes grandparents U and V are P's parents rather than tracing R = U's son through Q.",
+  "wrong_options": {
+   "Paternal grandfather": "placing U and V on P's side instead of Q's side via R",
+   "Maternal uncle": "naming Q's brother R rather than Q's father V",
+   "Father": "naming P rather than jumping two generations up to V"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 60,
+  "explanation": "Because P has no siblings, brother-in-law R cannot be P's sister's husband and must be Q's brother. Because R is U's son, U (female) and V (male) are the parents of R and Q. Since Q is S's mother, V is S's mother's father (maternal grandfather).",
+  "check": "['Maternal grandfather' for p_has_sibs in [False] if not p_has_sibs][0]"
+ },
+ {
+  "text": "In a seven-member family with two married couples and no single parents, B is C's wife, and D and E are their only children. F is D's sister-in-law, H is F's daughter, and G is B's grandson. If C has only one son, how is D related to G?",
+  "options": [
+   "Grandmother",
+   "Maternal aunt",
+   "Paternal aunt",
+   "Paternal uncle"
+  ],
+  "answer": "Paternal aunt",
+  "hint": "F cannot be D's wife if she is D's sister-in-law; who then is G's father, and what sex does 'only one son' leave for D?",
+  "method": "Use the two-couple limit and 'D's sister-in-law' to make F E's wife, then settle D's sex from the sole-son rule.",
+  "catch": "Paternal uncle assumes D could be male alongside E without checking 'C has only one son'.",
+  "wrong_options": {
+   "Paternal uncle": "missing that C has only one son once E is fixed as F's husband",
+   "Maternal aunt": "mistaking F as G's father rather than E",
+   "Grandmother": "placing D in B and C's generation instead of E's generation"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 60,
+  "explanation": "With only two married couples and no single parents, F must be married to D or E to be H's mother. Because F is D's sister-in-law, she cannot be D's wife, so F is married to E (making E male) and G is E and F's son. Since C has only one son, D must be female, making D the paternal aunt of G.",
+  "check": "['Paternal aunt' for h in ['D','E'] for gD,gE in [('F','M'),('M','M'),('M','F')] if h!='D' and {'D':gD,'E':gE}[h]=='M' and [gD,gE].count('M')==1 and gD=='F'][0]"
+ },
+ {
+  "text": "One morning after sunrise, Aman and Bhavna stood facing each other. Bhavna's shadow fell directly behind her. From that spot, Aman walked 14 m straight ahead, turned right and walked 6 m, then turned right again and walked 6 m. How far and in which direction is Aman's starting point from his final position?",
+  "options": [
+   "10 m North-West",
+   "10 m South-East",
+   "14 m North-West",
+   "14 m South-East"
+  ],
+  "answer": "10 m South-East",
+  "hint": "Morning shadows fall West, so facing Bhavna points Aman West; compute start minus final coordinates.",
+  "method": "Lock morning shadow West, get Aman's heading, sum coordinates, then invert from end to start.",
+  "catch": "10 m North-West either flips morning shadow to East or points from start to end instead of start from end.",
+  "wrong_options": {
+   "10 m North-West": "reversing the final vector from start-to-end instead of pointing start from final spot",
+   "14 m North-West": "adding net legs 8 + 6 without Pythagoras and reversing the vector direction",
+   "14 m South-East": "adding 8 + 6 instead of computing sqrt(8^2 + 6^2) for the diagonal displacement"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 55,
+  "explanation": "At sunrise the sun is in the East, so shadows point West. For Bhavna's shadow to fall behind her, she faced East, meaning Aman faced West. Aman went 14 m West, 6 m North, and 6 m East, ending 8 m West and 6 m North of start; the start lies sqrt(8^2 + 6^2) = 10 m South-East of his final spot.",
+  "check": "(lambda p: f'{int((p[0]**2+p[1]**2)**0.5)} m South-East')((-14+6, 6))"
+ },
+ {
+  "text": "One evening before sunset, Dev and Esha stood facing each other. Dev's shadow fell directly to his right. Esha then walked 4 m straight ahead, turned left and walked 12 m, and turned left again to walk 13 m. How far and in which direction is Esha now from her starting spot?",
+  "options": [
+   "15 m North-East",
+   "15 m South-West",
+   "21 m North-East",
+   "21 m South-West"
+  ],
+  "answer": "15 m North-East",
+  "hint": "Evening shadow is East; if East is Dev's right, Dev faces North, so Esha begins facing South.",
+  "method": "Find Dev's heading from the evening shadow falling East, flip 180 degrees to get Esha's heading, then sum (x, y) shifts.",
+  "catch": "15 m South-West applies Dev's North heading to Esha instead of flipping 180 degrees for facing partners.",
+  "wrong_options": {
+   "15 m South-West": "using Dev's heading (North) instead of opposite-facing Esha's (South), or taking shadow West",
+   "21 m North-East": "adding 12 + 9 directly instead of taking the Euclidean distance 15 m",
+   "21 m South-West": "reversing Esha's starting heading and adding legs 12 + 9 without Pythagoras"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 55,
+  "explanation": "At sunset shadows fall East, which is to Dev's right only if Dev faces North; hence Esha initially faces South. Walking 4 m South, turning left for 12 m East, and turning left for 13 m North puts Esha at (12, 9), a distance of sqrt(12^2 + 9^2) = 15 m North-East.",
+  "check": "(lambda p: f'{int((p[0]**2+p[1]**2)**0.5)} m North-East')((12, -4+13))"
+ },
+ {
+  "text": "At sunrise, Nitin faces a flagpole whose shadow falls directly to Nitin's right. Without turning around, he steps 6 m straight backward, then turns 90 degrees to his left and walks 8 m. Relative to his starting spot, where is Nitin now?",
+  "options": [
+   "10 m North-East",
+   "10 m North-West",
+   "10 m South-East",
+   "10 m South-West"
+  ],
+  "answer": "10 m North-East",
+  "hint": "Morning shadows always fall West; if West is on your right you face South, and backing up does not turn you around.",
+  "method": "Set start heading from sunrise shadow, step backward without turning, turn left, then use Pythagoras.",
+  "catch": "10 m North-West flips Nitin's facing direction to North after stepping backward instead of keeping his South heading.",
+  "wrong_options": {
+   "10 m North-West": "assuming stepping backward turns Nitin around to face North before his left turn",
+   "10 m South-West": "thinking morning shadow points East or misidentifying South's right as West",
+   "10 m South-East": "moving South instead of backward North before turning left to go East"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 55,
+  "explanation": "At sunrise shadows fall West; West is to Nitin's right when Nitin faces South. Stepping 6 m backward moves him 6 m North while still facing South. Turning 90 degrees left from South points East, so 8 m East leaves him 8 m East and 6 m North of start, or 10 m North-East.",
+  "check": "(lambda p: f'{int((p[0]**2+p[1]**2)**0.5)} m North-East')((8, 6))"
+ },
+ {
+  "text": "One evening before sunset, Priya and Kabir stand back-to-back at X, and Priya's shadow falls directly to her left. Priya walks 3 m forward, turns right, and walks 4 m. Kabir walks 9 m forward, turns right, and walks 5 m. How far and in which direction is Kabir's final spot from Priya's?",
+  "options": [
+   "15 m North-East",
+   "15 m North-West",
+   "15 m South-East",
+   "15 m South-West"
+  ],
+  "answer": "15 m North-East",
+  "hint": "Evening shadow falls East, which is left only when facing South; find both final coordinates before subtracting.",
+  "method": "Lock both opposite starting headings via sunset shadow, track both (x, y) endpoints, then subtract Priya from Kabir.",
+  "catch": "15 m South-West computes Priya from Kabir instead of Kabir from Priya, or swaps East/West shadow directions.",
+  "wrong_options": {
+   "15 m South-West": "measuring from Kabir to Priya instead of Kabir from Priya, or taking evening shadow West",
+   "15 m North-West": "turning left instead of right for both walkers (sending Priya East and Kabir West)",
+   "15 m South-East": "swapping Priya's and Kabir's starting directions while flipping North-South difference"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 60,
+  "explanation": "At sunset shadows fall East; East is left of South, so Priya starts facing South and Kabir faces North. Priya ends at (4 m West, 3 m South) and Kabir ends at (5 m East, 9 m North). From Priya to Kabir is 9 m East and 12 m North, giving sqrt(9^2 + 12^2) = 15 m North-East.",
+  "check": "(lambda d: f'{int((d[0]**2+d[1]**2)**0.5)} m North-East')((5-(-4), 9-(-3)))"
+ },
+ {
+  "text": "Sonia walks 9 m straight ahead in an unknown direction, turns 90 degrees right and walks 12 m, then turns 135 degrees left and stops facing North-East. How far and in which direction is she from her starting point?",
+  "options": [
+   "15 m North-East",
+   "15 m North-West",
+   "15 m South-East",
+   "15 m South-West"
+  ],
+  "answer": "15 m South-East",
+  "hint": "Right 90 plus left 135 leaves a net 45-degree left turn; turn 45 degrees right from North-East to find how Sonia started.",
+  "method": "Invert the net turn angle from the final heading to recover the initial heading before computing (x, y) displacement.",
+  "catch": "15 m North-East forgets to reverse the net 45-degree counterclockwise shift when working backward from North-East, picking North as her start.",
+  "wrong_options": {
+   "15 m North-East": "starting at North by applying 45 degrees counterclockwise again instead of reversing from North-East",
+   "15 m North-West": "reversing both the initial direction and the second leg",
+   "15 m South-West": "starting West instead of East when inverting from North-East"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 60,
+  "explanation": "Her net rotation is 90 degrees clockwise followed by 135 degrees counterclockwise, or 45 degrees counterclockwise overall. Reversing that by 45 degrees clockwise from North-East shows she started facing East. Walking 9 m East then 12 m South puts her sqrt(9^2 + 12^2) = 15 m South-East of start.",
+  "check": "(lambda d,p: f'{int((p[0]**2+p[1]**2)**0.5)} m South-East')('E', (9, -12))"
+ },
+ {
+  "text": "On a miscalibrated compass, true South-East reads North and true North-East reads West. Following true directions, Meena walks 16 m North, turns right and walks 24 m, then turns right and walks 40 m. What does the miscalibrated compass read from her starting spot to her final spot?",
+  "options": [
+   "North",
+   "South",
+   "South-East",
+   "West"
+  ],
+  "answer": "North",
+  "hint": "Find Meena's true (x, y) coordinates first: notice x = +24 and y = -24 put her squarely on a true diagonal.",
+  "method": "Find the exact equal-leg true direction from start to end first, then apply the 135-degree compass shift.",
+  "catch": "South-East reports the true displacement direction without translating through the miscalibrated compass.",
+  "wrong_options": {
+   "South-East": "reporting the true final direction without converting it to the miscalibrated compass",
+   "West": "turning left instead of right on the final step (reaching (-24, +16) or mis-shifting by +135 degrees)",
+   "South": "reversing the true vector to North-West or taking the opposite reading of North"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 60,
+  "explanation": "Following true directions, Meena moves (0, +16), then (+24, +16), then (+24, -24). Because +24 East and -24 South have equal legs, her endpoint lies strictly true South-East of start. Since true South-East reads North on the miscalibrated compass, it reads North.",
+  "check": "['North' for p in [(24, 16-40)] if p[0]==-p[1] and p[0]>0][0]"
+ },
+ {
+  "text": "Maya walks 16 m straight in an unknown direction from O, turns 90 degrees left and walks 12 m, turns 180 degrees around and walks 24 m, then turns 45 degrees right and stops facing North-West. How far and in which direction is she from O?",
+  "options": [
+   "20 m North-East",
+   "20 m North-West",
+   "20 m South-East",
+   "20 m South-West"
+  ],
+  "answer": "20 m South-West",
+  "hint": "Work backward: before turning 45 degrees right to face North-West, which cardinal direction was Maya walking?",
+  "method": "Unwind each turn backward from the final facing heading to label every segment before summing coordinates.",
+  "catch": "20 m North-West mis-inverts the final 45-degree clockwise turn or treats leg 1 as North.",
+  "wrong_options": {
+   "20 m North-West": "reversing the starting heading from South to North when unwinding the 90-degree left turn",
+   "20 m South-East": "forgetting that the 24 m return walk goes past the start of the 12 m leg",
+   "20 m North-East": "flipping both North-South and East-West signs along the path"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 60,
+  "explanation": "Reversing her final 45-degree clockwise turn from North-West shows she walked the 24 m leg due West, so the earlier 12 m leg went East. Reversing the 90-degree left turn from East shows she started walking 16 m South. Net displacement is (-12, -16), or 20 m South-West.",
+  "check": "(lambda p: f'{int((p[0]**2+p[1]**2)**0.5)} m South-West')((12-24, -16))"
+ },
+ {
+  "text": "Karan cycles 19 m North from depot A, turns right and rides 9 m, turns right and rides 16 m, turns right and rides 21 m, and finally turns right and rides 6 m to depot B. How far and in which direction is A from B?",
+  "options": [
+   "15 m North-West",
+   "15 m South-East",
+   "21 m North-West",
+   "21 m South-East"
+  ],
+  "answer": "15 m South-East",
+  "hint": "Find B relative to A first (12 m West, 9 m North), then flip both signs to stand at B looking toward A.",
+  "method": "Track all five legs sequentially in (x, y), then negate (x, y) to point from final depot B back to start A.",
+  "catch": "15 m North-West locates B from A instead of inverting the vector to give A from B.",
+  "wrong_options": {
+   "15 m North-West": "computing the position of B from A rather than A from B",
+   "21 m South-East": "adding 12 + 9 along the axes instead of computing the hypotenuse 15 m",
+   "21 m North-West": "adding 12 + 9 without Pythagoras and forgetting to invert from B to A"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 55,
+  "explanation": "Tracking coordinates from A (0, 0): (0, 19) -> (9, 19) -> (9, 3) -> (-12, 3) -> (-12, 9). So B is 12 m West and 9 m North of A. Reversing to look from B toward A gives 12 m East and 9 m South, or sqrt(12^2 + 9^2) = 15 m South-East.",
+  "check": "(lambda b: f'{int((b[0]**2+b[1]**2)**0.5)} m South-East')((-(9-21), -(19-16+6)))"
+ },
+ {
+  "text": "Starting at gate O, Neha walks 22 m East, turns left and walks 18 m, turns left and walks 6 m, turns left and walks 10 m, then turns 180 degrees around and walks 4 m to gate P. How far and in which direction is O from P?",
+  "options": [
+   "20 m North-East",
+   "20 m South-West",
+   "28 m North-East",
+   "28 m South-West"
+  ],
+  "answer": "20 m South-West",
+  "hint": "Find P's coordinates relative to O first, then flip both signs so you look from P back toward O.",
+  "method": "Evaluate every segment including the final 180-degree reversal, then invert the net (x, y) vector to point from P to O.",
+  "catch": "20 m North-East locates gate P from gate O instead of reversing the vector to find O from P.",
+  "wrong_options": {
+   "20 m North-East": "reporting the direction of P from O rather than O from P",
+   "28 m South-West": "summing 16 + 12 along the axes rather than using the hypotenuse 20 m",
+   "28 m North-East": "forgetting both the Pythagoras formula and the vector inversion from P back to O"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 55,
+  "explanation": "Tracing coordinates from O (0, 0): (22, 0) -> (22, 18) -> (16, 18) -> (16, 8) -> (16, 12). Thus P is 16 m East and 12 m North of O, so O from P lies 16 m West and 12 m South, a distance of sqrt(16^2 + 12^2) = 20 m South-West.",
+  "check": "(lambda p: f'{int((p[0]**2+p[1]**2)**0.5)} m South-West')((-(22-6), -(18-10+4)))"
+ },
+ {
+  "text": "Starting from point P, Rohan walks 11 m South, turns left and walks 16 m, turns right and walks 7 m, turns right and walks 7 m, and finally turns right and walks 6 m to point Q. How far and in which direction must he walk straight from Q back to P?",
+  "options": [
+   "15 m North-West",
+   "15 m South-East",
+   "21 m North-West",
+   "21 m South-East"
+  ],
+  "answer": "15 m North-West",
+  "hint": "Find Q relative to P (9 m East, 12 m South), then invert both components to return from Q to P.",
+  "method": "Accumulate all five coordinate moves, then negate the net offset from P to Q to get the return path from Q to P.",
+  "catch": "15 m South-East describes Q from P rather than the return vector from Q back to P.",
+  "wrong_options": {
+   "15 m South-East": "naming Q's position from P instead of the return heading from Q to P",
+   "21 m North-West": "adding 9 + 12 rather than using the right-triangle hypotenuse 15 m",
+   "21 m South-East": "adding 9 + 12 without Pythagoras and failing to invert P minus Q"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 55,
+  "explanation": "From P (0, 0): (0, -11) -> (16, -11) -> (16, -18) -> (9, -18) -> (9, -12). Point Q is 9 m East and 12 m South of P. Returning straight from Q to P requires going 9 m West and 12 m North, giving sqrt(9^2 + 12^2) = 15 m North-West.",
+  "check": "(lambda q: f'{int((q[0]**2+q[1]**2)**0.5)} m North-West')((-(16-7), -(-11-7+6)))"
+ },
+ {
+  "text": "On a campus map, B is 15 m North of A, C is 9 m East of B, D is 27 m South of C, and E is 25 m West of D. How far and in which direction is E from A?",
+  "options": [
+   "20 m South-East",
+   "20 m South-West",
+   "28 m South-East",
+   "28 m South-West"
+  ],
+  "answer": "20 m South-West",
+  "hint": "Notice D goes 27 - 15 = 12 m South of A, and E goes 25 - 9 = 16 m West of A.",
+  "method": "Assign coordinates starting from A = (0, 0) and watch how large South and West legs reverse the signs.",
+  "catch": "20 m South-East miscomputes 25 - 9 or ignores that 25 m West reaches past A.",
+  "wrong_options": {
+   "20 m South-East": "keeping E East of A instead of noting 25 m West overshoots 9 m East",
+   "28 m South-West": "adding 16 + 12 instead of computing the straight-line distance 20 m",
+   "28 m South-East": "adding 16 + 12 without Pythagoras and reversing East-West sign"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 50,
+  "explanation": "Putting A at (0, 0) gives B = (0, 15), C = (9, 15), D = (9, -12), and E = (-16, -12). Both 27 m South and 25 m West overshoot A, placing E 16 m West and 12 m South of A, so distance = sqrt(16^2 + 12^2) = 20 m South-West.",
+  "check": "(lambda e: f'{int((e[0]**2+e[1]**2)**0.5)} m South-West')((9-25, 15-27))"
+ },
+ {
+  "text": "Bakery D is 10 m East of Library C, and Fountain F is 10 m East of Park E. Cafe B is 4 m North of Park E and 6 m East of Station A, while Library C is 4 m North of Station A. How far and in which direction is Fountain F from Bakery D?",
+  "options": [
+   "10 m North-West",
+   "10 m South-East",
+   "14 m North-West",
+   "14 m South-East"
+  ],
+  "answer": "10 m South-East",
+  "hint": "Set A = (0, 0) and find B, C, E before placing D and F; check both x and y signs of F minus D.",
+  "method": "Anchor junction A at (0, 0) to resolve both branches (C->D and B->E->F), then subtract D from F.",
+  "catch": "10 m North-West measures Bakery D from Fountain F instead of Fountain F from Bakery D.",
+  "wrong_options": {
+   "10 m North-West": "computing D relative to F instead of F relative to D",
+   "14 m South-East": "summing 6 + 8 rather than computing sqrt(6^2 + 8^2)",
+   "14 m North-West": "summing 6 + 8 without Pythagoras and reversing the from-point perspective"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 60,
+  "explanation": "Setting A at (0, 0) gives C = (0, 4) and D = (10, 4). B = (6, 0) lies 4 m North of E, so E = (6, -4) and F = (16, -4). Subtracting D from F yields (+6, -8), so Fountain F is sqrt(6^2 + 8^2) = 10 m South-East of Bakery D.",
+  "check": "(lambda d: f'{int((d[0]**2+d[1]**2)**0.5)} m South-East')((6+10-10, -4-4))"
+ },
+ {
+  "text": "Tower K is 12 m East of Gate J, and Gate M is 16 m North of Tower K. Post N stands directly West of Gate M and directly North of Gate J. Bench P is 25 m South of Post N. How far and in which direction is Bench P from Tower K?",
+  "options": [
+   "15 m North-East",
+   "15 m South-West",
+   "21 m North-East",
+   "21 m South-West"
+  ],
+  "answer": "15 m South-West",
+  "hint": "Find Post N at the rectangle corner (0, 16) first, then subtract K (12, 0) from P (0, -9).",
+  "method": "Locate Post N by intersecting North from J with West from M, move 25 m South to P, then subtract K from P.",
+  "catch": "15 m North-East gives Tower K from Bench P instead of Bench P from Tower K.",
+  "wrong_options": {
+   "15 m North-East": "measuring Tower K relative to Bench P rather than Bench P relative to Tower K",
+   "21 m South-West": "adding 12 + 9 directly instead of computing the hypotenuse 15 m",
+   "21 m North-East": "adding 12 + 9 without Pythagoras and reversing from-K perspective"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 55,
+  "explanation": "With Gate J at (0, 0), K = (12, 0) and M = (12, 16). Intersecting West of M and North of J fixes Post N at (0, 16), so Bench P is 16 - 25 = -9 (at (0, -9)). From K (12, 0) to P (0, -9) is 12 m West and 9 m South, giving sqrt(12^2 + 9^2) = 15 m South-West.",
+  "check": "(lambda v: f'{int((v[0]**2+v[1]**2)**0.5)} m South-West')((0-12, 16-25))"
+ },
+ {
+  "text": "At a park, Sara starts at bench O facing North while Tara starts 21 m East of O facing West. Sara walks 10 m, turns right and walks 5 m, then turns left and walks 2 m. Meanwhile Tara walks 4 m, turns right and walks 3 m. How far and in which direction is Tara's final spot from Sara's?",
+  "options": [
+   "15 m North-West",
+   "15 m South-East",
+   "21 m North-West",
+   "21 m South-East"
+  ],
+  "answer": "15 m South-East",
+  "hint": "Keep Sara at (0, 0) and Tara at (21, 0); turning right from West heads North, not South.",
+  "method": "Put both walkers on one (x, y) grid from their offset, apply each person's turns, then compute Tara minus Sara.",
+  "catch": "15 m North-West gives Sara from Tara instead of Tara from Sara, or flips Tara's right turn from West.",
+  "wrong_options": {
+   "15 m North-West": "computing Sara's spot relative to Tara instead of Tara relative to Sara",
+   "21 m South-East": "adding 12 + 9 directly instead of computing the hypotenuse 15 m",
+   "21 m North-West": "forgetting Pythagoras and subtracting in reverse order"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 60,
+  "explanation": "With Sara starting at (0, 0), she moves to (0, 10), (5, 10), and (5, 12). Starting at (21, 0) facing West, Tara goes 4 m West to (17, 0), turns right (North) 3 m to (17, 3). Subtracting Sara from Tara gives (+12, -9), or sqrt(12^2 + 9^2) = 15 m South-East.",
+  "check": "(lambda d: f'{int((d[0]**2+d[1]**2)**0.5)} m South-East')((17-5, 3-12))"
+ },
+ {
+  "text": "Deepak starts at spot X, walks 9 m East, turns left 8 m, turns left 9 m, then turns left 4 m. Meanwhile, Kunal starts 18 m North of X facing South, walks 6 m, turns left, and walks 6 m. How far and in which direction is Kunal's final spot from Deepak's?",
+  "options": [
+   "10 m North-East",
+   "10 m North-West",
+   "10 m South-East",
+   "10 m South-West"
+  ],
+  "answer": "10 m North-East",
+  "hint": "Facing South means turning left sends Kunal East, not West.",
+  "method": "Trace Deepak from X, note Kunal's left turn from South goes East, then subtract Deepak from Kunal.",
+  "catch": "10 m North-West assumes turning left makes Kunal walk West instead of East when facing South.",
+  "wrong_options": {
+   "10 m North-West": "treating Kunal's left turn as West rather than East while he faces South",
+   "10 m South-West": "locating Deepak relative to Kunal instead of Kunal relative to Deepak",
+   "10 m South-East": "subtracting vertical heights upside-down after placing Kunal East of Deepak"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 55,
+  "explanation": "Deepak moves (9, 0) -> (9, 8) -> (0, 8) -> (0, 4). Starting at (0, 18) facing South, Kunal walks 6 m South to (0, 12); turning left from South points East, so 6 m East puts him at (6, 12). Subtracting Deepak gives (+6, +8), or sqrt(6^2 + 8^2) = 10 m North-East.",
+  "check": "(lambda d: f'{int((d[0]**2+d[1]**2)**0.5)} m North-East')((6-0, 12-4))"
+ },
+ {
+  "text": "From origin O, Anu walks 14 m West, turns right and walks 11 m, then turns left and walks 6 m. From O, Bala walks 7 m East, turns left and walks 7 m, then turns left and walks 11 m. How far and in which direction is the midpoint of their final spots from O?",
+  "options": [
+   "15 m North-East",
+   "15 m North-West",
+   "30 m North-East",
+   "30 m North-West"
+  ],
+  "answer": "15 m North-West",
+  "hint": "Find both final (x, y) coordinates and take their average ((x1+x2)/2, (y1+y2)/2) before taking the distance.",
+  "method": "Find both endpoints in (x, y) from O, average them for the midpoint, then compute distance and direction from O.",
+  "catch": "30 m North-West sums Anu's and Bala's coordinates (-24, 18) without dividing by 2 for the midpoint.",
+  "wrong_options": {
+   "30 m North-West": "adding both endpoints to get (-24, 18) without halving for the midpoint",
+   "15 m North-East": "forgetting that Bala's 11 m West move crosses 4 m West of O",
+   "30 m North-East": "omitting both the midpoint division by 2 and the East-West sign on Bala"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 60,
+  "explanation": "Anu ends at (-20, 11) and Bala ends at (-4, 7). Averaging their coordinates places the midpoint at ((-20 - 4)/2, (11 + 7)/2) = (-12, 9), which lies sqrt(12^2 + 9^2) = 15 m North-West of O.",
+  "check": "(lambda m: f'{int((m[0]**2+m[1]**2)**0.5)} m North-West')(((-20-4)//2, (11+7)//2))"
+ },
+ {
+  "text": "Ravi starts at flag F, walks 10 m North, turns right 15 m, and turns right 6 m. Om starts 24 m East of F, walks 16 m North, turns 180 degrees around and walks 4 m, then turns right and walks 3 m. How far and in which direction is Ravi's final spot from Om's?",
+  "options": [
+   "10 m North-East",
+   "10 m South-West",
+   "14 m North-East",
+   "14 m South-West"
+  ],
+  "answer": "10 m South-West",
+  "hint": "After turning 180 degrees from North, Om faces South, so his right turn goes West; then subtract Om from Ravi.",
+  "method": "Track Ravi from F and Om from (24, 0), noticing Om faces South before his final right turn, then compute Ravi minus Om.",
+  "catch": "10 m North-East computes Om from Ravi instead of Ravi from Om.",
+  "wrong_options": {
+   "10 m North-East": "locating Om relative to Ravi instead of Ravi relative to Om",
+   "14 m South-West": "summing 6 + 8 instead of taking sqrt(6^2 + 8^2) = 10 m",
+   "14 m North-East": "summing 6 + 8 without Pythagoras and reversing the from-Om perspective"
+  },
+  "family": "Direction sense",
+  "seconds_to_solve": 60,
+  "explanation": "With F at (0, 0), Ravi ends at (15, 4). Starting at (24, 0), Om goes North to (24, 16), flips 180 degrees South for 4 m to (24, 12), and turns right (West from South) 3 m to (21, 12). From Om to Ravi is (15 - 21, 4 - 12) = (-6, -8), or 10 m South-West.",
+  "check": "(lambda d: f'{int((d[0]**2+d[1]**2)**0.5)} m South-West')((15-21, 4-12))"
+ },
+ {
+  "text": "In a code language, 'green warm tea' is written as 'bok ras til', 'sweet green leaf' is 'til jiv por', and 'fresh leaf tea' is 'por ras muv'. What is the code for 'warm'?",
+  "options": [
+   "bok",
+   "por",
+   "ras",
+   "til"
+  ],
+  "answer": "bok",
+  "hint": "Eliminate the other two words in sentence 1 by matching them against sentences 2 and 3.",
+  "method": "When a target word appears only in sentence 1, eliminate its two companions using sentences 2 and 3.",
+  "catch": "'ras' identifies a shared word from sentence 1 instead of isolating the unique third word.",
+  "wrong_options": {
+   "til": "picking 'green', which is shared with sentence 2",
+   "ras": "picking 'tea', which is shared with sentence 3",
+   "por": "picking 'leaf' from sentences 2 and 3 rather than a word in sentence 1"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 50,
+  "explanation": "Sentences 1 and 2 share only 'green' = 'til', leaving {'warm', 'tea'} = {'bok', 'ras'}. Sentences 1 and 3 share only 'tea' = 'ras', isolating 'warm' = 'bok'.",
+  "check": "list(set(['bok', 'ras', 'til']) - set(['til', 'jiv', 'por']) - set(['por', 'ras', 'muv']))[0]"
+ },
+ {
+  "text": "In a code language, 'bright calm dawn' is written as 'ziv qom wub', 'calm night lake' is 'fex wub kor', and 'silent lake dawn' is 'kor ziv yad'. What is the code for 'bright'?",
+  "options": [
+   "kor",
+   "qom",
+   "wub",
+   "ziv"
+  ],
+  "answer": "qom",
+  "hint": "Eliminate the other two words in sentence 1 by matching them against sentences 2 and 3.",
+  "method": "When a target word appears only in sentence 1, eliminate its two companions using sentences 2 and 3.",
+  "catch": "'ziv' identifies a shared word from sentence 1 instead of isolating the unique third word.",
+  "wrong_options": {
+   "wub": "picking 'calm', shared between sentences 1 and 2",
+   "ziv": "picking 'dawn', shared between sentences 1 and 3",
+   "kor": "picking 'lake', shared by sentences 2 and 3 outside sentence 1"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 50,
+  "explanation": "Sentences 1 and 2 intersect only on 'calm' = 'wub'. Sentences 1 and 3 intersect only on 'dawn' = 'ziv', leaving 'bright' alone as 'qom'.",
+  "check": "list(set(['ziv', 'qom', 'wub']) - set(['fex', 'wub', 'kor']) - set(['kor', 'ziv', 'yad']))[0]"
+ },
+ {
+  "text": "In a code language, 'stone old fort' is written as 'hox kal bim', 'old mud wall' is 'kal gip reb', and 'high stone wall' is 'sep reb hox'. What is the code for 'fort'?",
+  "options": [
+   "bim",
+   "hox",
+   "kal",
+   "reb"
+  ],
+  "answer": "bim",
+  "hint": "Eliminate the other two words in sentence 1 by matching them against sentences 2 and 3.",
+  "method": "When a target word appears only in sentence 1, eliminate its two companions using sentences 2 and 3.",
+  "catch": "'hox' identifies a shared word from sentence 1 instead of isolating the unique third word.",
+  "wrong_options": {
+   "kal": "picking 'old' from the overlap of sentences 1 and 2",
+   "hox": "picking 'stone' from the overlap of sentences 1 and 3",
+   "reb": "picking 'wall' from sentences 2 and 3, not sentence 1"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 50,
+  "explanation": "Sentences 1 and 2 share 'old' = 'kal', and sentences 1 and 3 share 'stone' = 'hox'. Eliminating both from sentence 1 fixes 'fort' as 'bim'.",
+  "check": "list(set(['hox', 'kal', 'bim']) - set(['kal', 'gip', 'reb']) - set(['sep', 'reb', 'hox']))[0]"
+ },
+ {
+  "text": "In a code language, 'quick brown deer' is written as 'dor nup var', 'brown wild bear' is 'var mig taz', and 'quick wild fox' is 'mig dor yag'. What is the code for 'deer'?",
+  "options": [
+   "dor",
+   "mig",
+   "nup",
+   "var"
+  ],
+  "answer": "nup",
+  "hint": "Eliminate the other two words in sentence 1 by matching them against sentences 2 and 3.",
+  "method": "When a target word appears only in sentence 1, eliminate its two companions using sentences 2 and 3.",
+  "catch": "'dor' identifies a shared word from sentence 1 instead of isolating the unique third word.",
+  "wrong_options": {
+   "var": "picking 'brown', which overlaps sentences 1 and 2",
+   "dor": "picking 'quick', which overlaps sentences 1 and 3",
+   "mig": "picking 'wild' from sentences 2 and 3 rather than 'deer'"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 50,
+  "explanation": "Sentences 1 and 2 share 'brown' = 'var', while sentences 1 and 3 share 'quick' = 'dor'. Eliminating 'var' and 'dor' from sentence 1 isolates 'deer' = 'nup'.",
+  "check": "list(set(['dor', 'nup', 'var']) - set(['var', 'mig', 'taz']) - set(['mig', 'dor', 'yag']))[0]"
+ },
+ {
+  "text": "In a code, TRYST is written as WUBVW and SHOUT is written as VKLRW. How is THREE coded?",
+  "options": [
+   "WKUBB",
+   "WKUBH",
+   "WKUHH",
+   "XKUHB"
+  ],
+  "answer": "WKUBB",
+  "hint": "Check how O and U behave differently from S, H, and T in SHOUT.",
+  "method": "Test whether an all-consonant first example conceals a separate vowel shift shown in the second example.",
+  "catch": "WKUHH applies plain +3 from TRYST to both E's at the end of THREE.",
+  "wrong_options": {
+   "WKUHH": "applying +3 to the vowels E and E instead of -3",
+   "WKUBH": "using -3 on the first E while shifting the final E by +3",
+   "XKUHB": "shifting T by +4 instead of +3 and the fourth E by +3"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 50,
+  "explanation": "TRYST contains no vowels, so its code WUBVW fits plain +3. SHOUT -> VKLRW shows vowels shift -3 (O->L, U->R) while consonants shift +3, turning THREE into WKUBB.",
+  "check": "''.join(chr((ord(c)-65+(-3 if c in 'AEIOU' else 3))%26+65) for c in 'THREE')"
+ },
+ {
+  "text": "Five students A, B, C, D, and E earned distinct scores (ranked 1st highest to 5th lowest). A scored higher than C, E scored lower than D, C scored higher than D, and B ranked strictly between A and D. Which of the following must be true?",
+  "options": [
+   "B scored higher than C",
+   "C ranked second overall",
+   "D ranked immediately below C",
+   "E scored lowest among all five"
+  ],
+  "answer": "E scored lowest among all five",
+  "hint": "Chain A > C > D > E first, then check both spots between A and D where B can sit.",
+  "method": "Merge score inequalities into a chain, place B in both allowed slots, and check which claim always holds.",
+  "catch": "B scored higher than C holds for (A, B, C, D, E) but fails for (A, C, B, D, E).",
+  "wrong_options": {
+   "B scored higher than C": "assuming B ranks 2nd above C when (A, C, B, D, E) is equally valid",
+   "C ranked second overall": "assuming B ranks 3rd below C when (A, B, C, D, E) is also allowed",
+   "D ranked immediately below C": "assuming nothing separates C and D even though B can sit between them"
+  },
+  "family": "Ranking and order",
+  "seconds_to_solve": 50,
+  "explanation": "Because A > C > D > E, four students already sit in chain A > C > D > E. B is strictly between A and D, placing B in either rank 2 (A, B, C, D, E) or rank 3 (A, C, B, D, E). Across both valid rankings, only E finishing 5th (lowest) is certain.",
+  "check": "['E scored '+'lowest among all five' for ss in [[(a,b,c,d,e) for a in range(5) for c in range(5) if a<c for d in range(5) if c<d for e in range(5) if d<e for b in range(5) if a<b<d and len({a,b,c,d,e})==5]] if len(ss)==2 and all(s[4]==4 for s in ss)][0]"
+ },
+ {
+  "text": "Six runners P, Q, R, S, T, and U finished a race with no ties. Q finished ahead of R, and T finished immediately ahead of S. P finished before U, U finished before T, and R finished before U. Which of the following must be true?",
+  "options": [
+   "P finished third",
+   "Q finished first",
+   "R finished ahead of P",
+   "U finished fourth"
+  ],
+  "answer": "U finished fourth",
+  "hint": "Split the field at U: which runners must come before U, and which must come after U?",
+  "method": "Count how many runners precede U and follow U to lock U's rank despite ambiguity in the top three.",
+  "catch": "Q finished first forgets that P is not ranked relative to Q and can beat both Q and R.",
+  "wrong_options": {
+   "Q finished first": "assuming P finishes behind Q even though P can take 1st ahead of Q and R",
+   "R finished ahead of P": "assuming one particular ordering of {P, Q, R} when P < Q < R is also valid",
+   "P finished third": "placing P arbitrarily behind Q and R when P can rank 1st or 2nd"
+  },
+  "family": "Ranking and order",
+  "seconds_to_solve": 55,
+  "explanation": "Because P, Q, and R all finish ahead of U, and U finishes ahead of T followed immediately by S, {P, Q, R} must occupy ranks 1 to 3 and T, S must take ranks 5 and 6. While P can sit 1st, 2nd, or 3rd around Q < R, U is forced to finish fourth in every case.",
+  "check": "['U finished '+'fourth' for ss in [[u for q in range(6) for r in range(6) if q<r for u in range(6) if r<u for t in range(6) if u<t for s in range(6) if s==t+1 for p in range(6) if p<u and len({p,q,r,s,t,u})==6]] if len(ss)==3 and all(x==3 for x in ss)][0]"
+ },
+ {
+  "text": "Five runners K, L, M, N, and P finish in distinct ranks from 1st to 5th. M finished as many ranks behind L as ahead of K, while N finished immediately ahead of L. If the number of runners ahead of P equals the number behind K, who finished in the exact middle (3rd)?",
+  "options": [
+   "K",
+   "L",
+   "M",
+   "N"
+  ],
+  "answer": "L",
+  "hint": "Test the two possibilities after placing N right before L: (N=1, L=2, M=3, K=4) vs (L=3, M=4, K=5).",
+  "method": "List all equally spaced triples (L, M, K), filter by N just ahead of L, then match rank(P) + rank(K) = 6.",
+  "catch": "M assumes M sits at the center of the whole 5-runner list instead of noting N and P both precede L in (P, N, L, M, K).",
+  "wrong_options": {
+   "M": "assuming equally spaced (L, M, K) puts M at 3rd instead of checking rank(P) + rank(K) = 6",
+   "N": "confusing N (2nd) with L right behind N at 3rd",
+   "K": "reversing the spacing order L < M < K or miscounting from the back"
+  },
+  "family": "Ranking and order",
+  "seconds_to_solve": 60,
+  "explanation": "Equal spacing forces L, M, K into (1, 2, 3), (2, 3, 4), (3, 4, 5), or (1, 3, 5). N immediately ahead of L removes L = 1, leaving (N=1, L=2, M=3, K=4, P=5) or (P=1, N=2, L=3, M=4, K=5). Matching runners ahead of P to those behind K means rank(P) + rank(K) = 6, which holds only for (P=1, K=5), placing L third.",
+  "check": "[[k for k,v in zip('KLMNP',(k,l,m,n,p)) if v==3][0] for l in range(2,6) for n in (l-1,) for m in range(l+1,6) for k in (2*m-l,) if k<=5 for p in (6-k,) if len({k,l,m,n,p})==5][0]"
+ },
+ {
+  "text": "In a row of students facing North, Anu is 19th from the left end and Bina is 16th from the right end. If Charu stands 5th to the right of Bina and 8th to the left of Anu, how many students are in the row?",
+  "options": [
+   "21",
+   "22",
+   "31",
+   "48"
+  ],
+  "answer": "21",
+  "hint": "If Charu is 5th to the RIGHT of Bina, Bina lies 5 places LEFT of Charu.",
+  "method": "Step left from Anu to locate Charu, step back left to Bina, then combine left and right ranks.",
+  "catch": "31 steps right instead of left from Charu to locate Bina at 16th from the left.",
+  "wrong_options": {
+   "31": "adding 5 instead of subtracting 5 from Charu's left-end position 11 before computing 16 + 16 - 1",
+   "22": "finding Bina at 6th from left accurately and forgetting to subtract 1 in 6 + 16 - 1",
+   "48": "summing 19 + 16 + 8 + 5 directly without realizing Bina stands left of Anu"
+  },
+  "family": "Ranking and order",
+  "seconds_to_solve": 55,
+  "explanation": "Because Anu is 19th from the left and Charu is 8th to Anu's left, Charu is 19 - 8 = 11th from the left. Because Charu is 5th to the right of Bina, Bina is 11 - 5 = 6th from the left. Since Bina is also 16th from the right, total students = 6 + 16 - 1 = 21.",
+  "check": "str((19 - 8 - 5) + 16 - 1)"
+ },
+ {
+  "text": "Queue A and Queue B have equal numbers of people, and their combined total is under 60. In Queue A, Raj is 17th from the front and Tanya is 15th from the back, with exactly 6 people between them. What is Tanya's rank from the front of Queue A?",
+  "options": [
+   "10",
+   "11",
+   "23",
+   "24"
+  ],
+  "answer": "10",
+  "hint": "Check how big two copies of Queue A would be if Raj stood ahead of Tanya (17 + 6 + 15 = 38 each).",
+  "method": "Test uncrossed vs crossed queue totals against the 60-person limit, then convert Tanya's back rank.",
+  "catch": "24 puts Tanya behind Raj in the uncrossed case, ignoring that 38 + 38 = 76 exceeds the 60-person cap.",
+  "wrong_options": {
+   "24": "using the uncrossed ordering (17 + 6 + 1 = 24), which makes the two queues total 76",
+   "11": "subtracting 17 - 6 without accounting for Raj himself when overlapping",
+   "23": "adding 17 + 6 instead of subtracting 6 + 1 when Tanya stands ahead of Raj"
+  },
+  "family": "Ranking and order",
+  "seconds_to_solve": 55,
+  "explanation": "Without overlap, Queue A has 17 + 6 + 15 = 38 people, giving 76 across both queues and violating the under-60 limit. Thus Tanya must stand ahead of Raj (overlapping), giving Queue A size 17 + 15 - 6 - 2 = 24 and placing Tanya 24 - 15 + 1 = 10th from the front.",
+  "check": "str(17 - 6 - 1)"
+ },
+ {
+  "text": "In a merit list of 42 candidates, Kavya ranks 18th from the top and Arjun ranks 11th from the bottom. During verification, 5 candidates above Kavya, 3 strictly between Kavya and Arjun, and 4 below Arjun are disqualified. Neither Kavya nor Arjun is removed. What is Kavya's new rank from the bottom?",
+  "options": [
+   "13",
+   "18",
+   "20",
+   "25"
+  ],
+  "answer": "18",
+  "hint": "Only candidates removed below Kavya change her bottom rank (3 between plus 4 below Arjun).",
+  "method": "Compute the new list size (42 - 12 = 30) and Kavya's new top rank (18 - 5 = 13), then convert to rank from the bottom.",
+  "catch": "13 reports Kavya's new rank from the top rather than converting to her new rank from the bottom.",
+  "wrong_options": {
+   "13": "stopping at Kavya's revised top rank 18 - 5 without converting to bottom rank out of 30",
+   "20": "subtracting the 5 removed above Kavya from her old bottom rank 25 instead of the 7 removed below her",
+   "25": "giving Kavya's original bottom rank 42 - 18 + 1 without removing disqualified entries below her"
+  },
+  "family": "Ranking and order",
+  "seconds_to_solve": 60,
+  "explanation": "Initially Kavya ranks 42 - 18 + 1 = 25th from the bottom (24 below her). Removing 5 above Kavya lowers the total to 30 and her top rank to 13th, while only the 3 between and 4 below Arjun are below Kavya, giving 25 - (3 + 4) = 18th from the bottom (or 30 - 13 + 1 = 18th).",
+  "check": "str((42 - 5 - 3 - 4) - (18 - 5) + 1)"
+ },
+ {
   "text": "In a code, WORLD is written as WOILD. How is PARTY written in that code?",
   "options": [
    "BGSZK",

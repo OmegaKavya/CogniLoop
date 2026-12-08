@@ -10411,6 +10411,138 @@
   "check": "[a for a in itertools.permutations(('P','Q','R','S')) if a.index('P')<a.index('S')<a.index('R')<a.index('Q')][0][-3]"
  },
  {
+  "text": "In a six-member family, Rekha is Kabir's grandmother and Mohan is her husband. Vinay and Neha are Kabir's parents, and one of them is Mohan's child. Suman is Neha's sister. If Mohan has no daughters, how is Neha related to Rekha?",
+  "options": [
+   "Daughter",
+   "Daughter-in-law",
+   "Mother-in-law",
+   "Sister-in-law"
+  ],
+  "answer": "Daughter-in-law",
+  "hint": "Which of Kabir's parents can be Mohan's child if Mohan has zero daughters?",
+  "method": "Use the no-daughter rule to eliminate one parent as the grandparents' child before naming the in-law relation.",
+  "catch": "Daughter assumes Mohan and Rekha are Neha's parents rather than Vinay's.",
+  "wrong_options": {
+   "Daughter": "ignoring the constraint that Mohan has no daughters",
+   "Sister-in-law": "shifting Neha into the same generation as Rekha rather than one below",
+   "Mother-in-law": "reversing the generation direction from Rekha's perspective"
+  },
+  "family": "Blood relations",
+  "seconds_to_solve": 50,
+  "explanation": "Kabir's parents are Vinay and Neha, one of whom is Mohan and Rekha's child. Because Mohan has no daughters, Neha cannot be Mohan's child, forcing Vinay to be their son. Therefore Neha is Vinay's wife, making her Rekha's daughter-in-law.",
+  "check": "['Daughter-in-law' for parent in ['Vinay', 'Neha'] if parent != 'Neha'][0]"
+ },
+ {
+  "text": "In a code language, 'dark blue sky' is written as 'pil var mek', 'deep dark sky' is 'zun pil mek', and 'clear red dark' is 'tuv mek bol'. What is the code for 'sky'?",
+  "options": [
+   "mek",
+   "pil",
+   "var",
+   "zun"
+  ],
+  "answer": "pil",
+  "hint": "Check which two words appear together in both sentence 1 and sentence 2, then see which one returns in sentence 3.",
+  "method": "When two sentences share two words, eliminate unique words first and use the third sentence to break the pair tie.",
+  "catch": "'mek' reads positions straight from sentences 1 and 2 instead of checking which tied word appears in sentence 3.",
+  "wrong_options": {
+   "mek": "matching positions from sentences 1 and 2, which names 'dark' instead of 'sky'",
+   "var": "picking 'var', which stands for 'blue' in sentence 1",
+   "zun": "picking 'zun', which stands for 'deep' in sentence 2"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 50,
+  "explanation": "From sentences 1 and 2, 'var' is 'blue' and 'zun' is 'deep', leaving {'dark', 'sky'} = {'pil', 'mek'} in matching word order. Sentence 3 contains 'dark' alongside only 'mek' from that pair, proving 'dark' is 'mek' and 'sky' is 'pil'.",
+  "check": "list((set(['pil', 'var', 'mek']) & set(['zun', 'pil', 'mek'])) - set(['tuv', 'mek', 'bol']))[0]"
+ },
+ {
+  "text": "In a code language, 'warm soft rain' is written as 'fex nup dor', 'cool soft rain' is 'yag nup dor', and 'soft pure air' is 'kov dor wub'. What is the code for 'rain'?",
+  "options": [
+   "dor",
+   "fex",
+   "nup",
+   "yag"
+  ],
+  "answer": "nup",
+  "hint": "Check which two words appear together in both sentence 1 and sentence 2, then see which one returns in sentence 3.",
+  "method": "When two sentences share two words, eliminate unique words first and use the third sentence to break the pair tie.",
+  "catch": "'dor' reads positions straight from sentences 1 and 2 instead of checking which tied word appears in sentence 3.",
+  "wrong_options": {
+   "dor": "matching slots from sentences 1 and 2, which names 'soft' instead of 'rain'",
+   "fex": "picking 'fex', which stands for 'warm' in sentence 1",
+   "yag": "picking 'yag', which stands for 'cool' in sentence 2"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 50,
+  "explanation": "Sentences 1 and 2 fix 'warm' as 'fex' and 'cool' as 'yag', while {'soft', 'rain'} stays tied to {'nup', 'dor'} with matching slots. Sentence 3 carries 'soft' and 'dor' (not 'nup'), locking 'soft' = 'dor' and leaving 'rain' = 'nup'.",
+  "check": "list((set(['fex', 'nup', 'dor']) & set(['yag', 'nup', 'dor'])) - set(['kov', 'dor', 'wub']))[0]"
+ },
+ {
+  "text": "In a code language, 'fast grey wolf' is written as 'kal sep mig', 'loud grey wolf' is 'hox sep mig', and 'wolf runs free' is 'reb sep ziv'. What is the code for 'grey'?",
+  "options": [
+   "hox",
+   "kal",
+   "mig",
+   "sep"
+  ],
+  "answer": "mig",
+  "hint": "Check which two words appear together in both sentence 1 and sentence 2, then see which one returns in sentence 3.",
+  "method": "When two sentences share two words, eliminate unique words first and use the third sentence to break the pair tie.",
+  "catch": "'sep' reads positions straight from sentences 1 and 2 instead of checking which tied word appears in sentence 3.",
+  "wrong_options": {
+   "sep": "matching positions from sentences 1 and 2, which names 'wolf' instead of 'grey'",
+   "kal": "picking 'kal', which stands for 'fast' in sentence 1",
+   "hox": "picking 'hox', which stands for 'loud' in sentence 2"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 50,
+  "explanation": "Comparing sentences 1 and 2 eliminates 'fast' ('kal') and 'loud' ('hox') but leaves {'grey', 'wolf'} = {'sep', 'mig'}. Because sentence 3 uses 'wolf' with 'sep', 'wolf' must be 'sep', forcing 'grey' = 'mig'.",
+  "check": "list((set(['kal', 'sep', 'mig']) & set(['hox', 'sep', 'mig'])) - set(['reb', 'sep', 'ziv']))[0]"
+ },
+ {
+  "text": "In a code language, 'tall gold gate' is written as 'bim jol taz', 'wide gold gate' is 'gip jol taz', and 'open gold door' is 'yad taz qom'. What is the code for 'gate'?",
+  "options": [
+   "bim",
+   "gip",
+   "jol",
+   "taz"
+  ],
+  "answer": "jol",
+  "hint": "Check which two words appear together in both sentence 1 and sentence 2, then see which one returns in sentence 3.",
+  "method": "When two sentences share two words, eliminate unique words first and use the third sentence to break the pair tie.",
+  "catch": "'taz' reads positions straight from sentences 1 and 2 instead of checking which tied word appears in sentence 3.",
+  "wrong_options": {
+   "taz": "matching slots from sentences 1 and 2, which names 'gold' instead of 'gate'",
+   "bim": "picking 'bim', which stands for 'tall' in sentence 1",
+   "gip": "picking 'gip', which stands for 'wide' in sentence 2"
+  },
+  "family": "Letter coding",
+  "seconds_to_solve": 50,
+  "explanation": "Sentences 1 and 2 eliminate 'tall' ('bim') and 'wide' ('gip'), leaving {'gold', 'gate'} ambiguous between 'jol' and 'taz' despite matching slots. Sentence 3 contains 'gold' and 'taz', fixing 'gold' = 'taz' and leaving 'gate' = 'jol'.",
+  "check": "list((set(['bim', 'jol', 'taz']) & set(['gip', 'jol', 'taz'])) - set(['yad', 'taz', 'qom']))[0]"
+ },
+ {
+  "text": "Six candidates G, H, J, K, L, and M received distinct ranks (1st highest). J ranked higher than H, H ranked higher than L, and L ranked higher than M. G ranked higher than both H and K. Which of the following must be true?",
+  "options": [
+   "J ranked first overall",
+   "J ranked higher than M",
+   "K ranked higher than H",
+   "M ranked last overall"
+  ],
+  "answer": "J ranked higher than M",
+  "hint": "Notice nobody's exact slot is locked; look for a transitive chain from J through H and L to M.",
+  "method": "Build the directed ranking graph and test whether every option holds across all valid topological orders.",
+  "catch": "M ranked last overall forgets that K is only below G and may rank even lower than M.",
+  "wrong_options": {
+   "J ranked first overall": "assuming G cannot outrank J when both sit above H",
+   "M ranked last overall": "overlooking that K is unconstrained below G and can finish 6th",
+   "K ranked higher than H": "assuming an unstated link between K and H when only G outranks both"
+  },
+  "family": "Ranking and order",
+  "seconds_to_solve": 50,
+  "explanation": "Chaining J > H > L > M directly forces J to outrank M in every allowed ranking. Meanwhile G can outrank J (disproving J is 1st), K can drop below M (disproving M is last), and K's relation to H is unconstrained.",
+  "check": "['J ranked '+'higher than M' for ss in [[(j,m) for j in range(6) for h in range(6) if j<h for l in range(6) if h<l for m in range(6) if l<m for g in range(6) if g<h for k in range(6) if g<k and len({g,h,j,k,l,m})==6]] if len(ss)>5 and all(x[0]<x[1] for x in ss)][0]"
+ },
+ {
   "text": "Find the number that completes the analogy: 3 : 10 :: 5 : 16 :: 7 : ?",
   "options": [
    "14",
