@@ -263,6 +263,14 @@ def test_a_second_pre_test_that_slips_through_is_recorded_as_practice(client):
     assert body["check_available"] is False
 
 
+def test_a_second_starting_form_keeps_its_answers_held_until_the_check():
+    def attempt(probe):
+        return {"topic_id": "lr", "quiz_meta": {"probe": probe, "source": "form"}}
+    second = attempt(None)                      # the duplicate, recorded as practice
+    assert app_module.answers_held(second, [attempt("pre"), second])
+    assert not app_module.answers_held(second, [attempt("pre"), second, attempt("post")])
+
+
 def test_the_check_avoids_everything_seen_with_the_pre_test_first(client):
     _register(client, "control")
     gen = _Generator()

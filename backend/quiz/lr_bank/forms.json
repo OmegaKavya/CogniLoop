@@ -25,7 +25,7 @@
     "SKGI"
    ],
    "answer": "UKGI",
-   "note": "LAMP to MCPT moves the letters forward by 1, 2, 3, 4. Applying that to TIDE gives UKGI. UJEF moves every letter by 1, SGAA moves backward, and TJFH starts the shifts at 0.",
+   "note": "LAMP to MCPT moves the letters forward by 1, 2, 3, 4. Applying that to TIDE gives UKGI. UJEF moves every letter by 1, SGAA moves backward, and SKGI moves the first letter back by 1 instead of forward.",
    "python_check": "''.join(chr((ord(c)-65+i+1)%26+65) for i,c in enumerate('TIDE'))"
   },
   {
@@ -137,7 +137,7 @@
     "8-17-14-7"
    ],
    "answer": "8-18-14-7",
-   "note": "Letters in odd places keep their alphabet position; letters in even places are counted from Z (27 minus the position). HINT gives 8, 27 - 9 = 18, 14, 27 - 20 = 7. 8-9-14-20 uses plain positions, 8-18-14-20 reverses only the second letter, and 8-17-14-6 counts from Z as 26 minus the position.",
+   "note": "Letters in odd places keep their alphabet position; letters in even places are counted from Z (27 minus the position). HINT gives 8, 27 - 9 = 18, 14, 27 - 20 = 7. 8-9-14-20 uses plain positions, 8-18-14-20 reverses only the second letter, and 8-17-14-7 counts the second letter from Z as 26 minus its position.",
    "python_check": "'-'.join(str(ord(c) - 64 if i % 2 == 0 else 27 - (ord(c) - 64)) for i, c in enumerate('HINT'))"
   }
  ],
@@ -167,7 +167,7 @@
     "QQSI"
    ],
    "answer": "SQSI",
-   "note": "BAND to CCQH moves the letters forward by 1, 2, 3, 4. Applying that to ROPE gives SQSI. SPQF moves every letter by 1, QMMA moves backward, and RPRH starts the shifts at 0.",
+   "note": "BAND to CCQH moves the letters forward by 1, 2, 3, 4. Applying that to ROPE gives SQSI. SPQF moves every letter by 1, QMMA moves backward, and QQSI moves the first letter back by 1 instead of forward.",
    "python_check": "''.join(chr((ord(c)-65+i+1)%26+65) for i,c in enumerate('ROPE'))"
   },
   {
@@ -279,7 +279,7 @@
     "19-15-14-4"
    ],
    "answer": "20-15-15-4",
-   "note": "Letters in odd places are counted from Z (27 minus the position); letters in even places keep their alphabet position. GOLD gives 27 - 7 = 20, 15, 27 - 12 = 15, 4. 7-15-12-4 uses plain positions, 7-12-12-23 reverses the even places instead, and 19-15-14-4 counts from Z as 26 minus the position.",
+   "note": "Letters in odd places are counted from Z (27 minus the position); letters in even places keep their alphabet position. GOLD gives 27 - 7 = 20, 15, 27 - 12 = 15, 4. 20-15-15-23 also counts the last letter from Z, 7-12-12-23 reverses the even places instead, and 19-15-14-4 counts from Z as 26 minus the position.",
    "python_check": "'-'.join(str(27 - (ord(c) - 64) if i % 2 == 0 else ord(c) - 64) for i, c in enumerate('GOLD'))"
   }
  ]

@@ -22,8 +22,9 @@ _HIDDEN = set("\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069\u200b\ufef
 
 
 def _form_length(text):
-    """Length as a browser's maxlength counts it, in UTF-16 units, so a name
-    with emoji that the form accepts is never refused here for its length."""
+    """Length as a browser's minlength and maxlength count it, in UTF-16
+    units, so the server accepts and refuses exactly the lengths the form
+    does (an emoji is one character here but two units there)."""
     return len(text.encode("utf-16-le")) // 2
 
 
@@ -43,7 +44,7 @@ def registration_problem(name: str, email: str, password: str):
         return f"Please enter your name in plain text, up to {NAME_MAX} characters."
     if len(email) > EMAIL_MAX or not _EMAIL_SHAPE.fullmatch(email):
         return "Please enter a valid email address."
-    if len(password) < PASSWORD_MIN:
+    if _form_length(password) < PASSWORD_MIN:
         return f"Please choose a password of at least {PASSWORD_MIN} characters."
     if _form_length(password) > PASSWORD_MAX:
         return f"Please choose a password of at most {PASSWORD_MAX} characters."

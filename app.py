@@ -960,9 +960,15 @@ def version_static_urls(endpoint, values):
 def cache_versioned_static(response):
     """A static URL that carries its content hash never changes content, so
     browsers and the CDN may keep it for a year. Unversioned static URLs keep
-    the default revalidation."""
-    if request.path.startswith('/static/') and request.args.get('v') and response.status_code == 200:
-        response.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
+    the default revalidation, and so does a URL whose hash is not this file's
+    current one (a page from a newer deploy reaching an older instance).
+    A signed-in response carries the session and CSRF cookies, so only the
+    browser may keep it."""
+    filename = (request.view_args or {}).get('filename')
+    if (request.endpoint == 'static' and response.status_code == 200 and filename
+            and request.args.get('v') == _static_version(filename)):
+        scope = 'private' if 'user_id' in session else 'public'
+        response.headers['Cache-Control'] = f'{scope}, max-age=31536000, immutable'
     return response
 
 
@@ -1424,8 +1430,11 @@ def summary_feedback():
 def answers_held(attempt, user_attempts):
     """A starting quiz's correct answers and solutions wait until the check
     quiz on that topic is done: the check asks the same ideas with new
-    numbers, so showing them first would teach the outcome measure."""
-    return _probe_of(attempt) == 'pre' and not any(
+    numbers, so showing them first would teach the outcome measure. A second
+    starting quiz from another tab is recorded as practice but asks the same
+    form's items, so any written-form attempt waits too."""
+    from_form = (attempt.get('quiz_meta') or {}).get('source') == 'form'
+    return (_probe_of(attempt) == 'pre' or from_form) and not any(
         _probe_of(a) == 'post' for a in user_attempts
         if a.get('topic_id') == attempt.get('topic_id'))
 
@@ -2259,11 +2268,14 @@ def quiz_submit():
     current_difficulty = quiz.get('difficulty', 'medium')
 
     # A probe whose kind this learner already has on the topic is recorded as
-    # practice (see the check under the lock below), so it is graded as
-    # practice too: with its solutions, not held like a measured quiz.
+    # practice (see the check under the lock below). Once the check quiz is
+    # done nothing is held any more, so it is graded as practice, with its
+    # solutions; before that, a second starting quiz keeps its solutions held
+    # like the first, because the check asks the same ideas.
     graded = quiz
-    if quiz.get('probe') and any(_probe_of(a) == quiz.get('probe') for a in quiz_repo.get_user_attempts(
-            user_id, topic_id=quiz.get('topic_id'), include_responses=False)):
+    earlier = [_probe_of(a) for a in quiz_repo.get_user_attempts(
+        user_id, topic_id=quiz.get('topic_id'), include_responses=False)]
+    if quiz.get('probe') and quiz.get('probe') in earlier and 'post' in earlier:
         graded = dict(quiz, probe=None)
     eval_result = evaluator.evaluate(graded, responses)
     if not eval_result:
