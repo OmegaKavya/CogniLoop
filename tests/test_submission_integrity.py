@@ -129,7 +129,7 @@ class TestLoginRequiresCurrentConsent:
                               {"consent": "true", "consent_version": config.consent_version()}):
                 res = client.post('/login', json={"email": email, "password": "pw-test-pw", **agreement})
                 body = json.loads(res.data)
-                assert res.status_code == 409 and body["needs_consent"], (changes, agreement)
+                assert res.status_code == 200 and body["needs_consent"], (changes, agreement)
                 assert body["consent_version"] == config.consent_version()
                 with client.session_transaction() as sess:
                     assert 'user_id' not in sess, (changes, agreement)

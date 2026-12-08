@@ -1,4 +1,5 @@
 import os
+from urllib.parse import parse_qs, urlparse
 
 # ---------------------------------------------------------------------------
 # Force the file backend before anything imports the application.
@@ -21,37 +22,28 @@ import os
 # restores the URL from _PG_TEST_URL at its own import, so opting in stays
 # explicit and stays confined to that file.
 # ---------------------------------------------------------------------------
+def _is_local(url):
+    """True for a server on this machine: localhost, 127.0.0.1, ::1 or a
+    socket path. CI's database is a local service container."""
+    parsed = urlparse(url)
+    hosts = [parsed.hostname or ""] + parse_qs(parsed.query).get("host", [])
+    return all(h in ("", "localhost", "127.0.0.1", "::1") or h.startswith("/") for h in hosts)
+
+
 def _capture_database_url():
     """Find a Postgres URL for the opt-in integration tests.
 
-    DATABASE_URL_TEST is preferred and is where the credential lives in .env.
-    The name matters: `open_store()` switches on DATABASE_URL, so storing it
-    under that name in .env would mean a plain `python3 app.py` silently read
-    and wrote the live database instead of local JSON files. DATABASE_URL is
-    still honoured from the shell, for the case where somebody really does
-    want to point a run at a database.
+    Only from the environment, and only a local server. The project's .env
+    holds the live database's address, so reading it here pointed every local
+    run (through the stray-key guard below) at production. DATABASE_URL_TEST
+    is preferred: `open_store()` switches on DATABASE_URL, so naming a test
+    database that way would also redirect a plain `python3 app.py`.
     """
     for name in ("DATABASE_URL_TEST", "DATABASE_URL"):
         url = os.environ.get(name, "").strip()
         if url:
-            return url
-
-    env_file = os.path.join(
-        os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env")
-    found = {}
-    try:
-        with open(env_file) as handle:
-            for line in handle:
-                line = line.strip()
-                if line.startswith("#") or "=" not in line:
-                    continue
-                key, value = line.split("=", 1)
-                key = key.strip()
-                if key in ("DATABASE_URL_TEST", "DATABASE_URL"):
-                    found[key] = value.strip().strip('"').strip("'")
-    except OSError:
-        pass
-    return found.get("DATABASE_URL_TEST") or found.get("DATABASE_URL") or ""
+            return url if _is_local(url) else ""
+    return ""
 
 
 os.environ["_PG_TEST_URL"] = _capture_database_url()

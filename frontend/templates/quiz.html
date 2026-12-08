@@ -1599,9 +1599,11 @@
               }
           }
 
-          if (result.probe === 'pre') {
+          if (result.answers_held) {
+              const why = result.probe === 'pre' ? 'Since this was your First check'
+                  : 'Since this quiz repeated your First check';
               document.getElementById('review-lead').textContent = 'Your answers are on your review page. '
-                  + 'Since this was your First check, the correct ones appear there after your Final '
+                  + why + ', the correct ones appear there after your Final '
                   + 'check on this topic, which tests the same ideas.';
           }
           renderAlsoMissed(result);

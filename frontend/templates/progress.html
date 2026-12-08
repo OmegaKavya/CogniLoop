@@ -181,44 +181,55 @@
         var data = JSON.parse(chart.dataset.series), names = Object.keys(data);
         // One hue per topic, in a fixed order; most learners have one topic.
         var hues = ['var(--primary)', 'var(--amber)', '#7c3aed', '#db2777', '#0284c7'];
-        // A narrower drawing on a phone, so the scaled-down labels stay readable.
-        var narrow = chart.clientWidth < 600;
-        var W = narrow ? 420 : 900, H = narrow ? 240 : 260, L = narrow ? 50 : 44, R = narrow ? 44 : 56, T = 16, B = 30;
-        chart.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-        var most = Math.max.apply(null, names.map(function (n) { return data[n].length; }));
-        var x = function (i) { return L + (most > 1 ? i * (W - L - R) / (most - 1) : 0); };
-        var y = function (v) { return T + (100 - v) / 100 * (H - T - B); };
-        var ns = 'http://www.w3.org/2000/svg';
-        function el(tag, attrs, parent) { var n = document.createElementNS(ns, tag); for (var k in attrs) n.setAttribute(k, attrs[k]); (parent || chart).appendChild(n); return n; }
-        var grid = el('g', { 'class': 'grid' }), axis = el('g', { 'class': 'axis' });
-        [0, 25, 50, 75, 100].forEach(function (v) {
-          el('line', { x1: L, x2: W - R, y1: y(v), y2: y(v) }, grid);
-          el('text', { x: L - 10, y: y(v) + 4, 'text-anchor': 'end' }, axis).textContent = v + '%';
-        });
-        var every = Math.ceil(most / (narrow ? 5 : 10));
-        for (var i = 0; i < most; i += every) {
-          el('text', { x: x(i), y: H - 8, 'text-anchor': 'middle' }, axis).textContent = (i === 0 || !narrow) ? 'Quiz ' + (i + 1) : String(i + 1);
-        }
         var legend = document.getElementById('legend');
-        names.forEach(function (name, k) {
-          var c = hues[k % hues.length], pts = data[name];
-          var d = pts.map(function (v, i) { return (i ? 'L' : 'M') + x(i) + ' ' + y(v); }).join(' ');
-          // Later topics are dashed, so a line that runs on top of another
-          // still shows both.
-          var dash = k ? ';stroke-dasharray:7 5' : '';
-          el('path', { 'class': 'line', d: d, style: 'stroke:' + c + dash });
-          pts.forEach(function (v, i) {
-            var p = el('circle', { 'class': 'pt', cx: x(i), cy: y(v), r: 5, style: 'stroke:' + c });
-            el('title', {}, p).textContent = name + ', quiz ' + (i + 1) + ': ' + Math.round(v) + '%';
+        var drawnNarrow = null;
+        // A narrower drawing on a phone, so the scaled-down labels stay readable.
+        // The width is read from the chart's box (an svg's clientWidth can be 0)
+        // and read again on resize, so turning a phone redraws it.
+        function draw() {
+          var narrow = (chart.getBoundingClientRect().width || chart.parentNode.getBoundingClientRect().width) < 600;
+          if (narrow === drawnNarrow) return;
+          drawnNarrow = narrow;
+          while (chart.firstChild) chart.removeChild(chart.firstChild);
+          legend.textContent = '';
+          var W = narrow ? 420 : 900, H = narrow ? 240 : 260, L = narrow ? 50 : 44, R = narrow ? 44 : 56, T = 16, B = 30;
+          chart.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+          var most = Math.max.apply(null, names.map(function (n) { return data[n].length; }));
+          var x = function (i) { return L + (most > 1 ? i * (W - L - R) / (most - 1) : 0); };
+          var y = function (v) { return T + (100 - v) / 100 * (H - T - B); };
+          var ns = 'http://www.w3.org/2000/svg';
+          function el(tag, attrs, parent) { var n = document.createElementNS(ns, tag); for (var k in attrs) n.setAttribute(k, attrs[k]); (parent || chart).appendChild(n); return n; }
+          var grid = el('g', { 'class': 'grid' }), axis = el('g', { 'class': 'axis' });
+          [0, 25, 50, 75, 100].forEach(function (v) {
+            el('line', { x1: L, x2: W - R, y1: y(v), y2: y(v) }, grid);
+            el('text', { x: L - 10, y: y(v) + 4, 'text-anchor': 'end' }, axis).textContent = v + '%';
           });
-          var last = pts.length - 1;
-          el('text', { 'class': 'end', x: x(last) + 10, y: y(pts[last]) + 4, style: 'fill:' + c }).textContent = Math.round(pts[last]) + '%';
-          var item = document.createElement('span');
-          item.innerHTML = '<svg width="22" height="8" aria-hidden="true"><line x1="0" y1="4" x2="22" y2="4" stroke-width="3" style="stroke:' + c + '"'
-            + (k ? ' stroke-dasharray="7 5"' : '') + '></line></svg>';
-          item.appendChild(document.createTextNode(name));
-          legend.appendChild(item);
-        });
+          var every = Math.ceil(most / (narrow ? 5 : 10));
+          for (var i = 0; i < most; i += every) {
+            el('text', { x: x(i), y: H - 8, 'text-anchor': 'middle' }, axis).textContent = (i === 0 || !narrow) ? 'Quiz ' + (i + 1) : String(i + 1);
+          }
+          names.forEach(function (name, k) {
+            var c = hues[k % hues.length], pts = data[name];
+            var d = pts.map(function (v, i) { return (i ? 'L' : 'M') + x(i) + ' ' + y(v); }).join(' ');
+            // Later topics are dashed, so a line that runs on top of another
+            // still shows both.
+            var dash = k ? ';stroke-dasharray:7 5' : '';
+            el('path', { 'class': 'line', d: d, style: 'stroke:' + c + dash });
+            pts.forEach(function (v, i) {
+              var p = el('circle', { 'class': 'pt', cx: x(i), cy: y(v), r: 5, style: 'stroke:' + c });
+              el('title', {}, p).textContent = name + ', quiz ' + (i + 1) + ': ' + Math.round(v) + '%';
+            });
+            var last = pts.length - 1;
+            el('text', { 'class': 'end', x: x(last) + 10, y: y(pts[last]) + 4, style: 'fill:' + c }).textContent = Math.round(pts[last]) + '%';
+            var item = document.createElement('span');
+            item.innerHTML = '<svg width="22" height="8" aria-hidden="true"><line x1="0" y1="4" x2="22" y2="4" stroke-width="3" style="stroke:' + c + '"'
+              + (k ? ' stroke-dasharray="7 5"' : '') + '></line></svg>';
+            item.appendChild(document.createTextNode(name));
+            legend.appendChild(item);
+          });
+        }
+        draw();
+        window.addEventListener('resize', draw);
       }
 
       var fmt = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });

@@ -56,6 +56,20 @@
         overflow: hidden;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
       }
+      #player { width: 100%; height: 100%; }
+      /* Until it is pressed, nothing is loaded from YouTube (see /privacy). */
+      .play-cover {
+        width: 100%; height: 100%; border: 0; cursor: pointer;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+        background: #000; color: #fff; font: inherit; padding: 16px;
+      }
+      .play-cover-icon .ic { width: 56px; height: 56px; transition: transform 160ms ease-out; }
+      .play-cover:hover .play-cover-icon .ic, .play-cover:focus-visible .play-cover-icon .ic { transform: scale(1.08); }
+      .play-cover:active .play-cover-icon .ic { transform: scale(0.96); }
+      .play-cover-label { font-weight: 600; font-size: 1.05rem; }
+      .play-cover small { opacity: 0.7; }
+      .play-cover:disabled { cursor: progress; }
+      @media (prefers-reduced-motion: reduce) { .play-cover-icon .ic { transition: none; } }
 
       .video-header {
         display: flex;
@@ -299,7 +313,13 @@
 
           {% if video.video_id %}
           <div class="video-player-container">
-            <div id="player"></div>
+            <div id="player">
+              <button type="button" id="play-cover" class="play-cover" onclick="loadPlayer()">
+                <span class="play-cover-icon">{{ icon('circle-play') }}</span>
+                <span class="play-cover-label">Play the lecture</span>
+                <small>The video loads from YouTube when you press play.</small>
+              </button>
+            </div>
           </div>
           {% else %}
           <!-- A topic with no lecture to ground it in. Quantitative Aptitude
@@ -388,7 +408,6 @@
       </div>
     </div>
 
-    <script src="https://www.youtube.com/iframe_api"></script>
     <div id="video-js-data"
       data-submodules="{{ submodules | tojson | forceescape }}"
       data-topic-sheet="{{ topic_sheet | tojson | forceescape }}"
@@ -474,7 +493,31 @@
       window.addEventListener('DOMContentLoaded', () => {
           const wanted = (location.hash || '').match(/^#notes-(\d+)$/);
           if (wanted) openNotesModal(Number(wanted[1]));
+          // The lessons and the watched line need no player, which loads only
+          // when the learner presses play.
+          renderSubmodules();
+          fetch('/api/user-progress/' + encodeURIComponent(_vdata.dataset.videoId))
+              .then(res => res.json())
+              .then(data => { savedProgress = data; if (data.success) setWatched(data.watch_percentage); })
+              .catch(() => {});
       });
+      let savedProgress = null;
+      let lessonPicked = false;
+
+      // YouTube's player script is fetched on the first press of play (or of a
+      // lesson), so opening the page sends nothing to YouTube.
+      function loadPlayer() {
+          if (player || document.getElementById('yt-api')) return;
+          const cover = document.getElementById('play-cover');
+          if (cover) {
+              cover.disabled = true;
+              cover.querySelector('.play-cover-label').textContent = 'Loading the video';
+          }
+          const script = document.createElement('script');
+          script.id = 'yt-api';
+          script.src = 'https://www.youtube.com/iframe_api';
+          document.head.appendChild(script);
+      }
       const videoId = _vdata.dataset.videoId;
       let activeSubmoduleIndex = 0;
       let checkpointTriggered = new Set();
@@ -551,6 +594,9 @@
                   videoId: module.video_id,
                   startSeconds: module.start_sec || 0
               });
+          } else if (!player && document.getElementById('play-cover')) {
+              lessonPicked = true;
+              loadPlayer();
           }
           
           setTimeout(() => {
@@ -648,6 +694,8 @@
               width: '100%',
               videoId: submodules[0].video_id,
               playerVars: {
+                  // The learner has just pressed play.
+                  'autoplay': 1,
                   'playsinline': 1,
                   'modestbranding': 1,
                   'rel': 0
@@ -661,20 +709,21 @@
 
       function onPlayerReady(event) {
           trackingData.total_duration = player.getDuration();
-          renderSubmodules();
-          switchSubmodule(0);
+          switchSubmodule(activeSubmoduleIndex);
 
-          // Restore user's last position
-          fetch('/api/user-progress/{{ video.id }}')
-              .then(res => res.json())
-              .then(data => {
-                  if (data.success && data.last_position > 0) {
-                      player.seekTo(data.last_position, true);
-                      trackingData.max_reached = data.last_position;
-                      setWatched(data.watch_percentage);
-                  }
-              })
-              .catch(err => console.log('No saved progress'));
+          // Back to the last position, unless the learner chose a lesson.
+          const resume = data => {
+              if (!lessonPicked && data && data.success && data.last_position > 0) {
+                  player.seekTo(data.last_position, true);
+                  trackingData.max_reached = data.last_position;
+              }
+          };
+          if (savedProgress) {
+              resume(savedProgress);
+          } else {
+              fetch('/api/user-progress/' + encodeURIComponent(_vdata.dataset.videoId))
+                  .then(res => res.json()).then(resume).catch(() => {});
+          }
 
           setInterval(updateProgress, 2000);
       }

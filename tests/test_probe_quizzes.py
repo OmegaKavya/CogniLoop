@@ -260,6 +260,7 @@ def test_a_second_pre_test_that_slips_through_is_recorded_as_practice(client):
         body = json.loads(_submit(client, second["quiz_token"]).data)
     assert _probes(user_id) == ["pre", None]
     assert body["probe"] is None
+    assert body["answers_held"] is True       # the check is still to come
     assert body["check_available"] is False
 
 

@@ -1537,7 +1537,7 @@ def login():
                         'earlier_version': earlier,
                         'message': ('Our privacy notice and consent statement have changed. '
                                     'Please read them and agree to continue.'),
-                    }), 409
+                    })  # 200, like a wrong password: a step of signing in, not an error
                 renew_consent(user['id'], _participant_stores())
                 user = user_repo.find_by_id(user['id'])
                 if user is None:
@@ -2548,6 +2548,9 @@ def quiz_submit():
         'coach': ({**facts['main_cost'], 'step': facts.get('method')}
                   if facts.get('main_cost') else None),
         'probe': probe,
+        # Graded as a starting quiz, so its solutions wait for the check
+        # (answers_held); true also for a second starting quiz from another tab.
+        'answers_held': graded.get('probe') == 'pre',
         'check_available': check_available,
         'topic_id': topic_id,
     })

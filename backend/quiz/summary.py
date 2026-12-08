@@ -117,9 +117,15 @@ def validate_summary(text, facts):
         return f"names {sorted(named - known)[0]}, which is not in the facts"
     strength = facts.get("strength")
     if strength:
-        count = re.compile(rf"\b{strength['right']}\s+(of|out of)\s+{strength['total']}\b")
-        if any(count.search(sentence) and not ACROSS.search(sentence) for sentence in sentences):
-            return "gives the strength's count without saying it covers every quiz"
+        count = re.compile(rf"\b{strength['right']}\s*(of|out of|/)\s*{strength['total']}\b")
+        kind = re.compile(r"\b" + re.escape(strength["kind"]) + r"\b", re.I)
+        # When this quiz's own score is the same pair of numbers, a sentence
+        # that does not name the strength's kind is about this quiz.
+        same_as_score = (strength["right"], strength["total"]) == (facts.get("right"), facts.get("total"))
+        for sentence in sentences:
+            if count.search(sentence) and not ACROSS.search(sentence) and (
+                    kind.search(sentence) or not same_as_score):
+                return "gives the strength's count without saying it covers every quiz"
     if PRAISE.search(text):
         return "praises"
     if GUESSING.search(text):

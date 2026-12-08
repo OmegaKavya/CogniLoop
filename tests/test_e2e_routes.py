@@ -5,6 +5,7 @@ Covers: all routes, auth flow, API correctness, quiz data structure, quiz submit
 Uses the conftest fixtures to isolate test data.
 """
 import json
+import re
 import uuid
 from unittest.mock import patch
 
@@ -97,6 +98,10 @@ class TestAuthenticatedFlow:
         client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "video@test.com", "name": "V", "password": "p-test-pw"})
         r = client.get('/video/test_topic')  # conftest seeds test_topic
         assert r.status_code == 200
+        # /privacy promises nothing is loaded from YouTube until play is pressed.
+        html = r.get_data(as_text=True)
+        assert 'id="play-cover"' in html
+        assert not re.search(r'<(script|iframe)[^>]+src="https://www\.youtube', html)
 
     def test_logout_clears_session(self, client):
         client.post('/register', json={"consent": True, "consent_version": config.consent_version(), "email": "logout@test.com", "name": "L", "password": "p-test-pw"})
