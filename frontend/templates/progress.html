@@ -86,7 +86,7 @@
         and {% if minutes < 1 %}under a minute{% else %}about <b>{{ minutes }} {{ 'minute' if minutes == 1 else 'minutes' }}</b>{% endif %} spent answering.</p>
     {% else %}
       <p class="summary">Nothing here yet. Take a quiz and your progress will build up on this page.</p>
-      <a class="btn-go" href="{{ url_for('dashboard') }}">Go to your dashboard {{ icon('arrow-right') }}</a>
+      <a class="btn-go" href="{{ url_for('dashboard') }}">Go to your dashboard</a>
     {% endif %}
 
     {% if total_quizzes %}
@@ -112,7 +112,7 @@
               {% for t in topics %}
                 <tr>
                   <td>{{ t.name }}</td>
-                  <td class="num"><b>{{ '%.0f'|format(t.estimate or 0) }}%</b> <span class="muted">{{ t.band }}</span></td>
+                  <td class="num"><b>{{ (t.estimate or 0)|half_up }}%</b> <span class="muted">{{ t.band }}</span></td>
                   <td class="num">{{ t.quizzes }}</td>
                   <td class="num">{{ t.avg_score }}%</td>
                   <td class="num hide-sm">{{ t.avg_seconds }}</td>
@@ -161,7 +161,7 @@
                   <td class="muted when" data-ts="{{ r.timestamp|utc_iso }}">{{ r.timestamp[:10] }}</td>
                   <td>{{ r.topic_name }}</td>
                   <td><span class="kind {{ r.probe or '' }}">{{ r.kind }}</span></td>
-                  <td class="num"><b>{{ '%.0f'|format(r.score) }}%</b></td>
+                  <td class="num"><b>{{ (r.score)|half_up }}%</b></td>
                   <td class="num">{% if r.correct_seconds is not none %}{{ '%.1f'|format(r.correct_seconds) }} s{% else %}<span class="muted">none right</span>{% endif %}</td>
                   <td class="num go">{% if r.attempt_id %}<a href="{{ url_for('quiz_review_page', attempt_id=r.attempt_id) }}">Review</a>{% endif %}</td>
                 </tr>

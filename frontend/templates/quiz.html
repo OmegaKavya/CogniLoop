@@ -89,11 +89,10 @@
 
       /* Shown before a quiz starts: what it is, and that leaving will not
          stop the clock once it has. */
+      /* Sits directly in the quiz card, so it carries no box of its own: the
+         lesson inside it is the only inner surface. */
       .quiz-start {
-        padding: 22px 24px;
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        background: var(--surface);
+        padding: 4px 0 0;
         color: var(--text-900);
       }
       .quiz-start h2 { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 8px; }
@@ -871,7 +870,7 @@
             You have not picked an answer. Press again to move on without one.
           </p>
           <p class="quiz-hintbar" id="quiz-hintbar">
-            <kbd>1</kbd> to <kbd>4</kbd> to answer · <kbd>Enter</kbd> to save and continue<span id="hintKeyHelp"> · <kbd>H</kbd> for a hint</span>
+            <kbd>1</kbd> to <kbd>4</kbd> to answer, <kbd>Enter</kbd> to save and continue<span id="hintKeyHelp">, <kbd>H</kbd> for a hint</span>
           </p>
         </div>
       </div>
@@ -880,7 +879,7 @@
            one step to practise, then the next quiz. Every answer and the full summary
            are on the review page. -->
       <div id="result-area" class="res" style="display: none">
-        <p class="res-eyebrow" id="result-kicker">Practice · {{ topic_name }}</p>
+        <p class="res-eyebrow" id="result-kicker">Practice, {{ topic_name }}</p>
         <div class="res-ring" id="result-ring" role="img" aria-label="Score">
           <div class="res-ring__inner"><span id="result-score">0</span><small>%</small></div>
         </div>
@@ -895,7 +894,7 @@
         </div>
 
         <div class="res-next">
-          <a id="nextQuizLink" href="{{ url_for('quiz_page', topic_id=topic_id) }}" class="btn-go">Take the next quiz {{ icon('arrow-right') }}</a>
+          <a id="nextQuizLink" href="{{ url_for('quiz_page', topic_id=topic_id) }}" class="btn-go">Take the next quiz</a>
           <a id="checkQuizLink" href="#" class="btn-check" style="display: none">Take the Final check</a>
           <div class="res-links">
             <a href="{{ url_for('dashboard') }}" class="btn-quiet">Back to dashboard</a>
@@ -913,7 +912,7 @@
         <section class="res-sec res-to-review">
           <p class="res-lead" id="review-lead">Every answer, with the worked solution, the formula and the
             catch, is on your review page, with a short summary of how you are doing.</p>
-          <a id="reviewLink" href="{{ url_for('quiz_review_list') }}" class="btn-review">See your full review {{ icon('arrow-right') }}</a>
+          <a id="reviewLink" href="{{ url_for('quiz_review_list') }}" class="btn-review">See your full review</a>
         </section>
       </div>
     </div>
@@ -1549,7 +1548,7 @@
           const answered = result.question_results || result.results || [];
           const right = answered.filter(q => q.is_correct).length;
           const kicker = quizName(quizData, result.probe);
-          document.getElementById('result-kicker').textContent = `${kicker} · {{ topic_name }}`;
+          document.getElementById('result-kicker').textContent = `${kicker}, {{ topic_name }}`;
 
           const probeNote = document.getElementById('result-probe');
           const nextLink = document.getElementById('nextQuizLink');
@@ -1559,7 +1558,7 @@
           } else if (result.probe === 'post') {
               probeNote.textContent = 'That was your Final check. Thank you: your part of the study on this topic is done.';
               probeNote.style.display = 'block';
-              nextLink.firstChild.textContent = 'Practise again ';
+              nextLink.firstChild.textContent = 'Practise again';
           }
 
           // One line of facts: how many were right, and the estimate before
@@ -1591,10 +1590,8 @@
                   // Practice 3, and a stray click earlier would spend it.
                   check.onclick = () => confirm('The Final check can be taken only once. '
                       + 'Take it now? (Track B: only in session 2, after Practice 3.)');
-                  const arrow = nextLink.querySelector('svg');
                   check.className = 'btn-go';
-                  check.textContent = 'Take the Final check ';
-                  if (arrow) check.appendChild(arrow.cloneNode(true));
+                  check.textContent = 'Take the Final check';
                   check.style.display = 'inline-flex';
                   nextLink.className = 'btn-quiet';
                   nextLink.textContent = 'Practise more first';

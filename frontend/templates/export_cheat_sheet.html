@@ -248,7 +248,7 @@
         <div>
           <span style="text-transform:uppercase;font-size:0.75rem;letter-spacing:0.05em;color:#f59e0b;font-weight:700;">{{ quiz_name or 'Practice' }}</span>
           <h1 style="margin:6px 0;font-size:1.8rem;color:#ffffff;">{{ attempt.topic_name or attempt.topic_id }}</h1>
-          <p style="margin:0;font-size:0.95rem;opacity:0.92;">{{ right }} of {{ total }} correct · estimate after this quiz {{ (attempt.mastery * 100)|half_up }}%</p>
+          <p style="margin:0;font-size:0.95rem;opacity:0.92;">{{ right }} of {{ total }} correct. Estimate after this quiz {{ (attempt.mastery * 100)|half_up }}%</p>
         </div>
         <div class="score-circle" aria-label="Score {{ ((attempt.score or 0) + 0.5)|int }} percent">{{ ((attempt.score or 0) + 0.5)|int }}<small>%</small></div>
       </div>
@@ -269,7 +269,7 @@
           <li>
             <p class="sheet-q"><b>Q{{ m.number }}.</b> {{ m.text }}</p>
             {% if m.figure %}{% set drawn = m|figure_svg %}<div class="sheet-fig">{% if drawn %}{{ drawn }}{% else %}<p class="q-figure-alt">{{ m.figure_alt or '' }}</p>{% endif %}</div>{% endif %}
-            <p class="sheet-a">Your answer: <span class="sheet-yours">{{ m.selected if m.selected else 'None' }}</span>{% if m.correct %} · Correct: <span class="sheet-key">{{ m.correct }}</span>{% endif %}</p>
+            <p class="sheet-a">Your answer: <span class="sheet-yours">{{ m.selected if m.selected else 'None' }}</span>{% if m.correct %}. Correct: <span class="sheet-key">{{ m.correct }}</span>{% endif %}</p>
             {% if m.why %}<p class="sheet-why">{{ m.why }}</p>{% endif %}
           </li>
           {% endfor %}

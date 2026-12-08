@@ -186,10 +186,10 @@
       {% endif %}
       <div class="next">
         {% if running %}
-          <a class="btn-go" href="{{ url_for('quiz_page', topic_id=running) }}">Continue your quiz {{ arrow }}</a>
+          <a class="btn-go" href="{{ url_for('quiz_page', topic_id=running) }}">Continue your quiz</a>
           <p class="next-note">Your quiz is still running: its timer kept going while you were away.</p>
         {% else %}
-          <a class="btn-go" href="#topics">{{ 'Go to the topic' if topics|length == 1 else 'Choose your topic' }} {{ arrow }}</a>
+          <a class="btn-go" href="#topics">{{ 'Go to the topic' if topics|length == 1 else 'Choose your topic' }}</a>
         {% endif %}
       </div>
     {% else %}
@@ -207,19 +207,18 @@
 
       <div class="next">
         {% if running %}
-        <a class="btn-go" href="{{ url_for('quiz_page', topic_id=running) }}">Continue your quiz {{ arrow }}</a>
+        <a class="btn-go" href="{{ url_for('quiz_page', topic_id=running) }}">Continue your quiz</a>
         <a class="btn-quiet" href="{{ url_for('video_page', topic_id=focus.id) }}">Lessons and notes</a>
         <p class="next-note">Your quiz is still running: its timer kept going while you were away.</p>
         {% elif tr.check_open %}
         <a class="btn-go" href="{{ url_for('quiz_page', topic_id=focus.id) }}?check=1"
-           onclick="return confirm('The Final check can be taken only once. Take it now? (Track B: only in session 2, after Practice 3.)')">Take the Final check {{ arrow }}</a>
+           onclick="return confirm('The Final check can be taken only once. Take it now? (Track B: only in session 2, after Practice 3.)')">Take the Final check</a>
         <a class="btn-quiet" href="{{ url_for('quiz_page', topic_id=focus.id) }}">Practise more first</a>
         <a class="btn-quiet" href="{{ url_for('video_page', topic_id=focus.id) }}">Lessons and notes</a>
         <p class="next-note">Track A: take it now. Track B: take it in session 2, after Practice 3.</p>
         {% else %}
         <a class="btn-go" href="{{ url_for('quiz_page', topic_id=focus.id) }}">
           {% if not tr.pre_done %}Take the First check{% elif tr.post_done %}Practise again{% else %}Take Practice {{ tr.practice + 1 }}{% endif %}
-          {{ arrow }}
         </a>
         <a class="btn-quiet" href="{{ url_for('video_page', topic_id=focus.id) }}">Lessons and notes</a>
         {% endif %}
@@ -261,13 +260,13 @@
         <div class="section-head"><h2 id="mastery-h">How well you know {{ focus.title }}</h2><span>Estimated from your answers</span></div>
         <div class="mastery">
           <div>
-            <div class="big"><span class="count" data-to="{{ focus.mastery or 0 }}">{{ '%.0f'|format(focus.mastery or 0) }}</span><small>%</small></div>
+            <div class="big"><span class="count" data-to="{{ focus.mastery or 0 }}">{{ (focus.mastery or 0)|half_up }}</span><small>%</small></div>
             <div class="band">{{ focus.band }}</div>
             <p class="band-meaning">{{ focus.band_meaning }}</p>
             {% if focus.history|length > 1 %}
               {% set change = focus.history[-1] - focus.history[0] %}
               {% set steps = change|half_up %}
-              <p class="delta">After your first quiz it was <b>{{ '%.0f'|format(focus.history[0]) }}%</b>.
+              <p class="delta">After your first quiz it was <b>{{ (focus.history[0])|half_up }}%</b>.
                 {% if steps == 0 %}Over {{ focus.history|length }} quizzes it has held steady.
                 {% else %}Over {{ focus.history|length }} quizzes it has {{ 'risen' if steps > 0 else 'fallen' }} <b>{{ steps|abs }} {{ 'point' if steps|abs == 1 else 'points' }}</b>.{% endif %}</p>
             {% endif %}
@@ -346,7 +345,7 @@
             </div>
             <div class="topic-side">
               {% if t.started %}
-                <span class="topic-state" title="{{ t.band_meaning }}">{{ t.band }} · {{ '%.0f'|format(t.mastery) }}%</span>
+                <span class="topic-state" title="{{ t.band_meaning }}">{{ t.band }}, {{ t.mastery|half_up }}%</span>
               {% else %}
                 <span class="topic-state off">Not started</span>
               {% endif %}
@@ -368,7 +367,7 @@
             <tr>
               <td>{{ r.topic_name }}</td>
               <td class="when" data-ts="{{ r.timestamp|utc_iso }}">{{ r.timestamp[:10] }}</td>
-              <td class="score">{{ '%.0f'|format(r.score) }}%</td>
+              <td class="score">{{ (r.score)|half_up }}%</td>
               <td class="go">{% if r.attempt_id %}<a href="{{ url_for('quiz_review_page', attempt_id=r.attempt_id) }}">Review</a>{% endif %}</td>
             </tr>
           {% endfor %}

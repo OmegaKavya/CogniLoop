@@ -69,6 +69,7 @@ def test_the_revision_sheet_explains_and_hides_the_key_when_asked():
 
 
 # --- The pages ---------------------------------------------------------------
+import re
 import uuid
 
 from backend import config
@@ -83,10 +84,10 @@ def _register(client):
         return sess['user_id']
 
 
-def _attempt(user_id, n, probe, mastery, ts, mastery_before=None):
+def _attempt(user_id, n, probe, mastery, ts, mastery_before=None, score=50.0):
     attempt = {
         "attempt_id": f"{user_id}-rev{n}", "user_id": user_id, "topic_id": "qa",
-        "topic_name": "Quantitative Aptitude", "timestamp": ts, "score": 50.0,
+        "topic_name": "Quantitative Aptitude", "timestamp": ts, "score": score,
         "mastery": mastery, "avg_time": 20, "total_time": 40,
         "adaptation": {"speed_label": "Steady"}, "behavior_cluster": "General Learner",
         "recommendation": "r", "ai_insights": {"summary": "s", "resources": []},
@@ -217,3 +218,14 @@ def test_a_blank_practice_question_without_a_solution_gets_the_working():
     assert result["question_results"][0]["feedback"] == (
         "No answer was selected. Speed is 120 / 2 = 60 km/h.")
     assert "(no answer)" in model.prompts[0]
+
+
+
+def test_a_half_percent_reads_the_same_on_every_page(client):
+    """12.5% (1 of 8) rounds up on every page, as the pages' JavaScript does."""
+    user_id = _register(client)
+    _attempt(user_id, 1, "pre", 0.24, "2026-12-05T10:00:00", score=12.5)
+    _attempt(user_id, 2, None, 0.31, "2026-12-05T10:10:00", score=12.5)
+    for path in ("/dashboard", "/progress", f"/quiz-review/{user_id}-rev2"):
+        html = re.sub(r"<style.*?</style>", "", client.get(path).get_data(as_text=True), flags=re.S)
+        assert "13%" in html and "12%" not in html, path

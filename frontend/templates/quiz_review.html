@@ -59,17 +59,15 @@
         border-color: var(--primary);
         background: var(--primary-light);
       }
+      /* A score is a plain fact here, not a verdict: one quiet style for all. */
       .attempt-score-pill {
-        display: inline-block;
-        font-size: .75rem;
-        font-weight: 700;
-        padding: 2px 8px;
-        border-radius: 20px;
-        margin-top: 6px;
+        display: block;
+        font-size: .8rem;
+        font-weight: 600;
+        margin-top: 4px;
+        color: var(--text-600);
+        font-variant-numeric: tabular-nums;
       }
-      .pill-high  { background: var(--emerald-light); color: var(--emerald); }
-      .pill-mid   { background: var(--amber-light);   color: var(--on-amber); }
-      .pill-low   { background: var(--rose-light);    color: var(--rose); }
 
       /* ── Main panel ── */
       .review-main {
@@ -317,8 +315,9 @@
       @media (max-width: 768px) {
         .review-layout { grid-template-columns: 1fr; }
         .q-answers { grid-template-columns: 1fr; }
-        /* On one column the review comes first; the list of other attempts follows it. */
-        .attempts-sidebar { order: 2; position: static; max-height: none; }
+        /* On one column an open review comes first; the list of other attempts follows it. */
+        .attempts-sidebar { position: static; max-height: none; }
+        .has-selection .attempts-sidebar { order: 2; }
       }
       /* The light theme's selection tint is a royal blue on navy; the dark
          theme marks the selected attempt with the surface tone and its border. */
@@ -364,7 +363,7 @@
       </div>
     </nav>
 
-    <div class="review-layout">
+    <div class="review-layout{{ ' has-selection' if selected_attempt else '' }}">
 
       <!-- Sidebar: attempts list -->
       <aside class="attempts-sidebar">
@@ -378,10 +377,7 @@
             <div class="when" data-ts="{{ row.timestamp|utc_iso }}" style="font-size:.8rem;color:var(--text-400);margin-top:4px;">
               {{ row.timestamp[:10] if row.timestamp else '' }}
             </div>
-            {% set pill_cls = "pill-high" if row.score >= 70 else ("pill-mid" if row.score >= 40 else "pill-low") %}
-            <span class="attempt-score-pill {{ pill_cls }}">
-              {{ ((row.score or 0) + 0.5)|int }}% · {{ row.kind }}
-            </span>
+            <span class="attempt-score-pill">{{ row.kind }}, {{ (row.score or 0)|half_up }}%</span>
           </a>
           {% endfor %}
         {% else %}
@@ -539,7 +535,7 @@
           <div class="empty-state">
             <div class="empty-icon">{{ icon('chart-line') }}</div>
             <h2>Select an attempt</h2>
-            <p>Choose any attempt from the left panel to see<br>your score and your answers.</p>
+            <p>Choose an attempt from your list to see your score and your answers.</p>
           </div>
         </div>
         {% endif %}

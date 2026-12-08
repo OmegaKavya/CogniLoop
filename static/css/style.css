@@ -93,7 +93,6 @@
     --border-radius: var(--radius);
     --border-radius-lg: var(--radius-lg);
 
-
     /* Semantic surface, ink and badge tokens.
        Light values are exactly the literals they replaced in the templates, so
        light rendering is unchanged; the point of the migration is that each now
@@ -309,13 +308,6 @@ h1 { font-weight: 700; }
     transform: translateY(-2px);
 }
 
-.btn-secondary {
-    background: var(--surface-2);
-    color: var(--text-900);
-    border: 1px solid var(--border);
-}
-.btn-secondary:hover { background: var(--border); }
-
 /* A locked button has to look locked: no lift on hover, and visibly
    different from its unlocked state, or it reads as broken. */
 .btn:disabled,
@@ -352,24 +344,6 @@ h1 { font-weight: 700; }
     overflow: hidden;
 }
 
-.auth-sidebar::after {
-    content: '';
-    position: absolute;
-    top: -120px; right: -120px;
-    width: 400px; height: 400px;
-    border-radius: 50%;
-    background: rgba(255,255,255,.04);
-}
-
-.auth-sidebar::before {
-    content: '';
-    position: absolute;
-    bottom: -80px; left: -80px;
-    width: 300px; height: 300px;
-    border-radius: 50%;
-    background: rgba(217,119,6,.15);
-}
-
 .auth-sidebar h1 { font-size:3.5rem; margin-bottom:20px; line-height:1.1; position:relative; z-index:1; }
 .auth-sidebar p  { font-size:1.15rem; opacity:.85; max-width:420px; position:relative; z-index:1; }
 
@@ -399,10 +373,8 @@ h1 { font-weight: 700; }
     display: block;
     margin-bottom: 7px;
     font-weight: 600;
-    font-size: .88rem;
+    font-size: .92rem;
     color: var(--text-600);
-    text-transform: uppercase;
-    letter-spacing: .04em;
 }
 .input-group input {
     width: 100%;
@@ -452,62 +424,6 @@ h1 { font-weight: 700; }
     padding: 0 28px;
 }
 
-.hero-section { margin-bottom: 44px; }
-.hero-section h1 { font-size:2.4rem; }
-.hero-section p  { color:var(--text-600); margin-top:8px; font-size:1.05rem; }
-
-/* ── Course cards ────────────────────────────────────────── */
-.course-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(310px,1fr));
-    gap: 28px;
-}
-
-.course-card {
-    background: var(--surface);
-    padding: 28px;
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-sm);
-    transition: var(--transition);
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--primary);
-    display: flex;
-    flex-direction: column;
-    position: relative;
-    overflow: hidden;
-}
-
-/* Per-topic accent colours on left border */
-.course-card[data-topic="os"]   { border-left-color: var(--accent-os); }
-.course-card[data-topic="ds"]   { border-left-color: var(--accent-ds); }
-.course-card[data-topic="dbms"] { border-left-color: var(--accent-dbms); }
-.course-card[data-topic="cn"]   { border-left-color: var(--accent-cn); }
-
-.course-card:hover {
-    transform: translateY(-5px);
-    box-shadow: var(--shadow-lg);
-    border-color: var(--primary);
-    border-left-color: inherit;
-}
-
-.course-card h3 { font-size:1.2rem; margin-bottom:10px; }
-
-/* ── Progress bar ────────────────────────────────────────── */
-.progress-bar {
-    height: 8px;
-    background: var(--surface-2);
-    border-radius: 4px;
-    margin: 20px 0;
-    overflow: hidden;
-}
-.progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--primary), var(--amber));
-    width: 0%;
-    transition: width 1s cubic-bezier(.4,0,.2,1);
-    border-radius: 4px;
-}
-
 /* ── Animations ──────────────────────────────────────────── */
 @keyframes fadeUp {
     from { opacity:0; transform:translateY(18px); }
@@ -522,181 +438,7 @@ h1 { font-weight: 700; }
 
 .animate-fade { animation: fadeUp .7s cubic-bezier(.4,0,.2,1) forwards; }
 
-/* ── Landing hero ────────────────────────────────────────── */
-.hero-container {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 80px 100px;
-    background: linear-gradient(135deg, var(--bg) 0%, var(--hero-wash) 100%);
-    min-height: 85vh;
-    gap: 60px;
-}
-.hero-content { flex:1; max-width:640px; }
-
-.hero-tag {
-    color: var(--amber);
-    font-weight: 700;
-    font-size: .9rem;
-    margin-bottom: 20px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    text-transform: uppercase;
-    letter-spacing: .06em;
-}
-
-.hero-content h1 {
-    font-size: 4.2rem;
-    line-height: 1.06;
-    margin-bottom: 28px;
-}
-/* Scoped to its own class, not every span in the headline: a span added for
-   any other purpose - keeping a hyphenated pair together, say - was picking
-   up the gradient and being recoloured by accident. */
-.hero-content h1 .accent {
-    color: transparent;
-    background: linear-gradient(130deg, var(--primary), var(--amber));
-    -webkit-background-clip: text;
-    background-clip: text;
-}
-.hero-content p {
-    font-size: 1.2rem;
-    color: var(--text-600);
-    margin-bottom: 44px;
-    line-height: 1.75;
-}
-.hero-btns { display:flex; gap:20px; align-items:center; }
-
-.btn-secondary.play {
-    background: none;
-    color: var(--text-900);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-weight: 600;
-    padding: 0;
-}
-.btn-secondary.play:hover { color: var(--primary); }
-
-.play-icon {
-    width: 48px; height: 48px;
-    background: var(--surface);
-    box-shadow: var(--shadow);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--primary);
-    transition: var(--transition);
-}
-.btn-secondary.play:hover .play-icon {
-    background: var(--primary);
-    color: #fff;
-    transform: scale(1.08);
-}
-
-.hero-image { flex:1; max-width:520px; }
-.hero-image img {
-    width: 100%;
-    height: auto;
-    border-radius: var(--radius-lg);
-    box-shadow: 20px 20px 0 rgba(26,107,114,.12);
-    transition: var(--transition);
-}
-.hero-image img:hover {
-    transform: translate(-8px,-8px);
-    box-shadow: 28px 28px 0 rgba(26,107,114,.18);
-}
-
-/* ── Category section ────────────────────────────────────── */
-.category-section {
-    padding: 100px 24px;
-    text-align: center;
-    background: var(--surface);
-}
-.category-header { margin-bottom:64px; }
-.category-header h2 { font-size:2.6rem; margin-bottom:16px; }
-
-.cat-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px,1fr));
-    gap: 28px;
-    max-width: 1280px;
-    margin: 0 auto;
-}
-
-.cat-card {
-    padding: 40px 28px;
-    border-radius: var(--radius);
-    background: var(--bg);
-    box-shadow: var(--shadow-sm);
-    transition: var(--transition);
-    border: 1px solid var(--border);
-    text-align: center;
-}
-.cat-card:hover {
-    transform: translateY(-8px);
-    box-shadow: var(--shadow-lg);
-    border-color: var(--primary);
-}
-.cat-card.active {
-    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-    color: #fff;
-    box-shadow: 0 16px 32px rgba(26,107,114,.35);
-}
-.cat-card.active p { color:rgba(255,255,255,.85); }
-
-.cat-icon {
-    width: 68px; height: 68px;
-    margin: 0 auto 28px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 18px;
-    background: var(--primary-light);
-    color: var(--primary);
-}
-.cat-card.active .cat-icon { background:rgba(255,255,255,.2); color:#fff; }
-
-/* ── Stats cards / heatmap ───────────────────────────────── */
-.stat-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 24px 28px;
-    box-shadow: var(--shadow-sm);
-}
-.stat-card .stat-value {
-    /* Deliberately NOT the mono face. These cards hold mixed content - "4"
-       and "0", but also "Standard" and "General Learner" - and setting mono
-       here rendered those words in a typewriter face with figure spacing.
-       Tabular figures are still useful, and are harmless on text. */
-    font-family: var(--font-display);
-    font-size: 2rem;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -.015em;
-    color: var(--primary);
-}
-
-/* Opt in where the value really is a number. */
-.stat-card .stat-value.is-numeric {
-    font-family: var(--font-mono);
-    letter-spacing: -.03em;
-}
-.stat-card .stat-label { font-size:.85rem; color:var(--text-600); font-weight:500; margin-top:4px; }
-
 /* ── Quiz review specific ────────────────────────────────── */
-.q-card {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 18px 20px;
-    margin-bottom: 14px;
-    transition: var(--transition);
-}
-.q-card.correct  { border-left: 4px solid var(--emerald); background:var(--emerald-light); }
-.q-card.incorrect{ border-left: 4px solid var(--rose);    background:var(--rose-light); }
 
 .attempt-link {
     display: block;
@@ -713,21 +455,6 @@ h1 { font-weight: 700; }
     border-color: var(--primary);
     background: var(--primary-light);
     transform: translateX(4px);
-}
-
-/* ── Exam angle callout ──────────────────────────────────── */
-.exam-angle {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: var(--amber-light);
-    color: #92400e;
-    font-size: .82rem;
-    font-weight: 600;
-    padding: 6px 12px;
-    border-radius: 20px;
-    margin-top: 10px;
-    border: 1px solid rgba(217,119,6,.2);
 }
 
 /* ── Premium Infinity Loop Loader ───────────────────────── */
@@ -753,346 +480,6 @@ h1 { font-weight: 700; }
 .infinity-loader-svg path {
     stroke-dasharray: 8 8;
     animation: infinity-dash 1.8s linear infinite;
-}
-
-/* ══════════════════════════════════════════════════════════
-   LANDING PAGE - New Sections
-   ══════════════════════════════════════════════════════════ */
-
-.landing-section {
-    padding: 100px 24px;
-    text-align: center;
-}
-
-.landing-container {
-    max-width: 1200px;
-    margin: 0 auto;
-}
-
-.section-label {
-    color: var(--amber);
-    font-weight: 700;
-    font-size: .9rem;
-    text-transform: uppercase;
-    letter-spacing: .08em;
-    margin-bottom: 16px;
-}
-
-.landing-section h2 {
-    font-size: 2.6rem;
-    line-height: 1.15;
-    margin-bottom: 16px;
-    max-width: 700px;
-    margin-left: auto;
-    margin-right: auto;
-}
-
-.section-desc {
-    color: var(--text-600);
-    font-size: 1.1rem;
-    line-height: 1.7;
-    max-width: 720px;
-    margin: 0 auto 56px;
-}
-
-/* ── Why CogniLoop Grid ── */
-.why-grid {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 28px;
-    flex-wrap: wrap;
-}
-
-.why-card {
-    flex: 1;
-    min-width: 280px;
-    max-width: 420px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 36px 28px;
-    text-align: left;
-    box-shadow: var(--shadow-sm);
-    transition: var(--transition);
-}
-
-.why-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-lg);
-}
-
-.why-youtube {
-    border-top: 3px solid var(--rose);
-}
-
-.why-cogniloop-card {
-    border-top: 3px solid var(--emerald);
-}
-
-.why-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 16px;
-}
-
-.why-card h3 {
-    font-size: 1.15rem;
-    margin-bottom: 14px;
-}
-
-.why-card ul {
-    list-style: none;
-    padding: 0;
-}
-
-.why-card ul li {
-    position: relative;
-    padding-left: 22px;
-    margin-bottom: 10px;
-    color: var(--text-600);
-    font-size: .95rem;
-    line-height: 1.5;
-}
-
-.why-youtube ul li::before {
-    content: '✗';
-    position: absolute;
-    left: 0;
-    color: var(--rose);
-    font-weight: 700;
-}
-
-.why-cogniloop-card ul li::before {
-    content: '✓';
-    position: absolute;
-    left: 0;
-    color: var(--emerald);
-    font-weight: 700;
-}
-
-.why-arrow {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-/* ── How It Works Steps ── */
-.steps-grid {
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 0;
-    flex-wrap: wrap;
-}
-
-.step-card {
-    flex: 1;
-    min-width: 240px;
-    max-width: 320px;
-    padding: 36px 24px;
-    text-align: center;
-    position: relative;
-}
-
-.step-number {
-    width: 36px;
-    height: 36px;
-    background: var(--amber);
-    color: white;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 800;
-    font-size: 1rem;
-    margin: 0 auto 20px;
-    box-shadow: 0 4px 12px rgba(217,119,6,.25);
-}
-
-.step-icon {
-    width: 60px;
-    height: 60px;
-    background: var(--primary-light);
-    color: var(--primary);
-    border-radius: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 20px;
-}
-
-.step-card h3 {
-    font-size: 1.15rem;
-    margin-bottom: 10px;
-}
-
-.step-card p {
-    color: var(--text-600);
-    font-size: .92rem;
-    line-height: 1.6;
-}
-
-.step-connector {
-    display: flex;
-    align-items: center;
-    padding-top: 68px;
-}
-
-/* ── Features Grid ── */
-.features-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 24px;
-    text-align: left;
-}
-
-.feature-card {
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 32px 24px;
-    box-shadow: var(--shadow-sm);
-    transition: var(--transition);
-}
-
-.feature-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-lg);
-    border-color: var(--primary);
-}
-
-.feature-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 16px;
-}
-
-.feature-card h3 {
-    font-size: 1.05rem;
-    margin-bottom: 8px;
-}
-
-.feature-card p {
-    color: var(--text-600);
-    font-size: .88rem;
-    line-height: 1.6;
-}
-
-.feature-card code {
-    font-size: .82rem;
-    background: var(--surface-2);
-    padding: 2px 6px;
-    border-radius: 4px;
-    color: var(--primary);
-}
-
-/* ── Stats Counter Grid ── */
-.stats-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 24px;
-}
-
-.stat-counter-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 36px 24px;
-    text-align: center;
-    box-shadow: var(--shadow-sm);
-    transition: var(--transition);
-}
-
-.stat-counter-card:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow);
-}
-
-.stat-big {
-    display: block;
-    font-family: var(--font-mono);
-    font-size: 2.85rem;
-    /* 800 was a shout. A measurement does not need to be bold to be read, and
-       tabular figures keep the counters from reflowing as they animate. */
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -.03em;
-    color: var(--primary);
-    line-height: 1.1;
-    margin-bottom: 8px;
-}
-
-.stat-unit {
-    display: block;
-    font-size: .78rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: .07em;
-    color: var(--text-900);
-    margin-bottom: 8px;
-}
-
-.stat-detail {
-    display: block;
-    font-size: .82rem;
-    color: var(--text-400);
-    line-height: 1.4;
-}
-
-/* ── Proof / Growth Grid ── */
-.proof-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 24px;
-    text-align: left;
-}
-
-.proof-card {
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 32px 24px;
-    position: relative;
-    box-shadow: var(--shadow-sm);
-    transition: var(--transition);
-}
-
-.proof-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-lg);
-    border-color: var(--amber);
-}
-
-.proof-number {
-    font-size: 2.5rem;
-    font-weight: 800;
-    color: var(--amber);
-    opacity: 0.2;
-    position: absolute;
-    top: 16px;
-    right: 20px;
-    line-height: 1;
-}
-
-.proof-card h3 {
-    font-size: 1.05rem;
-    margin-bottom: 10px;
-    padding-right: 40px;
-}
-
-.proof-card p {
-    color: var(--text-600);
-    font-size: .88rem;
-    line-height: 1.65;
 }
 
 /* ── Footer ── */
@@ -1164,63 +551,19 @@ h1 { font-weight: 700; }
     color: var(--amber);
 }
 
-/* ── Scroll Animations ── */
-.animate-on-scroll {
-    opacity: 0;
-    transform: translateY(24px);
-    transition: opacity 0.6s cubic-bezier(.4,0,.2,1), transform 0.6s cubic-bezier(.4,0,.2,1);
-}
-
-.animate-visible {
-    opacity: 1;
-    transform: translateY(0);
-}
-
-/* Stagger children */
-.animate-on-scroll:nth-child(2) { transition-delay: .08s; }
-.animate-on-scroll:nth-child(3) { transition-delay: .16s; }
-.animate-on-scroll:nth-child(4) { transition-delay: .24s; }
-.animate-on-scroll:nth-child(5) { transition-delay: .32s; }
-.animate-on-scroll:nth-child(6) { transition-delay: .40s; }
-
 /* ══════════════════════════════════════════════════════════
    RESPONSIVE BREAKPOINTS
    ══════════════════════════════════════════════════════════ */
 
 /* Tablet */
 @media (max-width: 1024px) {
-    .hero-container {
-        flex-direction: column;
-        padding: 60px 40px;
-        text-align: center;
-        gap: 40px;
-    }
-
-    .hero-content h1 { font-size: 3rem; }
-    .hero-btns { justify-content: center; }
-    .hero-image { max-width: 400px; }
-
-    .features-grid,
-    .proof-grid { grid-template-columns: repeat(2, 1fr); }
-
-    .stats-grid { grid-template-columns: repeat(2, 1fr); }
 
     .navbar { padding: 0 24px; }
 
-    .category-header h2,
-    .landing-section h2 { font-size: 2.2rem; }
 }
 
 /* Mobile */
 @media (max-width: 640px) {
-    .hero-container {
-        padding: 40px 20px;
-        min-height: auto;
-    }
-
-    .hero-content h1 { font-size: 2.2rem; }
-    .hero-content p { font-size: 1rem; margin-bottom: 24px; }
-    .hero-image { max-width: 100%; }
 
     .nav-buttons {
         gap: 8px;
@@ -1230,24 +573,6 @@ h1 { font-weight: 700; }
         padding: 8px 16px !important;
         font-size: .85rem;
     }
-
-    .features-grid,
-    .proof-grid,
-    .stats-grid { grid-template-columns: 1fr; }
-
-    .why-grid { flex-direction: column; }
-    .why-arrow { transform: rotate(90deg); }
-
-    .steps-grid { flex-direction: column; align-items: center; }
-    .step-connector { transform: rotate(90deg); padding-top: 0; padding: 12px 0; }
-
-    .landing-section { padding: 60px 16px; }
-    .landing-section h2 { font-size: 1.8rem; }
-
-    .category-section { padding: 60px 16px; }
-    .category-header h2 { font-size: 1.8rem; }
-
-    .cat-grid { grid-template-columns: 1fr; }
 
     .auth-container { flex-direction: column; }
     .auth-sidebar { padding: 40px 24px; min-height: auto; }
@@ -1267,19 +592,6 @@ h1 { font-weight: 700; }
 }
 
 /* ── Dark Mode Fixes ── */
-[data-theme="dark"] .stat-card,
-[data-theme="dark"] .feature-card,
-[data-theme="dark"] .why-card,
-[data-theme="dark"] .proof-card,
-[data-theme="dark"] .stat-counter-card {
-    background: var(--surface);
-    border-color: var(--border);
-}
-
-[data-theme="dark"] .feature-card code {
-    background: var(--surface-2);
-    color: var(--amber);
-}
 
 /* Fix the landing navbar dark mode */
 [data-theme="dark"] .navbar {
@@ -1334,12 +646,6 @@ h1 { font-weight: 700; }
     /* Reveal-on-scroll elements start at opacity 0 and are made visible by
        script. Simply removing the transition would leave them invisible, so
        they are forced to their final state instead. */
-    .animate-on-scroll,
-    .animate-visible {
-        opacity: 1 !important;
-        transform: none !important;
-        transition: none !important;
-    }
 
     *,
     *::before,
@@ -1393,11 +699,16 @@ h1 { font-weight: 700; }
 .submodule-brief__label {
     display: block;
     margin-bottom: 4px;
-    font-size: 0.72rem;
+    font-size: 0.85rem;
     font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     color: var(--primary);
+}
+/* The topic page's label above its title: sentence case, quiet, no tracking. */
+.video-kicker {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-600);
 }
 
 .submodule-brief__objective {
@@ -1438,8 +749,6 @@ body {
 
 /* Long-form prose is the thing this product exists for, so give it a
    comfortable measure and looser leading than the interface chrome. */
-.section-desc,
-.proof-card p,
 .submodule-brief__objective {
     max-width: 68ch;
     line-height: 1.68;
@@ -1447,23 +756,14 @@ body {
 
 /* Section labels and eyebrows: the sans, spaced, so they read as signposts
    rather than competing with the serif headings above them. */
-.section-label {
-    font-family: var(--font-body);
-    font-size: .76rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: .09em;
-}
 
 /* Numerals inside running text should not jump around between weights. */
-.proof-number {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -.02em;
-}
 
 /* Code, identifiers and anything measured. */
-code, kbd, samp, pre, .mono {
+code,
+kbd,
+samp,
+pre {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
 }
@@ -1546,13 +846,8 @@ button, input, select, textarea, .btn {
 }
 
 @media (max-width: 520px) {
-    /* Two columns at this width left no room for a label like "LEARNING
-       PROFILE", which was being clipped rather than wrapped. */
-    .stat-row { grid-template-columns: 1fr !important; }
-    .stat-card .stat-value { font-size: 1.6rem; }
-    .hero-content h1 { font-size: 1.9rem; }
-    .landing-section h2, .category-header h2 { font-size: 1.5rem; }
-    .stat-big { font-size: 2.1rem; }
+    
+
 }
 
 /* The hidden attribute always hides. A class that sets display (grid, flex)
@@ -1569,106 +864,8 @@ html, body {
 
 /* Long unbroken strings - an email address, a topic id - must not be able to
    push a card wider than the screen. */
-.stat-card, .dash-panel, .course-card, .attempt-card, .submodule-brief {
+.submodule-brief {
     overflow-wrap: anywhere;
-}
-
-/* ---------------------------------------------------------------------------
-   Empty states
-   A panel with only its chrome (axes with no line, headers with no rows)
-   reads as a broken page rather than a new account. These say what will fill
-   the space and how to get there.
-   --------------------------------------------------------------------------- */
-
-.panel-empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 48px 24px;
-    min-height: 220px;
-    border: 1px dashed var(--border);
-    border-radius: var(--radius);
-    background: var(--surface-2);
-}
-
-.panel-empty__mark { font-size: 1.9rem; margin-bottom: 10px; opacity: .75; }
-
-.panel-empty__title {
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    font-weight: 600;
-    color: var(--text-900);
-    margin: 0 0 6px;
-}
-
-.panel-empty__body {
-    font-size: .9rem;
-    line-height: 1.6;
-    color: var(--text-600);
-    max-width: 44ch;
-    margin: 0;
-}
-
-/* ---------------------------------------------------------------------------
-   Adaptation note
-   Shown after a quiz: the tier just served, the tier chosen next, and the
-   reason, so a learner can tell that difficulty is being chosen for them.
-   --------------------------------------------------------------------------- */
-
-.adaptation-note {
-    margin: 26px auto 0;
-    max-width: 540px;
-    padding: 16px 20px;
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--primary);
-    border-radius: var(--radius);
-    background: var(--surface-2);
-    text-align: left;
-}
-
-.adaptation-note__row {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.adaptation-note__label {
-    font-size: .72rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: .07em;
-    color: var(--text-400);
-}
-
-.adaptation-note__arrow { color: var(--text-400); }
-
-.adaptation-note__why {
-    margin: 10px 0 0;
-    font-size: .88rem;
-    line-height: 1.55;
-    color: var(--text-600);
-}
-
-.tier-chip {
-    display: inline-flex;
-    align-items: center;
-    padding: 3px 10px;
-    border-radius: 20px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    font-size: .8rem;
-    font-weight: 600;
-    text-transform: capitalize;
-    color: var(--text-600);
-}
-
-.tier-chip--next {
-    background: var(--primary-light);
-    border-color: var(--primary);
-    color: var(--on-primary-light);
 }
 
 /* ---------------------------------------------------------------------------
@@ -1693,19 +890,6 @@ html, body {
     font-size: .82rem;
     color: var(--text-400);
 }
-
-.skip-link {
-    position: absolute;
-    left: 12px;
-    top: -48px;
-    z-index: 200;
-    padding: 8px 14px;
-    border-radius: 8px;
-    background: var(--primary);
-    color: #fff;
-    text-decoration: none;
-}
-.skip-link:focus { top: 12px; }
 
 /* ---------------------------------------------------------------------------
    Reloading a page restored its scroll position a little lower each time
