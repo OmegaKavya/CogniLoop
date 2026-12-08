@@ -252,7 +252,10 @@ def test_a_second_pre_test_that_slips_through_is_recorded_as_practice(client):
     user_id = _register(client, "experimental")
     gen = _Generator()
     with patch.object(app_module.quiz_gen, 'generate_quiz', gen), \
-         patch('app.write_summary_in_background'), \
+         patch('app.write_summary_in_background') as summary, \
+         patch.object(app_module.summary_writer, 'summary_facts', return_value={
+             'right': 0, 'total': 1, 'strength': None, 'method': None, 'notes': 'L',
+             'main_cost': {'kind': 'k', 'questions': [1], 'lesson': 'L', 'lesson_index': 0}}), \
          patch.object(app_module.active_quiz_store, 'find_probe', return_value=None), \
          patch.object(app_module.active_quiz_store, '_live_probe', return_value=None):
         first, second = _issue(client), _issue(client)
@@ -261,6 +264,7 @@ def test_a_second_pre_test_that_slips_through_is_recorded_as_practice(client):
     assert _probes(user_id) == ["pre", None]
     assert body["probe"] is None
     assert body["answers_held"] is True       # the check is still to come
+    summary.assert_not_called()               # no model text about the measured items
     assert body["check_available"] is False
 
 

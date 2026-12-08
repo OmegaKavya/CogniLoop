@@ -67,6 +67,8 @@ def test_a_count_across_quizzes_must_say_so():
     # This quiz scored the same pair of numbers: a sentence about the quiz is fine.
     same = dict(f, right=st["right"], total=st["total"])
     assert s.validate_summary(f"You answered {st['right']} of {st['total']} correctly.", same) is None
+    paraphrase = f"{st['kind'].split()[0]} questions are your strongest: {st['right']} of {st['total']}."
+    assert "every quiz" in s.validate_summary(paraphrase, same)
 
 
 def test_a_model_reply_that_fails_the_check_is_dropped():

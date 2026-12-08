@@ -9974,28 +9974,6 @@
   "check": "(lambda g: {'wife_fil': 'father', 'mgf_only_son': 'maternal_uncle', ('father', 'maternal_uncle'): 'Cousin'}[(g['wife_fil'], g['mgf_only_son'])])({'wife_fil': 'father', 'mgf_only_son': 'maternal_uncle'})"
  },
  {
-  "text": "Meera walks 18 m South, turns left and walks 16 m, turns left and walks 28 m, then turns right and walks 8 m. How far and in which direction is she from the start?",
-  "options": [
-   "26 m, North-East",
-   "26 m, North-West",
-   "26 m, South-East",
-   "34 m, North-East"
-  ],
-  "answer": "26 m, North-East",
-  "hint": "Remember a left turn when facing South points East, not West.",
-  "method": "Track coordinates (East, North) after every turn using left/right from the current heading.",
-  "catch": "34 m, North-East gets the direction right but sums 24 + 10 instead of finding the hypotenuse.",
-  "wrong_options": {
-   "34 m, North-East": "summing net 24 m East and 10 m North instead of taking the hypotenuse",
-   "26 m, North-West": "turning West instead of East on a left turn from South",
-   "26 m, South-East": "miscomputing the net North-South move as South instead of +10 m North"
-  },
-  "family": "Direction sense",
-  "seconds_to_solve": 45,
-  "explanation": "From (0, 0), Meera moves 18 m South, 16 m East, 28 m North, and 8 m East to reach (24, 10). That is 24 m East and 10 m North, or sqrt(24^2 + 10^2) = 26 m North-East.",
-  "check": "(lambda x, y: str(round((x * x + y * y) ** 0.5)) + ' m, North-East')(16 + 8, -18 + 28)"
- },
- {
   "text": "Rohan walks 20 m East, turns right and walks 18 m, turns right and walks 30 m, then turns right and walks 7 m. In which direction is he from his starting point?",
   "options": [
    "North-West",
@@ -10128,28 +10106,6 @@
   "check": "(lambda x, y: str(abs(y)) + ' m ' + ('North' if y > 0 else 'South') if x == 0 else '')(-14 + 14, -20)"
  },
  {
-  "text": "Point B is 26 m South of Point A. Point C is 40 m East of Point B. Point D is 10 m North of Point C, and Point E is 10 m West of Point D. How far is Point E from Point A?",
-  "options": [
-   "30 m",
-   "34 m",
-   "46 m",
-   "86 m"
-  ],
-  "answer": "34 m",
-  "hint": "Cancel the 10 m North against 26 m South and the 10 m West against 40 m East first.",
-  "method": "Find net East-West and North-South offsets from Point A to Point E before taking the hypotenuse.",
-  "catch": "46 m adds the 30 m East and 16 m South net offsets instead of computing the straight-line distance.",
-  "wrong_options": {
-   "46 m": "summing net 30 m East and 16 m South instead of using Pythagoras",
-   "30 m": "taking only the horizontal 30 m East offset while ignoring the 16 m South difference",
-   "86 m": "adding all four step lengths 26 + 40 + 10 + 10 along the path"
-  },
-  "family": "Direction sense",
-  "seconds_to_solve": 40,
-  "explanation": "Setting Point A at (0, 0), Point B is (0, -26), Point C is (40, -26), Point D is (40, -16), and Point E is (30, -16). Thus Point E is 30 m East and 16 m South of A, a distance of sqrt(30^2 + 16^2) = sqrt(1156) = 34 m.",
-  "check": "(lambda dx, dy: str(round((dx * dx + dy * dy) ** 0.5)) + ' m')(40 - 10, -26 + 10)"
- },
- {
   "text": "In a certain code, COAST is written as VUCQE. How is STAMP coded in that code?",
   "options": [
    "QOCUU",
@@ -10280,28 +10236,6 @@
   "seconds_to_solve": 40,
   "explanation": "First letters add 3 (K -> N), last letters are reverse-alphabet partners summing to 27 with the first (N + M = 14 + 13 = 27), and middle letters gain +4, +5, +6, +7 (S + 7 = Z).",
   "check": "(lambda a, m: f'{a}{m}{chr(91 - (ord(a) - 64))}')(chr(ord('K') + 3), chr(ord('S') + 7))"
- },
- {
-  "text": "Find the next term in the series: A-4-Z, C-9-X, F-16-U, J-25-Q, ?",
-  "options": [
-   "O-34-L",
-   "O-34-M",
-   "O-36-L",
-   "O-36-M"
-  ],
-  "answer": "O-36-L",
-  "hint": "Notice the middle numbers are squares of 2, 3, 4 and 5.",
-  "method": "Spot rising steps (+2, +3, +4, +5) in opposite senses on the letters alongside consecutive squares.",
-  "catch": "O-34-L adds the previous middle increment (+9 from 16 to 25) instead of advancing to 6 squared.",
-  "wrong_options": {
-   "O-34-L": "adding 9 instead of 11 to 25 in the middle number",
-   "O-36-M": "subtracting 4 instead of 5 from Q in the last letter",
-   "O-34-M": "repeating both +9 and -4 instead of incrementing the step to 5"
-  },
-  "family": "Letter series",
-  "seconds_to_solve": 35,
-  "explanation": "First letters add 2, 3, 4, 5 (J + 5 = O), middle numbers are consecutive squares 2 squared to 6 squared (36), and last letters subtract 2, 3, 4, 5 (Q - 5 = L).",
-  "check": "chr(ord('J') + 5) + '-' + str(6 ** 2) + '-' + chr(ord('Q') - 5)"
  },
  {
   "text": "In a certain code, IF is coded as 39 and AGE as 68. How is RED coded in that code?",
@@ -11404,28 +11338,6 @@
   "check": "(lambda x, y: str(round((x*x+y*y)**0.5)) + ' m, ' + ('North' if y>0 else 'South') + '-' + ('East' if x>0 else 'West'))(20+34-14, 30-21)"
  },
  {
-  "text": "Vikram walks 40 m North, turns left and walks 19 m, turns left and walks 18 m, turns right and walks 11 m, then turns left and walks 6 m. How far and in which direction is he from the start?",
-  "options": [
-   "34 m, North-East",
-   "34 m, North-West",
-   "34 m, South-East",
-   "50 m, North-West"
-  ],
-  "answer": "34 m, North-West",
-  "hint": "From South, a right turn goes West (11 m) and the following left turn goes South (6 m).",
-  "method": "Convert every left/right turn from the previous heading, then subtract both southward legs from 40 m North.",
-  "catch": "50 m, North-West drops both southward cancellations and evaluates sqrt(30^2 + 40^2).",
-  "wrong_options": {
-   "50 m, North-West": "using 40 m North without subtracting the 18 m and 6 m South legs",
-   "34 m, South-East": "answering where the start sits from his final point instead of end from start",
-   "34 m, North-East": "treating the westward steps as eastward"
-  },
-  "family": "Direction sense",
-  "seconds_to_solve": 45,
-  "explanation": "Vikram moves 40 m North, 19 m West, 18 m South, 11 m West, and 6 m South. Net offset is 30 m West (19 + 11) and 16 m North (40 - 18 - 6), giving sqrt(30^2 + 16^2) = 34 m, North-West.",
-  "check": "(lambda x, y: str(round((x*x+y*y)**0.5)) + ' m, ' + ('North' if y>0 else 'South') + '-' + ('East' if x>0 else 'West'))(-19-11, 40-18-6)"
- },
- {
   "text": "Asha cycles 10 m East, turns right and cycles 36 m, turns right and cycles 39 m, turns right and cycles 22 m, then turns left and cycles 19 m. How far and in which direction is she from her start?",
   "options": [
    "50 m, North-East",
@@ -11470,28 +11382,6 @@
   "check": "(lambda x, y: str(round((x*x+y*y)**0.5)) + ' m, ' + ('North' if y>0 else 'South') + '-' + ('East' if x>0 else 'West'))(-18+42, 18-11)"
  },
  {
-  "text": "One evening just before sunset, Vikram walks 40 m straight toward his shadow, turns left and walks 40 m, turns left and walks 10 m, then turns left and walks 24 m. How far and in which direction is he from the start?",
-  "options": [
-   "34 m, North-East",
-   "34 m, North-West",
-   "34 m, South-West",
-   "50 m, North-East"
-  ],
-  "answer": "34 m, North-East",
-  "hint": "At sunset the sun sits in the West, so shadows fall straight East.",
-  "method": "Identify the evening shadow direction (East) before summing East-West and North-South moves.",
-  "catch": "34 m, North-West treats evening shadows as pointing West instead of East.",
-  "wrong_options": {
-   "34 m, North-West": "mistaking evening shadow direction as West instead of East",
-   "34 m, South-West": "giving the return direction from end to start",
-   "50 m, North-East": "evaluating sqrt(30^2 + 40^2) before subtracting the final 24 m South leg"
-  },
-  "family": "Direction sense",
-  "seconds_to_solve": 45,
-  "explanation": "Just before sunset the sun is in the West, so Vikram's shadow stretches East. Walking 40 m East, left to 40 m North, left to 10 m West, and left to 24 m South puts him at (30, 16), or 34 m North-East.",
-  "check": "(lambda x, y: str(round((x*x+y*y)**0.5)) + ' m, ' + ('North' if y>0 else 'South') + '-' + ('East' if x>0 else 'West'))(40-10, 40-24)"
- },
- {
   "text": "Arjun faces North-East, turns 135 degrees anti-clockwise, then walks 20 m forward. He turns right and walks 48 m, turns right and walks 40 m, then turns right and walks 27 m. Where is he from his start?",
   "options": [
    "29 m, North-East",
@@ -11534,50 +11424,6 @@
   "seconds_to_solve": 45,
   "explanation": "Ananya moves 16 m E, 18 m N, 18 m E, 11 m S, and 10 m W to end at (24, 7), which is North-East of the start. Returning directly to (0, 0) requires (-24, -7), or 25 m South-West.",
   "check": "(lambda x, y: str(round((x*x+y*y)**0.5)) + ' m, ' + ('North' if -y>0 else 'South') + '-' + ('East' if -x>0 else 'West'))(16+18-10, 18-11)"
- },
- {
-  "text": "Dev walks 14 m West, turns left and walks 32 m, turns right and walks 20 m, turns right and walks 22 m, then turns right and walks 10 m. How far and in which direction must he walk straight back to his start?",
-  "options": [
-   "26 m, North-East",
-   "26 m, North-West",
-   "26 m, South-West",
-   "40 m, North-East"
-  ],
-  "answer": "26 m, North-East",
-  "hint": "Notice Dev ends 24 m West and 10 m South of the origin, so returning goes East and North.",
-  "method": "Track all five moves from (0, 0), cancel East-West and North-South legs, then reverse signs to return.",
-  "catch": "26 m, South-West reports where Dev ended up rather than the direction back to the start.",
-  "wrong_options": {
-   "26 m, South-West": "giving Dev's ending direction from the start rather than the return heading",
-   "26 m, North-West": "forgetting to reverse West to East for the return path",
-   "40 m, North-East": "evaluating sqrt(24^2 + 32^2) before subtracting the 22 m North leg"
-  },
-  "family": "Direction sense",
-  "seconds_to_solve": 45,
-  "explanation": "Dev moves 14 m W, 32 m S, 20 m W, 22 m N, and 10 m E to end at (-24, -10), South-West of the start. Returning to (0, 0) moves (+24, +10), which is sqrt(24^2 + 10^2) = 26 m, North-East.",
-  "check": "(lambda x, y: str(round((x*x+y*y)**0.5)) + ' m, ' + ('North' if -y>0 else 'South') + '-' + ('East' if -x>0 else 'West'))(-14-20+10, -32+22)"
- },
- {
-  "text": "Nisha walks 18 m South, turns left and walks 44 m, turns right and walks 22 m, turns right and walks 14 m, then turns right and walks 24 m. How far and in which direction must she walk straight back to her start?",
-  "options": [
-   "34 m, North-East",
-   "34 m, North-West",
-   "34 m, South-East",
-   "50 m, North-West"
-  ],
-  "answer": "34 m, North-West",
-  "hint": "Combine 18 m and 22 m South (40 m) and cancel 24 m North before using Pythagoras.",
-  "method": "Sum all South steps (18 + 22 = 40) before cancelling 24 m North, then reverse (30 E, 16 S) to return.",
-  "catch": "50 m, North-West ignores the final 24 m North cancellation and computes sqrt(30^2 + 40^2).",
-  "wrong_options": {
-   "50 m, North-West": "ignoring the final 24 m North cancellation against 40 m South",
-   "34 m, South-East": "stating Nisha's final position from start instead of the direction back to start",
-   "34 m, North-East": "reversing South to North without reversing East to West"
-  },
-  "family": "Direction sense",
-  "seconds_to_solve": 45,
-  "explanation": "Nisha moves 18 m S, 44 m E, 22 m S, 14 m W, and 24 m N, ending at (44 - 14, -18 - 22 + 24) = (30, -16). To walk directly back to (0, 0), she goes 30 m West and 16 m North, or 34 m North-West.",
-  "check": "(lambda x, y: str(round((x*x+y*y)**0.5)) + ' m, ' + ('North' if -y>0 else 'South') + '-' + ('East' if -x>0 else 'West'))(44-14, -18-22+24)"
  },
  {
   "text": "In a code, TIGER is coded as GLTHI and MAPLE as NDKOV. How is CROWN coded in that code?",
@@ -11732,50 +11578,6 @@
   "seconds_to_solve": 40,
   "explanation": "First letters add +3 (K -> N), last letters add +2 (J -> L), and each middle number is the product of those two 1-based positions: N(14) x L(12) = 168, giving N-168-L.",
   "check": "(lambda p1, p2: chr(64+p1)+'-'+str(p1*p2)+'-'+chr(64+p2))(14, 12)"
- },
- {
-  "text": "Find the next term in the series: B-3-X-5, E-7-T-7, H-15-P-11, K-31-L-17, ?",
-  "options": [
-   "M-63-G-25",
-   "N-63-G-27",
-   "N-63-H-25",
-   "N-63-H-27"
-  ],
-  "answer": "N-63-H-25",
-  "hint": "Notice 3 -> 7 -> 15 -> 31 doubles plus 1, while 5 -> 7 -> 11 -> 17 adds +2, +4, +6.",
-  "method": "Solve each hyphen-separated slot as its own independent progression.",
-  "catch": "N-63-H-27 adds +10 instead of +8 at the final number.",
-  "wrong_options": {
-   "N-63-H-27": "increasing the last difference to +10 instead of +8",
-   "N-63-G-27": "subtracting 5 from L to G and adding +10 at the end",
-   "M-63-G-25": "adding +2 instead of +3 on L1 and subtracting 5 on L2"
-  },
-  "family": "Letter series",
-  "seconds_to_solve": 45,
-  "explanation": "Track all four slots: L1 adds +3 (N), N1 follows x2 + 1 (31x2+1 = 63), L2 subtracts 4 (H), and N2 adds +2, +4, +6, +8 (17+8 = 25), giving N-63-H-25.",
-  "check": "chr(65+13)+'-'+str(31*2+1)+'-'+chr(65+23-16)+'-'+str(17+8)"
- },
- {
-  "text": "Find the next term in the series: D-100-Y, G-161-W, J-210-U, M-247-S, ?",
-  "options": [
-   "O-255-Q",
-   "P-255-P",
-   "P-272-P",
-   "P-272-Q"
-  ],
-  "answer": "P-272-Q",
-  "hint": "Check D(4) x Y(25) = 100 and G(7) x W(23) = 161.",
-  "method": "Compare the middle number against first_pos x last_pos once letter steps stabilize.",
-  "catch": "P-272-P steps S backward by -3 instead of -2.",
-  "wrong_options": {
-   "P-272-P": "subtracting 3 from S to P instead of 2 to Q",
-   "P-255-P": "multiplying 16 x 16 - 1 with S shifted -3 instead of -2",
-   "O-255-Q": "advancing M by +2 to O and multiplying 15 x 17"
-  },
-  "family": "Letter series",
-  "seconds_to_solve": 40,
-  "explanation": "First letters step +3 (M -> P, pos 16), last letters step -2 (S -> Q, pos 17), and the middle number equals their 1-based product: 16 x 17 = 272, giving P-272-Q.",
-  "check": "(lambda p1, p2: chr(64+p1)+'-'+str(p1*p2)+'-'+chr(64+p2))(16, 17)"
  },
  {
   "text": "In a code, PEN is coded as 40 and COIN as 65. How is BOOK coded in that code?",
@@ -14022,28 +13824,6 @@
   "check": "(lambda k, s: f'{abs(k[0]-s[0])} m West' if k[1] == s[1] and k[0] < s[0] else 'Other')((-18, -20), (18, -20))"
  },
  {
-  "text": "At 5:30 PM, Amit walks toward the setting sun for 10 m, turns left for 24 m, and stops. How far is his start from his stopping point, and in which direction is his start from his stopping point?",
-  "options": [
-   "26 m, North-East",
-   "26 m, South-East",
-   "26 m, South-West",
-   "34 m, North-East"
-  ],
-  "answer": "26 m, North-East",
-  "hint": "To reach (0, 0) from (-10, -24), which two compass directions must you travel?",
-  "method": "Check both start-to-end vs end-to-start phrasing carefully; 'start from stopping point' points back toward the origin.",
-  "catch": "26 m, South-West gives the direction of the stopping point from the start instead of the start from the stopping point.",
-  "wrong_options": {
-   "26 m, South-West": "reporting the stopping point's direction from the start instead of start from stopping point",
-   "26 m, South-East": "taking left from West as North or flipping only the y-sign",
-   "34 m, North-East": "adding 10 + 24 instead of finding the hypotenuse"
-  },
-  "family": "Direction sense",
-  "seconds_to_solve": 45,
-  "explanation": "The setting sun is West, so Amit walks (-10, 0), then turns left (South) to (-10, -24). Distance is sqrt(10 squared + 24 squared) = 26 m, and the origin (0, 0) viewed from (-10, -24) lies North-East.",
-  "check": "f\"{int(math.hypot(10, 24))} m, North-East\""
- },
- {
   "text": "Park is 14 m North of Mall. Cafe is 20 m East of Mall. Library is 7 m South of Cafe. How far is Library from Park, and in which direction is Library from Park?",
   "options": [
    "21 m, South-East",
@@ -14154,28 +13934,6 @@
   "check": "f\"{int(math.hypot(9 - 30, 11 + 9))} m, North-West\""
  },
  {
-  "text": "Point X is 14 m West of Y. Point Z is 10 m South of X. Point W is 38 m East of Z. How far is W from Y, and in which direction is W from Y?",
-  "options": [
-   "26 m, North-East",
-   "26 m, South-East",
-   "26 m, South-West",
-   "34 m, South-East"
-  ],
-  "answer": "26 m, South-East",
-  "hint": "Subtract 14 from 38 to find how far East of Y point W sits.",
-  "method": "Track relative shifts directly from Y (0, 0) rather than drawing non-proportional segments.",
-  "catch": "26 m, South-West keeps W West of Y by subtracting 14 from 38 wrong or reversing X and Y.",
-  "wrong_options": {
-   "26 m, South-West": "putting W West of Y or reversing Y from W with flipped y-sign",
-   "34 m, South-East": "adding 24 + 10 instead of applying Pythagoras",
-   "26 m, North-East": "placing Z North of X instead of South"
-  },
-  "family": "Direction sense",
-  "seconds_to_solve": 40,
-  "explanation": "Place Y at (0, 0): X is (-14, 0), Z is (-14, -10), and W is (24, -10). From Y (0, 0), W is (+24, -10), giving South-East at distance sqrt(24 squared + 10 squared) = 26 m.",
-  "check": "f\"{int(math.hypot(-14 + 38, -10))} m, South-East\""
- },
- {
   "text": "Town P is 28 m North of Town Q. Point M is the midpoint of PQ. Town R is 24 m East of M, and Town S is 7 m South of R. How far and in which direction is Town S from Town Q?",
   "options": [
    "21 m, North-East",
@@ -14196,28 +13954,6 @@
   "seconds_to_solve": 45,
   "explanation": "Place Q at (0, 0) and P at (0, 28), so midpoint M is (0, 14). R is (24, 14) and S is (24, 7), placing S 24 m East and 7 m North of Q: distance = sqrt(24 squared + 7 squared) = 25 m, North-East.",
   "check": "f\"{int(math.hypot(24, 28 // 2 - 7))} m, North-East\""
- },
- {
-  "text": "At 7 AM, Meera starts from O and walks directly away from the sun for 16 m, turns right for 9 m, and stops. At the same time from O, Neha walks toward the rising sun for 14 m, turns right for 7 m, and stops. How far apart are Meera and Neha?",
-  "options": [
-   "18 m",
-   "30 m",
-   "34 m",
-   "46 m"
-  ],
-  "answer": "34 m",
-  "hint": "What direction is right from West vs right from East?",
-  "method": "Track East/West and North/South separately because opposite starting headings add horizontal gaps (16 + 14 = 30).",
-  "catch": "18 m or 30 m drops one coordinate difference or subtracts instead of adding opposite-direction legs.",
-  "wrong_options": {
-   "30 m": "finding only the East-West gap (16 + 14) and ignoring the 16 m North-South separation",
-   "18 m": "computing |16 - 14| or mis-tracking Neha's right turn as North",
-   "46 m": "adding |dx| + |dy| = 30 + 16 instead of taking the hypotenuse"
-  },
-  "family": "Direction sense",
-  "seconds_to_solve": 50,
-  "explanation": "At 7 AM the sun rises in the East. Meera walks West 16 m then right (North) 9 m to (-16, 9); Neha walks East 14 m then right (South) 7 m to (14, -7). Distance = sqrt(30 squared + 16 squared) = 34 m.",
-  "check": "str(int(math.hypot(14 - (-16), -7 - 9))) + ' m'"
  },
  {
   "text": "Kavya starts at the South-West corner of a 10 m by 10 m square park, walks 23 m clockwise along its boundary, then turns 90 degrees left and walks 14 m. What is her shortest distance from her starting corner?",

@@ -149,11 +149,16 @@ def reserved_kind(q):
             if len(even) == len(groups) - 1:
                 return "letter groups with equal gaps"
     if family == "Letter series":
+        up = lambda s: len(s) >= 3 and all(b > a for a, b in zip(s, s[1:]))
+        down = lambda s: len(s) >= 3 and all(b < a for a, b in zip(s, s[1:]))
         letters = re.findall(r"\b([A-Z])\b(?=,)", text)
         odd, even = [_pos(c) for c in letters[0::2]], [_pos(c) for c in letters[1::2]]
-        up = lambda s: all(b > a for a, b in zip(s, s[1:]))
-        down = lambda s: all(b < a for a, b in zip(s, s[1:]))
-        if len(letters) >= 6 and ((up(odd) and down(even)) or (down(odd) and up(even))):
+        # Side by side in compound terms (C-6-Y, F-12-V) is the same pair of series.
+        terms = [re.findall(r"[A-Z]", t) for t in re.findall(r"\b[A-Z](?:-\w+)+\b", text)]
+        columns = ([[_pos(t[i]) for t in terms] for i in range(min(map(len, terms)))]
+                   if len(terms) >= 3 and all(terms) else [])
+        if (len(letters) >= 6 and ((up(odd) and down(even)) or (down(odd) and up(even)))) or (
+                any(map(up, columns)) and any(map(down, columns))):
             return "two letter series interleaved, one forward and one backward"
     if family == "Number coding":
         pairs = re.findall(r"\b([A-Z]{3,})\b is coded (?:as )?(\d+(?:-\d+)+)", text)
@@ -166,8 +171,10 @@ def reserved_kind(q):
         if pairs and all(mixed(w, c) for w, c in pairs):
             return "forward and reverse alphabet places mixed"
     if family == "Direction sense":
-        legs = re.findall(r"\b\d+ ?(?:km|m|metres|meters)\b", text)
-        if len(legs) >= 4 and re.match(r"(13|17) ?(km|m)\b", str(q.get("answer", ""))):
+        # A straight-line distance of 13 or 17, or a multiple (26 from 10 and
+        # 24), comes from the measured triangles, however many legs lead there.
+        distance = re.match(r"(\d+) ?(km|m)\b", str(q.get("answer", "")))
+        if distance and any(int(distance.group(1)) % side == 0 for side in (13, 17)):
             return "a walk ending on a 5-12-13 or 8-15-17 triangle"
     for name, sign in RESERVED_SIGNS.items():
         if sign.search(text):

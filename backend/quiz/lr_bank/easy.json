@@ -836,28 +836,6 @@
   "check": "str(round(math.hypot(*(lambda pts: (sum(x for x, _ in pts), sum(y for _, y in pts)))([(d * 1 if dr == 'E' else (-d if dr == 'W' else 0), d * 1 if dr == 'N' else (-d if dr == 'S' else 0)) for dr, d in (('E', 11), ('W', 18), ('E', 4))])))) + ' km'"
  },
  {
-  "text": "Amit walks 6 m East, turns left and walks 5 m, then turns right and walks 6 m. How far is he in a straight line from his starting point?",
-  "options": [
-   "7 m",
-   "13 m",
-   "17 m",
-   "19 m"
-  ],
-  "answer": "13 m",
-  "hint": "Add the two separate 6 m East segments together before forming the right triangle.",
-  "method": "Group all East-West steps and all North-South steps into totals, then apply Pythagoras.",
-  "catch": "17 m adds the total East 12 m and North 5 m along roads instead of taking the hypotenuse.",
-  "wrong_options": {
-   "17 m": "adding total East 12 m and North 5 m instead of using Pythagoras",
-   "7 m": "subtracting 12 - 5 instead of combining perpendicular legs",
-   "19 m": "misadding or picking a number above 12 + 5"
-  },
-  "family": "Direction sense",
-  "seconds_to_solve": 25,
-  "explanation": "Going 6 m East, then 5 m North (left from East), then 6 m East (right from North) totals 12 m East and 5 m North. Using Pythagoras, sqrt(144 + 25) = 13 m.",
-  "check": "str(round((lambda h0, st: math.hypot(sum(d * (0, 1, 0, -1)[(h0 + sum({'F': 0, 'R': 1, 'L': -1, 'B': 2}[t] for t, _ in st[:k+1])) % 4] for k, (_, d) in enumerate(st)), sum(d * (1, 0, -1, 0)[(h0 + sum({'F': 0, 'R': 1, 'L': -1, 'B': 2}[t] for t, _ in st[:k+1])) % 4] for k, (_, d) in enumerate(st))))(1, (('F', 6), ('L', 5), ('R', 6))))) + ' m'"
- },
- {
   "text": "Neha walks 10 m North, turns right and walks 6 m, then turns right and walks 10 m. How far is she from her starting point?",
   "options": [
    "4 m",
@@ -922,28 +900,6 @@
   "seconds_to_solve": 25,
   "explanation": "She goes 15 m East, 8 m North, 15 m West and 3 m South. East and West cancel completely, leaving 8 - 3 = 5 m North of start.",
   "check": "str(round((lambda h0, st: math.hypot(sum(d * (0, 1, 0, -1)[(h0 + sum({'F': 0, 'R': 1, 'L': -1, 'B': 2}[t] for t, _ in st[:k+1])) % 4] for k, (_, d) in enumerate(st)), sum(d * (1, 0, -1, 0)[(h0 + sum({'F': 0, 'R': 1, 'L': -1, 'B': 2}[t] for t, _ in st[:k+1])) % 4] for k, (_, d) in enumerate(st))))(1, (('F', 15), ('L', 8), ('L', 15), ('L', 3))))) + ' m'"
- },
- {
-  "text": "Vikram walks 14 m North, turns around to walk 9 m South, then turns left and walks 12 m East. What is his straight-line distance from start?",
-  "options": [
-   "5 m",
-   "13 m",
-   "17 m",
-   "35 m"
-  ],
-  "answer": "13 m",
-  "hint": "Subtract 9 m South from 14 m North before forming the triangle with 12 m East.",
-  "method": "Collapse opposite turns on the same axis first, then apply Pythagoras with the perpendicular leg.",
-  "catch": "17 m adds the remaining 5 m North and 12 m East instead of finding the straight line.",
-  "wrong_options": {
-   "17 m": "adding net North 5 m and East 12 m instead of Pythagoras",
-   "5 m": "stopping after subtracting 14 - 9 and forgetting the 12 m East leg",
-   "35 m": "summing all three segment lengths 14 + 9 + 12"
-  },
-  "family": "Direction sense",
-  "seconds_to_solve": 25,
-  "explanation": "Net North movement is 14 - 9 = 5 m, followed by 12 m East. By Pythagoras, sqrt(5 squared + 12 squared) = 13 m.",
-  "check": "str(round(math.hypot(*(lambda pts: (sum(x for x, _ in pts), sum(y for _, y in pts)))([(d * 1 if dr == 'E' else (-d if dr == 'W' else 0), d * 1 if dr == 'N' else (-d if dr == 'S' else 0)) for dr, d in (('N', 14), ('S', 9), ('E', 12))])))) + ' m'"
  },
  {
   "text": "Anil and Bina start from the same spot. Anil walks 6 km North while Bina walks 8 km East. What is the straight-line distance between them?",
@@ -9443,28 +9399,6 @@
   "check": "''.join(chr(65 + ((ord(c) - 65 + d) % 26)) for c, d in zip('LKO', (3, 2, -3)))"
  },
  {
-  "text": "Find the next term in the series: C-6-Y, F-12-V, I-18-S, L-24-P, ?",
-  "options": [
-   "O-28-M",
-   "O-28-N",
-   "O-30-M",
-   "O-30-N"
-  ],
-  "answer": "O-30-M",
-  "hint": "Check the steps for L -> ?, 24 -> ?, and P -> ? separately.",
-  "method": "Solve the letter columns and middle number independently before combining into the next hyphenated code.",
-  "catch": "O-30-N subtracts only 2 instead of 3 from P in the final letter.",
-  "wrong_options": {
-   "O-30-N": "subtracting 2 instead of 3 from P for the last letter",
-   "O-28-M": "adding 4 instead of 6 to 24 in the middle number",
-   "O-28-N": "adding 4 to 24 and subtracting 2 from P"
-  },
-  "family": "Letter series",
-  "seconds_to_solve": 35,
-  "explanation": "First letters add 3 (C, F, I, L -> O), middle numbers double each first letter's 1-based position or add 6 (24 + 6 = 30), and last letters subtract 3 (Y, V, S, P -> M).",
-  "check": "chr(ord('L') + 3) + '-' + str(24 + 6) + '-' + chr(ord('P') - 3)"
- },
- {
   "text": "Find the next group in the series: ZAV, XDR, VGN, TJJ, ?",
   "options": [
    "RLF",
@@ -10037,28 +9971,6 @@
   "check": "(lambda x, y: str(round((x*x+y*y)**0.5)) + ' m, ' + ('North' if y>0 else 'South') + '-' + ('East' if x>0 else 'West'))(30-6, 18-11)"
  },
  {
-  "text": "Meera cycles 34 m West, turns right and cycles 32 m, turns right and cycles 10 m, then turns right again and cycles 22 m. How far and in which direction is she from the starting point?",
-  "options": [
-   "26 m, North-East",
-   "26 m, North-West",
-   "26 m, South-East",
-   "40 m, North-West"
-  ],
-  "answer": "26 m, North-West",
-  "hint": "Subtract 10 m East from 34 m West and 22 m South from 32 m North.",
-  "method": "Track each clockwise turn (West -> North -> East -> South) and cancel opposite moves along both axes.",
-  "catch": "40 m, North-West ignores the final 22 m South cancellation and computes sqrt(24^2 + 32^2).",
-  "wrong_options": {
-   "40 m, North-West": "taking distance sqrt(24^2 + 32^2) before cancelling the 22 m South leg",
-   "26 m, South-East": "giving the start's direction from her endpoint instead of endpoint from start",
-   "26 m, North-East": "reversing East and West after the partial cancellation"
-  },
-  "family": "Direction sense",
-  "seconds_to_solve": 40,
-  "explanation": "Meera goes 34 m West, right to 32 m North, right to 10 m East, and right to 22 m South. Net displacement is 24 m West and 10 m North, giving sqrt(24^2 + 10^2) = 26 m, North-West.",
-  "check": "(lambda x, y: str(round((x*x+y*y)**0.5)) + ' m, ' + ('North' if y>0 else 'South') + '-' + ('East' if x>0 else 'West'))(-34+10, 32-22)"
- },
- {
   "text": "Kabir walks 29 m South, turns left and walks 48 m, turns left and walks 9 m, then turns left and walks 27 m. How far and in which direction is he from his starting point?",
   "options": [
    "29 m, North-West",
@@ -10079,28 +9991,6 @@
   "seconds_to_solve": 40,
   "explanation": "Facing South, successive left turns move East (48 m), North (9 m), and West (27 m). Net displacement is 21 m East and 20 m South, giving sqrt(21^2 + 20^2) = 29 m, South-East.",
   "check": "(lambda x, y: str(round((x*x+y*y)**0.5)) + ' m, ' + ('North' if y>0 else 'South') + '-' + ('East' if x>0 else 'West'))(48-27, -29+9)"
- },
- {
-  "text": "School B is 40 m North of Gate A. Park C is 44 m East of School B. Cafe D is 24 m South of Park C, and Library E is 14 m West of Cafe D. How far and in which direction is Library E from Gate A?",
-  "options": [
-   "34 m, North-East",
-   "34 m, North-West",
-   "34 m, South-West",
-   "50 m, North-East"
-  ],
-  "answer": "34 m, North-East",
-  "hint": "Combine East-West moves (44 m East - 14 m West) and North-South moves (40 m North - 24 m South).",
-  "method": "Write (East, North) coordinates from Gate A at every landmark before computing displacement.",
-  "catch": "50 m, North-East omits the 24 m South shift between Park C and Cafe D and computes sqrt(30^2 + 40^2).",
-  "wrong_options": {
-   "50 m, North-East": "skipping the 24 m South reduction from 40 m North before Pythagoras",
-   "34 m, South-West": "stating where Gate A is from Library E instead of E from A",
-   "34 m, North-West": "subtracting 44 m West instead of adding 44 m East from School B"
-  },
-  "family": "Direction sense",
-  "seconds_to_solve": 40,
-  "explanation": "Taking Gate A as (0, 0): B is (0, 40), C is (44, 40), D is (44, 16), and E is (30, 16). Thus E is 30 m East and 16 m North of A, at sqrt(30^2 + 16^2) = 34 m, North-East.",
-  "check": "(lambda x, y: str(round((x*x+y*y)**0.5)) + ' m, ' + ('North' if y>0 else 'South') + '-' + ('East' if x>0 else 'West'))(44-14, 40-24)"
  },
  {
   "text": "Point B is 22 m West of Point A. Point C is 48 m South of Point B. Point D is 42 m East of Point C, and Point E is 27 m North of Point D. How far and in which direction is Point A from Point E?",

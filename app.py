@@ -2511,10 +2511,10 @@ def quiz_submit():
                         'message': 'This quiz was already submitted, or replaced by '
                                    'a newer one opened in another tab.'}), 409
 
-    # Not after a starting quiz: the summary
-    # is kept to the plain facts there, so nothing written about the measured
-    # questions can teach the check quiz.
-    if probe != 'pre' and (facts.get('main_cost') or facts.get('strength')):
+    # Not after a starting quiz, a second one from another tab included (it
+    # is graded as one): the summary is kept to the plain facts there, so
+    # nothing written about the measured questions can teach the check quiz.
+    if graded.get('probe') != 'pre' and (facts.get('main_cost') or facts.get('strength')):
         write_summary_in_background(user_id, attempt_id, facts)
 
     

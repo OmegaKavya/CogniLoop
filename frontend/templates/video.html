@@ -504,18 +504,31 @@
       let savedProgress = null;
       let lessonPicked = false;
 
-      // YouTube's player script is fetched on the first press of play (or of a
-      // lesson), so opening the page sends nothing to YouTube.
+      // YouTube's player script is fetched on the first press of play, so
+      // opening the page or choosing a lesson sends nothing to YouTube.
+      let loadTimer = null;
+      function setCover(label, busy) {
+          const cover = document.getElementById('play-cover');
+          if (!cover) return;
+          cover.disabled = busy;
+          cover.querySelector('.play-cover-label').textContent = label;
+      }
+      // A blocked or failed load (a network that blocks YouTube, an ad
+      // blocker) puts the button back so the learner can try again.
+      function playerFailed() {
+          clearTimeout(loadTimer);
+          const script = document.getElementById('yt-api');
+          if (script) script.remove();
+          setCover('The video could not load. Press to try again.', false);
+      }
       function loadPlayer() {
           if (player || document.getElementById('yt-api')) return;
-          const cover = document.getElementById('play-cover');
-          if (cover) {
-              cover.disabled = true;
-              cover.querySelector('.play-cover-label').textContent = 'Loading the video';
-          }
+          setCover('Loading the video', true);
           const script = document.createElement('script');
           script.id = 'yt-api';
           script.src = 'https://www.youtube.com/iframe_api';
+          script.onerror = playerFailed;
+          loadTimer = setTimeout(() => { if (!player) playerFailed(); }, 20000);
           document.head.appendChild(script);
       }
       const videoId = _vdata.dataset.videoId;
@@ -594,9 +607,9 @@
                   videoId: module.video_id,
                   startSeconds: module.start_sec || 0
               });
-          } else if (!player && document.getElementById('play-cover')) {
+          } else {
+              // Before the player is ready, the choice waits for it (onPlayerReady).
               lessonPicked = true;
-              loadPlayer();
           }
           
           setTimeout(() => {
@@ -684,8 +697,10 @@
           // play; constructing the player anyway throws inside the YouTube API.
           if (!submodules.length || !submodules[0].video_id
               || !document.getElementById('player')) {
+              playerFailed();
               return;
           }
+          clearTimeout(loadTimer);
           player = new YT.Player('player', {
               // Privacy-enhanced mode: YouTube sets no cookies until the
               // learner plays the video. /privacy says so; keep them in step.
@@ -694,7 +709,8 @@
               width: '100%',
               videoId: submodules[0].video_id,
               playerVars: {
-                  // The learner has just pressed play.
+                  // The learner has just pressed play. A phone may still ask for
+                  // a tap on YouTube's own play button, which it then shows.
                   'autoplay': 1,
                   'playsinline': 1,
                   'modestbranding': 1,

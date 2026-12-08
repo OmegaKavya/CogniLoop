@@ -23,11 +23,17 @@ from urllib.parse import parse_qs, urlparse
 # explicit and stays confined to that file.
 # ---------------------------------------------------------------------------
 def _is_local(url):
-    """True for a server on this machine: localhost, 127.0.0.1, ::1 or a
-    socket path. CI's database is a local service container."""
+    """True only for a postgres:// URL naming localhost, 127.0.0.1 or ::1 as
+    its one host, with no setting that sends libpq elsewhere (hostaddr,
+    service, a host list or a host in the query). Key=value strings and an
+    empty host are refused: libpq would fill them from PGHOST and friends.
+    CI's database is a local service container."""
     parsed = urlparse(url)
-    hosts = [parsed.hostname or ""] + parse_qs(parsed.query).get("host", [])
-    return all(h in ("", "localhost", "127.0.0.1", "::1") or h.startswith("/") for h in hosts)
+    query = parse_qs(parsed.query)
+    return (parsed.scheme in ("postgres", "postgresql")
+            and "," not in parsed.netloc
+            and parsed.hostname in ("localhost", "127.0.0.1", "::1")
+            and not {"host", "hostaddr", "service"} & set(query))
 
 
 def _capture_database_url():
