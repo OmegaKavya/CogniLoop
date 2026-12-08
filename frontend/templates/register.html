@@ -97,7 +97,7 @@
                 const result = await response.json();
 
                 if (result.success) {
-                    window.location.href = '/dashboard';
+                    window.location.replace('/dashboard');
                 } else {
                     messageDiv.style.color = '#e74c3c';
                     messageDiv.innerText = result.message;

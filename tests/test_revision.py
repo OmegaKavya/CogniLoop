@@ -132,6 +132,7 @@ def test_the_revision_sheet_says_why_and_how(client):
     assert "Add the platform" in html and "Quick drills" not in html
     pre_sheet = client.get(f"/export-cheat-sheet/{user_id}-rev1").get_data(as_text=True)
     assert "stay hidden until your Final check" in pre_sheet and "Add the platform" not in pre_sheet
+    assert client.get(f"/export-cheat-sheet/{user_id}-unknown").status_code == 404
 
 
 def test_results_page_has_no_generic_advice_blocks():

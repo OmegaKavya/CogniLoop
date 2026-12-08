@@ -144,6 +144,17 @@ class TestVideoTrackValidation:
         assert client.post('/api/video-track',
                            json={'topic_id': 'test_topic'}).status_code == 401
 
+    def test_writes_nothing_for_an_account_deleted_meanwhile(self, signed_in):
+        from unittest.mock import patch
+        from backend.adaptation.micro_pattern import mp_manager
+        from backend.repositories.core_repositories import progress_repo, user_repo
+        with signed_in.session_transaction() as sess:
+            uid = sess['user_id']
+        with patch.object(user_repo, 'find_by_id', return_value=None):
+            signed_in.post('/api/video-track', json={'topic_id': 'test_topic', 'watch_percentage': 40})
+        assert uid not in progress_repo.get_all()
+        assert not [e for e in mp_manager._store.read() if e.get('user_id') == uid]
+
     def test_clamps_absurd_telemetry_before_it_is_stored(self, signed_in):
         """These values would otherwise become the feature vector the
         clustering model sees, and the cluster picks the bandit arm."""

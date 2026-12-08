@@ -871,7 +871,7 @@
             You have not picked an answer. Press again to move on without one.
           </p>
           <p class="quiz-hintbar" id="quiz-hintbar">
-            <kbd>1</kbd> to <kbd>4</kbd> to answer · <kbd>Enter</kbd> to save and continue · <kbd>H</kbd> for a hint
+            <kbd>1</kbd> to <kbd>4</kbd> to answer · <kbd>Enter</kbd> to save and continue<span id="hintKeyHelp"> · <kbd>H</kbd> for a hint</span>
           </p>
         </div>
       </div>
@@ -1731,6 +1731,7 @@
               untimed = quizData.untimed === true;
               hintsAllowed = quizData.hints !== false;
               document.getElementById('hintBtn').style.display = hintsAllowed ? '' : 'none';
+              document.getElementById('hintKeyHelp').hidden = !hintsAllowed;
               document.getElementById('hint-status').textContent = !hintsAllowed ? 'No hints on this quiz'
                   : untimed ? 'Hints available on every question' : 'Hint unlocks halfway through each question';
               currentQuestionIdx = 0;

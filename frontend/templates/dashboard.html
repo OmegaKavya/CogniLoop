@@ -266,7 +266,7 @@
             <p class="band-meaning">{{ focus.band_meaning }}</p>
             {% if focus.history|length > 1 %}
               {% set change = focus.history[-1] - focus.history[0] %}
-              {% set steps = change|round|int %}
+              {% set steps = change|half_up %}
               <p class="delta">After your first quiz it was <b>{{ '%.0f'|format(focus.history[0]) }}%</b>.
                 {% if steps == 0 %}Over {{ focus.history|length }} quizzes it has held steady.
                 {% else %}Over {{ focus.history|length }} quizzes it has {{ 'risen' if steps > 0 else 'fallen' }} <b>{{ steps|abs }} {{ 'point' if steps|abs == 1 else 'points' }}</b>.{% endif %}</p>

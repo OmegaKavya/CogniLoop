@@ -68,7 +68,7 @@ class MicroPatternManager:
     def _ensure_storage(self):
         self._store.ensure_exists()
 
-    def log_interaction(self, user_id, video_id, interaction_data):
+    def log_interaction(self, user_id, video_id, interaction_data, still_registered=None):
         """Append one interaction event.
 
         This is the highest-frequency write in the application: the player
@@ -77,6 +77,9 @@ class MicroPatternManager:
         corrupted it -- and once corrupted, every later append failed too, so
         tracking and the clustering that depends on it stayed broken until
         someone deleted the file by hand.
+
+        `still_registered`, when given, is asked inside the write; the event is
+        dropped when the account no longer exists.
         """
         log_entry = {
             "user_id": user_id,
@@ -86,12 +89,16 @@ class MicroPatternManager:
         }
         try:
             def mutate(events):
-                events.append(log_entry)
+                # Checked while this document is locked: a deletion that
+                # committed first has removed the account, so nothing is
+                # written for it.
+                if still_registered is None or still_registered():
+                    events.append(log_entry)
                 return events
             self._store.update_replacing(mutate, default=list)
             return True
         except Exception as e:
-            log.warning(f"Error logging micro-pattern: {e}")
+            log.warning(f"Error logging micro-pattern: {e}", exc_info=True)
             return False
 
     def latest_interaction(self, user_id, video_id):
@@ -238,7 +245,7 @@ class MicroPatternManager:
             }
             return labels.get(prediction, "General Learner")
         except Exception as e:
-            log.warning(f"Clustering prediction error: {e}")
+            log.warning(f"Clustering prediction error: {e}", exc_info=True)
             return "General Learner"
 
 mp_manager = MicroPatternManager()

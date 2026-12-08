@@ -203,4 +203,6 @@ def run_simulation_and_generate_report():
     }
 
 if __name__ == "__main__":
+    from utils.logging_setup import configure_logging
+    configure_logging()
     run_simulation_and_generate_report()

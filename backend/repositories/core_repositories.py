@@ -315,9 +315,12 @@ class UserProgressRepository(BaseJsonRepository):
             return {}
         return data.get(str(user_id), {}).get(topic_id, {})
 
-    def save_progress(self, user_id, topic_id, progress_data):
+    def save_progress(self, user_id, topic_id, progress_data, still_registered=None):
+        """`still_registered`, when given, is asked while the document is
+        locked; nothing is written for an account deleted in the meantime."""
         def mutate(data):
-            data.setdefault(str(user_id), {})[topic_id] = progress_data
+            if still_registered is None or still_registered():
+                data.setdefault(str(user_id), {})[topic_id] = progress_data
             return data
 
         self._store.update_replacing(mutate, default=dict)

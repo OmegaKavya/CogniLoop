@@ -60,7 +60,7 @@ class RAGRetriever:
             )
             return True
         except Exception as e:
-            log.warning(f"Failed to index transcript for {video_id}: {e}")
+            log.warning(f"Failed to index transcript for {video_id}: {e}", exc_info=True)
             return False
             
     def get_context(self, video_id, query="Core concepts, key principles, definitions, examples, and critical comparisons", top_k=3):
@@ -80,7 +80,7 @@ class RAGRetriever:
                 return "\n...\n".join(results['documents'][0])
             return "No relevant context found in transcript."
         except Exception as e:
-            log.warning(f"RAG Retrieval error: {e}")
+            log.warning(f"RAG Retrieval error: {e}", exc_info=True)
             return "Error retrieving context."
 
 rag_retriever = RAGRetriever()

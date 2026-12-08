@@ -105,7 +105,7 @@ class QuizGenerator:
             context = rag_retriever.get_context(youtube_id, query=query, top_k=5)
             return context if context else None
         except Exception as e:
-            log.warning(f"RAG service error: {e}")
+            log.warning(f"RAG service error: {e}", exc_info=True)
             return None
 
     def _get_question_count(self, mastery, speed_label):
@@ -532,7 +532,7 @@ Return ONLY valid JSON:
                         "questions": unique_questions
                     }
         except Exception as e:
-            log.warning(f"[QuizGen] Specific fallback failed, using generic: {e}")
+            log.warning(f"[QuizGen] Specific fallback failed, using generic: {e}", exc_info=True)
 
         all_questions = [
             {"id": 1, "text": f"Which statement best defines the core purpose of {topic_name}?",

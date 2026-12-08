@@ -1,11 +1,10 @@
 from dotenv import load_dotenv
 load_dotenv()
 
-from flask import Flask, render_template, request, redirect, url_for, session, jsonify, g, Response
+from flask import Flask, render_template, request, redirect, url_for, session, jsonify, g, Response, abort
 import base64
 import logging
 import math
-import sys
 import re
 import ipaddress
 import os
@@ -17,16 +16,9 @@ from datetime import datetime, timedelta, timezone
 import uuid
 from utils.constants import STATIC_CHEAT_SHEETS
 
-# One format for every module's log lines, written to stdout, which Render
-# keeps as the service log. Lines carry an attempt or user id at most, never
-# an email, a name, an address or an answer.
-_log_level = os.environ.get('LOG_LEVEL', 'INFO').strip().upper()
-# An unknown level name would raise here and stop the app starting.
-if not isinstance(logging.getLevelName(_log_level), int):
-    _log_level = 'INFO'
-logging.basicConfig(level=_log_level,
-                    format='%(asctime)s %(levelname)s %(name)s: %(message)s',
-                    stream=sys.stdout)
+from utils.logging_setup import configure_logging
+
+configure_logging()
 log = logging.getLogger('cogniloop')
 from utils.lesson_notes import LESSON_NOTES
 from backend import config
@@ -76,6 +68,7 @@ from backend.repositories.core_repositories import (
     group_for, groups_label, groups_of, question_report_repo, summary_feedback_repo)
 from backend.storage import StorageCorrupted, transaction, open_store
 from backend.version_archive import archived_participations, renew_consent, version_of
+from utils.rounding import half_up
 
 # The app reads the topic catalogue from the file; the database keeps a copy
 # that follows each deploy. A failure here is logged, never fatal: serving
@@ -1245,8 +1238,8 @@ def feedback_admin():
             picked = [in_groups.get(e.get('user_id'), set()) for e in entries
                       if e.get(question['field']) == value]
             rows.append({'text': text, 'total': len(picked),
-                         'control': sum('control' in g for g in picked),
-                         'experimental': sum('experimental' in g for g in picked)})
+                         'control': sum('control' in groups for groups in picked),
+                         'experimental': sum('experimental' in groups for groups in picked)})
         summary.append({'legend': question['legend'], 'rows': rows})
     shown = FEEDBACK_QUESTIONS + LEGACY_FEEDBACK_QUESTIONS
     choice_labels = {q['field']: dict(q['choices']) for q in shown if q.get('choices')}
@@ -1254,16 +1247,17 @@ def feedback_admin():
     # key shows up from its first report.
     grouped = {}
     for r in question_report_repo.all():
-        g = grouped.setdefault(r.get('question_text', ''), {
+        group = grouped.setdefault(r.get('question_text', ''), {
             'text': r.get('question_text', ''), 'topic': r.get('topic_id'), 'level': r.get('level'),
             'reasons': {}, 'notes': [], 'count': 0, 'last': ''})
-        g['count'] += 1
-        g['reasons'][REPORT_REASONS.get(r.get('reason'), r.get('reason'))] = \
-            g['reasons'].get(REPORT_REASONS.get(r.get('reason'), r.get('reason')), 0) + 1
+        group['count'] += 1
+        group['reasons'][REPORT_REASONS.get(r.get('reason'), r.get('reason'))] = \
+            group['reasons'].get(REPORT_REASONS.get(r.get('reason'), r.get('reason')), 0) + 1
         if r.get('note'):
-            g['notes'].append(r['note'])
-        g['last'] = max(g['last'], str(r.get('created_at', '')))
-    reports = sorted(grouped.values(), key=lambda g: (-g['count'], g['last']), reverse=False)
+            group['notes'].append(r['note'])
+        group['last'] = max(group['last'], str(r.get('created_at', '')))
+    # Most reported first; among equal counts, the most recently reported first.
+    reports = sorted(grouped.values(), key=lambda item: (item['count'], item['last']), reverse=True)
     admins = _admin_ids()
     retry_flags = retry_rules.question_flags(
         [a for a in quiz_repo.all_attempts() if str(a.get('user_id')) not in admins])
@@ -1757,7 +1751,7 @@ def progress_page():
             'estimate': described['percent'],
             'band': described['label'],
             'quizzes': len(t_['scores']),
-            'avg_score': round(sum(t_['scores']) / len(t_['scores'])),
+            'avg_score': half_up(sum(t_['scores']) / len(t_['scores'])),
             'avg_seconds': round(sum(t_['times']) / len(t_['times']), 1),
         })
     topics.sort(key=lambda x: -x['quizzes'])
@@ -1777,7 +1771,7 @@ def progress_page():
                            type_tables=type_tables,
                            series=series,
                            total_quizzes=total,
-                           avg_score=round(sum(r['score'] for r in rows) / total) if total else 0,
+                           avg_score=half_up(sum(r['score'] for r in rows) / total) if total else 0,
                            minutes=round(sum(float(a.get('total_time', 0) or 0) for a in user_attempts) / 60),
                            mastery_scale_note=mastery_scale.scale_note())
 
@@ -1807,10 +1801,11 @@ def export_cheat_sheet(attempt_id):
     user_id = session['user_id']
     # One attempt by id, scoped to its owner, rather than every attempt the
     # learner has ever made so that one of them can be picked out in Python.
-    attempt = quiz_repo.get_attempt(user_id, attempt_id) or quiz_repo.latest_attempt(user_id)
+    # An unknown id is a 404, not another attempt's sheet under that address.
+    attempt = quiz_repo.get_attempt(user_id, attempt_id)
 
     if not attempt:
-        return redirect(url_for('dashboard'))
+        abort(404)
 
     topic_id = attempt.get('topic_id', 'os')
     topic_name = attempt.get('topic_name') or topic_id.upper()
@@ -1938,6 +1933,7 @@ def utc_iso(value):
 
 
 app.jinja_env.filters['utc_iso'] = utc_iso
+app.jinja_env.filters['half_up'] = half_up
 
 
 class QuizAlreadySubmitted(Exception):
@@ -1978,14 +1974,22 @@ def video_track():
         "watch_percentage": watch_percentage
     }
 
-    success = mp_manager.log_interaction(user_id, video_id, interaction_data)
+    # Asked again inside each write, so an event arriving as the account is
+    # deleted leaves no row behind. Each write is its own transaction, so the
+    # lookup shares the write's connection instead of taking a second one.
+    def still_registered():
+        return user_repo.find_by_id(user_id) is not None
+
+    with transaction():
+        success = mp_manager.log_interaction(user_id, video_id, interaction_data, still_registered)
 
     progress_data = {
         "last_position": bounded_number(data.get('last_time'), 0, 86400),
         "watch_percentage": watch_percentage,
         "timestamp": datetime.now().isoformat()
     }
-    progress_repo.save_progress(user_id, video_id, progress_data)
+    with transaction():
+        progress_repo.save_progress(user_id, video_id, progress_data, still_registered)
     
     if success:
         return jsonify({'success': True})
@@ -2215,7 +2219,14 @@ def quiz_submit():
     # posterior - and name the bandit arm that would be credited for the result.
     current_difficulty = quiz.get('difficulty', 'medium')
 
-    eval_result = evaluator.evaluate(quiz, responses)
+    # A probe whose kind this learner already has on the topic is recorded as
+    # practice (see the check under the lock below), so it is graded as
+    # practice too: with its solutions, not held like a measured quiz.
+    graded = quiz
+    if quiz.get('probe') and any(_probe_of(a) == quiz.get('probe') for a in quiz_repo.get_user_attempts(
+            user_id, topic_id=quiz.get('topic_id'), include_responses=False)):
+        graded = dict(quiz, probe=None)
+    eval_result = evaluator.evaluate(graded, responses)
     if not eval_result:
         return jsonify({'success': False, 'message': 'Evaluation error'}), 500
     

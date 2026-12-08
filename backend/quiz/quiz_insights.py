@@ -396,7 +396,7 @@ Return ONLY JSON:
                 if cleaned:
                     return cleaned
             except Exception as e:
-                log.warning(f"[Insights] model error: {e}")
+                log.warning(f"[Insights] model error: {e}", exc_info=True)
         return None
 
 

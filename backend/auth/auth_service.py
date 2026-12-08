@@ -21,6 +21,12 @@ _EMAIL_SHAPE = re.compile(r"[^@\s]+@[^@\s.]+(\.[^@\s.]+)+")
 _HIDDEN = set("\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069\u200b\ufeff")
 
 
+def _form_length(text):
+    """Length as a browser's maxlength counts it, in UTF-16 units, so a name
+    with emoji that the form accepts is never refused here for its length."""
+    return len(text.encode("utf-16-le")) // 2
+
+
 def _has_control_characters(text: str) -> bool:
     """Control characters, line or paragraph breaks, and the hidden
     characters in _HIDDEN, which could make a name disguise itself and the
@@ -33,13 +39,13 @@ def registration_problem(name: str, email: str, password: str):
     Expects `name` and `email` already trimmed."""
     if not name or not email or not password:
         return "Name, email, and password are required."
-    if len(name) > NAME_MAX or _has_control_characters(name):
+    if _form_length(name) > NAME_MAX or _has_control_characters(name):
         return f"Please enter your name in plain text, up to {NAME_MAX} characters."
     if len(email) > EMAIL_MAX or not _EMAIL_SHAPE.fullmatch(email):
         return "Please enter a valid email address."
     if len(password) < PASSWORD_MIN:
         return f"Please choose a password of at least {PASSWORD_MIN} characters."
-    if len(password) > PASSWORD_MAX:
+    if _form_length(password) > PASSWORD_MAX:
         return f"Please choose a password of at most {PASSWORD_MAX} characters."
     return None
 

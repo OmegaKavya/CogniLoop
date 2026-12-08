@@ -163,6 +163,9 @@ def pool():
                 )
                 _pool_dsn = dsn
                 if previous is not None:
+                    # close() leaves connections that are in use open until
+                    # they are returned, so a query running on the old pool
+                    # finishes.
                     previous.close()
     return _pool
 

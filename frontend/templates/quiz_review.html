@@ -317,7 +317,13 @@
       @media (max-width: 768px) {
         .review-layout { grid-template-columns: 1fr; }
         .q-answers { grid-template-columns: 1fr; }
+        /* On one column the review comes first; the list of other attempts follows it. */
+        .attempts-sidebar { order: 2; position: static; max-height: none; }
       }
+      /* The light theme's selection tint is a royal blue on navy; the dark
+         theme marks the selected attempt with the surface tone and its border. */
+      [data-theme="dark"] .attempt-link:hover,
+      [data-theme="dark"] .attempt-link.selected { background: var(--surface-2); border-color: var(--sage); }
 
       @media print {
         .navbar, .attempts-sidebar, .print-hide-btn { display: none !important; }
@@ -362,7 +368,7 @@
 
       <!-- Sidebar: attempts list -->
       <aside class="attempts-sidebar">
-        <h3>Your Attempts</h3>
+        <h3>Your attempts</h3>
         {% if review_rows %}
           {% for row in review_rows %}
           {% set is_selected = selected_attempt and selected_attempt.attempt_id == row.attempt_id %}
@@ -408,9 +414,9 @@
               <p class="rv-score-line">{{ right }} of {{ results|length }} correct</p>
               <p class="rv-estimate">
                 {% if mastery_before is not none %}
-                  Your estimate went from {{ (mastery_before * 100)|round|int }}% to <b>{{ (selected_attempt.mastery * 100)|round|int }}%</b>.
+                  Your estimate went from {{ (mastery_before * 100)|half_up }}% to <b>{{ (selected_attempt.mastery * 100)|half_up }}%</b>.
                 {% else %}
-                  Your estimate after this quiz: <b>{{ (selected_attempt.mastery * 100)|round|int }}%</b>.
+                  Your estimate after this quiz: <b>{{ (selected_attempt.mastery * 100)|half_up }}%</b>.
                 {% endif %}
                 <span>Estimated from your answers, not a raw score.</span>
               </p>
@@ -469,10 +475,11 @@
           {% set blank = not q.selected_answer %}
           {% set traps = q.wrong_options or {} %}
           {% set can_retry = not hold_answers and q.options and q.options|length > 1 and q.correct_answer in q.options %}
+          {% set retry_done = (selected_attempt.retries or {}).get(loop.index0|string) %}
           <article class="rv-q {{ 'is-right' if is_ok else ('is-blank' if blank else 'is-wrong') }}" tabindex="-1"
                    data-status="{{ 'right' if is_ok else ('blank' if blank else 'wrong') }}"
                    {% if can_retry %}data-picked="{{ q.selected_answer or '' }}" data-answer="{{ q.correct_answer }}"
-                   data-options='{{ q.options|tojson }}' data-traps='{{ traps|tojson }}'{% endif %}>
+                   data-options='{{ q.options|tojson }}' data-traps='{{ traps|tojson }}'{% if retry_done %} data-retry-done="1" data-retried="{{ retry_done.choice or '' }}"{% endif %}{% endif %}>
             <div class="rv-q__meta">
               <span class="rv-q__num">Q{{ loop.index }}</span>
               <span class="rv-status">{% if is_ok %}{{ icon('check') }} Correct{% elif blank %}{{ icon('clock') }} Not answered{% else %}{{ icon('x') }} Wrong{% endif %}</span>
@@ -616,6 +623,9 @@
         if (!misses.length || rows.length < 2) return;
         var sprite = section.dataset.icons;
         var tried = {};
+        // A retry stored on an earlier visit counts already: the server keeps
+        // the first one only, so it is shown as done instead of asked again.
+        rows.forEach(function (row, i) { if (row.dataset.retried) tried[i] = row.dataset.retried; });
         var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         function esc(s) {
@@ -673,7 +683,17 @@
           var options = json(row, 'options');
           var solution = row.querySelector('.rv-solution');
           var answers = row.querySelector('.rv-q__answers');
-          if (row.dataset.status !== 'right' && options && solution) {
+          if (row.dataset.retryDone && solution) {
+            var earlier = row.dataset.retried;
+            if (earlier) {
+              var note = document.createElement('p');
+              note.className = 'ta-verdict ' + (earlier === row.dataset.answer ? 'v-right' : 'v-wrong');
+              note.textContent = earlier === row.dataset.answer
+                ? 'Your retry: ' + earlier + '. Right that time.'
+                : 'Your retry: ' + earlier + '. The answer is ' + row.dataset.answer + '.';
+              (row.querySelector('.q-figure-wrap') || row.querySelector('.rv-q__text')).after(note);
+            }
+          } else if (row.dataset.status !== 'right' && options && solution) {
             answers.classList.add('ta-hide');
             solution.classList.add('ta-hide');
             var picked = row.dataset.picked;

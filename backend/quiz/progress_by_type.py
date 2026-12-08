@@ -12,6 +12,7 @@ Built from the learner's own answers and nothing else; no model is involved.
 from datetime import datetime
 
 from backend.quiz.revision import TOPIC_LESSONS, family_of
+from utils.rounding import half_up
 
 SESSION_GAP_HOURS = 6
 MIN_ANSWERS = 3  # answers on a kind before it can be called weakest or strongest
@@ -26,7 +27,7 @@ def _when(attempt):
 
 
 def _pct(right, total):
-    return round(100 * right / total) if total else None
+    return half_up(100 * right / total) if total else None
 
 
 def progress_by_type(topic_id, attempts):

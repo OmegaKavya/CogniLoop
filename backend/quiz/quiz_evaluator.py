@@ -282,9 +282,7 @@ class QuizEvaluator:
                 "question_results": question_results
             }
         except Exception as e:
-            log.warning(f"Evaluation error: {e}")
-            import traceback
-            traceback.print_exc()
+            log.exception(f"Evaluation error: {e}")
             return None
 
 
