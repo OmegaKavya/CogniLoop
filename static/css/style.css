@@ -425,7 +425,7 @@ h1 { font-weight: 700; }
 
 .auth-footer { margin-top:20px; text-align:center; color:var(--text-400); font-size:.9rem; }
 .auth-footer a { color: var(--primary-ink); text-decoration:none; font-weight:600; }
-.auth-footer a:hover { color:var(--primary-dark); }
+.auth-footer a:hover { text-decoration: underline; }
 
 /* ── Dashboard ───────────────────────────────────────────── */
 .dashboard-container {

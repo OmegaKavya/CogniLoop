@@ -2970,28 +2970,6 @@
   "check": "(lambda s: s[0] if len(s)==1 else None)([str(p.index('Hitesh')+1) for p in itertools.permutations(('Gauri', 'Hitesh', 'Isha', 'Jai', 'Kunal')) if abs(p.index('Isha')-p.index('Gauri'))==3 and p.index('Hitesh')==p.index('Gauri')+1 and p.index('Isha')>p.index('Jai') and abs(p.index('Isha')-p.index('Kunal'))!=1])"
  },
  {
-  "text": "Six students Chirag, Deepa, Eknath, Falguni, Girish and Hema sit in a circle facing the centre. Deepa sits directly across from Eknath. Girish sits second left of Falguni. Chirag is next to Falguni. Deepa is not next to Falguni. Who sits second left of Girish?",
-  "options": [
-   "Chirag",
-   "Deepa",
-   "Falguni",
-   "Hema"
-  ],
-  "answer": "Deepa",
-  "hint": "Fix one person's seat, then place the others around them.",
-  "method": "Fix one person's seat, then place others by touching and gap clues until one layout fits.",
-  "catch": "The tempting option Falguni comes from mixing up left and right.",
-  "wrong_options": {
-   "Falguni": "mixing up left and right",
-   "Chirag": "counting one seat too far",
-   "Hema": "stopping one seat short"
-  },
-  "family": "Seating arrangement",
-  "seconds_to_solve": 55,
-  "explanation": "Combining the clues leaves one circle where each person's left neighbour is the next name: Chirag, Falguni, Eknath, Girish, Hema, Deepa (and back to Chirag). So the answer is Deepa.",
-  "check": "(lambda s: s[0] if len(s)==1 else None)([p[(p.index('Girish')+2)%6] for p in itertools.permutations(('Chirag', 'Deepa', 'Eknath', 'Falguni', 'Girish', 'Hema')) if p[0]=='Chirag' and (p.index('Deepa')-p.index('Eknath'))%6==3 and p.index('Girish')==(p.index('Falguni')+2)%6 and (p.index('Chirag')-p.index('Falguni'))%6 in (1,5) and (p.index('Deepa')-p.index('Falguni'))%6 not in (1,5)])"
- },
- {
   "text": "Six colleagues Manav, Neelam, Omkar, Payal, Rahul and Sneha sit on one side of a long table, facing North. Sneha sits second right of Rahul. Manav is between Omkar and Payal. Omkar sits at the left end. Neelam sits immediately right of Manav. Who sits second from the left end?",
   "options": [
    "Manav",

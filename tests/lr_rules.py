@@ -182,11 +182,16 @@ def reserved_kind(q):
     return None
 
 
+_CIRCLE = (r"\b(circular|round)\b|\baround (a|the) (\w+ )?(table|fire|campfire|circle)\b"
+           r"|\bin a (circle|ring)\b|\bfac\w* (the )?cent(re|er)\b")
+_ACROSS = r"\bopposite\b|\b(directly )?across from\b|\bfacing each other\b"
+
+
 RESERVED_SIGNS = {
     "symbol-coded relations": re.compile(r"\b[A-Z] ?[+\-x*%$#@&/] ?[A-Z]\b.*\bmeans\b", re.I),
-    # Any wording of a circle facing inwards ("around a table", "in a circle").
+    # Any wording of a circle facing inwards ("around a table", "in a circle")
+    # with any wording of the seat straight across it, in either order.
     "circular table, who sits opposite": re.compile(
-        r"(circular|round|around (a|the) \w+|in a circle|fac\w* (the )?cent(re|er)).*\bopposite\b"
-        r"|\bopposite\b.*(circular|round table|in a circle|fac\w* (the )?cent(re|er))", re.I | re.S),
+        rf"({_CIRCLE}).*({_ACROSS})|({_ACROSS}).*({_CIRCLE})", re.I | re.S),
     "two people swapping places": re.compile(r"\b(interchange|swap|exchange)", re.I),
 }

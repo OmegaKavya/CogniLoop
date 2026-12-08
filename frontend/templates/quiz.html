@@ -96,6 +96,7 @@
         color: var(--text-900);
       }
       .quiz-start h2 { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 8px; }
+      #start-title:focus { outline: none; }
       .quiz-start p { margin: 0 0 10px; color: var(--text-600); line-height: 1.55; }
       .quiz-start .btn { width: auto; margin-top: 8px; }
       .lesson-card { margin: 4px 0 18px; padding: 16px 18px; border-radius: 12px; background: var(--surface-2, rgba(0,0,0,.03)); }
@@ -816,7 +817,7 @@
                participant should know this one counts and is not adapted. -->
           <p id="probe-banner" class="probe-banner" style="display:none;"></p>
           <div id="start-card" class="quiz-start" hidden>
-            <h2 id="start-title">Practice</h2>
+            <h2 id="start-title" tabindex="-1">Practice</h2>
             <p id="start-facts"></p>
             <section id="lesson-card" class="lesson-card" aria-labelledby="lesson-card-h" hidden></section>
             <p id="start-timing">The timer starts when you press Start. From then on the quiz counts:
@@ -1321,8 +1322,9 @@
           }
           document.getElementById('start-card').hidden = false;
           setQuizVisible(false);
-          // Focus without scrolling, so the quiz title stays in view.
-          (trackBox.hidden ? startBtn : trackBox.querySelector('input')).focus({ preventScroll: true });
+          // Focus lands on the title, which is always in view; the next Tab
+          // reaches the track choice or Start, wherever the card ends.
+          document.getElementById('start-title').focus({ preventScroll: true });
       }
 
       function setQuizVisible(visible) {

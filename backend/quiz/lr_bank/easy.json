@@ -13095,28 +13095,6 @@
   "check": "str((18-5)-6-1)"
  },
  {
-  "text": "Six guests Tanvi, Umesh, Varun, Zoya, Ankit and Bhumi sit at a round dinner table facing the centre. Ankit sits directly across from Bhumi. Varun is not next to Ankit. Umesh is between Zoya and Ankit. Umesh sits immediately left of Zoya. How many people sit between Umesh and Ankit on the shorter side?",
-  "options": [
-   "0",
-   "2",
-   "1",
-   "4"
-  ],
-  "answer": "0",
-  "hint": "Find the full order first, then count the seats between the two.",
-  "method": "Fix one person's seat, then place others by touching and gap clues until one layout fits.",
-  "catch": "The tempting option 1 comes from counting one of the two named people as between.",
-  "wrong_options": {
-   "1": "counting one of the two named people as between",
-   "2": "counting both named people as between",
-   "4": "counting the longer way round"
-  },
-  "family": "Seating arrangement",
-  "seconds_to_solve": 55,
-  "explanation": "Combining the clues leaves one circle where each person's left neighbour is the next name: Tanvi, Varun, Bhumi, Zoya, Umesh, Ankit (and back to Tanvi). So the answer is 0.",
-  "check": "(lambda s: s[0] if len(s)==1 else None)([str(min((p.index('Umesh')-p.index('Ankit'))%6,(p.index('Ankit')-p.index('Umesh'))%6)-1) for p in itertools.permutations(('Tanvi', 'Umesh', 'Varun', 'Zoya', 'Ankit', 'Bhumi')) if p[0]=='Tanvi' and (p.index('Ankit')-p.index('Bhumi'))%6==3 and (p.index('Varun')-p.index('Ankit'))%6 not in (1,5) and (p.index('Umesh')-p.index('Zoya'))%6 in (1,5) and (p.index('Umesh')-p.index('Ankit'))%6 in (1,5) and p.index('Umesh')==(p.index('Zoya')+1)%6])"
- },
- {
   "text": "In a family with no single parents, Ravi (a man) is married to Sneha, whose only sibling is her brother Vikram. Vikram is married to Pooja. Karan is Ravi's only child, and Tara is Pooja's daughter. How is Vikram's father related to Karan?",
   "options": [
    "Father",

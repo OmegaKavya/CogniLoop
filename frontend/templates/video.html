@@ -582,16 +582,18 @@
               item.className = `submodule-item ${idx === activeSubmoduleIndex ? 'active' : ''}`;
               item.innerHTML = `
                   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-                      <strong>${module.title}</strong>
+                      <strong>${escapeHtml(module.title)}</strong>
                       <button onclick="event.stopPropagation(); openNotesModal(${idx})" class="btn btn-outline notes-btn" style="padding:2px 8px;font-size:0.72rem;cursor:pointer;flex-shrink:0;"><svg class="ic" aria-hidden="true" focusable="false"><use href="/static/icons/lucide.svg#i-file-text"></use></svg> Notes</button>
                   </div>
-                  <p style="margin:6px 0 0; font-size:0.84rem; color:var(--ink-grey);">${module.objective}</p>
+                  <p style="margin:6px 0 0; font-size:0.84rem; color:var(--ink-grey);">${escapeHtml(module.objective)}</p>
                   <div class="checkpoint-chip">Checkpoints: ${(module.checkpoints || []).length}</div>
               `;
               item.tabIndex = 0;
+              item.setAttribute('role', 'button');
+              if (idx === activeSubmoduleIndex) item.setAttribute('aria-current', 'true');
               item.onclick = () => pickLesson(idx);
               item.onkeydown = (e) => {
-                  if (e.target === item && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pickLesson(idx); }
+                  if (e.target === item && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pickLesson(idx, true); }
               };
               list.appendChild(item);
           });
@@ -599,8 +601,11 @@
 
       // A lesson picked from the list below the player (phones) brings the
       // player back into view.
-      function pickLesson(idx) {
+      // From the keyboard, focus returns to the picked lesson, since the list
+      // is rebuilt and the focused item with it.
+      function pickLesson(idx, fromKeyboard) {
           switchSubmodule(idx);
+          if (fromKeyboard) document.getElementById('submodule-list').children[idx].focus({ preventScroll: true });
           if (window.matchMedia('(max-width: 900px)').matches) {
               const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
               document.getElementById('submodule-brief').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
