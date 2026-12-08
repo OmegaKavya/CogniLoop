@@ -336,4 +336,5 @@ database tests, and fails the run below 90% coverage. They cover:
 - **Ethics review:** the pilot is independent research without institutional
   review, which `/privacy` states.
 - **Third-party content:** videos play through the official YouTube player in
-  privacy-enhanced mode; nothing is downloaded or redistributed.
+  privacy-enhanced mode, loaded only when the learner presses play; nothing
+  is downloaded or redistributed.

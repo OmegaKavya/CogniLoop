@@ -145,7 +145,8 @@ imply. 272 of the 980 Logical Reasoning questions come with a figure
 drawn by the server in the page's own colours.
 
 Every lesson includes:
-- A lecture video, embedded with YouTube's privacy-enhanced player.
+- A lecture video, embedded with YouTube's privacy-enhanced player, which loads
+  only when the learner presses play.
 - Three checkpoint questions, shown at set points in the video.
 - An exam tip (GATE for the computer science topics, recruitment aptitude
   tests for aptitude and reasoning).
@@ -344,7 +345,8 @@ What the simulation does support, and what it does not:
 ## Third-party content and licence
 
 - **Videos** are embedded with the official YouTube IFrame Player in
-  privacy-enhanced mode (`youtube-nocookie.com`). Nothing is downloaded or
+  privacy-enhanced mode (`youtube-nocookie.com`), loaded only when the learner
+  presses play. Nothing is downloaded or
   redistributed, and each video plays from its creator's channel.
 - **Transcripts**, where available, are fetched to ground question
   generation. They are not republished.
