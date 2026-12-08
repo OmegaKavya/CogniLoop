@@ -184,6 +184,9 @@ def reserved_kind(q):
 
 RESERVED_SIGNS = {
     "symbol-coded relations": re.compile(r"\b[A-Z] ?[+\-x*%$#@&/] ?[A-Z]\b.*\bmeans\b", re.I),
-    "circular table, who sits opposite": re.compile(r"(circular|round) table.*\bopposite\b", re.I | re.S),
+    # Any wording of a circle facing inwards ("around a table", "in a circle").
+    "circular table, who sits opposite": re.compile(
+        r"(circular|round|around (a|the) \w+|in a circle|fac\w* (the )?cent(re|er)).*\bopposite\b"
+        r"|\bopposite\b.*(circular|round table|in a circle|fac\w* (the )?cent(re|er))", re.I | re.S),
     "two people swapping places": re.compile(r"\b(interchange|swap|exchange)", re.I),
 }
