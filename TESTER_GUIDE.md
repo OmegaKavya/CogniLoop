@@ -121,7 +121,7 @@ Aptitude and 60 in Logical Reasoning.
 - Questions you missed come back in later practice quizzes.
 
 After each quiz you get a results page with your score, where you lost marks
-and one step to practise. **Open the review**: it starts with a short summary,
+and one step to practice. **Open the review**: it starts with a short summary,
 then shows one question at a time, the ones you missed first, and asks you to
 try a missed question again before showing the solution. The retry is practice
 and never changes your score.
@@ -158,7 +158,7 @@ you when it opens. Same login, same topic, both times. If you miss the timing
 by a few days it's fine. Just don't stop halfway, because a half-finished
 Track B tells me less than a completed Track A.
 
-After the Final check you can keep practising with no timer and hints on
+After the Final check you can keep practicing with no timer and hints on
 every question, if you want to. It isn't part of the study.
 
 ---
@@ -221,7 +221,7 @@ results page. It asks five short questions, one per screen, each skippable:
 
 1. **Did the difficulty change** as you went?
 2. **Was your review after each quiz useful?**
-3. **Would you come back to practise on your own?** And why, or why not.
+3. **Would you come back to practice on your own?** And why, or why not.
 4. **Did anything break, look wrong or confuse you?** Especially small things.
    You can attach a screenshot.
 5. **What would you change?** Anything you wished it did.

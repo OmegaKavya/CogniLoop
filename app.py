@@ -653,7 +653,7 @@ def build_quiz_payload(user_id, topic_id, video, watch_time, study_group='experi
         # first. Only the last five attempts were used before, so after five
         # practice quizzes the pre-test's questions fell out and could come
         # back on the check. Excluding everything seen, rather than only the
-        # pre-test, matters for the comparison: control practises at medium,
+        # pre-test, matters for the comparison: control practices at medium,
         # the post-test's own tier, so it is the arm more likely to meet a
         # practice question again on the check.
         pre_first = sorted(user_topic_attempts, key=lambda a: _probe_of(a) != 'pre')
@@ -1142,7 +1142,7 @@ FEEDBACK_QUESTIONS = [
      "choices": [("useful", "Useful"), ("partly", "Partly"), ("not_useful", "Not useful"),
                  ("did_not_read", "I did not read it")],
      "text_field": "review_detail", "text_label": "What would have made it more useful? (optional)"},
-    {"field": "come_back", "legend": "Would you come back to practise on your own?",
+    {"field": "come_back", "legend": "Would you come back to practice on your own?",
      "choices": [("yes", "Yes"), ("maybe", "Maybe"), ("no", "No")],
      "text_field": "come_back_why", "text_label": "Why, or why not? (optional)"},
     {"legend": "Did anything break, look wrong or confuse you?",
@@ -2543,7 +2543,7 @@ def quiz_submit():
         # Which lesson each missed question belongs to; see backend/quiz/revision.py.
         'revise': missed_by_lesson(topic_id, reviewed_questions),
         # The results page's coaching: the kind of question that cost the most
-        # marks and the one step to practise for it, from the written notes
+        # marks and the one step to practice for it, from the written notes
         # (the same facts as the review summary, backend/quiz/summary.py).
         'coach': ({**facts['main_cost'], 'step': facts.get('method')}
                   if facts.get('main_cost') else None),

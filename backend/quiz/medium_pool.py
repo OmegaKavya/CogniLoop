@@ -1934,7 +1934,7 @@ MEDIUM_POOL = {"qa": [
     },
     {
         "family": "Averages",
-        "text": "Ten chess club members average 40 minutes of daily practice. When Ajay and Bala join, the 12-member average rises to 42 minutes. If their times are in the ratio 3:5, how many minutes does Bala practise daily?",
+        "text": "Ten chess club members average 40 minutes of daily practice. When Ajay and Bala join, the 12-member average rises to 42 minutes. If their times are in the ratio 3:5, how many minutes does Bala practice daily?",
         "options": ["39 minutes", "52 minutes", "65 minutes", "104 minutes"],
         "answer": "65 minutes",
         "hint": "Subtract the original ten-member total from the twelve-member total, then divide that newcomer sum using the stated ratio.",

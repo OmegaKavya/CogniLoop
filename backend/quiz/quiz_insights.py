@@ -321,7 +321,7 @@ class QuizInsightsEngine:
                     "Read the exam tips in each lesson's notes."
                 ],
                 "resources": _practice_links(topic_id, topic_name, advanced=True),
-                "summary": "You answered every question correctly. Keep practising so the result holds, and try explaining each answer without the notes.",
+                "summary": "You answered every question correctly. Keep practicing so the result holds, and try explaining each answer without the notes.",
                 "diagnoses": diagnoses
             }
 

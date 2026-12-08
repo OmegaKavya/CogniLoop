@@ -13,7 +13,7 @@ studied the topic gets it after a little thought. There are 200 questions,
 sees a repeat. Each wrong option is what a named slip produces, and the
 explanation names at least two of them.
 
-Only the experimental group is ever served easy practice (control practises
+Only the experimental group is ever served easy practice (control practices
 at medium), so none of these is a kind used in the starting and check
 quizzes (backend/quiz/probe_sets.py): no discount followed by tax, no ratio
 with its difference given, no rise followed by a fall, no round trip or

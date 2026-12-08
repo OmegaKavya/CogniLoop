@@ -115,7 +115,7 @@ def reserved_kind(q):
     """The measured kind a question rehearses, by working out its rule; None
     when it rehearses none. The starting and check forms ask these ten kinds,
     so practice must never ask them, at any level: practice levels differ by
-    group, and a kind practised by one group would favour it on the outcome.
+    group, and a kind practiced by one group would favour it on the outcome.
     Four kinds are recognised by their wording (symbol-coded relations, a
     circular table asking who sits opposite, two people swapping places, a
     walk ending on a 5-12-13 or 8-15-17 triangle); the other six by their

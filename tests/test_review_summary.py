@@ -34,7 +34,7 @@ def test_the_facts_come_from_the_answers():
 def test_the_plain_summary_names_the_questions_and_the_step():
     text = s.plain_summary(_facts())
     assert "speed, distance and time: 3 of 3 right" in text
-    assert "profit and loss: Q2 and Q4." in text and "The step to practise: Profit %" in text
+    assert "profit and loss: Q2 and Q4." in text and "The step to practice: Profit %" in text
     assert s.validate_summary(text, _facts()) is None
 
 
@@ -105,7 +105,7 @@ def test_a_submission_stores_the_summary_and_the_review_page_shows_it(client):
     assert body["coach"]["kind"] == "Profit and loss" and body["coach"]["questions"] == [2]
     assert body["coach"]["lesson_index"] == 0 and body["coach"]["step"].startswith("Profit %")
     page = client.get('/quiz/test_topic').get_data(as_text=True)
-    assert 'id="coach"' in page and "The step to practise" in page
+    assert 'id="coach"' in page and "The step to practice" in page
     attempt = quiz_repo.get_attempt(user_id, body["attempt_id"])
     assert attempt["summary"]["source"] == "facts" and "profit and loss: Q2." in attempt["summary"]["text"]
     html = client.get(f"/quiz-review/{body['attempt_id']}").get_data(as_text=True)

@@ -55,7 +55,7 @@ at the Journal of Educational Data Mining.
   the First check and Final check get none. After each quiz the model writes a
   short summary in the background from facts the server computes (score, the
   strongest kind of question, the kind that cost most marks, one step to
-  practise); a check rejects any summary naming a question or kind not in
+  practice); a check rejects any summary naming a question or kind not in
   those facts, and a plain version built from the facts is shown until then
   or instead. Links shown with feedback come only from a fixed list of checked
   pages; the model is never trusted with a URL.
@@ -88,7 +88,7 @@ The pilot asks whether difficulty that adapts to a learner helps them learn.
   are shown only after the Final check. Learning is the normalised change
   between them; practice scores are not used, because their difficulty
   differs by group. The report also gives each group's score on each level of
-  question, easy, medium and hard, on both quizzes, so whether practising at
+  question, easy, medium and hard, on both quizzes, so whether practicing at
   a higher level helped on the hard questions reads straight off it. The admin-only report is at
   `/api/research-analytics`.
 - **Blinding.** Nothing a participant can see differs by group, including in
@@ -163,7 +163,7 @@ Every lesson includes:
   estimate has moved, their topics and recent quizzes.
 - **Results:** the score, the estimate before and after the quiz (the first
   quiz shows a starting estimate only, since the model's prior is not a
-  measurement), where marks were lost, and one step to practise.
+  measurement), where marks were lost, and one step to practice.
 - **Review:** a short summary, then one question at a time, missed ones first,
   with a retry before the solution (stored, never scored) and a button to
   report the question. Missed questions come back in later practice quizzes.

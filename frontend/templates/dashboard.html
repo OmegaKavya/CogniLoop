@@ -192,7 +192,7 @@
       {% set tr = focus.track %}
       <h1 class="hello">Hi, {{ first_name }}.</h1>
       {% if tr.post_done %}
-        <p class="hello-sub">You have finished the study on <b>{{ focus.title }}</b>. Thank you for taking part. You can keep practising whenever you like.</p>
+        <p class="hello-sub">You have finished the study on <b>{{ focus.title }}</b>. Thank you for taking part. You can keep practicing whenever you like.</p>
       {% else %}
         <p class="hello-sub">You are working on <b>{{ focus.title }}</b>.
           {% if not tr.pre_done %}Your first quiz here is the First check.
@@ -209,12 +209,12 @@
         {% elif tr.check_open %}
         <a class="btn-go" href="{{ url_for('quiz_page', topic_id=focus.id) }}?check=1"
            onclick="return confirm('The Final check can be taken only once. Take it now? (Track B: only in session 2, after Practice 3.)')">Take the Final check</a>
-        <a class="btn-quiet" href="{{ url_for('quiz_page', topic_id=focus.id) }}">Practise more first</a>
+        <a class="btn-quiet" href="{{ url_for('quiz_page', topic_id=focus.id) }}">Practice more first</a>
         <a class="btn-quiet" href="{{ url_for('video_page', topic_id=focus.id) }}">Lessons and notes</a>
         <p class="next-note">Track A: take it now. Track B: take it in session 2, after Practice 3.</p>
         {% else %}
         <a class="btn-go" href="{{ url_for('quiz_page', topic_id=focus.id) }}">
-          {% if not tr.pre_done %}Take the First check{% elif tr.post_done %}Practise again{% else %}Take Practice {{ tr.practice + 1 }}{% endif %}
+          {% if not tr.pre_done %}Take the First check{% elif tr.post_done %}Practice again{% else %}Take Practice {{ tr.practice + 1 }}{% endif %}
         </a>
         <a class="btn-quiet" href="{{ url_for('video_page', topic_id=focus.id) }}">Lessons and notes</a>
         {% endif %}

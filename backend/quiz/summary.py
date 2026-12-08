@@ -72,7 +72,7 @@ def plain_summary(facts):
         parts.append(f"Most of the marks you lost were on {m['kind'].lower()}: "
                      f"{_questions(m['questions'])}.")
         if facts["method"]:
-            parts.append(f"The step to practise: {facts['method'].rstrip('.')}.")
+            parts.append(f"The step to practice: {facts['method'].rstrip('.')}.")
         parts.append(f"The {m['lesson']} notes work through it, and your next practice quiz "
                      f"brings this kind of question back.")
     return " ".join(parts)
@@ -83,12 +83,12 @@ def model_prompt(facts):
         "Write a short summary for a learner who has just finished a practice quiz. "
         "Use only the facts in the JSON below. Write 2 to 4 sentences, addressed to the learner as "
         "\"you\", plain and specific: say the strength if there is one, what cost the most marks "
-        "(name the question numbers), and the one step to practise. \"right\" and \"total\" count this "
+        "(name the question numbers), and the one step to practice. \"right\" and \"total\" count this "
         "quiz only; the strength is counted across all the learner's quizzes on the topic, so if you give "
         "its numbers, say \"across your quizzes so far\". Do not praise or encourage, "
         "do not guess why they chose an answer, and do not mention any question number or kind of "
-        "question that is not in the facts. Use British spelling, as the rest of the site does: "
-        "\"practise\" is the verb, \"practice\" the noun. Return JSON: {\"summary\": \"...\"}\n\n"
+        "question that is not in the facts. Write \"practice\" for both the noun and the verb, "
+        "never \"practise\", as the rest of the site does. Return JSON: {\"summary\": \"...\"}\n\n"
         f"Facts: {json.dumps(facts)}")
 
 

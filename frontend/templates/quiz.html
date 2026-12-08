@@ -872,7 +872,7 @@
       </div>
 
       <!-- The results page: the score, then where most marks went and the
-           one step to practise, then the next quiz. Every answer and the full summary
+           one step to practice, then the next quiz. Every answer and the full summary
            are on the review page. -->
       <div id="result-area" class="res" style="display: none">
         <p class="res-eyebrow" id="result-kicker">Practice, {{ topic_name }}</p>
@@ -885,7 +885,7 @@
 
         <div class="res-coach" id="coach" hidden>
           <p id="coach-where"></p>
-          <p id="coach-step-wrap"><span class="res-coach__label">The step to practise</span><span class="res-coach__step" id="coach-step"></span></p>
+          <p id="coach-step-wrap"><span class="res-coach__label">The step to practice</span><span class="res-coach__step" id="coach-step"></span></p>
           <a class="res-coach__link" id="coach-link" href="#">How to solve these, with worked examples {{ icon('arrow-right') }}</a>
         </div>
 
@@ -1560,7 +1560,7 @@
           } else if (result.probe === 'post') {
               probeNote.textContent = 'That was your Final check. Thank you: your part of the study on this topic is done.';
               probeNote.style.display = 'block';
-              nextLink.firstChild.textContent = 'Practise again';
+              nextLink.firstChild.textContent = 'Practice again';
           }
 
           // One line of facts: how many were right, and the estimate before
@@ -1596,7 +1596,7 @@
                   check.textContent = 'Take the Final check';
                   check.style.display = 'inline-flex';
                   nextLink.className = 'btn-quiet';
-                  nextLink.textContent = 'Practise more first';
+                  nextLink.textContent = 'Practice more first';
                   nextLink.parentNode.insertBefore(check, nextLink);
               }
           }
@@ -1611,7 +1611,7 @@
           renderAlsoMissed(result);
       }
 
-      // Where most marks went and the one step to practise, from the same
+      // Where most marks went and the one step to practice, from the same
       // facts as the review summary. Hidden when nothing was missed.
       function renderCoach(result) {
           const c = result.coach;

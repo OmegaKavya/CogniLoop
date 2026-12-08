@@ -17,7 +17,7 @@ from backend import config
 
 # (floor, label, meaning)
 BANDS = (
-    (0.85, "Exam ready", "The estimate is high: this topic looks secure. Keep practising to confirm it holds."),
+    (0.85, "Exam ready", "The estimate is high: this topic looks secure. Keep practicing to confirm it holds."),
     (0.70, "Solid",      "Most of this topic is holding. Keep going to push it to exam level."),
     (0.45, "Developing", "The basics are landing; the harder items are not reliable yet."),
     (0.00, "Early",      "Normal for a topic you have just started. It moves quickly at first."),

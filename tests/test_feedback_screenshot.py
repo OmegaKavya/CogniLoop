@@ -51,4 +51,4 @@ def test_the_form_is_five_steps_with_a_screenshot_picker(client):
     _register(client)
     html = client.get('/feedback').get_data(as_text=True)
     assert html.count('class="step"') == 5 and 'id="screenshot"' in html
-    assert "Would you come back to practise on your own?" in html
+    assert "Would you come back to practice on your own?" in html

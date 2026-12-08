@@ -34,7 +34,7 @@ LEVEL_DEFINITIONS = {
     "hard": (
         "Hard: a twist that defeats the usual method, such as a hidden condition, two "
         "unknowns that must be set up together, a repeating cycle, or a shortcut that only "
-        "works once the problem is seen the right way. A strong student who has practised "
+        "works once the problem is seen the right way. A strong student who has practiced "
         "the topic should find it genuinely difficult, and the wrong options must be what "
         "the most likely wrong methods produce. Not hard: a ratio with its sum or difference "
         "given, a sequence to continue, or anything finished in two routine steps. It must "
@@ -378,7 +378,7 @@ Return ONLY valid JSON:
         # Too few left once seen questions are filtered out: keep the model's
         # new ones and make up the number from the bank, rather than throwing
         # the whole quiz away. A check quiz in the control arm, which
-        # practises with the probe's own inputs, is the likeliest to lose
+        # practices with the probe's own inputs, is the likeliest to lose
         # questions this way, so discarding it pushed that arm onto the bank.
         if (0 < len(cleaned_questions) < 5
                 and self._is_valid_quiz({"questions": cleaned_questions}, min_questions=1)):
