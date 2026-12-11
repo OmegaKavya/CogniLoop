@@ -363,17 +363,28 @@ def _probe_of(attempt):
     return (attempt.get('quiz_meta') or {}).get('probe')
 
 
-def quiz_name(probe, practice_number=None, untimed=False):
+def quiz_name(probe, practice_number=None, untimed=False, after_check=False):
     """What a learner sees a quiz called. The two measured quizzes share
-    "check" so they read as a matched pair; the practice quizzes all work
-    alike, so they are told apart only by their number."""
+    "check" so they read as a matched pair; the study's practice quizzes all
+    work alike, so they are told apart only by their number. Practice after
+    the final check is outside the study and named by its kind instead."""
     if probe == 'pre':
         return 'First check'
     if probe == 'post':
         return 'Final check'
     if untimed:
         return 'Untimed practice'
+    if after_check:
+        return 'Timed practice'
     return f'Practice {practice_number}' if practice_number else 'Practice'
+
+
+def is_after_check(attempt):
+    """Whether an attempt is practice taken after the final check. Untimed
+    practice is only ever served then, so older untimed attempts, saved
+    before the flag existed, count too."""
+    meta = attempt.get('quiz_meta') or {}
+    return bool(meta.get('after_check') or meta.get('untimed'))
 
 
 def quiz_names(attempts):
@@ -385,17 +396,18 @@ def quiz_names(attempts):
         probe = _probe_of(a)
         untimed = bool((a.get('quiz_meta') or {}).get('untimed'))
         number = None
-        if not probe and not untimed:
+        if not probe and not is_after_check(a):
             number = counts[a.get('topic_id')] = counts.get(a.get('topic_id'), 0) + 1
         if a.get('attempt_id'):
-            names[a['attempt_id']] = quiz_name(probe, number, untimed)
+            names[a['attempt_id']] = quiz_name(probe, number, untimed, is_after_check(a))
     return names
 
 
 def name_of(attempt, names):
     """The attempt's name from quiz_names, or, without an id, its kind alone."""
     return names.get(attempt.get('attempt_id')) or quiz_name(
-        _probe_of(attempt), None, bool((attempt.get('quiz_meta') or {}).get('untimed')))
+        _probe_of(attempt), None, bool((attempt.get('quiz_meta') or {}).get('untimed')),
+        is_after_check(attempt))
 
 
 _limit_logged = {}
@@ -437,9 +449,8 @@ def correct_answer_seconds(question_results):
 
 def next_practice_number(attempts):
     """The number the next practice quiz on a topic takes, from that topic's
-    attempts."""
-    return 1 + sum(1 for a in attempts
-                   if not _probe_of(a) and not (a.get('quiz_meta') or {}).get('untimed'))
+    attempts. Practice after the final check is not numbered."""
+    return 1 + sum(1 for a in attempts if not _probe_of(a) and not is_after_check(a))
 
 
 def check_quiz_open(attempts):
@@ -586,7 +597,7 @@ def _answers_by_level(quiz, question_results, served_level):
 
 
 def build_quiz_payload(user_id, topic_id, video, watch_time, study_group='experimental',
-                       want_check=False):
+                       want_check=False, want_timed=False):
     current_mastery = bkt_engine.get_mastery(user_id, topic_id)
     # Filtered by topic in the store: this is the one caller that needs the
     # per-question text, so narrowing it here keeps the heaviest read as
@@ -715,18 +726,22 @@ def build_quiz_payload(user_id, topic_id, video, watch_time, study_group='experi
     question_count = len(quiz.get('questions', []))
     # By topic, the same at every tier (config.question_seconds says why).
     question_time_seconds = config.question_seconds(topic_id)
-    # Practice after the final check quiz on this topic: no time limit, hints
-    # from the start. Nothing the study measures happens after that quiz.
-    if not probe and any(_probe_of(a) == 'post' for a in user_topic_attempts):
+    # Practice after the final check quiz on this topic is untimed with hints
+    # from the start, unless the learner asks for timed practice. Nothing the
+    # study measures happens after that quiz, so either is open without limit.
+    after_check = not probe and any(_probe_of(a) == 'post' for a in user_topic_attempts)
+    quiz['after_check'] = after_check
+    if after_check and not want_timed:
         quiz['untimed'] = True
         question_time_seconds = config.UNTIMED_QUESTION_SECONDS
     quiz['question_time_seconds'] = question_time_seconds
     quiz['hint_unlock_seconds'] = 0 if quiz.get('untimed') else max(5, question_time_seconds // 2)
     # A short lesson on the learner's weakest kind of question, shown on the
     # Start card of each practice quiz in the study (backend/quiz/lesson_card.py).
-    if not probe and not quiz.get('untimed'):
+    if not probe and not after_check:
         quiz['lesson_card'] = lesson_card(topic_id, user_topic_attempts)
-    quiz['name'] = quiz_name(probe, next_practice_number(user_topic_attempts), quiz.get('untimed'))
+    quiz['name'] = quiz_name(probe, next_practice_number(user_topic_attempts),
+                             quiz.get('untimed'), after_check)
     quiz['topic_name'] = video['title']
     quiz['topic_id'] = topic_id
     quiz['question_count'] = question_count
@@ -2092,17 +2107,23 @@ def api_quiz_data(topic_id):
         return jsonify({'success': False,
                         'message': 'Only Quantitative Aptitude is open while the pilot runs.'}), 403
     want_check = request.args.get('check') == '1'
+    # After the final check, ?timed=1 asks for timed practice; without it
+    # practice there is untimed.
+    want_timed = request.args.get('timed') == '1'
 
     # A quiz already open on this topic is handed back as it is: one that was
     # started, at the question it reached and with the time left on it; else
-    # an open pre-test or check quiz; else a practice quiz not yet started.
-    # Generating a new one on every reload let a learner look at several check
-    # quizzes and submit the best, or leave a quiz that began badly and draw
-    # another. Before the rate limit, because handing one back makes no model
-    # call. See ActiveQuizStore.find_open.
-    probe, _ = probe_for(quiz_repo.get_user_attempts(
-        user_id, topic_id=topic_id, include_responses=False), want_check)
-    held = active_quiz_store.find_open(user_id, topic_id, probe)
+    # an open pre-test or check quiz; else a practice quiz not yet started, of
+    # the kind asked for. Generating a new one on every reload let a learner
+    # look at several check quizzes and submit the best, or leave a quiz that
+    # began badly and draw another. Before the rate limit, because handing one
+    # back makes no model call. See ActiveQuizStore.find_open.
+    topic_attempts = quiz_repo.get_user_attempts(user_id, topic_id=topic_id, include_responses=False)
+    probe, _ = probe_for(topic_attempts, want_check)
+    after_check = not probe and any(_probe_of(a) == 'post' for a in topic_attempts)
+    held = active_quiz_store.find_open(user_id, topic_id, probe,
+                                       untimed=after_check and not want_timed,
+                                       after_check=after_check)
     if held:
         token, quiz, progress = held
         return jsonify({
@@ -2114,7 +2135,6 @@ def api_quiz_data(topic_id):
         })
 
     # Track B's second session: nothing new until the gap has passed.
-    topic_attempts = quiz_repo.get_user_attempts(user_id, topic_id=topic_id, include_responses=False)
     locked_until = track_b_locked_until(getattr(g, 'user_record', None), topic_id, topic_attempts)
     if locked_until:
         return jsonify({
@@ -2136,7 +2156,7 @@ def api_quiz_data(topic_id):
     watch_time = user_video_progress.get('last_position', 0)
 
     quiz = build_quiz_payload(user_id, topic_id, video, watch_time, study_group,
-                              want_check=want_check)
+                              want_check=want_check, want_timed=want_timed)
 
     # The quiz, answer key included, stays on the server. The client gets an
     # opaque token and a redacted copy. Neither the response nor the session
@@ -2477,6 +2497,9 @@ def quiz_submit():
                     # Practice after the final check quiz, with no time limit;
                     # left out of the learned time cutoffs.
                     "untimed": bool(quiz.get('untimed')),
+                    # Practice after the final check quiz, timed or untimed:
+                    # outside the study, so kept apart from study practice.
+                    "after_check": bool(quiz.get('after_check')),
                     # Your mistakes come back: how many questions were drawn
                     # from the kinds missed so far.
                     "comeback_questions": sum(1 for q in quiz.get('questions', []) if q.get('comeback')),

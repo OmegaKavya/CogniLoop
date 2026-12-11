@@ -225,14 +225,16 @@ class ActiveQuizStore:
         ]
         return sorted(live, key=lambda item: item[1].get("issued_at", 0), reverse=True)
 
-    def find_open(self, user_id, topic_id, probe, now=None):
+    def find_open(self, user_id, topic_id, probe, now=None, untimed=False, after_check=False):
         """The quiz to hand back instead of building a new one.
 
         Returns (token, quiz, progress view) or None. In order: a quiz already
         started on this topic, which has to be finished first; the open probe
         of the kind this request is for (see `find_probe`); and, for a
-        practice request, a practice quiz issued but not yet started, so that
-        reloading before pressing Start does not draw a different one.
+        practice request, a practice quiz issued but not yet started, of the
+        kind asked for (timed or untimed, before or after the final check), so
+        that reloading before pressing Start does not draw a different one
+        while switching kind, or finishing the final check, still can.
         Handing a quiz back renews its lifetime.
         """
         now = time.time() if now is None else now
@@ -250,7 +252,11 @@ class ActiveQuizStore:
             elif probe:
                 token = self._live_probe(data, user_id, topic_id, probe, now)
             else:
-                waiting = [t for t, e in live if not _probe_of(e)]
+                def kind(e):
+                    quiz = e.get("quiz") or {}
+                    return bool(quiz.get("untimed")), bool(quiz.get("after_check"))
+                waiting = [t for t, e in live if not _probe_of(e)
+                           and kind(e) == (bool(untimed), bool(after_check))]
                 token = waiting[0] if waiting else None
             if token:
                 data[token]["issued_at"] = now

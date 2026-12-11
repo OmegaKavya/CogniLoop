@@ -158,8 +158,9 @@ you when it opens. Same login, same topic, both times. If you miss the timing
 by a few days it's fine. Just don't stop halfway, because a half-finished
 Track B tells me less than a completed Track A.
 
-After the Final check you can keep practicing with no timer and hints on
-every question, if you want to. It isn't part of the study.
+After the Final check you can keep practicing as much as you like, if you
+want to: untimed, with a hint on every question, or timed. It isn't part of
+the study.
 
 ---
 

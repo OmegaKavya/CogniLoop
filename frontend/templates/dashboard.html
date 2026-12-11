@@ -209,9 +209,14 @@
         <a class="btn-quiet" href="{{ url_for('quiz_page', topic_id=focus.id) }}">Practice more first</a>
         <a class="btn-quiet" href="{{ url_for('video_page', topic_id=focus.id) }}">Lessons and notes</a>
         <p class="next-note">Track A: take it now. Track B: take it in session 2, after Practice 3.</p>
+        {% elif tr.post_done %}
+        <a class="btn-go" href="{{ url_for('quiz_page', topic_id=focus.id) }}">Untimed practice</a>
+        <a class="btn-quiet" href="{{ url_for('quiz_page', topic_id=focus.id) }}?timed=1">Timed practice</a>
+        <a class="btn-quiet" href="{{ url_for('video_page', topic_id=focus.id) }}">Lessons and notes</a>
+        <p class="next-note">Both are open, as many times as you like. Untimed has no clock and a hint on every question; timed keeps the clock your quizzes had.</p>
         {% else %}
         <a class="btn-go" href="{{ url_for('quiz_page', topic_id=focus.id) }}">
-          {% if not tr.pre_done %}Take the First check{% elif tr.post_done %}Practice again{% else %}Take Practice {{ tr.practice + 1 }}{% endif %}
+          {% if not tr.pre_done %}Take the First check{% else %}Take Practice {{ tr.practice + 1 }}{% endif %}
         </a>
         <a class="btn-quiet" href="{{ url_for('video_page', topic_id=focus.id) }}">Lessons and notes</a>
         {% endif %}
@@ -246,6 +251,9 @@
         </div>
         {% if tr.practice > tr.practice_needed %}
           <p class="scale-note">{{ tr.practice }} practice quizzes taken so far.</p>
+        {% endif %}
+        {% if tr.pre_done and not tr.post_done %}
+          <p class="scale-note">After the Final check, untimed practice opens: no clock and a hint on every question, as many times as you like. Timed practice stays open too.</p>
         {% endif %}
       </section>
 

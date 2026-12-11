@@ -1558,6 +1558,10 @@
               probeNote.textContent = 'That was your Final check. Thank you: your part of the study on this topic is done.';
               probeNote.style.display = 'block';
               nextLink.firstChild.textContent = 'Practice again';
+          } else if (quizData && quizData.after_check) {
+              // Practice again in the same kind the learner chose: timed or untimed.
+              nextLink.firstChild.textContent = 'Practice again';
+              nextLink.href = "{{ url_for('quiz_page', topic_id=topic_id) }}" + (untimed ? '' : '?timed=1');
           }
 
           // One line of facts: how many were right, and the estimate before
@@ -1677,8 +1681,12 @@
               }
 
               // ?check=1 asks for the final check quiz (the post-test).
-              const wantCheck = new URLSearchParams(window.location.search).get('check') === '1';
-              const response = await fetch('/api/quiz-data/{{ topic_id }}' + (wantCheck ? '?check=1' : ''));
+              // ?timed=1, after the final check, asks for timed practice.
+              const pageParams = new URLSearchParams(window.location.search);
+              const wantCheck = pageParams.get('check') === '1';
+              const wantTimed = pageParams.get('timed') === '1';
+              const response = await fetch('/api/quiz-data/{{ topic_id }}'
+                  + (wantCheck ? '?check=1' : wantTimed ? '?timed=1' : ''));
               const data = await response.json();
               if (!data.success && data.locked_until) {
                   // Track B between sessions: say when the next one opens, in
@@ -1710,6 +1718,10 @@
               } else if (quizData.probe === 'post') {
                   probeBanner.textContent = 'Final check. The same kind of quiz as your First check, '
                       + 'for everyone, with no hints, so it measures how far you have come.';
+                  probeBanner.style.display = 'block';
+              } else if (quizData.after_check && !quizData.untimed) {
+                  probeBanner.textContent = 'You have finished the Final check on this topic, so this is '
+                      + 'timed practice, as many times as you like. Untimed practice is on your dashboard.';
                   probeBanner.style.display = 'block';
               } else if (quizData.check_declined === 'done' || quizData.untimed) {
                   probeBanner.textContent = 'You have finished the Final check on this topic, so this is '
