@@ -190,7 +190,10 @@ routing, the links shown with feedback, and full-stack route flows. They
 cover **90% of the application's lines and branches** (app.py, backend/ and
 utils/). Every push and pull request runs the whole suite in GitHub Actions
 (`.github/workflows/ci.yml`), including the Postgres tests against a
-throwaway database, and the run fails if coverage drops below 90%.
+throwaway database, and the run fails if coverage drops below 90%. It then
+starts the app and opens a quiz on each topic with
+[cheatlint](https://github.com/OmegaKavya/cheatlint), and fails if a right
+answer reaches the browser before the learner has answered.
 
 To measure it locally: `pip install coverage pytest-cov`, then
 `pytest --cov=app --cov=backend --cov=utils --cov-branch`.
