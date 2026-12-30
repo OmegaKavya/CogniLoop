@@ -294,7 +294,9 @@ element as the most recent attempt.
 **920+ unit and integration tests** in `pytest`, covering 90% of the
 application's lines and branches. GitHub Actions runs them on every push and
 pull request (`.github/workflows/ci.yml`), with a throwaway Postgres for the
-database tests, and fails the run below 90% coverage. They cover:
+database tests, and fails the run below 90% coverage. The same run opens a quiz
+on each topic with cheatlint, a tool that fails it if a right answer reaches the
+browser before the learner has answered. The tests cover:
 - **Models:** knowledge-tracing updates and parameter fitting, and Beta
   posterior behaviour in the bandit.
 - **Concurrency:** concurrent writes against every persisted store, asserting

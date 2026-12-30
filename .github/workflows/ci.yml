@@ -69,3 +69,30 @@ jobs:
           python -m pytest -q --cov=app --cov=backend --cov=utils --cov-branch \
             --cov-report=term --cov-report=markdown-append:"$GITHUB_STEP_SUMMARY" \
             --cov-fail-under=90
+
+      - name: Serve a quiz on each topic
+        # No database: the made-up learner is kept in temporary files.
+        run: |
+          python tests/leak_check_server.py "$RUNNER_TEMP/leak-check" > "$RUNNER_TEMP/app.log" 2>&1 &
+          curl --silent --fail --output /dev/null --retry 60 --retry-delay 1 --retry-all-errors http://127.0.0.1:5001/health \
+            || { cat "$RUNNER_TEMP/app.log"; exit 1; }
+
+      - name: Check that no answer reaches the browser early (Quantitative Aptitude)
+        uses: OmegaKavya/cheatlint@v0.1.0
+        with:
+          quiz: http://127.0.0.1:5001/quiz/qa
+          answers: ${{ runner.temp }}/leak-check/qa.json
+          login: ${{ runner.temp }}/leak-check/login.json
+          steps: |
+            click Track A
+            click Start the quiz
+
+      - name: Check that no answer reaches the browser early (Logical Reasoning)
+        uses: OmegaKavya/cheatlint@v0.1.0
+        with:
+          quiz: http://127.0.0.1:5001/quiz/lr
+          answers: ${{ runner.temp }}/leak-check/lr.json
+          login: ${{ runner.temp }}/leak-check/login.json
+          steps: |
+            click Track A
+            click Start the quiz
